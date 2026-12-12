@@ -1,7 +1,7 @@
 # Writing entries
 
-The words a library is written with. The kernel reads only `use` and the four words that
-declare an entry: `language`, `modifier`, `statement` and `flag`. Every other word of a line,
+The words a library is written with. The kernel reads only `use` and the five words that
+declare an entry: `language`, `modifier`, `statement`, `flag` and `mistake`. Every other word of a line,
 like `def`, `machine`, `naming` or `cshared`, is declared in a library: one folder for each kind
 of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is said by its hooks: def-lang that sets facts the kernel acts on, or C. A library, or a program, can declare its own, or leave one out.
 
@@ -9,7 +9,7 @@ A file must `use` the folder that declares a word (`languages`, `modifiers`, `st
 
 An entry has these lines under it:
 
-  words PATTERN        how a statement or flag is written: `words for NAMES in ITEMS`. NAMES, ITEMS, ...
+  words PATTERN        how a statement, flag or mistake is written: `words for NAMES in ITEMS`. NAMES, ITEMS, ...
                        take the words in their places, up to the next word of the pattern.
                        Without it, the name is the pattern.
   hook define          a language, modifier or flag: runs when a word is made, before its
@@ -17,6 +17,13 @@ An entry has these lines under it:
                        from the left, then a flag: `language[flag, flag] phrase`.
   hook body            a language: runs when the lines below a word are known.
   hook line            a statement: runs when its line is read.
+  write LINE           a mistake: what a line written as its `words` means, with what the
+                       names took written in. Said when a line cannot be read, if LINE reads.
+  because TEXT         a mistake: why, said before LINE.
+
+A mistake is how a library's words are written wrong, by someone used to another language; it is
+declared where the words are (`forms.def` says `if x > 0` means `x > 0?`), has no hooks, and
+reaches the files that use its file.
 
 The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
   self->word      the word being made (takes, naming, blocks, inside, does, reads,

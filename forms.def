@@ -22,3 +22,16 @@ kernel while repeat while QUESTION : BODY
 // word gives, and the word ends there. Only one rule acts: the lines after it are not run.
 // Example: "too long" when count of letters > 8000
 kernel rule ACTION when QUESTION
+
+// How these are written wrong, by someone used to another language: when a line that cannot be
+// read is written so, the compiler says what is meant, if that reads (see `mistake` in the
+// compiler's README).
+mistake if
+    words if QUESTION
+    write QUESTION?
+    because a question is asked with a `?` at its end, not with `if`
+
+mistake while
+    words while QUESTION
+    write repeat while QUESTION
+    because a loop that runs while a question is true starts with `repeat`
