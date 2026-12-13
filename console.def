@@ -13,9 +13,10 @@ machine say VALUE
     given value
         dl_print(VALUE);
 
-// Asks for a value and gives it the name NAME.
-// Example: give weight
+// Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+// Example: ask for weight
 naming machine give NAME
+naming machine ask for NAME
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);

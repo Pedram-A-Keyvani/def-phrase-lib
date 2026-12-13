@@ -79,6 +79,9 @@ def NUMBER squared
 def half of NUMBER
     NUMBER / 2
 
+// PERCENT hundredths of WHOLE: a percentage of a number.
+// Example: 15 percent of 80
+//          → 12
 def PERCENT percent of WHOLE
     PERCENT * WHOLE / 100
 
