@@ -3,7 +3,6 @@
 // `[inside thousand million]` after a language: the word's phrase goes inside phrases with those
 // words, where the kinds cannot tell which goes inside which. number-words says `COUNT hundred
 // [inside thousand million billion]`, so `two thousand three hundred` is `two thousand (three hundred)`.
-flag inside
-    words inside NAMES
+flag inside NAMES
     hook define WORD
         add "NAMES" to WORD["inside"]

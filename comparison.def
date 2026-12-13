@@ -80,12 +80,10 @@ machine WHOLE contains PART
         return found;
 
 // How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's README).
-mistake if is
-    words if A is B
+mistake if A is B
     write A = B?
     because a question is asked with a `?` at its end, and `=` asks whether two values are the same (`is` sets a name)
 
-mistake equals
-    words NAME = VALUE
+mistake NAME = VALUE
     write NAME is VALUE
     because `=` asks whether two values are the same; a name is set with `is`

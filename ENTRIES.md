@@ -7,11 +7,14 @@ of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for eac
 
 A file must `use` the folder that declares a word (`languages`, `modifiers`, `statements` or `flags`, or `lib/languages` and so on from outside this package), or declare its own entries, before it writes that word.
 
+A statement, flag or mistake is declared as it is written: `statement prefer FILES`,
+`flag for NAMES in ITEMS`, `mistake if QUESTION`. Its names in capitals take the words in their
+places, up to the next word of the pattern, and its hooks call them by those names.
+
 An entry has these lines under it:
 
-  words PATTERN        how a statement, flag or mistake is written: `words for NAMES in ITEMS`. NAMES, ITEMS, ...
-                       take the words in their places, up to the next word of the pattern.
-                       Without it, the name is the pattern.
+  words PATTERN        how a statement, flag or mistake is written, when its name is not:
+                       its name is the pattern otherwise, so `flag for NAMES in ITEMS` needs none.
   hook define          a language, modifier or flag: runs when a word is made, before its
                        phrase is read. A language first, then the modifiers in front of it
                        from the left, then a flag: `language[flag, flag] phrase`.
@@ -42,8 +45,7 @@ the names in capitals of `words` what they took:
             WORD["does"] is "def"
             WORD["reads"] is "words"
 
-    flag inside
-        words inside NAMES
+    flag inside NAMES
         hook define WORD
             add "NAMES" to WORD["inside"]
 

@@ -4,7 +4,6 @@
 // read and set that one `total`; another file takes it with `use total from FILE`, or under its
 // own name with `use total as OTHER from FILE`. The line runs where it is written in a program,
 // and before the program in a library.
-statement shared
-    words shared NAME
+statement shared NAME
     hook line LINE
         LINE["shares"] is true

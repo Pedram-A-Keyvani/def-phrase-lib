@@ -2,19 +2,16 @@
 
 // `from lib/vectors` the lines under it take lib/vectors' word where two are written alike;
 // `from lib/vectors:` says the same.
-statement from
-    words from FILES
+statement from FILES
     hook line LINE
         LINE["prefer below"] is "FILES"
 
-statement from with a colon
-    words from FILES :
+statement from FILES :
     hook line LINE
         LINE["prefer below"] is "FILES"
 
 // `say (2 + 5 from lib/math)`: the words in the brackets take lib/math's.
-statement part from
-    words ( PART from FILES )
+statement ( PART from FILES )
     hook line LINE
         LINE["prefer within"] is "FILES"
         LINE["part"] is "PART"

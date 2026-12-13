@@ -2,7 +2,6 @@
 
 // `prefer lib/math, lib/vectors`: where two words are written alike, the lines after this one in
 // its block take lib/math's, else lib/vectors'. A `prefer` later in the block takes its place.
-statement prefer
-    words prefer FILES
+statement prefer FILES
     hook line LINE
         LINE["prefer"] is "FILES"
