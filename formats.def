@@ -81,3 +81,133 @@ def json members of TABLE
         member is TABLE at name
         add (json text of name) ": " (member as json) to parts
     parts joined with ", "
+
+cshared
+    #include <errno.h>
+    /* reading JSON: where it is in the text, and the line asking */
+    typedef struct { const char *start, *at, *end; const dl_site *where; } dl_json;
+    static _Noreturn void dl_json_wrong(dl_json *j, const char *what) {
+        dl_error(j->where, "this text is not JSON: %s at letter %zu", what, (size_t)(j->at - j->start) + 1);
+    }
+    static void dl_json_space(dl_json *j) {
+        while (j->at < j->end && (*j->at == ' ' || *j->at == '\t' || *j->at == '\r' || *j->at == '\n')) j->at++;
+    }
+    static bool dl_json_is(dl_json *j, const char *word) {
+        size_t n = strlen(word);
+        if ((size_t)(j->end - j->at) < n || memcmp(j->at, word, n)) return false;
+        j->at += n;
+        return true;
+    }
+    static unsigned dl_json_hex(dl_json *j) {
+        unsigned code = 0;
+        for (int i = 0; i < 4; i++, j->at++) {
+            char c = j->at < j->end ? *j->at : 0;
+            int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+            if (digit < 0) dl_json_wrong(j, "a \\u needs four hex digits");
+            code = code * 16 + (unsigned)digit;
+        }
+        return code;
+    }
+    /* a text in quotes, its escapes read */
+    static dl_text dl_json_text(dl_json *j) {
+        char *data = NULL, letter[4];
+        size_t length = 0, room = 0;
+        j->at++;
+        for (;;) {
+            if (j->at >= j->end) dl_json_wrong(j, "a text with no closing quote");
+            char c = *j->at++;
+            if (c == '"') break;
+            if (c != '\\') { dl_put(&data, &length, &room, &c, 1); continue; }
+            if (j->at >= j->end) dl_json_wrong(j, "a \\ at the end");
+            char e = *j->at++;
+            const char *plain = e == '"' ? "\"" : e == '\\' ? "\\" : e == '/' ? "/" : e == 'b' ? "\b" : e == 'f' ? "\f" : e == 'n' ? "\n" : e == 'r' ? "\r" : e == 't' ? "\t" : NULL;
+            if (plain) { dl_put(&data, &length, &room, plain, 1); continue; }
+            if (e != 'u') dl_json_wrong(j, "an unknown escape");
+            unsigned code = dl_json_hex(j);
+            if (code >= 0xD800 && code < 0xDC00 && dl_json_is(j, "\\u")) { /* a letter beyond the first 65536, in two halves */
+                unsigned low = dl_json_hex(j);
+                if (low < 0xDC00 || low > 0xDFFF) dl_json_wrong(j, "half a letter");
+                code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
+            }
+            size_t n = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+            if (n == 1) letter[0] = (char)code;
+            else {
+                for (size_t i = n - 1; i > 0; i--) letter[i] = (char)(0x80 | (code & 0x3F)), code >>= 6;
+                letter[0] = (char)((n == 2 ? 0xC0 : n == 3 ? 0xE0 : 0xF0) | code);
+            }
+            dl_put(&data, &length, &room, letter, n);
+        }
+        dl_text text = dl_text_new(data ? data : "", length);
+        free(data);
+        return text;
+    }
+    static dl_value dl_json_value(dl_json *j, int depth) {
+        if (depth > 1000) dl_json_wrong(j, "lists and tables more than 1000 deep");
+        dl_json_space(j);
+        if (j->at >= j->end) dl_json_wrong(j, "nothing");
+        char c = *j->at;
+        if (c == '"') return dl_of_text(dl_json_text(j));
+        if (c == '[') {
+            dl_list list = dl_list_new();
+            j->at++, dl_json_space(j);
+            if (dl_json_is(j, "]")) return dl_of_list(list);
+            for (;;) {
+                dl_list_add(list, dl_json_value(j, depth + 1));
+                dl_json_space(j);
+                if (dl_json_is(j, "]")) return dl_of_list(list);
+                if (!dl_json_is(j, ",")) dl_json_wrong(j, "a , or ] was expected");
+            }
+        }
+        if (c == '{') {
+            dl_table table = dl_table_new();
+            j->at++, dl_json_space(j);
+            if (dl_json_is(j, "}")) return dl_of_table(table);
+            for (;;) {
+                dl_json_space(j);
+                if (j->at >= j->end || *j->at != '"') dl_json_wrong(j, "a name in quotes was expected");
+                dl_text name = dl_json_text(j);
+                dl_json_space(j);
+                if (!dl_json_is(j, ":")) dl_json_wrong(j, "a : was expected");
+                dl_table_set(table, name, dl_json_value(j, depth + 1));
+                dl_drop(dl_of_text(name));
+                dl_json_space(j);
+                if (dl_json_is(j, "}")) return dl_of_table(table);
+                if (!dl_json_is(j, ",")) dl_json_wrong(j, "a , or } was expected");
+            }
+        }
+        if (dl_json_is(j, "true")) return dl_bool(true);
+        if (dl_json_is(j, "false")) return dl_bool(false);
+        if (dl_json_is(j, "null")) return dl_nothing();
+        const char *from = j->at;
+        bool real = false;
+        while (j->at < j->end && strchr("+-0123456789.eE", *j->at)) real |= strchr(".eE", *j->at++) != NULL;
+        if (j->at == from) dl_json_wrong(j, "a value was expected");
+        char number[64];
+        size_t n = (size_t)(j->at - from);
+        if (n >= sizeof number) dl_json_wrong(j, "a number too long");
+        memcpy(number, from, n), number[n] = 0;
+        char *end;
+        errno = 0;
+        if (!real) {
+            long long whole = strtoll(number, &end, 10);
+            if (*end) dl_json_wrong(j, "a number written wrong");
+            if (errno != ERANGE) return dl_int(whole);
+        }
+        double f = strtod(number, &end);
+        if (*end) dl_json_wrong(j, "a number written wrong");
+        return dl_float(f);
+    }
+
+// The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
+// not JSON is an error that says where.
+// Example: "[1, 2.5, [true, null]]" read as json
+//          → [1, 2.5, [true, null]]
+machine TEXT read as json
+    given value, gives value
+        dl_text shown = dl_shown(TEXT);
+        dl_json j = {shown->at, shown->at, shown->at + shown->length, where};
+        dl_value value = dl_json_value(&j, 0);
+        dl_json_space(&j);
+        if (j.at < j.end) dl_json_wrong(&j, "more after the value");
+        dl_drop(dl_of_text(shown));
+        return value;

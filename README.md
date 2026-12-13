@@ -39,7 +39,8 @@ Measured, and kept in C (instructions counted with valgrind):
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
 | `forms` | set, choose, each, repeat, while, rule (`ACTION when QUESTION`) |
-| `console` | say, give, wait |
+| `console` | say, ask for (give), wait |
+| `files` | what a program keeps between runs: text of, lines of, write, append, exists |
 | `errors` | stopping with an error |
 | `joined` | joining |
 | `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is empty |
@@ -47,7 +48,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | `numbers`, `math` | numbers, arithmetic, rounding, counting through |
 | `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
 | `random`, `time` | chance and the clock |
-| `kinds`, `formats`, `number-words` | what kind a value is; html and json; numbers in words |
+| `kinds`, `formats`, `number-words` | what kind a value is; html, and json both ways (`as json`, `read as json`); numbers in words |
 | `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME` |
 
 A word says nothing about how it groups: the compiler reads a line by what each word takes and

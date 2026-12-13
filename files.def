@@ -1,0 +1,104 @@
+use languages
+use statements
+use flags
+
+// Files: what a program keeps from one run to the next. A path is a text, from the folder the
+// program runs in unless it starts with `/`. A file that cannot be read or written is an error that
+// names it and says why.
+
+cshared
+    #include <errno.h>
+    #include <stdio.h>
+    #include <sys/stat.h>
+    /* PATH as a C string, for the C library; free it */
+    static char *dl_path_of(dl_value path) {
+        dl_text shown = dl_shown(path);
+        char *out = dl_allocate(NULL, shown->length + 1, 1);
+        memcpy(out, shown->at, shown->length), out[shown->length] = 0;
+        dl_drop(dl_of_text(shown));
+        return out;
+    }
+    /* the file at PATH opened as MODE says, or an error that says why not */
+    static FILE *dl_open(const char *path, const char *mode, const dl_site *where) {
+        FILE *file = fopen(path, mode);
+        if (!file) dl_error(where, "cannot %s the file %s: %s", *mode == 'r' ? "read" : "write", path, strerror(errno));
+        return file;
+    }
+    /* all of the file at PATH, as a text */
+    static dl_text dl_file_text(const char *path, const dl_site *where) {
+        FILE *file = dl_open(path, "rb", where);
+        char *data = NULL;
+        size_t length = 0, room = 0, got;
+        do {
+            if (length + 65536 > room) data = dl_allocate(data, room = (length + 65536) * 2, 1);
+            got = fread(data + length, 1, room - length, file);
+            length += got;
+        } while (got);
+        bool failed = ferror(file);
+        fclose(file);
+        if (failed) dl_error(where, "cannot read the file %s", path);
+        dl_text text = dl_text_new(data ? data : "", length);
+        free(data);
+        return text;
+    }
+    /* writes TEXT to the file at PATH: in place of what it held (MODE "wb"), or after it ("ab") */
+    static void dl_file_write(dl_value text, dl_value path, const char *mode, bool line, const dl_site *where) {
+        char *name = dl_path_of(path);
+        dl_text shown = dl_shown(text);
+        FILE *file = dl_open(name, mode, where);
+        bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (line && fputc('\n', file) == EOF);
+        failed |= fclose(file) != 0;
+        dl_drop(dl_of_text(shown));
+        if (failed) dl_error(where, "cannot write the file %s: %s", name, strerror(errno));
+        free(name);
+    }
+
+// The text in the file at PATH.
+// Example: text of file "notes.txt"
+machine text of file PATH
+    given value, gives text
+        char *name = dl_path_of(PATH);
+        dl_text text = dl_file_text(name, where);
+        free(name);
+        return text;
+
+// The lines of the file at PATH, without their line ends: none for an empty file.
+// Example: for each line in lines of file "notes.txt"
+machine lines of file PATH
+    given value, gives list
+        char *name = dl_path_of(PATH);
+        dl_text all = dl_file_text(name, where);
+        free(name);
+        dl_list lines = dl_list_new();
+        for (size_t from = 0; from < all->length;) {
+            const char *end = memchr(all->at + from, '\n', all->length - from);
+            size_t to = end ? (size_t)(end - all->at) : all->length, last = to;
+            if (last > from && all->at[last - 1] == '\r') last--; /* a file written on Windows */
+            dl_list_add_piece(lines, all, from, last - from);
+            from = to + 1;
+        }
+        dl_drop(dl_of_text(all));
+        return lines;
+
+// Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
+// Example: write (books as json) to file "books.json"
+machine write TEXT to file PATH
+    given value, value
+        dl_file_write(TEXT, PATH, "wb", false, where);
+
+// Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
+// Example: append "read Dune" to file "log.txt"
+machine append TEXT to file PATH
+    given value, value
+        dl_file_write(TEXT, PATH, "ab", true, where);
+
+// True if there is a file (or a folder) at PATH.
+// Example: file "no/such/file.txt" exists
+//          → False
+machine file PATH exists
+    given value, gives bool
+        char *name = dl_path_of(PATH);
+        struct stat seen;
+        bool there = stat(name, &seen) == 0;
+        free(name);
+        return there;
