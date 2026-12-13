@@ -1,7 +1,13 @@
 // How an entry and its hooks are written: see ENTRIES.md.
 
-// `from lib/vectors:` the lines under it take lib/vectors' word where two are written alike.
+// `from lib/vectors` the lines under it take lib/vectors' word where two are written alike;
+// `from lib/vectors:` says the same.
 statement from
+    words from FILES
+    hook line LINE
+        LINE["prefer below"] is "FILES"
+
+statement from with a colon
     words from FILES :
     hook line LINE
         LINE["prefer below"] is "FILES"
