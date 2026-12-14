@@ -88,7 +88,7 @@ int check_program(Program *program) {
         if (((Word *)program->words.at[i])->used_while_compiling) uses[i]++;
     for (size_t i = 0; i < program->words.length; i++) {
         const Word *word = program->words.at[i];
-        if ((word->does != DEF && word->does != CCODE) || !own(word->line)) continue;
+        if ((word->does != TREE && word->does != CCODE) || !own(word->line)) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const Tokens *pattern = word->patterns.at[k];
@@ -100,7 +100,7 @@ int check_program(Program *program) {
         if (!uses[i]) found(word->line, form("`%s` is not used", said));
         else if (uses[i] == 1 && word->takes > MOST_PLACES_ONCE)
             found(word->line, form("`%s` is used once and takes %d things: give it one table of them, or let it do less", said, word->takes));
-        if (word->does == DEF) runs_of(&word->line->below);
+        if (word->does == TREE) runs_of(&word->line->below);
     }
     List top = {0};
     for (size_t i = 0; i < program->main.length; i++)

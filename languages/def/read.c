@@ -176,7 +176,7 @@ static Line *filled(Reading *r, const Word *word, Node **arguments, const Line *
 }
 /* one word for each set of written values it is used with */
 static Word *made_for(Reading *r, Word *word, Node **arguments) {
-    if (word->does != DEF || !is_template(word)) return word;
+    if (word->does != TREE || !is_template(word)) return word;
     Text values = {0};
     add(&values, "%d %s", word->number, r->line->source->path); /* each file has its own `self` */
     for (int n = 0; n < word->takes; n++)
@@ -297,7 +297,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     case WHILE: out->step = true; return (args[0]->gives & BOOL) != 0;
     case RULE: out->step = true; return (args[1]->gives & BOOL) != 0;
     case CHOOSE: out->gives = args[0]->gives | args[2]->gives; return (args[1]->gives & BOOL) != 0;
-    case DEF:
+    case TREE:
         for (int i = 0; i < n; i++)
             if (args[i] && !special[i] && !given_fits(args[i]->gives, (ANY | RANGE) & ~BOOL, args[i])) return false;
         out->gives = ANY;
@@ -325,7 +325,7 @@ static char role_of(const Word *word, const Alt *made) {
     if (word->does == CHOOSE) return 'c';
     if (logic(word)) return 'l';
     if (symbol(word)) return 's';
-    if (made->step || (word->does != DEF && word->does != CCODE) || joins(word)) return 'o';
+    if (made->step || (word->does != TREE && word->does != CCODE) || joins(word)) return 'o';
     return word->does == CCODE && made->gives == BOOL ? 'q' : 'p';
 }
 /* whether `word`'s phrase has the fixed word `name` */
@@ -1284,7 +1284,7 @@ static void check_words(const Reading *r) {
         /* is it a word of the phrase whose body this line is? */
         for (size_t w = 0; w < program->words.length; w++) {
             const Word *word = program->words.at[w];
-            if (word->does != DEF || !word->line || !holds(&word->line->below, line) || !has_word(word, token.text)) continue;
+            if (word->does != TREE || !word->line || !holds(&word->line->below, line) || !has_word(word, token.text)) continue;
             FAIL_AT(line, token, "%s is a word of the phrase `%s`, not its argument: an argument is written in capitals (`%s` for %s)",
                     token.text, phrase_text(word, 0), form("%c%s", toupper((unsigned char)*token.text), token.text + 1), token.text);
         }

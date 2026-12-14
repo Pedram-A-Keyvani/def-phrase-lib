@@ -97,6 +97,6 @@ void show_reading(Program *program) {
     lines_of(program, &main->lines);
     for (size_t i = 0; i < program->words.length; i++) {
         const Word *word = program->words.at[i];
-        if (word->does == DEF && word->body) lines_of(program, &word->body->lines);
+        if (word->does == TREE && word->body) lines_of(program, &word->body->lines);
     }
 }
