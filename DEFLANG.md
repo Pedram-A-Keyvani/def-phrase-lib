@@ -96,6 +96,7 @@ chooses, as statements whose facts the compiler acts on (see deflang-lib's ENTRI
 deflang-lib's `statements` say:
 
 ```
+use lib/languages
 use lib/statements
 
 say (2 + 5 from lib/math)     the words in the brackets take lib/math's
