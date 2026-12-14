@@ -25,7 +25,7 @@ kernel rule ACTION when QUESTION
 
 // How these are written wrong, by someone used to another language: when a line that cannot be
 // read is written so, the compiler says what is meant, if that reads (see `mistake` in the
-// compiler's README).
+// compiler's KERNEL.md).
 mistake if QUESTION
     write QUESTION?
     because a question is asked with a `?` at its end, not with `if`

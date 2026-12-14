@@ -79,7 +79,7 @@ machine WHOLE contains PART
         dl_drop(dl_of_text(name));
         return found;
 
-// How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's README).
+// How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).
 mistake if A is B
     write A = B?
     because a question is asked with a `?` at its end, and `=` asks whether two values are the same (`is` sets a name)

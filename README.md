@@ -39,7 +39,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | File | Gives |
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
-| `languages/def/` | def-lang's reader, and `deflang read`, `check`, `find` and `index` |
+| `languages/def/` | def-lang's reader, and `deflang read`, `check`, `find` and `index` ([DEFLANG.md](DEFLANG.md) says how it reads) |
 | `forms` | set, choose, each, repeat, while, rule (`ACTION when QUESTION`) |
 | `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-lang while compiling |
 | `console` | say, ask for (give), wait |
