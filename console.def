@@ -51,7 +51,7 @@ machine the environment NAME
 // Example: port is the environment "PORT" or else "8000"
 def the environment NAME or else ELSE
     found is the environment NAME
-    ELSE when found is nothing
+    finish with ELSE when found is nothing
     found
 
 // Waits until the person has pressed enter COUNT times.

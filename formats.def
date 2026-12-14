@@ -62,11 +62,11 @@ def TEXT as html
 // Example: [1, "a"] as json
 //          → '[1, "a"]'
 def VALUE as json
-    "true" if VALUE otherwise "false" when VALUE is true or false
-    "" VALUE when VALUE is a number
-    json text of VALUE when VALUE is a text
-    "[" (json items of VALUE) "]" when VALUE is a list
-    "{" (json members of VALUE) "}" when VALUE is a table
+    finish with "true" if VALUE otherwise "false" when VALUE is true or false
+    finish with "" VALUE when VALUE is a number
+    finish with json text of VALUE when VALUE is a text
+    finish with "[" (json items of VALUE) "]" when VALUE is a list
+    finish with "{" (json members of VALUE) "}" when VALUE is a table
     "null"
 
 // The items of the list LIST as JSON, with commas between.

@@ -62,12 +62,23 @@ machine[block BODY, later QUESTION] repeat while QUESTION BODY
     given bool
         while (QUESTION) BODY
 
-// A rule of a word, a line of its own: when QUESTION is true, ACTION runs and its value is what the
-// word gives, and the word ends there. Only one rule acts: the lines after it are not run.
-// Example: "too long" when count of letters > 8000
-machine[later ACTION, decides QUESTION, ends] ACTION when QUESTION
-    given value, bool
-        if (QUESTION) END(ACTION);
+// Runs STEP only when QUESTION is true.
+// Example: finish with "too long" when count of letters > 8000
+machine[later STEP, decides QUESTION] STEP when QUESTION
+    given nothing, bool
+        if (QUESTION) STEP;
+
+// Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
+// Example: finish with "empty" when TEXT = ""
+machine[later VALUE, ends] finish with VALUE
+    given value
+        END(VALUE);
+
+// Ends the word it is in, which gives nothing more: its lines after this one are not run.
+// Example: finish
+machine[ends] finish
+    given nothing
+        END();
 
 // How these are written wrong, by someone used to another language: when a line that cannot be
 // read is written so, the compiler says what is meant, if that reads (see `mistake` in the
@@ -79,3 +90,7 @@ mistake if QUESTION
 mistake while QUESTION
     write repeat while QUESTION
     because a loop that runs while a question is true starts with `repeat`
+
+mistake VALUE when QUESTION
+    write finish with VALUE when QUESTION
+    because a word gives a value and ends with `finish with`

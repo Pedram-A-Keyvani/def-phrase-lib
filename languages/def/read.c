@@ -285,12 +285,19 @@ static bool given_fits(Kinds given, Kinds wanted, const Alt *alt) {
     if (loose == 1 || (loose == 2 && alt->step) || (given & wanted)) return true;
     return (given & BOOL) && plain_truth(alt) && (wanted & ~BOOL & ANY);
 }
+/* whether a version of WORD takes a step at place N: `given nothing` there */
+static bool steps_at(const Word *word, int n) {
+    if (word->does != CCODE || !(later_places(word) & 1u << n)) return false;
+    for (size_t v = 0; v < word->versions.length; v++)
+        if (!strcmp(((const Version *)word->versions.at[v])->given[n], "nothing")) return true;
+    return false;
+}
 /* what the word gives with these, or false when they do not fit it */
 static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     int n = word->takes;
     bool loop = word->does == EACH || word->does == REPEAT || word->does == WHILE;
     for (int i = 0; i < n; i++)
-        if (loose != 2 && args[i] && args[i]->step && !(word->does == RULE && i == 0) && !(word->ends && later_places(word) & 1u << i) && !(loop && i == n - 1)) return false; /* what ends a word may be a step */
+        if (loose != 2 && args[i] && args[i]->step && !(word->does == RULE && i == 0) && !steps_at(word, i) && !(loop && i == n - 1)) return false; /* a step goes where `given nothing` is */
     switch (word->does) {
     case SET: case EACH: out->step = true; return special[0];
     case REPEAT: out->step = true; return true;
@@ -310,8 +317,9 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
             const Version *version = word->versions.at[v];
             bool can = true;
             for (int i = 0; i < n && can; i++)
-                if (args[i] && later & 1u << i) { /* worked out where the C uses it: any value, or a question however loose */
+                if (args[i] && later & 1u << i) { /* worked out where the C uses it: any value, a step, or a question however loose */
                     if (!strcmp(version->given[i], "bool") && !(args[i]->gives & BOOL)) can = false;
+                    if (loose != 2 && !strcmp(version->given[i], "nothing") != args[i]->step) can = false;
                 } else if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(word, version->given[i], step), args[i])) can = false;
             if (!can) continue;
             any = true;
@@ -327,7 +335,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     return false;
 }
 static char role_of(const Word *word, const Alt *made) {
-    if (word->does == CHOOSE || (decides_place(word) >= 0 && !word->ends)) return 'c'; /* a choice: `A if Q otherwise B` */
+    if (word->does == CHOOSE || (decides_place(word) >= 0 && !made->step)) return 'c'; /* a choice: `A if Q otherwise B` */
     if (logic(word)) return 'l';
     if (symbol(word)) return 's';
     if (made->step || (word->does != TREE && word->does != CCODE) || joins(word)) return 'o';
@@ -1045,7 +1053,7 @@ static void in_place(Line *line, Node *node, bool alone) {
     if (node->what == RULE_LINE && !alone) fail(line, "a rule is a line of its own: ACTION when QUESTION");
     if (node->what == CALL && node->word->ends && !alone) fail(line, "`%s` ends the word it is in, so it is a line of its own", shown(node->word));
     for (int i = 0; i < node->length; i++)
-        if (node->at[i]) in_place(line, node->at[i], loop && i == node->length - 1);
+        if (node->at[i]) in_place(line, node->at[i], (loop && i == node->length - 1) || (alone && node->what == CALL && steps_at(node->word, i))); /* a step place is the line's own step */
 }
 
 static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement) {

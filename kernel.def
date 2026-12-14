@@ -32,7 +32,7 @@ machine the records of the compiler
 // VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 def VALUE from a record
     slash is letter with code 92
-    VALUE when not (VALUE contains slash)
+    finish with VALUE when not (VALUE contains slash)
     letters is []
     after is false
     for each c in letters of VALUE
@@ -46,8 +46,8 @@ def VALUE from a record
 
 // The letter that a backslash and LETTER write: \t a tab, \n a line break, any other LETTER itself.
 def the letter written slash LETTER
-    letter with code 9 when LETTER = "t"
-    letter with code 10 when LETTER = "n"
+    finish with letter with code 9 when LETTER = "t"
+    finish with letter with code 10 when LETTER = "n"
     LETTER
 
 // The value of the record at place AT of RECORDS, with what is inside it.
@@ -55,11 +55,11 @@ def the record AT of RECORDS
     record is RECORDS # AT
     kind is record # 3
     written is record # 4
-    (a new table) filled from record AT of RECORDS when kind = "t"
-    [] filled from record AT of RECORDS when kind = "l"
-    written as a number when either kind = "i" or kind = "f"
-    written = "1" when kind = "b"
-    written from a record when kind = "s"
+    finish with (a new table) filled from record AT of RECORDS when kind = "t"
+    finish with [] filled from record AT of RECORDS when kind = "l"
+    finish with written as a number when either kind = "i" or kind = "f"
+    finish with written = "1" when kind = "b"
+    finish with written from a record when kind = "s"
     a new table at ""
 
 // INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS.
@@ -98,18 +98,18 @@ def VALUE for a record
 
 // The kind of VALUE as a record writes it: b, i, f, s, t, l, or n for nothing.
 def the record kind of VALUE
-    "b" when VALUE is true or false
-    "i" if VALUE is a whole number otherwise "f" when VALUE is a number
-    "s" when VALUE is a text
-    "t" when VALUE is a table
-    "l" when VALUE is a list
+    finish with "b" when VALUE is true or false
+    finish with "i" if VALUE is a whole number otherwise "f" when VALUE is a number
+    finish with "s" when VALUE is a text
+    finish with "t" when VALUE is a table
+    finish with "l" when VALUE is a list
     "n"
 
 // VALUE as a record writes it after its kind: a truth as 1 or 0, a text with \\, \\t and \\n.
 def the record text of VALUE
-    1 if VALUE otherwise 0 when VALUE is true or false
-    VALUE when VALUE is a number
-    VALUE for a record when VALUE is a text
+    finish with 1 if VALUE otherwise 0 when VALUE is true or false
+    finish with VALUE when VALUE is a number
+    finish with VALUE for a record when VALUE is a text
     ""
 
 // Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
