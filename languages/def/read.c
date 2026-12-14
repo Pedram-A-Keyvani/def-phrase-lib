@@ -304,16 +304,20 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
         return true;
     case CCODE: {
         bool step = false, any = false;
-        for (size_t v = 0; v < word->versions.length; v++) step |= ((Version *)word->versions.at[v])->gives == NULL;
+        for (size_t v = 0; v < word->versions.length; v++) step |= ((Version *)word->versions.at[v])->gives == NULL && !((Version *)word->versions.at[v])->gives_places;
+        unsigned later = later_places(word);
         for (size_t v = 0; v < word->versions.length; v++) {
             const Version *version = word->versions.at[v];
             bool can = true;
             for (int i = 0; i < n && can; i++)
-                if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(word, version->given[i], step), args[i])) can = false;
-                else if (args[i] && later_places(word) & 1u << i && !strcmp(version->given[i], "bool") && !(args[i]->gives & BOOL)) can = false; /* a question, however loose */
+                if (args[i] && later & 1u << i) { /* worked out where the C uses it: any value, or a question however loose */
+                    if (!strcmp(version->given[i], "bool") && !(args[i]->gives & BOOL)) can = false;
+                } else if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(word, version->given[i], step), args[i])) can = false;
             if (!can) continue;
             any = true;
             if (version->gives) out->gives |= gives(version);
+            for (int i = 0; i < n; i++) /* gives PLACE or OTHER: what those places give */
+                if (args[i] && version->gives_places & 1u << i) out->gives |= args[i]->gives;
         }
         if (word->answers != ASKS_NOTHING && !word->adds) out->gives |= BOOL;
         out->step = any && !out->gives;
@@ -323,7 +327,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     return false;
 }
 static char role_of(const Word *word, const Alt *made) {
-    if (word->does == CHOOSE) return 'c';
+    if (word->does == CHOOSE || (decides_place(word) >= 0 && !word->ends)) return 'c'; /* a choice: `A if Q otherwise B` */
     if (logic(word)) return 'l';
     if (symbol(word)) return 's';
     if (made->step || (word->does != TREE && word->does != CCODE) || joins(word)) return 'o';
@@ -355,7 +359,7 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
     for (int i = 0; i < word->takes; i++) {
         const Alt *a = args[i];
         if (!a || a->paren || !a->word) continue;
-        if (a->role == 'c' && !(word->does == SET || word->does == RULE || (word->does == CHOOSE && i == 2) || role == 'o' || role == 'l')) return false;
+        if (a->role == 'c' && !(word->does == SET || word->does == RULE || ((word->does == CHOOSE || (decides_place(word) >= 0 && !word->ends)) && i == last) || role == 'o' || role == 'l')) return false;
         if (a->role == 'l' && (phrase || role == 's')) return false;
         if (role == 'p' && a->role == 's' && (i == first || i == last)) return false;
         if (sign && ((sign == '*' && i == 0 && a->sign == '+') || (i == 1 && a->sign && (sign == '*' || a->sign == '+')))) return false;

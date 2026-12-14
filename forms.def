@@ -11,8 +11,11 @@ kernel each for each ITEM in ITEMS : BODY
 // NAME names the value of VALUE. A list or table is kept as a copy of its own.
 kernel set NAME is VALUE
 
-// VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs.
-kernel choose VALUE if QUESTION otherwise OTHER
+// VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs, and when the
+// answer is known while compiling, only that part is written.
+machine[later VALUE OTHER, decides QUESTION] VALUE if QUESTION otherwise OTHER
+    given value, bool, value gives VALUE or OTHER
+        if (QUESTION) GIVE(VALUE); else GIVE(OTHER);
 
 // Runs the lines below COUNT times. COUNT is worked out once.
 machine[block BODY] repeat COUNT times BODY
