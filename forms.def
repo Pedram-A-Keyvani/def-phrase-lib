@@ -63,6 +63,15 @@ machine[block BODY, later QUESTION] repeat while QUESTION BODY
     given bool
         while (QUESTION) BODY
 
+// Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
+// Example: if count of letters > 80
+//              say "long"
+//          otherwise
+//              say "short"
+machine[block THEN ELSE, decides QUESTION] if QUESTION THEN otherwise ELSE
+    given bool
+        if (QUESTION) THEN else ELSE
+
 // Runs STEP only when QUESTION is true.
 // Example: finish with "too long" when count of letters > 8000
 machine[later STEP, decides QUESTION] STEP when QUESTION

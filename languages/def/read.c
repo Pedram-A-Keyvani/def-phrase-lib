@@ -430,6 +430,9 @@ static Alt *simple_alt(Reading *r, int from, int to, What what, Kinds gives) {
     alt->canon = alt->pretty = span_text(r, from, to);
     return alt;
 }
+/* lines read as one, with a `\n` mark where each ends: a phrase with a block in its middle, as
+ * `if Q THEN otherwise ELSE` over `if Q`, its lines, `otherwise`, and its lines */
+static bool joined;
 /* the groupings of tokens[from..to) by the words of the line (only those with lines below, for `block`) */
 static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
     const List *words = &r->program->words;
@@ -445,10 +448,21 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
             Tokens pattern = *(Tokens *)word->patterns.at[k];
             int tail = -1; /* a block place that ends the phrase: the lines below */
             if (pattern.length && pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &tail) && !(blocks & 1u << tail)) tail = -1;
-            if (block && tail < 0) continue;
             if (!block && blocks) continue; /* its blocks are lines below */
-            if (block) pattern.length--; /* the block place is the lines below */
-            int below = tail;
+            if (block && !joined && (tail < 0 || blocks != 1u << tail)) continue; /* a line's lines below are its last place */
+            if (block && joined) { /* each block in the middle is where a line ends; the last, if a block, is the lines below */
+                bool below = r->line->below.length > 0;
+                if (!blocks || (tail >= 0) != below) continue;
+                Tokens *marked = take(sizeof *marked);
+                marked->at = take(pattern.length * sizeof(Token)), marked->length = 0;
+                for (int t = 0, n; t < pattern.length; t++) {
+                    bool place = pattern.at[t].kind != STRING && is_slot(pattern.at[t].text, &n) && blocks & 1u << n;
+                    if (!place) marked->at[marked->length++] = pattern.at[t];
+                    else if (n != tail) marked->at[marked->length++] = (Token){MARK, "\n", 0, 0};
+                }
+                pattern = *marked;
+            } else if (block) pattern.length--; /* the block place is the lines below */
+            unsigned skip = block ? blocks : 0; /* places that are lines, not tokens */
             if (pattern.length <= 0) continue;
             int n0;
             if (group >= 0 && !(pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &n0))) continue;
@@ -461,7 +475,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                 List *each[8] = {0};
                 bool empty = false;
                 for (int a = 0; a < n && !empty; a++) {
-                    if (block && a == below) continue; /* the lines below */
+                    if (skip & 1u << a) continue; /* lines below */
                     if (at->special[a]) { /* a name, or a word taken as written */
                         Alt *one = simple_alt(r, at->from[a], at->to[a], word->written & 1u << a ? STRING_VALUE : VARIABLE, word->written & 1u << a ? TEXT : ANY);
                         each[a] = take(sizeof(List));
@@ -1058,7 +1072,7 @@ static Reading read_whole(Program *program, Scope *scope, Line *line, Statement 
         to--;
         if (to > 1 && is(r.tokens.at[0], "is")) from = 1;
         statement->node = expression(&r, from, to);
-    } else if (line->below.length) {
+    } else if (line->below.length || joined) {
         statement->node = phrase(&r, 0, to, true);
         if (statement->node) statement->node->to = to;
     } else if (!(statement->node = put_under(&r, to))) statement->node = expression(&r, 0, to);
@@ -1430,6 +1444,58 @@ static void say_why(Reading *r) {
     check_ends(r);
 }
 
+static List statements(Program *program, List *lines, Scope *scope);
+/* whether LINE goes on with a phrase whose block is the lines before it: it starts with a word that
+ * follows a block place in the middle of a phrase, as `otherwise` */
+static bool continues(const Program *program, const Line *line) {
+    Tokens tokens = tokens_of(line, line->text);
+    if (!tokens.length || tokens.at[0].kind != WORD) return false;
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        unsigned blocks = block_places(word);
+        for (size_t k = 0; blocks && k < word->patterns.length; k++) {
+            const Tokens *pattern = word->patterns.at[k];
+            for (int t = 0, n; t + 1 < pattern->length; t++)
+                if (pattern->at[t].kind != STRING && is_slot(pattern->at[t].text, &n) && blocks & 1u << n && !strcmp(pattern->at[t + 1].text, tokens.at[0].text)) return true;
+        }
+    }
+    return false;
+}
+/* the lines after LINES[I] that go on with its phrase: each after one with lines below */
+static int continued(const Program *program, const List *lines, size_t i) {
+    int n = 0;
+    while (i + n + 1 < lines->length && ((Line *)lines->at[i + n])->below.length && continues(program, lines->at[i + n + 1])) n++;
+    return n;
+}
+/* LINES[I] and the USED lines after it read as one phrase, each block in its middle the lines below
+ * one of them; NULL when they do not read so */
+static Statement *read_joined(Program *program, List *lines, size_t i, int used, Scope *scope) {
+    Line *line = lines->at[i], *whole = take(sizeof *whole);
+    *whole = *line;
+    Text text = {0};
+    add(&text, "%s", line->text);
+    for (int k = 1; k <= used; k++) add(&text, "\n%s", ((Line *)lines->at[i + k])->text);
+    whole->text = text.at;
+    whole->below = ((Line *)lines->at[i + used])->below;
+    Statement *statement = take(sizeof *statement);
+    statement->line = line;
+    joined = true;
+    read_whole(program, scope, whole, statement);
+    joined = false;
+    Node *node = statement->node;
+    if (!node || node->what != CALL || !block_places(node->word)) return NULL;
+    in_place(line, node, true);
+    const Tokens *pattern = node->word->patterns.at[0];
+    int k = 0;
+    for (int t = 0, n; t < pattern->length; t++) /* the blocks in their order, each the lines below its line */
+        if (pattern->at[t].kind != STRING && is_slot(pattern->at[t].text, &n) && block_places(node->word) & 1u << n) {
+            Node *lines_below = take(sizeof *lines_below);
+            lines_below->what = BLOCK, lines_below->id = node_numbered();
+            lines_below->block = statements(program, &((Line *)lines->at[i + k++])->below, scope);
+            node->at[n] = lines_below;
+        }
+    return statement;
+}
 static List statements(Program *program, List *lines, Scope *scope) {
     List read = {0};
     Choice *before = preferred; /* a `prefer` reaches the lines after it in its block, and what is below them */
@@ -1454,6 +1520,10 @@ static List statements(Program *program, List *lines, Scope *scope) {
             for (size_t k = 0; k < under.length; k++) push(&read, under.at[k]);
             continue;
         }
+        Statement *whole = NULL;
+        for (int used = continued(program, lines, i); used > 0 && !whole; used--)
+            if ((whole = read_joined(program, lines, i, used, scope))) i += used;
+        if (whole) { push(&read, whole); continue; }
         Statement *statement = take(sizeof *statement);
         statement->line = line;
         Reading r = read_whole(program, scope, line, statement);
