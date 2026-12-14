@@ -40,6 +40,8 @@ machine names of TABLE
 //          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
 def TABLE over DEFAULTS
     all is a new table
-    for each name in names of DEFAULTS : put (DEFAULTS at name) in all at name
-    for each name in names of TABLE : put (TABLE at name) in all at name
+    for each name in names of DEFAULTS
+        put (DEFAULTS at name) in all at name
+    for each name in names of TABLE
+        put (TABLE at name) in all at name
     all

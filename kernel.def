@@ -116,9 +116,11 @@ def the record text of VALUE
 def keep the record of VALUE named NAME at DEPTH in LINES
     add (([DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE] joined with (letter with code 9)) "" (letter with code 10)) to LINES
     VALUE is a table ?
-        for each name in names of VALUE : keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES
+        for each name in names of VALUE
+            keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES
     VALUE is a list ?
-        for each item in VALUE : keep the record of item named "" at (DEPTH + 1) in LINES
+        for each item in VALUE
+            keep the record of item named "" at (DEPTH + 1) in LINES
 
 machine write RECORDS for the compiler
     given text
@@ -131,5 +133,6 @@ machine write RECORDS for the compiler
 // Gives `self` back to the compiler, which takes what changed.
 def tell the compiler STATE
     lines is []
-    for each name in names of STATE : keep the record of (STATE at name) named name at 0 in lines
+    for each name in names of STATE
+        keep the record of (STATE at name) named name at 0 in lines
     write (lines joined with "") for the compiler

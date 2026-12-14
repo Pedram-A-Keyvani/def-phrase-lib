@@ -1,12 +1,45 @@
 use languages/def
 use languages/machine
 use languages/kernel
+use modifiers
 use flags
 
 // What the compiler does itself, because only part of the line may run, or a name is set.
 
-// Runs what follows the colon, or the lines below, once for each item of ITEMS, with the item in ITEM.
-kernel each for each ITEM in ITEMS : BODY
+// Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range,
+// each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines
+// puts the new value in the list, in the place of the item.
+naming machine[block BODY] for each ITEM in ITEMS BODY
+    given int, range
+        for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
+            SET(ITEM, item);
+            BODY
+            if (item == last) break;
+        }
+    given text, text
+        for (size_t at = 0, size = 0;;) {
+            dl_value item;
+            if (!dl_next(dl_of_text(ITEMS), &at, &size, &item, where)) break;
+            SET(ITEM, item);
+            BODY
+            if (SETS(ITEM)) dl_replace(dl_of_text(ITEMS), at - 1, ITEM);
+        }
+    given text, table
+        for (size_t at = 0, size = 0;;) {
+            dl_value item;
+            if (!dl_next(dl_of_table(ITEMS), &at, &size, &item, where)) break;
+            SET(ITEM, item);
+            BODY
+            if (SETS(ITEM)) dl_replace(dl_of_table(ITEMS), at - 1, ITEM);
+        }
+    given value, value
+        for (size_t at = 0, size = 0;;) {
+            dl_value item;
+            if (!dl_next(ITEMS, &at, &size, &item, where)) break;
+            SET(ITEM, item);
+            BODY
+            if (SETS(ITEM)) dl_replace(ITEMS, at - 1, ITEM);
+        }
 
 // NAME names the value of VALUE. A list or table is kept as a copy of its own.
 kernel set NAME is VALUE

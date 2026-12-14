@@ -72,7 +72,8 @@ def VALUE as json
 // The items of the list LIST as JSON, with commas between.
 def json items of LIST
     parts is []
-    for each item in LIST : add (item as json) to parts
+    for each item in LIST
+        add (item as json) to parts
     parts joined with ", "
 
 // The names and values of the table TABLE as JSON, with commas between.

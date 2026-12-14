@@ -118,7 +118,8 @@ def remove ITEM from LIST
 //          → 2
 def smallest of NUMBERS
     best is NUMBERS # 1
-    for each n in NUMBERS : best is n if n < best otherwise best
+    for each n in NUMBERS
+        best is n if n < best otherwise best
     best
 
 // The items of a list as one text, with BETWEEN between them. A text is built in one go:
