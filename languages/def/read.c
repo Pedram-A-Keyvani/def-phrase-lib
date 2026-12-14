@@ -1,0 +1,1478 @@
+/* Reading a line: every way the words could group it is listed, and the one way that gives each
+ * word what it takes, in the shape its words have, is the reading. A name the body sets is that variable. */
+#include "def.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+/* Which library's word to take where two words are written alike: `prefer A, B` for the lines after it,
+ * `from A:` for the lines under it, `(... from A)` inside the brackets. The nearest choice comes first. */
+typedef struct Choice {
+    List sources;               /* of Source, the first preferred */
+    const struct Choice *outer; /* the choice around this one */
+    const Source *seen_from;    /* the file whose lines `hidden` was worked out for */
+    char *hidden;               /* for each word: another word written alike comes first */
+} Choice;
+typedef struct { int open, start, end; Choice *choice; } Chosen; /* a bracket that chooses: where it opens, and the part read in it */
+#define MOST_CHOSEN 16
+typedef struct Reading {
+    Program *program; Scope *scope; Line *line; Tokens tokens; List **memo; char *done; long steps;
+    Choice *choice; /* what the line's place chose */
+    Chosen chosen[MOST_CHOSEN];
+    int chosen_count;
+} Reading;
+static Choice *preferred; /* the choice for the lines being read now */
+
+static Node *node(What what, const char *text, int length) {
+    Node *n = take(sizeof *n);
+    n->what = what, n->text = text, n->length = length, n->id = node_numbered();
+    n->at = take(length * sizeof *n->at);
+    return n;
+}
+/* the shared name the line's file declared, or took with `use NAME from FILE` */
+static Global *shared_as(Program *program, const Line *line, const char *name) {
+    for (size_t i = 0; i < program->globals.length; i++) {
+        Global *global = program->globals.at[i];
+        if (global->home == line->source && !strcmp(global->name, name)) return global;
+    }
+    for (size_t i = 0; i < line->source->takes.length; i++) {
+        const Take *taken = line->source->takes.at[i];
+        if (!strcmp(taken->name, name)) return taken->global;
+    }
+    return NULL;
+}
+static void name_it(Scope *scope, const char *name, Global *global) {
+    while (scope->globals.length < scope->names.length) push(&scope->globals, NULL);
+    push(&scope->names, (void *)name);
+    push(&scope->globals, global);
+}
+/* the variable of that name: what was given, else the shared one or the body's own, whichever
+ * the line's file means (the program's body also holds the first lines of libraries' shared names) */
+static int find(Scope *scope, const char *name, const Global *global) {
+    for (size_t i = 0; i < scope->names.length; i++)
+        if (!strcmp(scope->names.at[i], name) && ((int)i < scope->parameters || global_of(scope, i) == global)) return i;
+    return -1;
+}
+static bool is(Token token, const char *text) { return token.kind != STRING && !strcmp(token.text, text); }
+static int step(Token token) { return is(token, "(") || is(token, "[") ? 1 : is(token, ")") || is(token, "]") ? -1 : 0; }
+static bool balanced(Reading *r, int from, int to) {
+    int depth = 0;
+    for (int i = from; i < to; i++)
+        if ((depth += step(r->tokens.at[i])) < 0) return false;
+    return !depth;
+}
+
+
+static Node *expression(Reading *r, int from, int to);
+
+static int variable_of(Reading *r, const char *name) {
+    Global *global = shared_as(r->program, r->line, name);
+    int n = find(r->scope, name, global);
+    if (n < 0 && global) name_it(r->scope, name, global), n = r->scope->names.length - 1;
+    return n;
+}
+
+/* ---- tables written with brackets, and words that take words as written */
+static Word *word_like(Program *program, const Line *line, const char *phrase) {
+    for (size_t i = 0; i < program->words.length; i++) {
+        Word *word = program->words.at[i];
+        if (!sees(line, word)) continue;
+        for (size_t k = 0; k < word->patterns.length; k++) {
+            Tokens *pattern = word->patterns.at[k];
+            Text said = {0};
+            for (int t = 0; t < pattern->length; t++) add(&said, "%s%s", t ? " " : "", pattern->at[t].text);
+            if (!strcmp(said.at, phrase)) return word;
+        }
+    }
+    return NULL;
+}
+/* the end of the `[...]` that starts at `from`, or -1 */
+static int bracket(Reading *r, int from, int to) {
+    if (from >= to || !is(r->tokens.at[from], "[")) return -1;
+    for (int i = from, depth = 0; i < to; i++)
+        if (!(depth += step(r->tokens.at[i]))) return i + 1;
+    return -1;
+}
+/* NAME[K][K]... as far as `to`: what is under the keys */
+static Node *indexed(Reading *r, int from, int to) {
+    Token name = r->tokens.at[from];
+    if (name.kind != WORD || variable_of(r, name.text) < 0) return NULL;
+    Node *value = node(VARIABLE, name.text, 0);
+    value->variable = variable_of(r, name.text);
+    for (int at = from + 1, end; at < to; at = end) {
+        if ((end = bracket(r, at, to)) < 0) return NULL;
+        Word *under = word_like(r->program, r->line, "A0 at A1");
+        Node *key = expression(r, at + 1, end - 1);
+        if (!under || !key) return NULL;
+        Node *call = node(CALL, NULL, 2);
+        call->word = under, call->at[0] = value, call->at[1] = key;
+        value = call;
+    }
+    return value;
+}
+/* NAME[K]... is VALUE: put the value in the table before the last key */
+static Node *put_under(Reading *r, int to) {
+    if (to < 6 || !is(r->tokens.at[1], "[")) return NULL;
+    int last = 1, end = bracket(r, 1, to);
+    while (end >= 0 && end < to && is(r->tokens.at[end], "[")) last = end, end = bracket(r, end, to);
+    if (end < 0 || end + 1 >= to || !is(r->tokens.at[end], "is")) return NULL;
+    Word *put = word_like(r->program, r->line, "put A0 in A1 at A2");
+    Node *call = node(CALL, NULL, 3);
+    call->word = put;
+    call->at[0] = expression(r, end + 1, to);
+    call->at[1] = indexed(r, 0, last);
+    call->at[2] = expression(r, last + 1, end - 1);
+    return put && call->at[0] && call->at[1] && call->at[2] ? call : NULL;
+}
+
+/* `NAME[...]`, where NAME is the kernel, is looked up now, and written into it */
+static const char *looked_up(Reading *r, const Word *word, Node **arguments, const char *text) {
+    const char *found;
+    const char *name = word->line->source->kernel;
+    while ((found = reaching(text, name))) {
+        const char *end = found + strlen(name);
+        while (*end == '[') {
+            int depth = 0;
+            do { if (!*end) fail(word->line, "a `[` without its `]`"); depth += *end == '[' ? 1 : *end == ']' ? -1 : 0; end++; } while (depth);
+        }
+        Line chain = *word->line;
+        chain.text = copy(found, end - found);
+        chain.below = (List){0};
+        Line *asked = &chain;
+        for (int n = 0; n < word->takes; n++)
+            if (word->written & 1u << n) asked = hook_substitute(asked, 0, word->names[n], form("\"%s\"", arguments[n]->text));
+        List lines = {0};
+        Line *say = line_of(r->line, form("say (%s) as json", asked->text)); /* a number stays a number, a text is quoted */
+        say->source = word->line->source; /* its name for the kernel is the one written here */
+        push(&lines, say);
+        List reads = {0};
+        push(&reads, asked);
+        const char *view = self_view(r->line, &reads, r->line->source, word->line->source);
+        const char *said = compile_time(r->program, r->line, lines, form("%s%s", r->program->state, view));
+        size_t length = strlen(said);
+        while (length && said[length - 1] == '\n') length--;
+        const char *value = copy(said, length);
+        if (!strcmp(value, "null")) fail(r->line, "there is nothing at %s", asked->text);
+        if (!*value || *value == '{' || *value == '[' || strchr(value, '\\')) fail(r->line, "%s is not one number or plain text", asked->text);
+        const char *power = *value != '"' ? strchr(value, 'e') : NULL;
+        if (power && (isdigit((unsigned char)*value) || *value == '-')) { /* 1e-08: written out, as a line writes it */
+            int tens = atoi(power + 1);
+            value = form("%.*f", tens < 0 ? 17 - tens : 1, strtod(value, NULL));
+        }
+        text = form("%.*s%s%s", (int)(found - text), text, value, end);
+    }
+    return text;
+}
+static Line *filled(Reading *r, const Word *word, Node **arguments, const Line *line) {
+    Line *out = take(sizeof *out);
+    *out = *line;
+    out->text = looked_up(r, word, arguments, line->text);
+    out->below = (List){0};
+    for (size_t i = 0; i < line->below.length; i++) push(&out->below, filled(r, word, arguments, line->below.at[i]));
+    return out;
+}
+/* one word for each set of written values it is used with */
+static Word *made_for(Reading *r, Word *word, Node **arguments) {
+    if (word->does != DEF || !is_template(word)) return word;
+    Text values = {0};
+    add(&values, "%d %s", word->number, r->line->source->path); /* each file has its own `self` */
+    for (int n = 0; n < word->takes; n++)
+        if (word->written & 1u << n) add(&values, " %s", arguments[n]->text);
+    for (size_t i = 0; i < r->program->made.length; i++)
+        if (!strcmp(((Word *)r->program->made.at[i])->values, values.at)) return r->program->made.at[i];
+    Word *made = take(sizeof *made);
+    *made = *word;
+    made->values = values.at;
+    made->body = NULL;
+    made->line = take(sizeof(Line));
+    *made->line = *word->line;
+    made->line->below = (List){0};
+    for (size_t i = 0; i < word->line->below.length; i++) push(&made->line->below, filled(r, word, arguments, word->line->below.at[i]));
+    push(&r->program->made, made);
+    return made;
+}
+
+/* ---- Reading a part of a line: every grouping of it is listed, and the one that fits is kept.
+ * A grouping fits when each place gets what it takes and the words keep their shape:
+ *  - a truth goes where a question is asked or to a step, unless it is one word or in brackets;
+ *  - a choice (`if ... otherwise`) takes whole sides, and `both`, `either` and `not` whole questions;
+ *  - a sign (`+ - * /`, or a comparison) joins whole phrases: `* /` before `+ -`, from the left;
+ *  - a phrase that starts with a word takes all that follows it; one with places at both ends
+ *    reads from the left; a word said to go `inside` others goes inside them;
+ *  - a comma closes all that came before it, as far as it can.
+ * One grouping left is the reading; two are an error that shows both. */
+typedef struct Alt Alt;
+struct Alt {
+    What what;
+    const char *text;   /* a literal or a name, as written */
+    Word *word;         /* the word, for a phrase */
+    bool naming;
+    Alt *at[8];
+    List items;         /* of Alt: a list's */
+    Node *made;         /* NAME[K]..., read as it stands */
+    int from, to, split;
+    const char *canon, *pretty;
+    Kinds gives;
+    bool step, paren, join, open_left, open_right;
+    char role, sign;    /* role: 'c' a choice, 'l' both/either/not, 's' a sign or comparison, 'q' a question, 'p' another phrase, 'o' a step or the kernel's */
+};
+#define MOST_READINGS 96
+static List *readings(Reading *r, int from, int to);
+static Node *built(Reading *r, Alt *alt);
+static bool hidden(Reading *r, size_t number, int from, int to);
+
+static const char *span_text(const Reading *r, int from, int to) {
+    Text out = {0};
+    for (int i = from; i < to; i++) add(&out, "%s%s", i > from ? " " : "", r->tokens.at[i].kind == STRING ? form("\"%s\"", r->tokens.at[i].text) : r->tokens.at[i].text);
+    return out.at ? out.at : "";
+}
+static void keep(Reading *r, List *list, Alt *alt) {
+    for (size_t i = 0; i < list->length; i++) {
+        Alt *had = list->at[i];
+        if (strcmp(had->canon, alt->canon)) continue;
+        /* the same grouping but for how text next to text nests: as before, a phrase that starts
+         * here takes all that follows, else the last word splits */
+        long a = alt->split == alt->from ? 1L << 40 : alt->split, b = had->split == had->from ? 1L << 40 : had->split;
+        if (a > b) list->at[i] = alt;
+        return;
+    }
+    if (list->length == MOST_READINGS) fail(r->line, "the line is too tangled to read: add brackets or a comma");
+    push(list, alt);
+}
+static char sign_of(const Word *word) {
+    const Tokens *p = word->patterns.at[0];
+    int n;
+    if (word->does != CCODE || p->length != 3 || !is_slot(p->at[0].text, &n) || !is_slot(p->at[2].text, &n)) return 0;
+    const char *s = p->at[1].text;
+    return !strcmp(s, "+") || !strcmp(s, "-") ? '+' : !strcmp(s, "*") || !strcmp(s, "/") ? '*' : 0;
+}
+static bool symbol(const Word *word) {
+    for (size_t k = 0; k < word->patterns.length; k++) {
+        const Tokens *p = word->patterns.at[k];
+        int n;
+        if (p->length == 3 && is_slot(p->at[0].text, &n) && is_slot(p->at[2].text, &n) && !isalpha((unsigned char)p->at[1].text[0])) return true;
+    }
+    return false;
+}
+static bool joins(const Word *word) {
+    for (size_t k = 0; k < word->patterns.length; k++) {
+        const Tokens *p = word->patterns.at[k];
+        for (int t = 0; t < p->length; t++)
+            if (p->at[t].kind == STRING) return true;
+    }
+    return false;
+}
+static bool logic(const Word *word) { return word->answers == ASKS_AND || word->answers == ASKS_OR || word->answers == ASKS_NOT; }
+/* what a C word's place takes: a sign's numbers, and a truth only where a question is asked */
+static Kinds place_takes(const Word *word, const char *given, bool step) {
+    Kinds k = takes(given);
+    if (k & LIST) k |= RANGE;
+    if (strcmp(given, "value")) return k;
+    k |= RANGE;
+    if (logic(word)) return BOOL;
+    if (sign_of(word)) return INT | FLOAT;
+    return step || word->answers == ASKS_KIND ? k : k & ~BOOL;
+}
+/* a truth fills a place that does not ask for one when it is one word, or in brackets */
+static bool plain_truth(const Alt *alt) { return alt->paren || alt->to - alt->from == 1; }
+/* when no reading fits a line, it is read again: 1 lets any kind into a place, and running checks it
+ * with its own message; 2 lets a step into a place, and the line fails saying where steps go */
+static int loose;
+static bool given_fits(Kinds given, Kinds wanted, const Alt *alt) {
+    if (loose == 1 || (loose == 2 && alt->step) || (given & wanted)) return true;
+    return (given & BOOL) && plain_truth(alt) && (wanted & ~BOOL & ANY);
+}
+/* what the word gives with these, or false when they do not fit it */
+static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
+    int n = word->takes;
+    bool loop = word->does == EACH || word->does == REPEAT || word->does == WHILE;
+    for (int i = 0; i < n; i++)
+        if (loose != 2 && args[i] && args[i]->step && !(word->does == RULE && i == 0) && !(loop && i == n - 1)) return false;
+    switch (word->does) {
+    case SET: case EACH: out->step = true; return special[0];
+    case REPEAT: out->step = true; return true;
+    case WHILE: out->step = true; return (args[0]->gives & BOOL) != 0;
+    case RULE: out->step = true; return (args[1]->gives & BOOL) != 0;
+    case CHOOSE: out->gives = args[0]->gives | args[2]->gives; return (args[1]->gives & BOOL) != 0;
+    case DEF:
+        for (int i = 0; i < n; i++)
+            if (args[i] && !special[i] && !given_fits(args[i]->gives, (ANY | RANGE) & ~BOOL, args[i])) return false;
+        out->gives = ANY;
+        return true;
+    case CCODE: {
+        bool step = false, any = false;
+        for (size_t v = 0; v < word->versions.length; v++) step |= ((Version *)word->versions.at[v])->gives == NULL;
+        for (size_t v = 0; v < word->versions.length; v++) {
+            const Version *version = word->versions.at[v];
+            bool can = true;
+            for (int i = 0; i < n && can; i++)
+                if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(word, version->given[i], step), args[i])) can = false;
+            if (!can) continue;
+            any = true;
+            if (version->gives) out->gives |= gives(version);
+        }
+        if (word->answers != ASKS_NOTHING && !word->adds) out->gives |= BOOL;
+        out->step = any && !out->gives;
+        return any;
+    }
+    }
+    return false;
+}
+static char role_of(const Word *word, const Alt *made) {
+    if (word->does == CHOOSE) return 'c';
+    if (logic(word)) return 'l';
+    if (symbol(word)) return 's';
+    if (made->step || (word->does != DEF && word->does != CCODE) || joins(word)) return 'o';
+    return word->does == CCODE && made->gives == BOOL ? 'q' : 'p';
+}
+/* whether `word`'s phrase has the fixed word `name` */
+static bool has_word(const Word *word, const char *name) {
+    int n;
+    for (size_t k = 0; k < word->patterns.length; k++) {
+        const Tokens *p = word->patterns.at[k];
+        for (int t = 0; t < p->length; t++)
+            if (!is_slot(p->at[t].text, &n) && !strcmp(p->at[t].text, name)) return true;
+    }
+    return false;
+}
+/* whether `word` is said to go inside phrases with a word of `host` */
+static bool goes_inside(const Word *word, const Word *host) {
+    for (size_t k = 0; k < word->inside.length; k++)
+        if (has_word(host, word->inside.at[k])) return true;
+    return false;
+}
+/* the shape of the words: see the top of this part */
+static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Alt **args, char role) {
+    int first = -1, last = -1, n;
+    if (pattern->at[0].kind != STRING && is_slot(pattern->at[0].text, &n)) first = n;
+    if (pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &n)) last = n;
+    bool phrase = role == 'p' || role == 'q';
+    char sign = sign_of(word);
+    for (int i = 0; i < word->takes; i++) {
+        const Alt *a = args[i];
+        if (!a || a->paren || !a->word) continue;
+        if (a->role == 'c' && !(word->does == SET || word->does == RULE || (word->does == CHOOSE && i == 2) || role == 'o' || role == 'l')) return false;
+        if (a->role == 'l' && (phrase || role == 's')) return false;
+        if (role == 'p' && a->role == 's' && (i == first || i == last)) return false;
+        if (sign && ((sign == '*' && i == 0 && a->sign == '+') || (i == 1 && a->sign && (sign == '*' || a->sign == '+')))) return false;
+        if (goes_inside(a->word, word)) continue;
+        if (phrase && i == first && a->role == 'p' && a->open_right && !a->open_left) return false;
+        if (phrase && first >= 0 && last >= 0 && first != last && i == last && (a->role == 'p' || a->role == 'q') && a->open_left && a->open_right) return false;
+        for (int t = a->from, depth = 0; t < a->to; t++) { /* the words it goes inside stay out of its places */
+            depth += step(r->tokens.at[t]);
+            for (size_t k = 0; !depth && r->tokens.at[t].kind == WORD && k < word->inside.length; k++)
+                if (!strcmp(r->tokens.at[t].text, word->inside.at[k])) return false;
+        }
+    }
+    return true;
+}
+
+/* every way pattern[p..] covers tokens[t..to): where each place is; `group` ends a first place that a comma closed */
+typedef struct { int from[8], to[8]; bool special[8]; int split; } Places;
+static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int t, int to, int group, Places *s, List *found) {
+    if (++r->steps > 4000000) fail(r->line, "the line is too tangled to read: add brackets or a comma");
+    if (p == pattern->length) {
+        if (t == to) { Places *copy = take(sizeof *copy); *copy = *s; push(found, copy); }
+        return;
+    }
+    if (t >= to) return;
+    Token wanted = pattern->at[p], here = r->tokens.at[t];
+    int n;
+    if (!is_slot(wanted.text, &n)) {
+        if (!is(here, wanted.text)) return;
+        int split = s->split;
+        if (split < 0) s->split = t;
+        places_of(r, word, pattern, p + 1, t + 1, to, -1, s, found);
+        s->split = split;
+        return;
+    }
+    if (p == 0 && group >= 0) { /* NAME, ...: the place before the comma */
+        s->from[n] = t, s->to[n] = group, s->special[n] = false;
+        places_of(r, word, pattern, p + 1, group + 1, to, -1, s, found);
+        return;
+    }
+    bool one = (word->written & 1u << n) || wanted.kind == STRING || (n == 0 && (word->naming || word->does == SET || word->does == EACH));
+    if (one) {
+        if (wanted.kind == STRING ? here.kind != STRING : here.kind != WORD) return;
+        if (n == 0 && (word->naming || word->does == SET || word->does == EACH) && variable_of(r, here.text) < 0) return;
+        s->from[n] = t, s->to[n] = t + 1, s->special[n] = wanted.kind != STRING;
+        int split = s->split;
+        if (wanted.kind == STRING && split < 0) s->split = t;
+        places_of(r, word, pattern, p + 1, t + 1, to, -1, s, found);
+        s->split = split;
+        return;
+    }
+    s->special[n] = false;
+    if (p + 1 == pattern->length) {
+        if (balanced(r, t, to)) s->from[n] = t, s->to[n] = to, places_of(r, word, pattern, p + 1, to, to, -1, s, found);
+        return;
+    }
+    for (int k = t + 1; k < to; k++) {
+        if (!balanced(r, t, k)) continue;
+        s->from[n] = t, s->to[n] = k;
+        places_of(r, word, pattern, p + 1, k, to, -1, s, found);
+    }
+}
+static Alt *simple_alt(Reading *r, int from, int to, What what, Kinds gives) {
+    Alt *alt = take(sizeof *alt);
+    alt->what = what, alt->from = from, alt->to = to, alt->split = -1, alt->gives = gives;
+    alt->text = r->tokens.at[from].text;
+    alt->canon = alt->pretty = span_text(r, from, to);
+    return alt;
+}
+/* the groupings of tokens[from..to) by the words of the line (only those with lines below, for `block`) */
+static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
+    const List *words = &r->program->words;
+    for (size_t i = 0; i < words->length; i++) {
+        Word *word = words->at[i];
+        const char *clash;
+        Word as = as_seen(r->line->source, word, &clash);
+        if ((block && !as.blocks) || !sees(r->line, word) || hidden(r, i, from, to)) continue;
+        Word shape = *word;
+        shape.naming = as.naming;
+        for (size_t k = 0; k < word->patterns.length; k++) {
+            Tokens pattern = *(Tokens *)word->patterns.at[k];
+            if (block) pattern.length -= 2; /* for each x in y : body, with the body below */
+            if (pattern.length <= 0) continue;
+            int n0;
+            if (group >= 0 && !(pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &n0))) continue;
+            List found = {0};
+            Places s = {.split = -1};
+            places_of(r, &shape, &pattern, 0, from, to, group, &s, &found);
+            for (size_t f = 0; f < found.length; f++) {
+                Places *at = found.at[f];
+                int n = word->takes;
+                List *each[8] = {0};
+                bool empty = false;
+                for (int a = 0; a < n && !empty; a++) {
+                    if (block && a == n - 1) continue; /* the lines below */
+                    if (at->special[a]) { /* a name, or a word taken as written */
+                        Alt *one = simple_alt(r, at->from[a], at->to[a], word->written & 1u << a ? STRING_VALUE : VARIABLE, word->written & 1u << a ? TEXT : ANY);
+                        each[a] = take(sizeof(List));
+                        push(each[a], one);
+                        continue;
+                    }
+                    if (a == 0 && group >= 0) { /* closed by the comma: as in brackets */
+                        List *inner = readings(r, at->from[a], at->to[a]);
+                        each[a] = take(sizeof(List));
+                        for (size_t q = 0; q < inner->length; q++) {
+                            Alt *closed = take(sizeof *closed);
+                            *closed = *(Alt *)inner->at[q];
+                            closed->paren = true;
+                            closed->pretty = form("(%s)", closed->pretty);
+                            push(each[a], closed);
+                        }
+                    } else each[a] = readings(r, at->from[a], at->to[a]);
+                    empty = !each[a]->length;
+                }
+                if (empty) continue;
+                int pick[8] = {0};
+                for (long combos = 0;; combos++) {
+                    if (combos > 100000) fail(r->line, "the line is too tangled to read: add brackets or a comma");
+                    Alt *args[8] = {0};
+                    for (int a = 0; a < n; a++) args[a] = each[a] ? each[a]->at[pick[a]] : NULL;
+                    Alt made = {0};
+                    if (fits(&shape, args, at->special, &made)) {
+                        char role = role_of(word, &made);
+                        if (shaped(r, word, &pattern, args, role)) {
+                            Text canon = {0}, pretty = {0};
+                            bool join = joins(word);
+                            add(&canon, join ? "J{" : "w%d{", word->number);
+                            int slot, written = 0;
+                            for (int t = 0; t < pattern.length; t++) {
+                                if (!is_slot(pattern.at[t].text, &slot)) { add(&pretty, "%s%s", pretty.length ? " " : "", pattern.at[t].text); continue; }
+                                Alt *arg = args[slot];
+                                if (!arg) continue;
+                                const char *c = arg->canon;
+                                if (join && arg->join && !arg->paren) c = form("%.*s", (int)strlen(c) - 3, c + 2);
+                                add(&canon, "%s%s", written++ ? "," : "", c);
+                                add(&pretty, "%s%s", pretty.length ? " " : "", arg->word && !arg->paren ? form("(%s)", arg->pretty) : arg->pretty);
+                            }
+                            add(&canon, "}");
+                            Alt *alt = take(sizeof *alt);
+                            *alt = made;
+                            alt->what = word->does == SET ? ASSIGN : word->does == CHOOSE ? PICK : word->does == EACH ? LOOP : word->does == REPEAT ? TIMES : word->does == WHILE ? WHILE_LOOP : word->does == RULE ? RULE_LINE : CALL;
+                            alt->word = word, alt->naming = as.naming, alt->from = from, alt->to = to, alt->split = at->split;
+                            memcpy(alt->at, args, sizeof args);
+                            alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(word);
+                            alt->open_left = pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &slot);
+                            alt->open_right = pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &slot);
+                            keep(r, out, alt);
+                        }
+                    }
+                    int a = 0;
+                    while (a < n && (!each[a] || ++pick[a] == (int)each[a]->length)) { if (each[a]) pick[a] = 0; a++; }
+                    if (a == n) break;
+                }
+            }
+        }
+    }
+}
+/* a literal, a name, NAME[K]..., (...) or [...]: or nothing */
+static void simple(Reading *r, int from, int to, List *out) {
+    Token *token = &r->tokens.at[from];
+    if (to - from == 1) {
+        if (token->kind == NUMBER) push(out, simple_alt(r, from, to, strchr(token->text, '.') ? REAL : INTEGER, strchr(token->text, '.') ? FLOAT : INT));
+        if (token->kind == STRING) push(out, simple_alt(r, from, to, STRING_VALUE, TEXT));
+        if (token->kind == WORD && variable_of(r, token->text) >= 0) push(out, simple_alt(r, from, to, VARIABLE, ANY));
+        if (out->length) return;
+    }
+    if (to - from >= 4 && is(r->tokens.at[from + 1], "[") && is(r->tokens.at[to - 1], "]")) {
+        Node *n = indexed(r, from, to);
+        if (n) {
+            Alt *alt = simple_alt(r, from, to, CALL, ANY);
+            alt->made = n;
+            push(out, alt);
+            return;
+        }
+    }
+    if (to - from >= 2 && is(*token, "(") && is(r->tokens.at[to - 1], ")") && balanced(r, from + 1, to - 1)) {
+        int start = from + 1, end = to - 1; /* a bracket that chooses: only its part is read */
+        for (int c = 0; c < r->chosen_count; c++)
+            if (r->chosen[c].open == from && to - 1 >= r->chosen[c].end) start = r->chosen[c].start, end = r->chosen[c].end;
+        List *inner = readings(r, start, end);
+        for (size_t i = 0; i < inner->length; i++) {
+            Alt *alt = take(sizeof *alt);
+            *alt = *(Alt *)inner->at[i];
+            alt->paren = true;
+            alt->pretty = form("(%s)", alt->pretty);
+            push(out, alt);
+        }
+        return;
+    }
+    if (to - from >= 2 && is(*token, "[") && is(r->tokens.at[to - 1], "]") && balanced(r, from + 1, to - 1)) {
+        Alt *list = simple_alt(r, from, to, LIST_VALUE, LIST);
+        Text canon = {0}, pretty = {0};
+        add(&canon, "["), add(&pretty, "[");
+        for (int start = from + 1, at = start, depth = 0; to - from > 2 && at < to; at++) {
+            depth += step(r->tokens.at[at]);
+            if (at < to - 1 && (depth || !is(r->tokens.at[at], ","))) continue;
+            Node *item = at > start ? expression(r, start, at) : NULL; /* each item is read alone */
+            if (!item) return;
+            Alt *one = simple_alt(r, start, at, CALL, ANY);
+            one->made = item;
+            push(&list->items, one);
+            add(&canon, "%s%s", start > from + 1 ? "," : "", span_text(r, start, at));
+            add(&pretty, "%s%s", start > from + 1 ? ", " : "", span_text(r, start, at));
+            start = at + 1;
+        }
+        add(&canon, "]"), add(&pretty, "]");
+        list->canon = canon.at, list->pretty = pretty.at;
+        push(out, list);
+    }
+}
+static List *readings(Reading *r, int from, int to) {
+    size_t key = (size_t)from * (r->tokens.length + 1) + to;
+    if (r->done[key]) return r->memo[key];
+    r->done[key] = 1;
+    List *out = r->memo[key] = take(sizeof(List));
+    if (from >= to) return out;
+    simple(r, from, to, out);
+    if (out->length) return out;
+    /* a comma closes all that came before it, as far as it can: the last one at the top of this part */
+    int comma = -1;
+    for (int i = from, depth = 0; i < to; i++) {
+        depth += step(r->tokens.at[i]);
+        if (!depth && is(r->tokens.at[i], ",")) comma = i;
+    }
+    if (comma > from) phrases(r, from, to, false, comma, out);
+    if (!out->length) phrases(r, from, to, false, -1, out);
+    return out;
+}
+static Node *built(Reading *r, Alt *alt) {
+    if (alt->made) {
+        if (!alt->made->to) alt->made->from = alt->from, alt->made->to = alt->to;
+        return alt->made;
+    }
+    Node *n;
+    if (!alt->word) {
+        if (alt->what == LIST_VALUE) {
+            n = node(LIST_VALUE, NULL, alt->items.length);
+            for (size_t i = 0; i < alt->items.length; i++) n->at[i] = built(r, alt->items.at[i]);
+        } else {
+            n = node(alt->what, alt->text, 0);
+            if (alt->what == VARIABLE) n->variable = variable_of(r, alt->text);
+        }
+    } else {
+        n = node(alt->what, NULL, alt->word->takes);
+        for (int i = 0; i < alt->word->takes; i++) n->at[i] = alt->at[i] ? built(r, alt->at[i]) : NULL;
+        const char *clash;
+        as_seen(r->line->source, alt->word, &clash);
+        if (clash) fail(r->line, "%s change a word of this line differently (%s:%d): change it in this file to choose", clash, strrchr(alt->word->line->file, '/') ? strrchr(alt->word->line->file, '/') + 1 : alt->word->line->file, alt->word->line->number);
+        n->word = alt->word->written ? made_for(r, alt->word, n->at) : alt->word;
+        n->naming = alt->naming;
+    }
+    n->from = alt->from, n->to = alt->to;
+    return n;
+}
+/* the first words where two readings of the same grouping differ */
+static bool unlike(Alt **a, Alt **b) {
+    if ((*a)->word != (*b)->word) return true;
+    if (!(*a)->word) return false;
+    for (int i = 0; i < (*a)->word->takes; i++) {
+        Alt *x = (*a)->at[i], *y = (*b)->at[i];
+        if (x && y && unlike(&x, &y)) { *a = x, *b = y; return true; }
+    }
+    return false;
+}
+/* whether two words have the same first phrase, but for what they call their places */
+static bool same_shape(const Word *a, const Word *b) {
+    const Tokens *x = a->patterns.at[0], *y = b->patterns.at[0];
+    if (x->length != y->length) return false;
+    for (int t = 0, n, m; t < x->length; t++) {
+        bool slot = is_slot(x->at[t].text, &n);
+        if (slot != is_slot(y->at[t].text, &m) || (slot ? n != m : strcmp(x->at[t].text, y->at[t].text) != 0)) return false;
+    }
+    return true;
+}
+
+/* ---- choosing between words written alike */
+
+/* what this file calls a file it uses: as `use` names it */
+static const char *library_of_source(const Line *line, const Source *source) {
+    if (package_of(source->path) != package_of(line->file)) return use_name(line->file, source->path);
+    const char *file = source->path, *whole = realpath(source->path, NULL), *here = realpath(line->file, NULL);
+    const char *slash = here ? strrchr(here, '/') : NULL;
+    if (whole && slash && !strncmp(whole, here, slash - here + 1)) file = whole + (slash - here + 1); /* by its place from this file */
+    if (!strncmp(file, "./", 2)) file += 2;
+    size_t length = strlen(file);
+    return length > 4 && !strcmp(file + length - 4, ".def") ? copy(file, length - 4) : file;
+}
+/* the file this line's file uses by NAME, or the file itself; NULL for none */
+static Source *library_named(const Line *line, const char *name) {
+    Source *here = line->source;
+    if (!here) return NULL;
+    for (size_t i = 0; i <= here->uses.length; i++) {
+        Source *source = i < here->uses.length ? here->uses.at[i] : here;
+        if (!strcmp(library_of_source(line, source), name) || !strcmp(use_name(line->file, source->path), name)) return source;
+    }
+    return NULL;
+}
+/* the names this file can choose: for an error that names one it cannot */
+static const char *libraries_here(const Line *line) {
+    Text out = {0};
+    for (size_t i = 0; i < line->source->uses.length; i++) {
+        const char *name = library_of_source(line, line->source->uses.at[i]);
+        if (!out.length || !strstr(form(", %s, ", out.at), form(", %s, ", name))) add(&out, "%s%s", out.length ? ", " : "", name);
+    }
+    return out.length ? out.at : "none";
+}
+/* where a file comes in a choice, the nearest choice first; past the end when it is in none */
+static int rank_of(const Choice *choice, const Source *source) {
+    int rank = 0;
+    for (; choice; choice = choice->outer)
+        for (size_t i = 0; i < choice->sources.length; i++, rank++)
+            if (choice->sources.at[i] == source) return rank;
+    return 1 << 30;
+}
+/* the choice for the part of the line from FROM to TO: the innermost (... from NAME) around it */
+static Choice *choice_for(const Reading *r, int from, int to) {
+    const Chosen *in = NULL;
+    for (int c = 0; c < r->chosen_count; c++) {
+        const Chosen *it = &r->chosen[c];
+        if (it->start <= from && to <= it->end && (!in || it->open > in->open)) in = it;
+    }
+    return in ? in->choice : r->choice;
+}
+/* whether the choice takes another word written like word NUMBER, from a file it puts first */
+static bool hidden(Reading *r, size_t number, int from, int to) {
+    Choice *choice = choice_for(r, from, to);
+    if (!choice) return false;
+    const List *words = &r->program->words;
+    if (choice->seen_from != r->line->source || !choice->hidden) {
+        choice->hidden = take(words->length + 1);
+        choice->seen_from = r->line->source;
+        for (size_t i = 0; i < words->length; i++) {
+            const Word *one = words->at[i];
+            if (!sees(r->line, one)) continue;
+            int rank = rank_of(choice, one->line->source);
+            for (size_t j = 0; j < words->length && !choice->hidden[i]; j++) {
+                const Word *other = words->at[j];
+                choice->hidden[i] = other != one && rank_of(choice, other->line->source) < rank && sees(r->line, other) && same_shape(one, other);
+            }
+        }
+    }
+    return choice->hidden[number];
+}
+/* the words of the line from token FROM to token TO, as written */
+static const char *part_text(const Reading *r, int from, int to) {
+    if (from >= to) return "";
+    const Token *first = &r->tokens.at[from], *last = &r->tokens.at[to - 1];
+    return copy(r->line->text + first->at, last->at + last->length - first->at);
+}
+/* whether a choosing statement reaches this line: declared in its file or a file it uses */
+static bool reached_by(const Line *line, const Chooser *chooser) {
+    if (line->source == chooser->home || (line->also && line->also == chooser->home)) return true;
+    for (size_t i = 0; i < line->source->uses.length; i++)
+        if (line->source->uses.at[i] == chooser->home) return true;
+    return false;
+}
+/* what a hook wrote, with what the names of `words` took written in */
+static const char *written_in(const Chooser *chooser, const char *said, const char **args) {
+    for (int n = 0; n < 8 && chooser->names[n]; n++)
+        if (!strcmp(said, chooser->names[n])) return args[n];
+    Text out = {0};
+    add(&out, "%s", "");
+    for (const char *at = said; *at;) {
+        int taken = -1;
+        for (int n = 0; n < 8 && chooser->names[n] && taken < 0; n++) {
+            size_t length = strlen(chooser->names[n]);
+            if (!strncmp(at, chooser->names[n], length) && !isalnum((unsigned char)at[length])) taken = n;
+        }
+        if (taken < 0) { add(&out, "%c", *at++); continue; }
+        add(&out, "%s", args[taken]);
+        at += strlen(chooser->names[taken]);
+    }
+    return out.at;
+}
+/* the files a list of names says, `lib/math, lib/vectors`, as a choice; NULL when one is not used here */
+static Choice *choice_of(const Line *line, const char *names, bool or_fail) {
+    Choice *choice = take(sizeof *choice);
+    for (const char *at = names; *at;) {
+        at += strspn(at, " ,");
+        size_t length = strcspn(at, ",");
+        while (length && at[length - 1] == ' ') length--;
+        if (length) {
+            const char *name = copy(at, length);
+            Source *source = library_named(line, name);
+            if (!source && or_fail) fail(line, "this file does not use %s: it uses %s", name, libraries_here(line));
+            if (!source) return NULL;
+            push(&choice->sources, source);
+        }
+        at += length;
+        at += strspn(at, " ");
+    }
+    return choice->sources.length ? choice : NULL;
+}
+/* whether tokens FROM..TO are written as a choosing statement's `words`, from its word P on; END[n]
+ * is where what the n-th name took ends. A name takes one or more words, the fewest that fit first. */
+static void args_of(const Reading *r, const Chooser *chooser, const int *ends, const char **args);
+static bool chooser_fits(const Reading *r, const Chooser *chooser, int p, int t, int to, int *ends) {
+    if (p == chooser->words.length) {
+        if (t != to || chooser->prefers != PREFER_WITHIN) return t == to;
+        const char *args[8]; /* in brackets, only where it names files the line's file uses, and its part is whole */
+        args_of(r, chooser, ends, args);
+        for (int n = 0; n < 8 && chooser->names[n]; n++)
+            if (!strcmp(chooser->names[n], chooser->part) && !balanced((Reading *)r, ends[2 * n], ends[2 * n + 1])) return false;
+        return choice_of(r->line, written_in(chooser, chooser->files, args), false) != NULL;
+    }
+    Token word = chooser->words.at[p];
+    int n = -1;
+    for (int k = 0; k < 8 && chooser->names[k]; k++)
+        if (word.kind == WORD && !strcmp(word.text, chooser->names[k])) n = k;
+    if (n < 0) return t < to && r->tokens.at[t].kind != STRING && !strcmp(r->tokens.at[t].text, word.text) && chooser_fits(r, chooser, p + 1, t + 1, to, ends);
+    for (int end = t + 1; end <= to; end++) {
+        ends[2 * n] = t, ends[2 * n + 1] = end;
+        if (chooser_fits(r, chooser, p + 1, end, to, ends)) return true;
+    }
+    return false;
+}
+/* what each name of a statement's `words` took on this line */
+static void args_of(const Reading *r, const Chooser *chooser, const int *ends, const char **args) {
+    for (int n = 0; n < 8; n++) args[n] = chooser->names[n] ? part_text(r, ends[2 * n], ends[2 * n + 1]) : NULL;
+}
+/* the line is a choosing statement: its choice, around OUTER, and whether it is for the lines under it */
+static const char *unchosen; /* a line written as a choosing statement, naming files not used here: what it names */
+static Choice *chosen_by_line(Reading *r, const Choice *outer, bool *below) {
+    unchosen = NULL;
+    const Program *program = r->program;
+    for (size_t c = 0; c < program->choosers.length; c++) {
+        const Chooser *chooser = program->choosers.at[c];
+        int ends[16] = {0};
+        if (chooser->prefers == PREFER_WITHIN || !reached_by(r->line, chooser) || !chooser_fits(r, chooser, 0, 0, r->tokens.length, ends)) continue;
+        const char *args[8];
+        args_of(r, chooser, ends, args);
+        const char *files = written_in(chooser, chooser->files, args);
+        Choice *choice = choice_of(r->line, files, false);
+        if (!choice) { unchosen = files; continue; } /* not a file used here: may be a line of other words */
+        choice->outer = outer;
+        *below = chooser->prefers == PREFER_BELOW;
+        return choice;
+    }
+    return NULL;
+}
+/* each bracket on the line written as a choosing statement's `words` that chooses within it */
+static void find_chosen(Reading *r) {
+    const Program *program = r->program;
+    for (int open = 0; open < r->tokens.length; open++) {
+        if (!is(r->tokens.at[open], "(")) continue;
+        int close = open + 1;
+        for (int depth = 1; close < r->tokens.length; close++) {
+            depth += step(r->tokens.at[close]);
+            if (!depth) break;
+        }
+        if (close >= r->tokens.length) continue;
+        for (size_t c = 0; c < program->choosers.length; c++) {
+            const Chooser *chooser = program->choosers.at[c];
+            int ends[16] = {0};
+            if (chooser->prefers != PREFER_WITHIN || !reached_by(r->line, chooser) || !chooser_fits(r, chooser, 0, open, close + 1, ends)) continue;
+            const char *args[8];
+            args_of(r, chooser, ends, args);
+            Choice *choice = choice_of(r->line, written_in(chooser, chooser->files, args), false);
+            int part = -1;
+            for (int n = 0; n < 8 && chooser->names[n]; n++)
+                if (!strcmp(chooser->names[n], chooser->part)) part = n;
+            if (!choice || part < 0 || !balanced(r, ends[2 * part], ends[2 * part + 1])) continue;
+            if (r->chosen_count == MOST_CHOSEN) fail(r->line, "too many choices on one line: put some of it on lines of its own");
+            r->chosen[r->chosen_count++] = (Chosen){open, ends[2 * part], ends[2 * part + 1], choice};
+            break;
+        }
+    }
+    for (int c = 0; c < r->chosen_count; c++) { /* each choice is inside the next one around it, then the line's */
+        const Chosen *around = NULL;
+        for (int d = 0; d < r->chosen_count; d++) {
+            const Chosen *it = &r->chosen[d];
+            if (d != c && it->open < r->chosen[c].open && r->chosen[c].open < it->end && (!around || it->open > around->open)) around = it;
+        }
+        r->chosen[c].choice->outer = around ? around->choice : r->choice;
+    }
+}
+/* ---- two words written alike: what each is, and how to keep one */
+
+/* the first line of the comment just above line NUMBER of a file: what its writer says the word does */
+static const char *comment_above(const char *path, int number) {
+    FILE *file = fopen(path, "rb");
+    if (!file) return "";
+    Text said = {0};
+    char *buffer = NULL;
+    size_t room = 0;
+    for (int at = 1; at < number && getline(&buffer, &room, file) >= 0; at++) {
+        const char *text = buffer + strspn(buffer, " \t");
+        if (strncmp(text, "//", 2)) { said.length = 0; continue; }
+        text += 2 + (text[2] == ' ');
+        if (!said.length) add(&said, "%.*s", (int)strcspn(text, "\r\n"), text);
+    }
+    free(buffer);
+    fclose(file);
+    return said.length ? said.at : "";
+}
+/* a kind as `given` writes it (`int or float`), in words */
+static const char *kinds_in_words(const char *kinds) {
+    static const char *words[][2] = {{"value", "any value"}, {"int", "a whole number"}, {"float", "a number"}, {"bool", "true or false"},
+                                     {"text", "a text"}, {"list", "a list"}, {"table", "a table"}, {"range", "a range"}, {"nothing", "nothing"}};
+    Text out = {0};
+    add(&out, "%s", "");
+    for (const char *at = kinds; *at;) {
+        size_t length = strcspn(at, " ");
+        const char *said = copy(at, length);
+        for (size_t k = 0; k < sizeof words / sizeof *words; k++)
+            if (!strcmp(said, words[k][0])) said = words[k][1];
+        add(&out, "%s", said);
+        at += length;
+        if (*at) add(&out, " "), at++;
+    }
+    return out.at;
+}
+/* the library a word is in, as this line's file would `use` it */
+static const char *library_of(const Line *line, const Word *word) { return library_of_source(line, word->line->source); }
+/* where a word is, what its writer says of it, and what it does: its versions, or its first lines */
+static void tell_word(Text *out, const Line *line, const Word *word, bool mine) {
+    const char *file = word->line->file;
+    if (mine) add(out, "\n  yours, at %s:%d:", file, word->line->number);
+    else add(out, "\n  %s's, at %s:%d:", library_of(line, word), file, word->line->number);
+    const char *comment = comment_above(file, word->line->number);
+    if (*comment) add(out, "\n      %s", comment);
+    if (word->does == CCODE) {
+        for (size_t v = 0; v < word->versions.length; v++) {
+            const Version *version = word->versions.at[v];
+            add(out, "\n      given ");
+            for (int k = 0; k < word->takes; k++) add(out, "%s%s", k ? ", " : "", kinds_in_words(version->given[k]));
+            add(out, ", it gives ");
+            for (size_t k = 0; k < version->among.length; k++)
+                add(out, "%s%s", k ? " or " : "", kinds_in_words(version->among.at[k]));
+            if (!version->among.length) add(out, "%s", version->gives ? kinds_in_words(version->gives) : "nothing");
+        }
+        return;
+    }
+    add(out, "\n      %s", word->line->text);
+    const List *below = &word->line->below;
+    for (size_t k = 0; k < below->length && k < 3; k++) add(out, "\n          %s", ((Line *)below->at[k])->text);
+    if (below->length > 3) add(out, "\n          ...");
+}
+/* two words with the same phrase, both seen by this line: say what each does, and how to keep one */
+/* a choosing statement as it would be written here: its part the words that tie, its files FILE */
+static const char *chooser_written(const Chooser *chooser, const char *part, const char *file) {
+    Text out = {0};
+    add(&out, "%s", "");
+    for (int t = 0; t < chooser->words.length; t++) {
+        const Token *token = &chooser->words.at[t];
+        const char *said = token->text;
+        if (chooser->part && !strcmp(said, chooser->part)) said = part;
+        else if (token->kind == WORD) {
+            for (int n = 0; n < 8 && chooser->names[n]; n++)
+                if (!strcmp(said, chooser->names[n])) said = file;
+        }
+        bool tight = out.length && (out.at[out.length - 1] == '(' || !strcmp(said, ")") || !strcmp(said, ":"));
+        add(&out, "%s%s", out.length && !tight ? " " : "", said);
+    }
+    return out.at;
+}
+static const Program *program_of_tie; /* the program whose line ties: its choosing statements */
+static _Noreturn void two_alike(const Line *line, const Word *a, const Word *b, const char *part) {
+    if (b->line->source == line->source && a->line->source != line->source) { const Word *t = a; a = b, b = t; }
+    bool mine = a->line->source == line->source, both_mine = mine && b->line->source == line->source;
+    const char *phrase = phrase_text(a, 0);
+    Text out = {0};
+    add(&out, "Two words are written `%s`, and this line could mean either:", phrase);
+    tell_word(&out, line, a, mine);
+    tell_word(&out, line, b, both_mine);
+    const char *first = library_of(line, a), *second = library_of(line, b);
+    add(&out, "\nTo fix it, choose one:");
+    if (both_mine)
+        add(&out, "\n  - remove one of them (line %d or line %d)\n  - or give one a phrase of its own, and write that phrase where you mean it",
+            a->line->number, b->line->number);
+    else {
+        if (mine) add(&out, "\n  - to use %s's everywhere: remove yours (line %d), or give yours a phrase of its own", second, a->line->number);
+        bool any = false;
+        const char *needs = NULL; /* the file that declares them, when this one does not use it */
+        for (int prefers = PREFER_WITHIN; prefers >= PREFER_AFTER; prefers--) /* the statements the libraries declare for it */
+            for (size_t c = 0; c < program_of_tie->choosers.length; c++) {
+                const Chooser *chooser = program_of_tie->choosers.at[c];
+                if ((int)chooser->prefers != prefers) continue;
+                static const char *const FOR[] = {"for the lines after it", "for the lines under it", "for this part of the line"};
+                add(&out, "\n  - %s: %s", FOR[prefers], chooser_written(chooser, part, second));
+                if (!reached_by(line, chooser) && !needs) needs = library_of_source(line, chooser->home);
+                any = true;
+                break;
+            }
+        if (needs) add(&out, "\n  (these need `use %s`)", needs);
+        if (any && !mine) add(&out, "\n  (or the same with %s)", first);
+        else if (any) add(&out, "\n  (to take yours: the same with %s)", first);
+        if (!any && !mine) add(&out, "\n  - use only one of %s and %s in this file", first, second);
+    }
+    note(out.at);
+    fail(line, "`%s` is two words here", phrase);
+}
+/* the one reading among these; NULL for none; an error for two */
+static Node *chosen(Reading *r, List *found) {
+    if (!found->length) return NULL;
+    if (found->length > 1 && loose != 2) {
+        Alt *a = found->at[0], *b = found->at[1];
+        if (!strcmp(a->pretty, b->pretty)) unlike(&a, &b);
+        if (!strcmp(a->pretty, b->pretty) && a->word && b->word && a->word != b->word && same_shape(a->word, b->word))
+            program_of_tie = r->program, two_alike(r->line, a->word, b->word, part_text(r, a->from, a->to));
+        if (!strcmp(a->pretty, b->pretty) && a->word && b->word && a->word != b->word)
+            fail(r->line, "two words read this equally well: %s:%d and %s:%d", a->word->line->file, a->word->line->number, b->word->line->file, b->word->line->number);
+        fail(r->line, "this line reads two ways: %s, and %s. Say which with brackets, a comma, or a name for a part", a->pretty, b->pretty);
+    }
+    return built(r, found->at[0]);
+}
+static Node *expression(Reading *r, int from, int to) { return chosen(r, readings(r, from, to)); }
+/* the lines below a line that is not a question: a word that runs them */
+static Node *phrase(Reading *r, int from, int to, bool block) {
+    List found = {0};
+    phrases(r, from, to, block, -1, &found);
+    return chosen(r, &found);
+}
+
+/* the names a body sets: wherever a line, or what follows a `:`, starts like a word that sets one */
+static void names(Program *program, List *lines, Scope *scope) {
+    for (size_t i = 0; i < lines->length; i++) {
+        Line *line = lines->at[i];
+        Tokens tokens = tokens_of(line, line->text);
+        bool question = tokens.length && is(tokens.at[tokens.length - 1], "?");
+        for (int start = 0; start < tokens.length && !question; start++) {
+            if (start && !is(tokens.at[start - 1], ":")) continue;
+            for (size_t w = 0; w < program->words.length; w++) {
+                const char *clash;
+                Word *word = program->words.at[w];
+                if (!as_seen(line->source, word, &clash).naming) continue;
+                for (size_t k = 0; k < word->patterns.length; k++) {
+                    Tokens *pattern = word->patterns.at[k];
+                    int t = start, p = 0, n;
+                    while (p < pattern->length && t < tokens.length && !is_slot(pattern->at[p].text, &n) && is(tokens.at[t], pattern->at[p].text)) p++, t++;
+                    if (p == pattern->length || t >= tokens.length || !is_slot(pattern->at[p].text, &n) || n || tokens.at[t].kind != WORD) continue;
+                    const char *name = tokens.at[t].text;
+                    bool followed = p + 1 == pattern->length ? t + 1 == tokens.length : t + 1 < tokens.length && is(tokens.at[t + 1], pattern->at[p + 1].text);
+                    if (!followed) continue;
+                    Global *global = shared_as(program, line, name);
+                    if (find(scope, name, global) < 0) name_it(scope, name, global);
+                }
+            }
+        }
+        names(program, &line->below, scope);
+    }
+}
+
+/* Setting a name is a line's own work, or the work of a loop: in the middle of a line
+ * it could free a value the line is still using. */
+static void in_place(Line *line, Node *node, bool alone) {
+    bool loop = node->what == LOOP || node->what == TIMES || node->what == WHILE_LOOP;
+    bool sets = node->what == ASSIGN || loop || (node->what == CALL && node->naming);
+    if (sets && !alone) fail(line, "a name cannot be set in the middle of a line");
+    if (node->what == RULE_LINE && !alone) fail(line, "a rule is a line of its own: ACTION when QUESTION");
+    for (int i = 0; i < node->length; i++)
+        if (node->at[i]) in_place(line, node->at[i], loop && i == node->length - 1);
+}
+
+static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement) {
+    Reading r = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
+    find_chosen(&r);
+    size_t cells = (size_t)(r.tokens.length + 1) * (r.tokens.length + 1);
+    r.memo = take(cells * sizeof *r.memo);
+    r.done = take(cells);
+    int to = r.tokens.length, from = 0;
+    if (to && is(r.tokens.at[to - 1], "?")) {
+        statement->question = true;
+        to--;
+        if (to > 1 && is(r.tokens.at[0], "is")) from = 1;
+        statement->node = expression(&r, from, to);
+    } else if (line->below.length) {
+        statement->node = phrase(&r, 0, to, true);
+        if (statement->node) statement->node->to = to;
+    } else if (!(statement->node = put_under(&r, to))) statement->node = expression(&r, 0, to);
+    return r;
+}
+/* adds `use X` for each file whose words the reading takes and the line's file does not use */
+static void missing(const Line *line, const Node *node, Text *needed) {
+    if (!node) return;
+    const char *path = node->word ? node->word->line->source->path : NULL;
+    bool used = path && !strcmp(path, line->source->path);
+    for (size_t i = 0; path && i < line->source->uses.length; i++) used |= !strcmp(((Source *)line->source->uses.at[i])->path, path);
+    if (path && !used) {
+        const char *use = form("`use %s`", use_name(line->file, path));
+        if (!needed->length || !strstr(needed->at, use)) add(needed, "%s%s", needed->length ? " and " : "", use);
+    }
+    for (int i = 0; i < node->length; i++) missing(line, node->at[i], needed);
+}
+
+/* reads the line again with every word of `program`, and says which files it took */
+static void wanted(Program *program, const Scope *scope, Line *line, Text *needed) {
+    Scope more = {{0}, scope->parameters, {0}};
+    for (size_t i = 0; i < scope->names.length; i++) name_it(&more, scope->names.at[i], global_of(scope, i));
+    Line alone = *line;
+    alone.below = (List){0};
+    List one = {0};
+    push(&one, &alone);
+    names(program, &one, &more);
+    Statement tried = {0};
+    line->sees_all = true;
+    read_whole(program, &more, line, &tried);
+    line->sees_all = false;
+    if (tried.node) missing(line, tried.node, needed);
+}
+
+/* ---- why a line cannot be read: what to say instead of "no word fits it". Each check names
+ * what is wrong and where, and how it is written; the first that finds something says it. They
+ * run only when a line has failed, so nothing here costs the app or a good build anything. */
+
+static const char *shown(const Word *word);
+/* a line of carets under TOKEN, for the note under the line */
+static const char *under(const Line *line, Token token) {
+    Text out = {0};
+    add(&out, "    ");
+    for (int i = 0; i < token.at; i++)
+        if ((line->text[i] & 0xC0) != 0x80) add(&out, " "); /* one space a letter, however many bytes */
+    for (int i = token.at; i < token.at + token.length; i++)
+        if ((line->text[i] & 0xC0) != 0x80) add(&out, "^");
+    return out.at;
+}
+#define FAIL_AT(line, token, ...) (note(noted() ? form("%s\n%s", under(line, token), noted()) : under(line, token)), fail(line, __VA_ARGS__))
+
+/* What TEXT, read as a line in LINE's place, is read as: the first phrase of its word ("" for a
+ * reading without one), or NULL when it does not read. With BLOCK it has a line under it; a
+ * question (`...?`) reads only when it asks for a truth. Tried in a copy of the compiler, so a line
+ * that fails there cannot stop this one with another error. */
+static const char *reading_of(Program *program, const Scope *scope, const Line *line, const char *text, bool block) {
+    int pipes[2];
+    fflush(NULL);
+    if (pipe(pipes)) return NULL;
+    pid_t child = fork();
+    if (child < 0) { close(pipes[0]), close(pipes[1]); return NULL; }
+    if (!child) {
+        close(pipes[0]);
+        if (!freopen("/dev/null", "w", stderr)) _exit(1);
+        Line tried = *line;
+        tried.text = text;
+        tried.below = (List){0};
+        if (block) push(&tried.below, line_of(line, text)); /* only this line is read now: any line below will do */
+        Scope more = {{0}, scope->parameters, {0}}; /* the names it would set, as a body's lines do */
+        for (size_t i = 0; i < scope->names.length; i++) name_it(&more, scope->names.at[i], global_of(scope, i));
+        List one = {0};
+        push(&one, &tried);
+        names(program, &one, &more);
+        Statement statement = {0};
+        Reading read = read_whole(program, &more, &tried, &statement);
+        if (!statement.node) _exit(1);
+        if (statement.question) { /* it asks for a truth: not `say 1?` */
+            int to = read.tokens.length - 1, from = to > 1 && is(read.tokens.at[0], "is");
+            List *found = readings(&read, from, to);
+            if (!found->length || ((Alt *)found->at[0])->gives != BOOL) _exit(1);
+        }
+        in_place(&tried, statement.node, !statement.question); /* a name set inside a question is no question */
+        const char *said = statement.node->word ? shown(statement.node->word) : "";
+        if (write(pipes[1], said, strlen(said)) < 0) _exit(1);
+        _exit(0);
+    }
+    close(pipes[1]);
+    Text said = {0};
+    add(&said, "%s", "");
+    char buffer[512];
+    ssize_t got;
+    while ((got = read(pipes[0], buffer, sizeof buffer)) > 0) add(&said, "%.*s", (int)got, buffer);
+    close(pipes[0]);
+    int status;
+    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status)) return NULL;
+    return said.at;
+}
+/* the line as the phrases would say it, each tried here first: a line that reads, or one that would
+ * after a `use` */
+static const char *rewritten(Program *program, const Scope *scope, const Line *line) {
+    List rewrites = rewrites_of(program, line, 6);
+    Text out = {0};
+    int shown = 0;
+    bool unsure = false; /* a line that needs a `use` cannot be tried here: only the best of those is shown */
+    for (size_t i = 0; i < rewrites.length && shown < 3; i++) {
+        const Rewrite *rewrite = rewrites.at[i];
+        if (*rewrite->uses ? unsure : !reading_of(program, scope, line, rewrite->text, line->below.length > 0)) continue;
+        unsure |= *rewrite->uses != 0;
+        if (!shown++) add(&out, "    did you mean:\n");
+        add(&out, "      %s%s%s\n", rewrite->text, *rewrite->uses ? "    after " : "", rewrite->uses);
+    }
+    return out.at ? out.at : "";
+}
+/* a phrase of WORD as it is written on a line of its own: one without `: BODY` when it has one */
+static const char *shown(const Word *word) {
+    for (size_t k = 0; k < word->patterns.length; k++)
+        if (!strchr(phrase_text(word, k), ':')) return phrase_text(word, k);
+    const char *said = phrase_text(word, 0), *colon = strstr(said, " :");
+    return colon ? copy(said, colon - said) : said;
+}
+/* the text of the line from token FROM to token TO */
+static const char *tokens_text(const Reading *r, int from, int to) {
+    if (from >= to) return "";
+    const Token *last = &r->tokens.at[to - 1];
+    return copy(r->line->text + r->tokens.at[from].at, last->at + last->length - r->tokens.at[from].at);
+}
+
+/* a bracket without its other half */
+static void check_brackets(const Reading *r) {
+    Token open[64];
+    int depth = 0;
+    for (int t = 0; t < r->tokens.length; t++) {
+        Token token = r->tokens.at[t];
+        if (token.kind == STRING) continue;
+        if (is(token, "(") || is(token, "[")) { if (depth < 64) open[depth] = token; depth++; continue; }
+        if (!is(token, ")") && !is(token, "]")) continue;
+        if (!depth) FAIL_AT(r->line, token, "a `%s` with no `%s` before it", token.text, is(token, ")") ? "(" : "[");
+        depth--;
+        if (depth < 64 && (*open[depth].text == '(') != is(token, ")"))
+            FAIL_AT(r->line, open[depth], "a `%s` closed by `%s`", open[depth].text, token.text);
+    }
+    if (depth) FAIL_AT(r->line, open[depth - 1 < 64 ? depth - 1 : 63], "a `%s` without its `%s`", open[depth - 1 < 64 ? depth - 1 : 63].text, *open[depth - 1 < 64 ? depth - 1 : 63].text == '(' ? ")" : "]");
+}
+
+/* two steps on one line: `x is 1 y is 2` */
+static void check_two_steps(const Reading *r) {
+    for (int k = 2; k + 2 <= r->tokens.length; k++) {
+        if (r->tokens.at[k].kind != WORD) continue;
+        const char *first = tokens_text(r, 0, k), *second = tokens_text(r, k, r->tokens.length);
+        if (reading_of(r->program, r->scope, r->line, first, false) && reading_of(r->program, r->scope, r->line, second, false))
+            FAIL_AT(r->line, r->tokens.at[k], "this line is two steps, `%s` and `%s`: put each on a line of its own", first, second);
+    }
+}
+
+/* a question without its `?`, with the lines that run when it is true under it */
+static void check_question(const Reading *r) {
+    const Line *line = r->line;
+    if (!r->tokens.length || is(r->tokens.at[r->tokens.length - 1], "?") || !line->below.length) return;
+    if (reading_of(r->program, r->scope, line, form("%s?", line->text), false))
+        fail(line, "this is a question: end it with `?` (`%s?`), and the lines under it run when it is true", line->text);
+}
+
+/* whether the capitals of a mistake's words are a name of it, and which */
+static int place_of(const Mistake *mistake, const char *text) {
+    for (int t = 0; t < mistake->words.length; t++)
+        if (mistake->words.at[t].kind == WORD && !strcmp(mistake->words.at[t].text, text) && isupper((unsigned char)*text)) {
+            for (const char *c = text; *c; c++) if (!isupper((unsigned char)*c) && !isdigit((unsigned char)*c) && *c != '_') return -1;
+            return t;
+        }
+    return -1;
+}
+/* whether tokens FROM.. of the line are the mistake's words P..: each name in capitals takes one
+ * or more of them; TAKEN[p] is where name p ends */
+static bool written_as(const Reading *r, const Mistake *mistake, int p, int t, int *taken) {
+    if (p == mistake->words.length) return t == r->tokens.length;
+    Token word = mistake->words.at[p];
+    if (place_of(mistake, word.text) == p) {
+        for (int end = t + 1; end <= r->tokens.length; end++) {
+            taken[p] = end;
+            if (written_as(r, mistake, p + 1, end, taken)) return true;
+        }
+        return false;
+    }
+    return t < r->tokens.length && r->tokens.at[t].kind != STRING && !strcmp(r->tokens.at[t].text, word.text) &&
+           written_as(r, mistake, p + 1, t + 1, taken);
+}
+/* a line written as a library says its words are often written wrong (`mistake`): what is meant,
+ * when that reads */
+static void check_mistakes(const Reading *r) {
+    const Line *line = r->line;
+    for (size_t m = 0; m < r->program->mistakes.length; m++) {
+        const Mistake *mistake = r->program->mistakes.at[m];
+        bool reached = line->source == mistake->home;
+        for (size_t u = 0; !reached && u < line->source->uses.length; u++) reached = line->source->uses.at[u] == mistake->home;
+        int taken[64] = {0};
+        if (!reached || mistake->words.length > 64 || !written_as(r, mistake, 0, 0, taken)) continue;
+        /* WRITE, with what each name took */
+        Line meant = *line;
+        Tokens write = tokens_of(&meant, mistake->write);
+        Text out = {0};
+        add(&out, "%s", "");
+        int done = 0;
+        for (int t = 0; t < write.length; t++) {
+            int p = write.at[t].kind == WORD ? place_of(mistake, write.at[t].text) : -1;
+            if (p < 0) continue;
+            int from = 0;
+            for (int q = 0; q < p; q++) from = place_of(mistake, mistake->words.at[q].text) == q ? taken[q] : from + 1;
+            add(&out, "%.*s%s", write.at[t].at - done, mistake->write + done, tokens_text(r, from, taken[p]));
+            done = write.at[t].at + write.at[t].length;
+        }
+        add(&out, "%s", mistake->write + done);
+        if (!reading_of(r->program, r->scope, line, out.at, line->below.length > 0)) continue;
+        Token first = r->tokens.at[0]; /* the first of its own words */
+        for (int p = 0, t = 0; p < mistake->words.length; p++) {
+            if (place_of(mistake, mistake->words.at[p].text) == p) { t = taken[p]; continue; }
+            first = r->tokens.at[t];
+            break;
+        }
+        FAIL_AT(line, first, "%s: `%s`", mistake->because, out.at);
+    }
+}
+
+/* a word that takes lines under it, without them: `repeat 3 times` */
+static void check_block(const Reading *r) {
+    if (r->line->below.length) return;
+    const char *word = reading_of(r->program, r->scope, r->line, r->line->text, true);
+    if (word) fail(r->line, "`%s` runs the lines under it: indent them below this line", *word ? word : r->line->text);
+}
+
+/* the word whose body LINES hold LINE, among WORD's lines and below */
+static bool holds(const List *lines, const Line *line) {
+    for (size_t i = 0; i < lines->length; i++)
+        if (lines->at[i] == line || holds(&((Line *)lines->at[i])->below, line)) return true;
+    return false;
+}
+/* how far apart two words are: letters to change, add, remove, or swap with the next */
+static int distance(const char *a, const char *b) {
+    int n = strlen(a), m = strlen(b);
+    if (n > 40 || m > 40 || abs(n - m) > 2) return 99;
+    int d[41][41];
+    for (int i = 0; i <= n; i++) d[i][0] = i;
+    for (int j = 0; j <= m; j++) d[0][j] = j;
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++) {
+            int best = d[i - 1][j - 1] + (a[i - 1] != b[j - 1]);
+            if (d[i - 1][j] + 1 < best) best = d[i - 1][j] + 1;
+            if (d[i][j - 1] + 1 < best) best = d[i][j - 1] + 1;
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] && d[i - 2][j - 2] + 1 < best) best = d[i - 2][j - 2] + 1;
+            d[i][j] = best;
+        }
+    return d[n][m];
+}
+/* a name in small letters where its word's argument is meant (`def twice x`), a word no phrase
+ * here has, or a name nothing sets: the first of them, with what is close to it */
+static void check_words(const Reading *r) {
+    const Line *line = r->line;
+    Program *program = r->program;
+    for (int t = 0; t < r->tokens.length; t++) {
+        Token token = r->tokens.at[t];
+        if (token.kind != WORD || find(r->scope, token.text, NULL) >= 0) continue;
+        /* is it a word of the phrase whose body this line is? */
+        for (size_t w = 0; w < program->words.length; w++) {
+            const Word *word = program->words.at[w];
+            if (word->does != DEF || !word->line || !holds(&word->line->below, line) || !has_word(word, token.text)) continue;
+            FAIL_AT(line, token, "%s is a word of the phrase `%s`, not its argument: an argument is written in capitals (`%s` for %s)",
+                    token.text, phrase_text(word, 0), form("%c%s", toupper((unsigned char)*token.text), token.text + 1), token.text);
+        }
+        bool known = false;
+        for (size_t w = 0; w < program->words.length && !known; w++)
+            known = sees(line, program->words.at[w]) && has_word(program->words.at[w], token.text);
+        for (size_t g = 0; g < program->globals.length && !known; g++) known = !strcmp(((Global *)program->globals.at[g])->name, token.text);
+        if (known || (line->source->kernel && !strcmp(line->source->kernel, token.text))) continue;
+        /* nothing here has it: what is close to it */
+        int limit = strlen(token.text) < 4 ? 0 : strlen(token.text) < 6 ? 1 : 2, closest = limit + 1;
+        const char *close = NULL;
+        Text phrases = {0};
+        int listed = 0;
+        for (size_t i = 0; i < r->scope->names.length; i++) {
+            int d = distance(token.text, r->scope->names.at[i]);
+            if (d < closest) closest = d, close = r->scope->names.at[i];
+        }
+        const char *name = close;
+        for (size_t w = 0; w < program->words.length; w++) {
+            const Word *word = program->words.at[w];
+            if (!sees(line, word)) continue;
+            for (size_t k = 0; k < word->patterns.length; k++) {
+                const Tokens *pattern = word->patterns.at[k];
+                for (int p = 0, n; p < pattern->length; p++) {
+                    if (is_slot(pattern->at[p].text, &n) || !isalpha((unsigned char)*pattern->at[p].text)) continue;
+                    int d = distance(token.text, pattern->at[p].text);
+                    if (d > closest || d > limit) continue;
+                    if (d < closest || name) closest = d, name = NULL, phrases = (Text){0}, listed = 0;
+                    close = pattern->at[p].text;
+                    const char *said = phrase_text(word, k);
+                    if (listed < 3 && (!phrases.length || !strstr(phrases.at, said))) add(&phrases, "%s`%s`", listed++ ? ", " : "", said);
+                    break;
+                }
+            }
+        }
+        if (name) FAIL_AT(line, token, "%s is not set here: did you mean %s?", token.text, name);
+        if (!close) { /* a word of a library this file does not use */
+            Program *all = load_all();
+            for (size_t w = 0; w < all->words.length; w++) {
+                const Word *word = all->words.at[w];
+                if (!has_word(word, token.text) || !word->line || !word->line->source) continue;
+                const char *name = use_name(line->file, word->line->source->path), *more = more_uses(line->file, line->number, form("`use %s`", name));
+                FAIL_AT(line, token, "%s is not set before this line, and no word this file uses has it: set it on a line before "
+                        "(`%s is ...`), or for `%s`, `use %s`%s%s", token.text, token.text, shown(word), name, *more ? "; the file also needs " : "", more);
+            }
+        }
+        if (close) FAIL_AT(line, token, "no word here has `%s`: did you mean %s%s?", token.text, listed > 1 ? "one of " : "", phrases.at);
+        FAIL_AT(line, token, "%s is not set before this line, and no word here has it: set it on a line before (`%s is ...`)",
+                token.text, token.text);
+    }
+}
+
+/* a word whose phrase goes on past the end of the line, or starts before it: `say 1 +` */
+static void check_ends(const Reading *r) {
+    if (!r->tokens.length) return;
+    Token ends[2] = {r->tokens.at[r->tokens.length - 1], r->tokens.at[0]};
+    for (int e = 0; e < 2; e++) {
+        Token token = ends[e];
+        if (token.kind == STRING || token.kind == NUMBER) continue;
+        for (size_t w = 0; w < r->program->words.length; w++) {
+            const Word *word = r->program->words.at[w];
+            if (!sees(r->line, word)) continue;
+            for (size_t k = 0; k < word->patterns.length; k++) {
+                const Tokens *pattern = word->patterns.at[k];
+                int n, p = e ? 1 : pattern->length - 2; /* the word before its last place, or after its first */
+                if (p < 0 || p >= pattern->length || is_slot(pattern->at[p].text, &n) || strcmp(pattern->at[p].text, token.text)) continue;
+                if (!is_slot(pattern->at[e ? 0 : pattern->length - 1].text, &n)) continue;
+                FAIL_AT(r->line, token, "`%s` needs something %s it: `%s`", token.text, e ? "before" : "after", phrase_text(word, k));
+            }
+        }
+    }
+}
+
+/* a line that starts with an entry (`def`, `shared`) of a library the file does not use */
+static void check_entries(const Reading *r) {
+    const Line *line = r->line;
+    Program *all = load_all();
+    for (size_t d = 0; d < all->declared.length; d++) {
+        const Declared *entry = all->declared.at[d];
+        size_t length = strlen(entry->starts);
+        if (strcmp(entry->kind, "language") && strcmp(entry->kind, "statement")) continue;
+        if (strncmp(line->text, entry->starts, length) || (line->text[length] && line->text[length] != ' ')) continue;
+        if (!entry->home) continue;
+        bool used = !strcmp(line->source->path, entry->home->path); /* load_all reads its own copy of each file */
+        for (size_t u = 0; !used && u < line->source->uses.length; u++) used = !strcmp(((Source *)line->source->uses.at[u])->path, entry->home->path);
+        if (used) continue;
+        const char *name = use_name(line->file, entry->home->path), *more = more_uses(line->file, line->number, form("`use %s`", name));
+        FAIL_AT(line, r->tokens.at[0], "`%s` is a %s of %s, which this file does not use: `use %s`%s%s", entry->starts, entry->kind,
+                name, name, *more ? "; the file also needs " : "", more);
+    }
+}
+
+static void say_why(Reading *r) {
+    check_entries(r);
+    check_brackets(r);
+    check_mistakes(r);
+    check_question(r);
+    check_block(r);
+    check_two_steps(r);
+    check_words(r);
+    check_ends(r);
+}
+
+static List statements(Program *program, List *lines, Scope *scope) {
+    List read = {0};
+    Choice *before = preferred; /* a `prefer` reaches the lines after it in its block, and what is below them */
+    for (size_t i = 0; i < lines->length; i++) {
+        Line *line = lines->at[i];
+        Reading said = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
+        bool below = false;
+        Choice *choice = chosen_by_line(&said, before, &below); /* a line that says which word to take where two are alike */
+        const char *said_files = unchosen;
+        if (choice && !below) {
+            if (line->below.length) fail(line, "this line takes no lines under it: it chooses for the lines after it");
+            preferred = choice;
+            continue;
+        }
+        if (choice) {
+            if (!line->below.length) fail(line, "this line chooses for the lines under it: indent them below it");
+            Choice *around = preferred;
+            choice->outer = around;
+            preferred = choice;
+            List under = statements(program, &line->below, scope);
+            preferred = around;
+            for (size_t k = 0; k < under.length; k++) push(&read, under.at[k]);
+            continue;
+        }
+        Statement *statement = take(sizeof *statement);
+        statement->line = line;
+        Reading r = read_whole(program, scope, line, statement);
+        if (!statement->node && !line->sees_all) { /* would words of a file not used here read it? */
+            Text needed = {0};
+            wanted(program, scope, line, &needed);
+            if (!needed.length) wanted(load_all(), scope, line, &needed);
+            if (needed.length) {
+                const char *more = more_uses(line->file, line->number, needed.at);
+                fail(line, "cannot read this line without %s%s%s", needed.at, *more ? "; the file also needs " : "", more);
+            }
+            for (int t = 0; t < r.tokens.length; t++) /* a name a used file shares, not taken here */
+                for (size_t g = 0; g < program->globals.length; g++) {
+                    const Global *global = program->globals.at[g];
+                    if (strcmp(global->name, r.tokens.at[t].text) || find(scope, global->name, NULL) >= 0) continue;
+                    for (size_t u = 0; u < line->source->uses.length; u++) {
+                        if (line->source->uses.at[u] != global->home) continue;
+                        const char *file = strrchr(global->home->path, '/') + 1;
+                        fail(line, "cannot read this line without `use %s from %.*s`", global->name, (int)(strlen(file) - 4), file);
+                    }
+                }
+            bool meant = reaching(line->text, "self") || reaching(line->text, "kernel");
+            for (size_t u = 0; u < line->source->uses.length; u++) meant |= reaching(line->text, ((Source *)line->source->uses.at[u])->kernel) != NULL;
+            if (!line->source->kernel && meant)
+                fail(line, "to reach the kernel, write `use kernel as NAME` first");
+        }
+        int to = r.tokens.length - statement->question;
+        if (!statement->node && !statement->question && line->below.length && expression(&r, 0, to)) {
+            check_question(&r);
+            fail(line, "`%s` takes no lines under it, but the lines below are indented under it: indent them as far as this line, "
+                       "or put a loop or a question (`...?`) over them", line->text);
+        }
+        for (loose = 1; !statement->node && loose <= 2; loose++) r = read_whole(program, scope, line, statement);
+        if (loose == 3 && statement->node) in_place(line, statement->node, !statement->question), statement->node = NULL; /* says where steps go */
+        loose = 0;
+        if (!statement->node) {
+            if (said_files) choice_of(line, said_files, true); /* says which file it names that is not used here */
+            const char *rewrite = rewritten(program, scope, line); /* what it may mean, said under any error */
+            if (*rewrite) note(copy(rewrite, strlen(rewrite) - 1));
+            say_why(&r);
+            const char *close = *rewrite ? "" : suggest(program, line);
+            if (*close) note(copy(close, strlen(close) - 1));
+            fail(line, "cannot read this line: no word fits it, or it uses a name that is never set");
+        }
+        in_place(line, statement->node, !statement->question);
+        if (line->below.length) {
+            List below = statements(program, &line->below, scope);
+            if (statement->question) statement->block = below;
+            else statement->node->block = below;
+        } else if (statement->question) fail(line, "a question needs lines indented under it");
+        push(&read, statement);
+    }
+    preferred = before;
+    return read;
+}
+
+List read_body(Program *program, List *lines, Scope *scope) {
+    names(program, lines, scope);
+    Choice *around = preferred; /* a body is read with its own choices, not those of a line that made it */
+    preferred = NULL;
+    List read = statements(program, lines, scope);
+    preferred = around;
+    return read;
+}

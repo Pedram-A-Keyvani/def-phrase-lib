@@ -1,13 +1,22 @@
 // How an entry and its hooks are written: see ENTRIES.md.
+use statements
+
+// def-lang's reader, its commands and the errors that know it (languages/def/).
+c for hooks
+    #include "def/read.c"
+    #include "def/find.c"
+    #include "def/show.c"
+    #include "def/check.c"
 
 // A word whose body is lines of def-lang.
 language def
     hook define WORD
-        WORD["does"] is "def"
-        WORD["reads"] is "words"
+        WORD["reads"] is "def"
     hook read
+        self->program->shown = read_as;
         self->read = read_body(self->program, self->lines, self->scope);
     hook lines
+        self->program->shown = read_as;
         self->read = read_body(self->program, self->lines, self->scope);
     hook command
         if (!strcmp(self->args[0], "read")) show_reading(self->program);

@@ -9,5 +9,4 @@
 // `answers and`, `answers or` and `answers not` say it joins or turns such questions.
 language machine
     hook define WORD
-        WORD["does"] is "c"
-        WORD["reads"] is "versions"
+        WORD["reads"] is "c"
