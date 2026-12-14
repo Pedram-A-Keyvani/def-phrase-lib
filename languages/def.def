@@ -5,3 +5,7 @@ language def
     hook define WORD
         WORD["does"] is "def"
         WORD["reads"] is "words"
+    hook read
+        self->read = read_body(self->program, self->lines, self->scope);
+    hook lines
+        self->read = read_body(self->program, self->lines, self->scope);
