@@ -1,6 +1,5 @@
 use languages/def
 use languages/machine
-use languages/kernel
 use modifiers
 use flags
 

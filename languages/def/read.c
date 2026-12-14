@@ -295,15 +295,9 @@ static bool steps_at(const Word *word, int n) {
 /* what the word gives with these, or false when they do not fit it */
 static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     int n = word->takes;
-    bool loop = word->does == EACH || word->does == REPEAT || word->does == WHILE;
     for (int i = 0; i < n; i++)
-        if (loose != 2 && args[i] && args[i]->step && !(word->does == RULE && i == 0) && !steps_at(word, i) && !(loop && i == n - 1)) return false; /* a step goes where `given nothing` is */
+        if (loose != 2 && args[i] && args[i]->step && !steps_at(word, i)) return false; /* a step goes where `given nothing` is */
     switch (word->does) {
-    case SET: case EACH: out->step = true; return special[0];
-    case REPEAT: out->step = true; return true;
-    case WHILE: out->step = true; return (args[0]->gives & BOOL) != 0;
-    case RULE: out->step = true; return (args[1]->gives & BOOL) != 0;
-    case CHOOSE: out->gives = args[0]->gives | args[2]->gives; return (args[1]->gives & BOOL) != 0;
     case TREE:
         for (int i = 0; i < n; i++)
             if (args[i] && !special[i] && !given_fits(args[i]->gives, (ANY | RANGE) & ~BOOL, args[i])) return false;
@@ -335,7 +329,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     return false;
 }
 static char role_of(const Word *word, const Alt *made) {
-    if (word->does == CHOOSE || (decides_place(word) >= 0 && !made->step)) return 'c'; /* a choice: `A if Q otherwise B` */
+    if (decides_place(word) >= 0 && !made->step) return 'c'; /* a choice: `A if Q otherwise B` */
     if (logic(word)) return 'l';
     if (symbol(word)) return 's';
     if (made->step || (word->does != TREE && word->does != CCODE) || joins(word)) return 'o';
@@ -367,7 +361,7 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
     for (int i = 0; i < word->takes; i++) {
         const Alt *a = args[i];
         if (!a || a->paren || !a->word) continue;
-        if (a->role == 'c' && !(word->does == SET || word->does == RULE || word->ends || ((word->does == CHOOSE || (decides_place(word) >= 0 && !word->ends)) && i == last) || role == 'o' || role == 'l')) return false;
+        if (a->role == 'c' && !(word->ends || (decides_place(word) >= 0 && !word->ends && i == last) || role == 'o' || role == 'l')) return false;
         if (a->role == 'l' && (phrase || role == 's')) return false;
         if (role == 'p' && a->role == 's' && (i == first || i == last)) return false;
         if (sign && ((sign == '*' && i == 0 && a->sign == '+') || (i == 1 && a->sign && (sign == '*' || a->sign == '+')))) return false;
@@ -407,10 +401,10 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         places_of(r, word, pattern, p + 1, group + 1, to, -1, s, found);
         return;
     }
-    bool one = (word->written & 1u << n) || wanted.kind == STRING || (n == 0 && (word->naming || word->does == SET || word->does == EACH));
+    bool one = (word->written & 1u << n) || wanted.kind == STRING || (n == 0 && word->naming);
     if (one) {
         if (wanted.kind == STRING ? here.kind != STRING : here.kind != WORD) return;
-        if (n == 0 && (word->naming || word->does == SET || word->does == EACH) && variable_of(r, here.text) < 0) return;
+        if (n == 0 && word->naming && variable_of(r, here.text) < 0) return;
         s->from[n] = t, s->to[n] = t + 1, s->special[n] = wanted.kind != STRING;
         int split = s->split;
         if (wanted.kind == STRING && split < 0) s->split = t;
@@ -451,10 +445,10 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
             Tokens pattern = *(Tokens *)word->patterns.at[k];
             int tail = -1; /* a block place that ends the phrase: the lines below */
             if (pattern.length && pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &tail) && !(blocks & 1u << tail)) tail = -1;
-            if (block && !as.blocks && tail < 0) continue;
+            if (block && tail < 0) continue;
             if (!block && blocks) continue; /* its blocks are lines below */
-            if (block) pattern.length -= as.blocks ? 2 : 1; /* for each x in y : body, with the body below */
-            int below = as.blocks ? word->takes - 1 : tail;
+            if (block) pattern.length--; /* the block place is the lines below */
+            int below = tail;
             if (pattern.length <= 0) continue;
             int n0;
             if (group >= 0 && !(pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &n0))) continue;
@@ -513,7 +507,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             add(&canon, "}");
                             Alt *alt = take(sizeof *alt);
                             *alt = made;
-                            alt->what = word->does == SET ? ASSIGN : word->does == CHOOSE ? PICK : word->does == EACH ? LOOP : word->does == REPEAT ? TIMES : word->does == WHILE ? WHILE_LOOP : word->does == RULE ? RULE_LINE : CALL;
+                            alt->what = CALL;
                             alt->word = word, alt->naming = as.naming, alt->from = from, alt->to = to, alt->split = at->split;
                             memcpy(alt->at, args, sizeof args);
                             alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(word);
@@ -1014,21 +1008,20 @@ static Node *phrase(Reading *r, int from, int to, bool block) {
     return chosen(r, &found);
 }
 
-/* the names a body sets: wherever a line, or what follows a `:`, starts like a word that sets one */
+/* the names a body sets: wherever a line starts like a word that sets one */
 static void names(Program *program, List *lines, Scope *scope) {
     for (size_t i = 0; i < lines->length; i++) {
         Line *line = lines->at[i];
         Tokens tokens = tokens_of(line, line->text);
         bool question = tokens.length && is(tokens.at[tokens.length - 1], "?");
-        for (int start = 0; start < tokens.length && !question; start++) {
-            if (start && !is(tokens.at[start - 1], ":")) continue;
+        if (tokens.length && !question) {
             for (size_t w = 0; w < program->words.length; w++) {
                 const char *clash;
                 Word *word = program->words.at[w];
                 if (!as_seen(line->source, word, &clash).naming) continue;
                 for (size_t k = 0; k < word->patterns.length; k++) {
                     Tokens *pattern = word->patterns.at[k];
-                    int t = start, p = 0, n;
+                    int t = 0, p = 0, n;
                     while (p < pattern->length && t < tokens.length && !is_slot(pattern->at[p].text, &n) && is(tokens.at[t], pattern->at[p].text)) p++, t++;
                     if (p == pattern->length || t >= tokens.length || !is_slot(pattern->at[p].text, &n) || n || tokens.at[t].kind != WORD) continue;
                     const char *name = tokens.at[t].text;
@@ -1043,17 +1036,14 @@ static void names(Program *program, List *lines, Scope *scope) {
     }
 }
 
-/* Setting a name is a line's own work, or the work of a loop: in the middle of a line
+/* Setting a name is a line's own work, or the work of a step place: in the middle of a line
  * it could free a value the line is still using. */
 static const char *shown(const Word *word);
 static void in_place(Line *line, Node *node, bool alone) {
-    bool loop = node->what == LOOP || node->what == TIMES || node->what == WHILE_LOOP;
-    bool sets = node->what == ASSIGN || loop || (node->what == CALL && node->naming);
-    if (sets && !alone) fail(line, "a name cannot be set in the middle of a line");
-    if (node->what == RULE_LINE && !alone) fail(line, "a rule is a line of its own: ACTION when QUESTION");
+    if (node->what == CALL && node->naming && !alone) fail(line, "a name cannot be set in the middle of a line");
     if (node->what == CALL && node->word->ends && !alone) fail(line, "`%s` ends the word it is in, so it is a line of its own", shown(node->word));
     for (int i = 0; i < node->length; i++)
-        if (node->at[i]) in_place(line, node->at[i], (loop && i == node->length - 1) || (alone && node->what == CALL && steps_at(node->word, i))); /* a step place is the line's own step */
+        if (node->at[i]) in_place(line, node->at[i], alone && node->what == CALL && steps_at(node->word, i)); /* a step place is the line's own step */
 }
 
 static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement) {
@@ -1181,8 +1171,8 @@ static const char *rewritten(Program *program, const Scope *scope, const Line *l
     }
     return out.at ? out.at : "";
 }
-/* a phrase of WORD as it is written on a line of its own: one without `: BODY` when it has one, and
- * without the block place that ends it, as that is the lines below */
+/* a phrase of WORD as it is written on a line of its own: without the block place that ends it, as
+ * that is the lines below */
 static const char *shown(const Word *word) {
     if (block_places(word)) {
         const char *said = phrase_text(word, 0), *last = strrchr(said, ' ');
@@ -1191,10 +1181,7 @@ static const char *shown(const Word *word) {
         if (last && pattern && pattern->length && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail) return copy(said, last - said);
         return said;
     }
-    for (size_t k = 0; k < word->patterns.length; k++)
-        if (!strchr(phrase_text(word, k), ':')) return phrase_text(word, k);
-    const char *said = phrase_text(word, 0), *colon = strstr(said, " :");
-    return colon ? copy(said, colon - said) : said;
+    return phrase_text(word, 0);
 }
 /* the text of the line from token FROM to token TO */
 static const char *tokens_text(const Reading *r, int from, int to) {
