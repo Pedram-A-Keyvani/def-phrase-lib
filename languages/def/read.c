@@ -703,6 +703,33 @@ static const char *part_text(const Reading *r, int from, int to) {
     const Token *first = &r->tokens.at[from], *last = &r->tokens.at[to - 1];
     return copy(r->line->text + first->at, last->at + last->length - first->at);
 }
+/* the statements that choose between words written alike: each one whose hook sets `prefer`,
+ * `prefer below`, or `prefer within` with `part`; made again when entries were declared since */
+static const List *choosers_of(const Program *program) {
+    static const Program *made_for;
+    static size_t declared;
+    static List choosers;
+    if (made_for == program && declared == program->declared.length) return &choosers;
+    made_for = program, declared = program->declared.length, choosers = (List){0};
+    static const char *const PREFERS[] = {"prefer", "prefer below", "prefer within"};
+    for (size_t i = 0; i < program->declared.length; i++) {
+        const Declared *known = program->declared.at[i];
+        if (strcmp(known->kind, "statement")) continue;
+        Chooser chooser = {known->words, known->names, PREFER_AFTER, NULL, NULL, known->home};
+        for (size_t f = 0; f + 1 < known->facts.length; f += 2) {
+            const char *fact = known->facts.at[f], *value = known->facts.at[f + 1];
+            for (int k = 0; k < 3; k++)
+                if (!strcmp(fact, PREFERS[k])) chooser.prefers = (Prefers)k, chooser.files = value;
+            if (!strcmp(fact, "part")) chooser.part = value;
+        }
+        if (!chooser.files) continue;
+        if ((chooser.prefers == PREFER_WITHIN) != (chooser.part != NULL)) fail(NULL, "%s: `prefer within` goes with `part`: the words in the brackets that are read", known->home->path);
+        Chooser *kept = take(sizeof *kept);
+        *kept = chooser;
+        push(&choosers, kept);
+    }
+    return &choosers;
+}
 /* whether a choosing statement reaches this line: declared in its file or a file it uses */
 static bool reached_by(const Line *line, const Chooser *chooser) {
     if (line->source == chooser->home || (line->also && line->also == chooser->home)) return true;
@@ -779,8 +806,8 @@ static const char *unchosen; /* a line written as a choosing statement, naming f
 static Choice *chosen_by_line(Reading *r, const Choice *outer, bool *below) {
     unchosen = NULL;
     const Program *program = r->program;
-    for (size_t c = 0; c < program->choosers.length; c++) {
-        const Chooser *chooser = program->choosers.at[c];
+    for (size_t c = 0; c < choosers_of(program)->length; c++) {
+        const Chooser *chooser = choosers_of(program)->at[c];
         int ends[16] = {0};
         if (chooser->prefers == PREFER_WITHIN || !reached_by(r->line, chooser) || !chooser_fits(r, chooser, 0, 0, r->tokens.length, ends)) continue;
         const char *args[8];
@@ -805,8 +832,8 @@ static void find_chosen(Reading *r) {
             if (!depth) break;
         }
         if (close >= r->tokens.length) continue;
-        for (size_t c = 0; c < program->choosers.length; c++) {
-            const Chooser *chooser = program->choosers.at[c];
+        for (size_t c = 0; c < choosers_of(program)->length; c++) {
+            const Chooser *chooser = choosers_of(program)->at[c];
             int ends[16] = {0};
             if (chooser->prefers != PREFER_WITHIN || !reached_by(r->line, chooser) || !chooser_fits(r, chooser, 0, open, close + 1, ends)) continue;
             const char *args[8];
@@ -929,8 +956,8 @@ static _Noreturn void two_alike(const Line *line, const Word *a, const Word *b, 
         bool any = false;
         const char *needs = NULL; /* the file that declares them, when this one does not use it */
         for (int prefers = PREFER_WITHIN; prefers >= PREFER_AFTER; prefers--) /* the statements the libraries declare for it */
-            for (size_t c = 0; c < program_of_tie->choosers.length; c++) {
-                const Chooser *chooser = program_of_tie->choosers.at[c];
+            for (size_t c = 0; c < choosers_of(program_of_tie)->length; c++) {
+                const Chooser *chooser = choosers_of(program_of_tie)->at[c];
                 if ((int)chooser->prefers != prefers) continue;
                 static const char *const FOR[] = {"for the lines after it", "for the lines under it", "for this part of the line"};
                 add(&out, "\n  - %s: %s", FOR[prefers], chooser_written(chooser, part, second));

@@ -4,6 +4,14 @@
 #define DEF_H
 #include "deflang.h"
 
+/* A statement whose line says which file's word to take where two words are written alike: the
+ * fact `prefer` for the lines after it in its block, `prefer below` for the lines under it, and
+ * `prefer within` for the words `part` takes, in brackets. `files` names them, first the one
+ * taken first; it and `part` are as the hook wrote them, the names of `words` in them. The
+ * statements are declared in deflang-lib's statements/; def-lang knows them by these facts. */
+typedef enum { PREFER_AFTER, PREFER_BELOW, PREFER_WITHIN } Prefers;
+typedef struct { Tokens words; const char *const *names; Prefers prefers; const char *files, *part; struct Source *home; } Chooser;
+
 /* read.c: lines of def-lang, made a tree */
 List read_body(Program *program, List *lines, Scope *scope);
 /* show.c: `deflang read`, and how a line was grouped, said with an error */

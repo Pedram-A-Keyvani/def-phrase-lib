@@ -5,5 +5,19 @@
 // own name with `use total as OTHER from FILE`. The line runs where it is written in a program,
 // and before the program in a library.
 statement shared NAME
-    hook line LINE
-        LINE["shares"] is true
+    hook line
+        Tokens said = tokens_of(self->line, self->line->text);
+        if (said.length < 4 || strcmp(said.at[2].text, "is")) { self->declined = true; return; } /* `shared is 3` sets a name */
+        Program *program = self->program;
+        for (size_t i = 0; i < program->globals.length; i++) {
+            Global *global = program->globals.at[i];
+            if (global->home == self->line->source && !strcmp(global->name, said.at[1].text)) fail(self->line, "`%s` is shared already", global->name);
+        }
+        Global *global = take(sizeof *global);
+        *global = (Global){said.at[1].text, self->line->source, 0, program->globals.length, false};
+        push(&program->globals, global);
+        /* the line, from the name on, is read with the program's own lines: it sets the name first */
+        Line *first = take(sizeof *first);
+        *first = *self->line;
+        first->text = self->line->text + said.at[1].at;
+        push(&program->main, first);

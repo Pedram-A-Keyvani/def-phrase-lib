@@ -66,13 +66,16 @@ nothing), `does` (one of the forms the kernel writes itself: set, choose, each, 
 rule), `literal` (`add "NAMES" to WORD["literal"]` adds words), `inside`
 (words whose phrases this one goes inside, added the same way) and `one for
 each` (`"NAMES in [a b, c d]"`: the line once for each item, as `[for ...]` does).
-`hook line LINE` is a statement's, with these facts of its line: `shared c` (true: the lines below
-are C the library's words share) and `shares` (true: `NAME is VALUE` after it makes a name the
-words share). Three facts say which file's word a line takes where two words are written alike,
-with the files named in a text, the first taken first: `prefer` for the lines after it in its
-block, `prefer below` for the lines under it, and `prefer within` for a bracket on a line, with
-`part` the name of `words` that takes the words read in it (`statements/prefer.def` and
-`statements/from.def`). The kernel knows these lines anywhere: under a question, or in a word.
+`hook line LINE` is a statement's, with these facts of its line that the kernel knows: `shared c`
+(true: the lines below are C the library's words share) and `hook c` (true: C the file's hooks
+share). Any other fact is for the language that reads the line: the kernel keeps the line in its
+place, and keeps the statement's facts for the reader. def-lang knows three, which say which
+file's word a line takes where two words are written alike, with the files named in a text, the
+first taken first: `prefer` for the lines after it in its block, `prefer below` for the lines
+under it, and `prefer within` for a bracket on a line, with `part` the name of `words` that takes
+the words read in it (`statements/prefer.def` and `statements/from.def`). def-lang knows these
+lines anywhere: under a question, or in a word. `statements/shared.def` makes a shared name with a
+`hook line` in C.
 What the names of `words` took is written in where they stand, in a text too. Lines that only set a fact to a number, a text, true or
 false the kernel does itself, so the words this library is written with are declared so. Any
 other def-lang runs while compiling, and its file needs `use kernel`: it may read `self`, like
