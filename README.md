@@ -4,8 +4,9 @@ The words of [deflang](https://github.com/Pedram-A-Keyvani/deflang-c): one file 
 package with the address `github.com/Pedram-A-Keyvani/deflang-lib`. An app lists it in its `package.txt`
 (`deflang new` does: `needs github.com/Pedram-A-Keyvani/deflang-lib v0.3.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
-with its hooks, in def-lang; the kernel knows only `use` and the four words that declare them, and five
-forms it works out itself (`forms.def` gives them their phrases). Everything else is here.
+with its hooks; the kernel knows only `use` and the five words that declare them, C bodies, and six
+forms it works out itself (`forms.def` gives them their phrases). def-lang itself is here too:
+`languages/def/` is its reader, the C of `language def`'s hooks. Everything else is here.
 
 **A word is written in def-lang unless it cannot be.** C is for what def-lang is built
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
@@ -38,7 +39,9 @@ Measured, and kept in C (instructions counted with valgrind):
 | File | Gives |
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
+| `languages/def/` | def-lang's reader, and `deflang read`, `check`, `find` and `index` |
 | `forms` | set, choose, each, repeat, while, rule (`ACTION when QUESTION`) |
+| `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-lang while compiling |
 | `console` | say, ask for (give), wait |
 | `files` | what a program keeps between runs: text of, lines of, write, append, exists |
 | `errors` | stopping with an error |

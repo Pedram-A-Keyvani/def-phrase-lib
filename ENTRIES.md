@@ -36,22 +36,34 @@ The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
   self->args[]    what the names of `words` took, in order
   self->replace   lines to read in the place of the header or statement
   self->program   what the program keeps: words, shared C, its own lines
+  self->lines, self->scope, self->read   hook read and hook lines: the lines, the names they
+                  see, and the tree read from them (a Statement for each line)
+  self->body      hook done: the tree that was made
+  self->status    hook command: what `deflang COMMAND` exits with
+
+A language can bring its own reader, in C: `hook read` reads a word's body into a tree, `hook lines`
+a program's own lines, `hook done` runs when a tree is made, and `hook command` runs the commands of
+`deflang` the kernel does not know. `def` does (`languages/def.def`, with its C in `languages/def/`,
+included under `c for hooks`, C the hooks of a file share). Or a language writes its body as
+def-lang while compiling, with `hook body WORD`: WORD["text"] is the body as written,
+WORD["places"] the names of the places, and what it adds to WORD["lines"] becomes the body, seeing
+the words of the language's file too (`template.def`).
 
 `hook define WORD` is written in def-lang instead, with WORD the table of the word being made and
 the names in capitals of `words` what they took:
 
-    language def
+    language recipe
         hook define WORD
-            WORD["does"] is "def"
-            WORD["reads"] is "words"
+            WORD["reads"] is "def"
 
     flag inside NAMES
         hook define WORD
             add "NAMES" to WORD["inside"]
 
-Its facts: `naming`, `blocks` (true or false), `does` (def, c,
-set, choose, each, repeat, while or rule), `reads` (nothing, words or versions: a body of `given`
-lines, which the kernel reads), `literal` (`add "NAMES" to WORD["literal"]` adds words), `inside`
+Its facts: `naming`, `blocks` (true or false), `reads` (the name of the language whose
+`hook read` reads the body, like "def"; "c", a body of `given` lines, which the kernel reads; or
+nothing), `does` (one of the forms the kernel writes itself: set, choose, each, repeat, while or
+rule), `literal` (`add "NAMES" to WORD["literal"]` adds words), `inside`
 (words whose phrases this one goes inside, added the same way) and `one for
 each` (`"NAMES in [a b, c d]"`: the line once for each item, as `[for ...]` does).
 `hook line LINE` is a statement's, with these facts of its line: `shared c` (true: the lines below
