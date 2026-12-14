@@ -1,4 +1,5 @@
 use languages/def
+use languages/machine
 use languages/kernel
 use flags
 
@@ -13,11 +14,17 @@ kernel set NAME is VALUE
 // VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs.
 kernel choose VALUE if QUESTION otherwise OTHER
 
-// Runs what follows the colon, or the lines below, COUNT times.
-kernel repeat repeat COUNT times : BODY
+// Runs the lines below COUNT times. COUNT is worked out once.
+machine[block BODY] repeat COUNT times BODY
+    given int
+        for (int64_t again = 0, count = COUNT; again < count; again++) BODY
+    given value
+        for (int64_t again = 0, count = dl_times(COUNT, where); again < count; again++) BODY
 
-// Runs what follows the colon, or the lines below, as long as QUESTION is true.
-kernel while repeat while QUESTION : BODY
+// Runs the lines below as long as QUESTION is true: it is asked before each time.
+machine[block BODY, later QUESTION] repeat while QUESTION BODY
+    given bool
+        while (QUESTION) BODY
 
 // A rule of a word, a line of its own: when QUESTION is true, ACTION runs and its value is what the
 // word gives, and the word ends there. Only one rule acts: the lines after it are not run.

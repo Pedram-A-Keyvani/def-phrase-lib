@@ -129,7 +129,12 @@ static void collect(List *hits, List *keys, Program *program, bool in_scope, con
             push(keys, (void *)key);
             Hit *hit = take(sizeof *hit);
             const Line *header = word->headers.at[k];
-            *hit = (Hit){word, phrase_text(word, k), header->source->path, header->number, in_scope, false, 0, 0};
+            const char *phrase = phrase_text(word, k), *last = strrchr(phrase, ' ');
+            const Tokens *pattern = word->patterns.at[k];
+            int tail = -1; /* a block place that ends the phrase is the lines below, not a part of the line */
+            if (last && pattern->length && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail)
+                phrase = copy(phrase, last - phrase);
+            *hit = (Hit){word, phrase, header->source->path, header->number, in_scope, false, 0, 0};
             push(hits, hit);
         }
     }
@@ -453,6 +458,13 @@ static List shapes_for(Program *program, const Line *asking) {
                 push(&keys, (void *)key);
                 Shape *shape = take(sizeof *shape);
                 *shape = (Shape){word, k, word->patterns.at[k], !pass};
+                const Tokens *pattern = shape->pattern;
+                int tail = -1; /* a block place that ends the phrase is the lines below: no part of the line fills it */
+                if (pattern->length > 1 && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail) {
+                    Tokens *shorter = take(sizeof *shorter);
+                    *shorter = *pattern, shorter->length--;
+                    shape->pattern = shorter;
+                }
                 push(&shapes, shape);
             }
         }

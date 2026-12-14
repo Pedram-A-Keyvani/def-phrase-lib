@@ -310,6 +310,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
             bool can = true;
             for (int i = 0; i < n && can; i++)
                 if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(word, version->given[i], step), args[i])) can = false;
+                else if (args[i] && later_places(word) & 1u << i && !strcmp(version->given[i], "bool") && !(args[i]->gives & BOOL)) can = false; /* a question, however loose */
             if (!can) continue;
             any = true;
             if (version->gives) out->gives |= gives(version);
@@ -430,12 +431,18 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
         Word *word = words->at[i];
         const char *clash;
         Word as = as_seen(r->line->source, word, &clash);
-        if ((block && !as.blocks) || !sees(r->line, word) || hidden(r, i, from, to)) continue;
+        if (!sees(r->line, word) || hidden(r, i, from, to)) continue;
         Word shape = *word;
         shape.naming = as.naming;
+        unsigned blocks = block_places(word);
         for (size_t k = 0; k < word->patterns.length; k++) {
             Tokens pattern = *(Tokens *)word->patterns.at[k];
-            if (block) pattern.length -= 2; /* for each x in y : body, with the body below */
+            int tail = -1; /* a block place that ends the phrase: the lines below */
+            if (pattern.length && pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &tail) && !(blocks & 1u << tail)) tail = -1;
+            if (block && !as.blocks && tail < 0) continue;
+            if (!block && blocks) continue; /* its blocks are lines below */
+            if (block) pattern.length -= as.blocks ? 2 : 1; /* for each x in y : body, with the body below */
+            int below = as.blocks ? word->takes - 1 : tail;
             if (pattern.length <= 0) continue;
             int n0;
             if (group >= 0 && !(pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &n0))) continue;
@@ -448,7 +455,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                 List *each[8] = {0};
                 bool empty = false;
                 for (int a = 0; a < n && !empty; a++) {
-                    if (block && a == n - 1) continue; /* the lines below */
+                    if (block && a == below) continue; /* the lines below */
                     if (at->special[a]) { /* a name, or a word taken as written */
                         Alt *one = simple_alt(r, at->from[a], at->to[a], word->written & 1u << a ? STRING_VALUE : VARIABLE, word->written & 1u << a ? TEXT : ANY);
                         each[a] = take(sizeof(List));
@@ -1161,8 +1168,16 @@ static const char *rewritten(Program *program, const Scope *scope, const Line *l
     }
     return out.at ? out.at : "";
 }
-/* a phrase of WORD as it is written on a line of its own: one without `: BODY` when it has one */
+/* a phrase of WORD as it is written on a line of its own: one without `: BODY` when it has one, and
+ * without the block place that ends it, as that is the lines below */
 static const char *shown(const Word *word) {
+    if (block_places(word)) {
+        const char *said = phrase_text(word, 0), *last = strrchr(said, ' ');
+        const Tokens *pattern = word->patterns.length ? word->patterns.at[0] : NULL;
+        int tail = -1;
+        if (last && pattern && pattern->length && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail) return copy(said, last - said);
+        return said;
+    }
     for (size_t k = 0; k < word->patterns.length; k++)
         if (!strchr(phrase_text(word, k), ':')) return phrase_text(word, k);
     const char *said = phrase_text(word, 0), *colon = strstr(said, " :");
@@ -1486,7 +1501,14 @@ static List statements(Program *program, List *lines, Scope *scope) {
         in_place(line, statement->node, !statement->question);
         if (line->below.length) {
             List below = statements(program, &line->below, scope);
-            if (statement->question) statement->block = below;
+            Node *node = statement->node;
+            int tail = -1;
+            const Tokens *pattern = node->what == CALL ? node->word->patterns.at[0] : NULL;
+            if (pattern && pattern->length && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(node->word) & 1u << tail) {
+                Node *lines = take(sizeof *lines); /* a block place: the lines below */
+                lines->what = BLOCK, lines->id = node_numbered(), lines->block = below;
+                node->at[tail] = lines;
+            } else if (statement->question) statement->block = below;
             else statement->node->block = below;
         } else if (statement->question) fail(line, "a question needs lines indented under it");
         push(&read, statement);
