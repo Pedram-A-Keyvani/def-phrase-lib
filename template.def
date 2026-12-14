@@ -1,0 +1,22 @@
+// How an entry and its hooks are written: see ENTRIES.md.
+use languages
+use kernel as self
+use forms
+use text
+use lists
+use joined
+use tables
+
+// A word whose body is text: what it gives is the text as written, with the name of each place
+// written as its value. While compiling, the body becomes one line of def-lang that joins the
+// parts of the text and the values, so the app reads no text to fill it.
+language template
+    hook define WORD
+        WORD["reads"] is "def"
+    hook body WORD
+        quote is letter with code 34
+        said is WORD["text"] with quote replaced by ([quote, " (letter with code 34) ", quote] joined with "")
+        said is said with (letter with code 10) replaced by ([quote, " (letter with code 10) ", quote] joined with "")
+        for each place in WORD["places"]
+            said is said with place replaced by ([quote, " ", place, " ", quote] joined with "")
+        add ([quote, said, quote] joined with "") to WORD["lines"]
