@@ -290,7 +290,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     int n = word->takes;
     bool loop = word->does == EACH || word->does == REPEAT || word->does == WHILE;
     for (int i = 0; i < n; i++)
-        if (loose != 2 && args[i] && args[i]->step && !(word->does == RULE && i == 0) && !(loop && i == n - 1)) return false;
+        if (loose != 2 && args[i] && args[i]->step && !(word->does == RULE && i == 0) && !(word->ends && later_places(word) & 1u << i) && !(loop && i == n - 1)) return false; /* what ends a word may be a step */
     switch (word->does) {
     case SET: case EACH: out->step = true; return special[0];
     case REPEAT: out->step = true; return true;
@@ -359,7 +359,7 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
     for (int i = 0; i < word->takes; i++) {
         const Alt *a = args[i];
         if (!a || a->paren || !a->word) continue;
-        if (a->role == 'c' && !(word->does == SET || word->does == RULE || ((word->does == CHOOSE || (decides_place(word) >= 0 && !word->ends)) && i == last) || role == 'o' || role == 'l')) return false;
+        if (a->role == 'c' && !(word->does == SET || word->does == RULE || word->ends || ((word->does == CHOOSE || (decides_place(word) >= 0 && !word->ends)) && i == last) || role == 'o' || role == 'l')) return false;
         if (a->role == 'l' && (phrase || role == 's')) return false;
         if (role == 'p' && a->role == 's' && (i == first || i == last)) return false;
         if (sign && ((sign == '*' && i == 0 && a->sign == '+') || (i == 1 && a->sign && (sign == '*' || a->sign == '+')))) return false;
@@ -1037,11 +1037,13 @@ static void names(Program *program, List *lines, Scope *scope) {
 
 /* Setting a name is a line's own work, or the work of a loop: in the middle of a line
  * it could free a value the line is still using. */
+static const char *shown(const Word *word);
 static void in_place(Line *line, Node *node, bool alone) {
     bool loop = node->what == LOOP || node->what == TIMES || node->what == WHILE_LOOP;
     bool sets = node->what == ASSIGN || loop || (node->what == CALL && node->naming);
     if (sets && !alone) fail(line, "a name cannot be set in the middle of a line");
     if (node->what == RULE_LINE && !alone) fail(line, "a rule is a line of its own: ACTION when QUESTION");
+    if (node->what == CALL && node->word->ends && !alone) fail(line, "`%s` ends the word it is in, so it is a line of its own", shown(node->word));
     for (int i = 0; i < node->length; i++)
         if (node->at[i]) in_place(line, node->at[i], loop && i == node->length - 1);
 }
@@ -1097,7 +1099,6 @@ static void wanted(Program *program, const Scope *scope, Line *line, Text *neede
  * what is wrong and where, and how it is written; the first that finds something says it. They
  * run only when a line has failed, so nothing here costs the app or a good build anything. */
 
-static const char *shown(const Word *word);
 /* a line of carets under TOKEN, for the note under the line */
 static const char *under(const Line *line, Token token) {
     Text out = {0};

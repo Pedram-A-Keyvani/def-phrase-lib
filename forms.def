@@ -32,7 +32,9 @@ machine[block BODY, later QUESTION] repeat while QUESTION BODY
 // A rule of a word, a line of its own: when QUESTION is true, ACTION runs and its value is what the
 // word gives, and the word ends there. Only one rule acts: the lines after it are not run.
 // Example: "too long" when count of letters > 8000
-kernel rule ACTION when QUESTION
+machine[later ACTION, decides QUESTION, ends] ACTION when QUESTION
+    given value, bool
+        if (QUESTION) END(ACTION);
 
 // How these are written wrong, by someone used to another language: when a line that cannot be
 // read is written so, the compiler says what is meant, if that reads (see `mistake` in the
