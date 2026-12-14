@@ -42,7 +42,9 @@ naming machine[block BODY] for each ITEM in ITEMS BODY
         }
 
 // NAME names the value of VALUE. A list or table is kept as a copy of its own.
-kernel set NAME is VALUE
+naming machine NAME is VALUE
+    given value, value
+        SET(NAME, VALUE);
 
 // VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs, and when the
 // answer is known while compiling, only that part is written.
