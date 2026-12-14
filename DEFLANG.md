@@ -42,8 +42,8 @@ reading is the one way where each word gets what it takes, in the shape its word
 6. A comma closes all that came before it, as far as it can: `total / 3 rounded to 1 place` is
    `total / (3 rounded to 1 place)`, and `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
 
-Brackets and commas group a line, so no phrase has `(`, `)`, `[`, `]` or `,`; nor `:`, which puts a
-loop's lines after it (only the kernel's loops have it). A line that still reads two ways is an error
+Brackets and commas group a line, so no phrase has `(`, `)`, `[`, `]` or `,`. A `:` is a word
+like any other. A line that still reads two ways is an error
 that shows both, to be said with brackets, a comma, or a name for a part. `deflang read` shows each
 line grouped. When a word is given what it does not take, the error shows the grouping too:
 
@@ -79,7 +79,7 @@ be read and is written so, the compiler reads what it means, and says it only if
 deflang-lib's `forms` and `comparison` say these:
 
 ```
-if x > 0             a question is asked with a `?` at its end, not with `if`: `x > 0?`
+if x > 0             with no `otherwise`, the lines go under the question, with a `?`: `x > 0?`
 while x < 3          a loop that runs while a question is true starts with `repeat`: `repeat while x < 3`
 x = 1                `=` asks whether two values are the same; a name is set with `is`: `x is 1`
 ```
@@ -191,7 +191,7 @@ makes one, and the files that use it. The library whose word it is reads its own
 
 | In `self` | What it is | Changing it |
 |---|---|---|
-| `["words"][PHRASE]` | every word: `naming`, `blocks`, `language` | changes the first two |
+| `["words"][PHRASE]` | every word: `naming`, `block`, `language` | changes the first two |
 | `["modifiers"]`, `["languages"]`, `["statements"]`, `["flags"]` | the entries, by name | a new name set to an existing one is another name for it |
 | `["last word"]` | the word defined last | no effect |
 | `["definition"]` | in a modifier, the word being made (its argument) | changes it |
@@ -213,7 +213,7 @@ say 5 km in meters          // the app multiplies by 1000
 
 A def-lang word of the form `NAME (DEFINITION as written)` that speaks of `self` is also a modifier: in
 front of a definition it runs while compiling, with DEFINITION the table of what is being made
-(`naming`, `blocks`), and `self["last word"]` the word before:
+(`naming`, `block`), and `self["last word"]` the word before:
 
 ```
 def alongside (DEFINITION as written)
@@ -224,23 +224,39 @@ Brackets read and set tables while the app runs too: `prices["tea"] is 3`. What 
 compiling is built by the same compiler, run, and kept in the cache folder.
 
 
-## The six forms
+## Words that hold lines
 
-Only what needs part of a line to wait, a name to be set, or a word to end: **set**, **choose**,
-**each**, **repeat**, **while** and **rule**. [forms.def](forms.def) gives them their phrases.
+[forms.def](forms.def) has the words where only part of a line runs, lines run again, a name is
+set, or a word ends: `NAME is VALUE`, `VALUE if QUESTION otherwise OTHER`, `for each ITEM in ITEMS`,
+`repeat COUNT times`, `repeat while QUESTION`, `if QUESTION ... otherwise ...`, `STEP when QUESTION`,
+`finish with VALUE` and `finish`. They are `machine` words with flags, not part of the kernel:
+`[block BODY]` takes the lines indented under the line, `[later QUESTION]` works QUESTION out where
+the word's C uses it, `[decides QUESTION]` writes only the side that runs when the answer is known
+while compiling, and `[ends]` lets the word end the word it is in. Their C is written where they are
+used, so they cost what the C costs.
 
-A **rule** is a line of a word, `ACTION when QUESTION`: when QUESTION is true, ACTION runs, its
-value is what the word gives, and the word ends there. ACTION runs only then, and the question
-takes the rest of the line. A word can be written as its rules, in order, like a journal of the
-job, with what is done when none fits on the last line:
+A block can be in the middle of a phrase. `if QUESTION THEN otherwise ELSE` is written
+
+```
+if count of letters > 80
+    say "long"
+otherwise
+    say "short"
+```
+
+with `THEN` the lines under the first line, and `ELSE` the lines under `otherwise`.
+
+`finish with VALUE` ends the word it is in, which gives VALUE. With `STEP when QUESTION`, a word can
+be written as the cases it finishes on, in order, like a journal of the job, with what is done
+when none fits on the last line:
 
 ```
 def the address in ASKED
-    turned away with "431 Request Header Fields Too Large" saying "The request is too long." when ASKED was cut off
-    hung up when ASKED never ended
-    turned away with "405 Method Not Allowed" saying "Only GET is answered." when not ((the method of ASKED) = "GET")
+    finish with turned away with "431 Request Header Fields Too Large" saying "The request is too long." when ASKED was cut off
+    finish with hung up when ASKED never ended
+    finish with turned away with "405 Method Not Allowed" saying "Only GET is answered." when not ((the method of ASKED) = "GET")
     the address of ASKED
 ```
 
 It is C's `if (...) { result = ...; goto end; }`, with what the loops it is in hold let go first.
-
+VALUE is worked out only when the question is true.

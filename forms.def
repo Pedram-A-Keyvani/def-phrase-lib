@@ -95,7 +95,7 @@ machine[ends] finish
 // compiler's KERNEL.md).
 mistake if QUESTION
     write QUESTION?
-    because a question is asked with a `?` at its end, not with `if`
+    because lines run only when a question is true go under the question, with a `?` at its end; `if` needs an `otherwise`
 
 mistake while QUESTION
     write repeat while QUESTION

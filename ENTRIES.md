@@ -5,7 +5,7 @@ declare an entry: `language`, `modifier`, `statement`, `flag` and `mistake`. Eve
 like `def`, `machine`, `naming` or `cshared`, is declared in a library: one folder for each kind
 of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is said by its hooks: def-lang that sets facts the kernel acts on, or C. A library, or a program, can declare its own, or leave one out.
 
-A file must `use` what declares a word, or declare its own entries, before it writes that word. A language is used by its own file: `languages/def`, `languages/machine`, `languages/kernel` (`lib/languages/def` and so on from outside this package). For the other entries the folder will do: `modifiers`, `statements` or `flags`.
+A file must `use` what declares a word, or declare its own entries, before it writes that word. A language is used by its own file: `languages/def`, `languages/machine` (`lib/languages/def` and so on from outside this package). For the other entries the folder will do: `modifiers`, `statements` or `flags`.
 
 A statement, flag or mistake is declared as it is written: `statement prefer FILES`,
 `flag for NAMES in ITEMS`, `mistake if QUESTION`. Its names in capitals take the words in their
@@ -25,12 +25,12 @@ An entry has these lines under it:
   because TEXT         a mistake: why, said before LINE.
 
 A mistake is how a library's words are written wrong, by someone used to another language; it is
-declared where the words are (`forms.def` says `if x > 0` means `x > 0?`), has no hooks, and
+declared where the words are (`forms.def` says `while x < 3` means `repeat while x < 3`), has no hooks, and
 reaches the files that use its file.
 
 The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
-  self->word      the word being made (takes, naming, blocks, inside, does, reads,
-                  versions), self->before the word made before it
+  self->word      the word being made (takes, naming, block, later, decides,
+                  ends, inside, reads, versions), self->before the word made before it
   self->phrase    the phrase as written; a hook may change it
   self->line      the header, or the statement's line, with the lines below it
   self->args[]    what the names of `words` took, in order
@@ -60,10 +60,13 @@ the names in capitals of `words` what they took:
         hook define WORD
             add "NAMES" to WORD["inside"]
 
-Its facts: `naming`, `blocks` (true or false), `reads` (the name of the language whose
+Its facts: `naming` (true or false), `reads` (the name of the language whose
 `hook read` reads the body, like "def"; "c", a body of `given` lines, which the kernel reads; or
-nothing), `does` (one of the forms the kernel writes itself: set, choose, each, repeat, while or
-rule), `literal` (`add "NAMES" to WORD["literal"]` adds words), `inside`
+"nothing"), `block` (`add "NAMES" to WORD["block"]`: places that take the lines indented under the
+line), `later` (places worked out where the word's C uses them: a question, a step, or a value it
+gives), `decides` (`"NAME"`: the question that picks the first later place or the second, and only
+that one is written when the answer is known while compiling), `ends` (true: the word's C may end
+the word it is in), `literal` (`add "NAMES" to WORD["literal"]` adds words), `inside`
 (words whose phrases this one goes inside, added the same way) and `one for
 each` (`"NAMES in [a b, c d]"`: the line once for each item, as `[for ...]` does).
 `hook line LINE` is a statement's, with these facts of its line that the kernel knows: `shared c`

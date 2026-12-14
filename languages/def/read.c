@@ -1473,8 +1473,12 @@ static Statement *read_joined(Program *program, List *lines, size_t i, int used,
     Line *line = lines->at[i], *whole = take(sizeof *whole);
     *whole = *line;
     Text text = {0};
-    add(&text, "%s", line->text);
-    for (int k = 1; k <= used; k++) add(&text, "\n%s", ((Line *)lines->at[i + k])->text);
+    for (int k = 0; k <= used; k++) { /* each line without its comment, which would hide the lines after it */
+        const Line *part = lines->at[i + k];
+        Tokens tokens = tokens_of(part, part->text);
+        int end = tokens.length ? tokens.at[tokens.length - 1].at + tokens.at[tokens.length - 1].length : 0;
+        add(&text, "%s%.*s", k ? "\n" : "", end, part->text);
+    }
     whole->text = text.at;
     whole->below = ((Line *)lines->at[i + used])->below;
     Statement *statement = take(sizeof *statement);
