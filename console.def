@@ -1,4 +1,5 @@
-use languages
+use languages/def
+use languages/machine
 use modifiers
 use flags
 use forms

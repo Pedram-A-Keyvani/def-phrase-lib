@@ -1,4 +1,5 @@
-use languages
+use languages/def
+use languages/machine
 use flags
 
 // What kind a value is. A text with a number in it is still a text.

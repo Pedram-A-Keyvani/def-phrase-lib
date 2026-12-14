@@ -1,5 +1,5 @@
 // How an entry and its hooks are written: see ENTRIES.md.
-use languages
+use languages/def
 use kernel as self
 use forms
 use text

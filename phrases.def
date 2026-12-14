@@ -1,4 +1,4 @@
-use languages
+use languages/def
 use flags
 use comparison
 use lists

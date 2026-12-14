@@ -21,7 +21,7 @@ with its own words, whatever the program loads. A line that wants a word from el
 which: ``cannot read this line without `use lib/math` ``.
 
 The same goes for the words a file is *written* with: a file that defines words says
-`use lib/languages`, and `lib/modifiers`, `statements` or `flags` for `naming`, `cshared` or `[inside ...]`.
+`use lib/languages/def` (and `lib/languages/machine` for `machine`), and `lib/modifiers`, `statements` or `flags` for `naming`, `cshared` or `[inside ...]`.
 
 ## How a line is grouped
 
@@ -67,7 +67,7 @@ repeat 3 times       `repeat COUNT times` runs the lines under it: indent them b
 x is 1 y is 2        this line is two steps, `x is 1` and `y is 2`: put each on a line of its own
 say 1 +              `+` needs something after it: `A + B`
 say (1 + 2           a `(` without its `)`
-def double A0        `def` is a language of lib/languages, which this file does not use: `use lib/languages`
+def double A0        `def` is a language of lib/languages/def, which this file does not use: `use lib/languages/def`
 ```
 
 It also names an argument written in small letters (`def twice x`), a question without its `?`,
@@ -96,7 +96,7 @@ chooses, as statements whose facts the compiler acts on (see deflang-lib's ENTRI
 deflang-lib's `statements` say:
 
 ```
-use lib/languages
+use lib/languages/def
 use lib/statements
 
 say (2 + 5 from lib/math)     the words in the brackets take lib/math's

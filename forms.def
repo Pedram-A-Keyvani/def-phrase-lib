@@ -1,4 +1,5 @@
-use languages
+use languages/def
+use languages/kernel
 use flags
 
 // What the compiler does itself, because only part of the line may run, or a name is set.

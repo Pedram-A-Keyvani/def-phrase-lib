@@ -5,7 +5,7 @@ declare an entry: `language`, `modifier`, `statement`, `flag` and `mistake`. Eve
 like `def`, `machine`, `naming` or `cshared`, is declared in a library: one folder for each kind
 of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is said by its hooks: def-lang that sets facts the kernel acts on, or C. A library, or a program, can declare its own, or leave one out.
 
-A file must `use` the folder that declares a word (`languages`, `modifiers`, `statements` or `flags`, or `lib/languages` and so on from outside this package), or declare its own entries, before it writes that word.
+A file must `use` what declares a word, or declare its own entries, before it writes that word. A language is used by its own file: `languages/def`, `languages/machine`, `languages/kernel` (`lib/languages/def` and so on from outside this package). For the other entries the folder will do: `modifiers`, `statements` or `flags`.
 
 A statement, flag or mistake is declared as it is written: `statement prefer FILES`,
 `flag for NAMES in ITEMS`, `mistake if QUESTION`. Its names in capitals take the words in their
