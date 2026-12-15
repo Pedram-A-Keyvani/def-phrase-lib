@@ -12,9 +12,18 @@ use text
 // Values written for others to read.
 
 cshared
+    /* A text made piece by piece is made where it is kept: its pieces go after room for the
+     * text's header, from DL_HEAD on, so it is not copied when it is done. */
+    enum { DL_HEAD = sizeof(struct dl_text_object) };
     static void dl_put(char **data, size_t *length, size_t *room, const char *more, size_t n) {
         if (*length + n > *room) *data = dl_allocate(*data, *room = (*length + n) * 2 + 16, 1);
         memcpy(*data + *length, more, n), *length += n;
+    }
+    static dl_text dl_put_done(char *data, size_t length) {
+        dl_text t = dl_allocate(data, length, 1); /* the room not used is given back */
+        *t = (struct dl_text_object){1, length - DL_HEAD, t->data, NULL};
+        dl_live++;
+        return t;
     }
 
 cshared
@@ -92,12 +101,10 @@ machine json text of VALUE
     given value, gives text
         dl_text shown = dl_shown(VALUE);
         char *data = NULL;
-        size_t length = 0, room = 0;
+        size_t length = DL_HEAD, room = 0;
         dl_json_put_text(&data, &length, &room, shown);
         dl_drop(dl_of_text(shown));
-        dl_text all = dl_text_new(data, length);
-        free(data);
-        return all;
+        return dl_put_done(data, length);
 
 // The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 // Example: "<b>" as html
@@ -118,11 +125,9 @@ def TEXT as html
 machine VALUE as json
     given value, gives text
         char *data = NULL;
-        size_t length = 0, room = 0;
+        size_t length = DL_HEAD, room = 0;
         dl_json_put(&data, &length, &room, VALUE, where);
-        dl_text all = dl_text_new(data, length);
-        free(data);
-        return all;
+        return dl_put_done(data, length);
 
 cshared
     #include <errno.h>
@@ -153,7 +158,7 @@ cshared
     /* a text in quotes, its escapes read */
     static dl_text dl_json_text(dl_json *j) {
         char *data = NULL, letter[4];
-        size_t length = 0, room = 0;
+        size_t length = DL_HEAD, room = 0;
         j->at++;
         for (;;) {
             if (j->at >= j->end) dl_json_wrong(j, "a text with no closing quote");
@@ -179,9 +184,7 @@ cshared
             }
             dl_put(&data, &length, &room, letter, n);
         }
-        dl_text text = dl_text_new(data ? data : "", length);
-        free(data);
-        return text;
+        return dl_put_done(data, length);
     }
     static dl_value dl_json_value(dl_json *j, int depth) {
         if (depth > 1000) dl_json_wrong(j, "lists and tables more than 1000 deep");
