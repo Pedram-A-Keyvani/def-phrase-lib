@@ -12,8 +12,8 @@ use numbers
 
 // Adds ITEM to the end of the list LIST.
 machine add ITEM to LIST
-    given value, list
-        dl_list_add(LIST, dl_kept(dl_keep(ITEM)));
+    given value kept, list
+        dl_list_add(LIST, dl_kept(ITEM));
 
 cshared
     /* how many letters a text has */

@@ -12,9 +12,9 @@ machine a new table
 
 // Puts VALUE in the table TABLE under the name KEY.
 machine put VALUE in TABLE at KEY
-    given value, table, value
+    given value kept, table, value
         dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
-        dl_table_set(TABLE, name, dl_kept(dl_keep(VALUE)));
+        dl_table_set(TABLE, name, dl_kept(VALUE));
         if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
 
 // What is under the name KEY, or nothing.

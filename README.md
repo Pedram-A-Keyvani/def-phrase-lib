@@ -23,6 +23,11 @@ and what a space is matches `words of`. So are `as html`, `remove`, `smallest of
 `first of` and `last of`, `has`, `over`, `the environment … or else`, `tell the compiler` and
 `the language as it is` (only reading the file the compiler gives is C).
 
+`add` and `put` say `kept` after the kind of the value they keep, so where a name is read for the
+last time they get its list or table without a copy: 20% fewer instructions on the `json`
+benchmark of def-phrase-sample. They need a kernel that knows `kept` (see `machine` in the kernel's
+KERNEL.md).
+
 Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
   slices and a join cost more than one pass.
