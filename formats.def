@@ -23,11 +23,15 @@ cshared
         char number[24];
         dl_put(data, length, room, "\"", 1);
         const unsigned char *s = (const unsigned char *)text->at, *end = s + text->length;
+        /* how each byte is written: 0 as it is, a letter after a backslash, or 1 by its code */
+        static const unsigned char as[256] = {
+            [0 ... 31] = 1, ['"'] = '"', ['\\'] = '\\', ['\n'] = 'n', ['\r'] = 'r', ['\t'] = 't', ['\b'] = 'b', ['\f'] = 'f', [127 ... 255] = 1};
         while (s < end) {
-            static const char named[] = "\"\\\n\r\t\b\f", as[] = "\"\\nrtbf"; /* \n is written as \\n, ... */
-            const char *one = *s ? strchr(named, *s) : NULL;
-            if (one) { char two[2] = {'\\', as[one - named]}; dl_put(data, length, room, two, 2), s++; }
-            else if (*s >= 32 && *s < 127) dl_put(data, length, room, (const char *)s++, 1);
+            const unsigned char *plain = s;
+            while (s < end && !as[*s]) s++; /* letters written as they are go in one piece */
+            if (s > plain) dl_put(data, length, room, (const char *)plain, (size_t)(s - plain));
+            if (s == end) break;
+            if (as[*s] > 1) { char two[2] = {'\\', (char)as[*s]}; dl_put(data, length, room, two, 2), s++; }
             else {
                 int64_t code = dl_code_at(&s, end);
                 if (code >= 0x10000) {
