@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 // `[inside thousand million]` after a language: the word's phrase goes inside phrases with those
 // words, where the kinds cannot tell which goes inside which. number-words says `COUNT hundred

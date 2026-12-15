@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 // `shared total is 0` makes a name that words share while the app runs. The words of this file
 // read and set that one `total`; another file takes it with `use total from FILE`, or under its

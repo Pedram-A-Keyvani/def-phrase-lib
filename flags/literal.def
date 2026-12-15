@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 // `[literal HTML]` after a language: HTML is part of the phrase, though it is in capitals.
 // Several words go in one: `[literal JSON URL]`.

@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 // `[later QUESTION]` after a language: QUESTION is worked out where the word's C uses it, not
 // before the word runs: `machine[later QUESTION] repeat while QUESTION BODY` asks it each time.

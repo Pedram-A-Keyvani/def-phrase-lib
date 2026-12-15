@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 use statements
 
 // def-lang's reader, its commands and the errors that know it (languages/def/).

@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 // `[decides QUESTION]` after a language: when the answer to QUESTION is known while compiling,
 // only the first later place (yes) or the second (no) is worked out and written.

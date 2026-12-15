@@ -4,7 +4,7 @@ def-lang is a language of [def-phrase-lib](README.md): `language def`, in
 [languages/def.def](languages/def.def), with its reader in [languages/def/](languages/def). This
 page is the long form: how a line of def-lang is read, and what the kernel,
 [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase), does with what is read. What the words
-are, and how to write them, is in def-phrase-sample's GUIDE.md and CARD.md.
+are, and how to write them, is in def-phrase-sample's [GUIDE.md](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/GUIDE.md) and [CARD.md](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/CARD.md).
 
 ## Lines and blocks
 
@@ -92,7 +92,7 @@ When nothing explains it, it says no word fits the line, with the phrases closes
 When two files a line sees both have a word written `A + B`, and the line reads the same with
 either, the compiler stops. It says whose each word is, the first line of the comment above it,
 what it takes and gives or its first lines, and how to choose. A library declares how a line
-chooses, as statements whose facts the compiler acts on (see def-phrase-lib's ENTRIES.md);
+chooses, as statements whose facts the compiler acts on (see [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md#any-other-linefact));
 def-phrase-lib's `statements` say:
 
 ```
@@ -175,7 +175,7 @@ the line that uses it.
 
 A file that asks for the kernel gets the language as a table while compiling, under the name it
 chooses: `use lib/kernel` calls it `kernel`, `use lib/kernel as self` calls it `self`, as the examples here
-do. A line that starts with that name and `[` runs then:
+do. A line that starts with that name and `[` runs then.
 
 There is no name without `use kernel`, and each file's name is its own: a library keeps working
 under its name, and does not hand it to the files that use it.

@@ -2,7 +2,7 @@
 
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.3.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
+(`def-phrase new` does: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.11.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
 with its hooks; the kernel knows only `use` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
@@ -39,7 +39,7 @@ Measured, and kept in C (instructions counted with valgrind):
 
 | File | Gives |
 |---|---|
-| `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
+| `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (the kernel's [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md) says how entries work) |
 | `languages/def/` | def-lang's reader, and `def-phrase read`, `check`, `find` and `index` ([DEFLANG.md](DEFLANG.md) says how it reads) |
 | `forms` | `is`, `if ... otherwise`, `for each`, `repeat`, `repeat while`, `when`, `finish with` |
 | `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-lang while compiling |
@@ -58,6 +58,3 @@ Measured, and kept in C (instructions counted with valgrind):
 A word says nothing about how it groups: the compiler reads a line by what each word takes and
 gives, and by the shape of its words (see def-phrase's README). Where the kinds cannot tell, a word
 says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file `use`s only what its own bodies and C need. Tests are in `def-phrase/tests`.
-
-The previous library, with its words written in Python, is at the git tag `python-library`, in
-`old/`. Not yet ported from it: files, web, server, templates and `every … seconds`.

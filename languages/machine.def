@@ -1,4 +1,4 @@
-// How an entry and its hooks are written: see ENTRIES.md.
+// How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 // A word whose body is C, once for each kind of values it takes: a `given` line lists one kind
 // for each argument, in order, then `gives` the kind of value it makes (or several kinds, with `or`
