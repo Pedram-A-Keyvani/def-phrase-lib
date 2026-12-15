@@ -17,30 +17,79 @@ cshared
         memcpy(*data + *length, more, n), *length += n;
     }
 
+cshared
+    /* TEXT as JSON writes it, in quotes, added to the end of a growing text */
+    static void dl_json_put_text(char **data, size_t *length, size_t *room, dl_text text) {
+        char number[24];
+        dl_put(data, length, room, "\"", 1);
+        const unsigned char *s = (const unsigned char *)text->at, *end = s + text->length;
+        while (s < end) {
+            static const char named[] = "\"\\\n\r\t\b\f", as[] = "\"\\nrtbf"; /* \n is written as \\n, ... */
+            const char *one = *s ? strchr(named, *s) : NULL;
+            if (one) { char two[2] = {'\\', as[one - named]}; dl_put(data, length, room, two, 2), s++; }
+            else if (*s >= 32 && *s < 127) dl_put(data, length, room, (const char *)s++, 1);
+            else {
+                int64_t code = dl_code_at(&s, end);
+                if (code >= 0x10000) {
+                    code -= 0x10000;
+                    dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x\\u%04x", (unsigned)(0xD800 + (code >> 10)), (unsigned)(0xDC00 + (code & 1023))));
+                } else dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x", (unsigned)code));
+            }
+        }
+        dl_put(data, length, room, "\"", 1);
+    }
+    /* VALUE as JSON, added to the end of a growing text */
+    static void dl_json_put(char **data, size_t *length, size_t *room, dl_value value, const dl_site *where) {
+        switch (value.tag) {
+        case DL_BOOL:
+            if (value.as.i) dl_put(data, length, room, "true", 4); else dl_put(data, length, room, "false", 5);
+            return;
+        case DL_INT: case DL_FLOAT: {
+            dl_text shown = dl_shown(value);
+            dl_put(data, length, room, shown->at, shown->length);
+            dl_drop(dl_of_text(shown));
+            return;
+        }
+        case DL_TEXT:
+            dl_json_put_text(data, length, room, value.as.text);
+            return;
+        case DL_LIST: case DL_RANGE: {
+            dl_put(data, length, room, "[", 1);
+            dl_value item;
+            for (size_t at = 0, size = 0, n = 0; dl_next(value, &at, &size, &item, where); n++) {
+                if (n) dl_put(data, length, room, ", ", 2);
+                dl_json_put(data, length, room, item, where);
+                dl_drop(item);
+            }
+            dl_put(data, length, room, "]", 1);
+            return;
+        }
+        case DL_TABLE: {
+            dl_table table = value.as.table;
+            dl_put(data, length, room, "{", 1);
+            for (size_t i = 0; i < table->length; i++) {
+                if (i) dl_put(data, length, room, ", ", 2);
+                dl_json_put_text(data, length, room, table->keys[i]);
+                dl_put(data, length, room, ": ", 2);
+                dl_json_put(data, length, room, table->values[i], where);
+            }
+            dl_put(data, length, room, "}", 1);
+            return;
+        }
+        default:
+            dl_put(data, length, room, "null", 4);
+        }
+    }
+
 // A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
 // Example: json text of "é"
 //          → "\"\\u00e9\""
 machine json text of VALUE
     given value, gives text
         dl_text shown = dl_shown(VALUE);
-        char *data = NULL, number[24];
+        char *data = NULL;
         size_t length = 0, room = 0;
-        dl_put(&data, &length, &room, "\"", 1);
-        const unsigned char *s = (const unsigned char *)shown->at, *end = s + shown->length;
-        while (s < end) {
-            static const char named[] = "\"\\\n\r\t\b\f", as[] = "\"\\nrtbf"; /* \n is written as \\n, ... */
-            const char *one = *s ? strchr(named, *s) : NULL;
-            if (one) { char two[2] = {'\\', as[one - named]}; dl_put(&data, &length, &room, two, 2), s++; }
-            else if (*s >= 32 && *s < 127) dl_put(&data, &length, &room, (const char *)s++, 1);
-            else {
-                int64_t code = dl_code_at(&s, end);
-                if (code >= 0x10000) {
-                    code -= 0x10000;
-                    dl_put(&data, &length, &room, number, (size_t)snprintf(number, sizeof number, "\\u%04x\\u%04x", (unsigned)(0xD800 + (code >> 10)), (unsigned)(0xDC00 + (code & 1023))));
-                } else dl_put(&data, &length, &room, number, (size_t)snprintf(number, sizeof number, "\\u%04x", (unsigned)code));
-            }
-        }
-        dl_put(&data, &length, &room, "\"", 1);
+        dl_json_put_text(&data, &length, &room, shown);
         dl_drop(dl_of_text(shown));
         dl_text all = dl_text_new(data, length);
         free(data);
@@ -58,31 +107,18 @@ def TEXT as html
     shown is shown with "'" replaced by "&#x27;"
     shown
 
-// VALUE as JSON: a table is an object, a list an array.
+// VALUE as JSON: a table is an object, a list an array. It is C because it builds one text from
+// many pieces.
 // Example: [1, "a"] as json
 //          → '[1, "a"]'
-def VALUE as json
-    finish with "true" if VALUE otherwise "false" when VALUE is true or false
-    finish with "" VALUE when VALUE is a number
-    finish with json text of VALUE when VALUE is a text
-    finish with "[" (json items of VALUE) "]" when VALUE is a list
-    finish with "{" (json members of VALUE) "}" when VALUE is a table
-    "null"
-
-// The items of the list LIST as JSON, with commas between.
-def json items of LIST
-    parts is []
-    for each item in LIST
-        add (item as json) to parts
-    parts joined with ", "
-
-// The names and values of the table TABLE as JSON, with commas between.
-def json members of TABLE
-    parts is []
-    for each name in names of TABLE
-        member is TABLE at name
-        add (json text of name) ": " (member as json) to parts
-    parts joined with ", "
+machine VALUE as json
+    given value, gives text
+        char *data = NULL;
+        size_t length = 0, room = 0;
+        dl_json_put(&data, &length, &room, VALUE, where);
+        dl_text all = dl_text_new(data, length);
+        free(data);
+        return all;
 
 cshared
     #include <errno.h>

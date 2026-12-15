@@ -75,9 +75,9 @@ machine WHOLE contains PART
             if (dl_same(dl_list_at(WHOLE, i), PART)) return true;
         return false;
     given table, value, gives bool
-        dl_text name = dl_shown(PART);
+        dl_text name = PART.tag == DL_TEXT ? PART.as.text : dl_shown(PART); /* a text is only looked at */
         bool found = dl_table_find(WHOLE, name) != NULL;
-        dl_drop(dl_of_text(name));
+        if (PART.tag != DL_TEXT) dl_drop(dl_of_text(name));
         return found;
 
 // How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).

@@ -14,12 +14,12 @@ on (arithmetic, text and list access, the clock, chance) and for the few words w
 speed matters. A word has one body.
 
 Text is where C stays. def-phrase has no way to add to a text without copying it, so a
-word that builds a text from many pieces (`joined with`, `split by`, `with … replaced by`)
-is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
+word that builds a text from many pieces (`joined with`, `split by`, `with … replaced by`,
+`as json`) is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
-and what a space is matches `words of`. So are `as html`, `as json`, `remove`, `smallest of`, `average of`,
+and what a space is matches `words of`. So are `as html`, `remove`, `smallest of`, `average of`,
 `first of` and `last of`, `has`, `over`, `the environment … or else`, `tell the compiler` and
 `the language as it is` (only reading the file the compiler gives is C).
 
@@ -34,6 +34,8 @@ Measured, and kept in C (instructions counted with valgrind):
   a def-phrase word checks every kind it was made for. So `length of` stays C.
 - `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
   def-phrase-sample: each letter became an item of a list, then a text again.
+- `as json` in def-phrase took 2.1 times as many on the same benchmark: every row became
+  about ten texts before they were joined.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 

@@ -23,7 +23,7 @@ cshared
     /* how many bytes of space start at s: 0 for none */
     static inline size_t dl_space(const char *s, size_t left) {
         unsigned char c = (unsigned char)s[0];
-        if (__builtin_expect(c < 0x80, 1)) return c == ' ' || (c >= 9 && c <= 13) || (c >= 28 && c <= 31);
+        if (__builtin_expect(c < 0x80, 1)) return c <= ' ' && UINT64_C(0x1F0003E00) >> c & 1; /* tab to CR, 28 to 31, ' ' */
         return dl_space_other((const unsigned char *)s, left);
     }
     /* the first 8 bytes of the n bytes at s, or all n of them with zeros after; `left` can be read */

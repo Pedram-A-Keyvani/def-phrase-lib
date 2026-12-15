@@ -13,16 +13,16 @@ machine a new table
 // Puts VALUE in the table TABLE under the name KEY.
 machine put VALUE in TABLE at KEY
     given value, table, value
-        dl_text name = dl_shown(KEY);
+        dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
         dl_table_set(TABLE, name, dl_kept(dl_keep(VALUE)));
-        dl_drop(dl_of_text(name));
+        if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
 
 // What is under the name KEY, or nothing.
 machine TABLE at KEY
     given table, value, gives value
-        dl_text name = dl_shown(KEY);
+        dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
         const dl_value *found = dl_table_find(TABLE, name);
-        dl_drop(dl_of_text(name));
+        if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
 def TABLE has KEY
