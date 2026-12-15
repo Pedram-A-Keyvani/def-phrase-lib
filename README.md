@@ -6,18 +6,18 @@ package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app li
 the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
 with its hooks; the kernel knows only `use` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
-its loops and choices so). def-lang itself is here too:
+its loops and choices so). The language `def` itself is here too:
 `languages/def/` is its reader, the C of `language def`'s hooks. Everything else is here.
 
-**A word is written in def-lang unless it cannot be.** C is for what def-lang is built
+**A word is written in def-phrase unless it cannot be.** C is for what def-phrase is built
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
 speed matters. A word has one body.
 
-Text is where C stays. def-lang has no way to add to a text without copying it, so a
+Text is where C stays. def-phrase has no way to add to a text without copying it, so a
 word that builds a text from many pieces (`joined with`, `split by`, `with … replaced by`)
-is C: in def-lang it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
+is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
-def-lang. `trimmed` and `is blank` are def-lang over three C words for the bytes of a text
+def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
 and what a space is matches `words of`. So are `as html`, `as json`, `remove`, `smallest of`, `average of`,
 `first of` and `last of`, `has`, `over`, `the environment … or else`, `tell the compiler` and
@@ -31,7 +31,7 @@ Measured, and kept in C (instructions counted with valgrind):
   overflow. Now `+` and `-` say `answers +` and `answers -`, the compiler writes C's own `+` for a
   count that goes up by one, and GCC runs the loop 16 bytes at a time: 1.24 times as many.
 - A C word called with a value whose kind is not known (an item of a list) checks one kind;
-  a def-lang word checks every kind it was made for. So `length of` stays C.
+  a def-phrase word checks every kind it was made for. So `length of` stays C.
 - `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
   def-phrase-sample: each letter became an item of a list, then a text again.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
@@ -40,9 +40,9 @@ Measured, and kept in C (instructions counted with valgrind):
 | File | Gives |
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (the kernel's [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md) says how entries work) |
-| `languages/def/` | def-lang's reader, and `def-phrase read`, `check`, `find` and `index` ([DEFLANG.md](DEFLANG.md) says how it reads) |
+| `languages/def/` | def-phrase's reader, and `def-phrase read`, `check`, `find` and `index` ([READING.md](READING.md) says how it reads) |
 | `forms` | `is`, `if ... otherwise`, `for each`, `repeat`, `repeat while`, `when`, `finish with` |
-| `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-lang while compiling |
+| `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-phrase while compiling |
 | `console` | say, ask for (give), wait |
 | `files` | what a program keeps between runs: text of, lines of, write, append, exists |
 | `errors` | stopping with an error |

@@ -123,7 +123,7 @@ def smallest of NUMBERS
     best
 
 // The items of a list as one text, with BETWEEN between them. A text is built in one go:
-// def-lang has no way to add to a text without copying it.
+// def-phrase has no way to add to a text without copying it.
 // Example: ["milk", "eggs"] joined with ", "
 //          → "milk, eggs"
 machine ITEMS joined with BETWEEN

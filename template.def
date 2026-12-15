@@ -8,7 +8,7 @@ use joined
 use tables
 
 // A word whose body is text: what it gives is the text as written, with the name of each place
-// written as its value. While compiling, the body becomes one line of def-lang that joins the
+// written as its value. While compiling, the body becomes one line of def-phrase that joins the
 // parts of the text and the values, so the app reads no text to fill it.
 language template
     hook define WORD

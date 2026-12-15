@@ -1,8 +1,8 @@
-# How def-lang is read
+# How def-phrase is read
 
-def-lang is a language of [def-phrase-lib](README.md): `language def`, in
+def-phrase is a language of [def-phrase-lib](README.md): `language def`, in
 [languages/def.def](languages/def.def), with its reader in [languages/def/](languages/def). This
-page is the long form: how a line of def-lang is read, and what the kernel,
+page is the long form: how a line of def-phrase is read, and what the kernel,
 [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase), does with what is read. What the words
 are, and how to write them, is in def-phrase-sample's [GUIDE.md](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/GUIDE.md) and [CARD.md](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/CARD.md).
 
@@ -128,7 +128,7 @@ its packages', and says:
 
 Each finding is `FILE:LINE: what`, and the exit status is 1 when there is one. Moving lines into a
 word should cost the app nothing: def words are compiled for the kinds they are given, and C words
-are `static inline` (with `+` written as a def-lang word, the benchmarks stayed within 2%).
+are `static inline` (with `+` written as a def-phrase word, the benchmarks stayed within 2%).
 
 ## What `use` finds
 
@@ -164,10 +164,10 @@ check, so GCC can run a loop several bytes at a time. A number written in the li
 2^61 either way; so is a name of the word's own when every line that sets it gives a number written
 as text of at most 2^32 either way, itself, or itself plus or minus 1 (`count is count + 1`). From
 2^32 it takes 2^61 - 2^32 steps of one to reach 2^61, more than 70 years at a billion a second.
-A count over a 150 KB text in def-lang took 2.08M instructions with the check and 1.02M without
+A count over a 150 KB text in def-phrase took 2.08M instructions with the check and 1.02M without
 (0.88M in C).
 
-A library word that calls no def-lang word costs nothing to call, and an error in it is reported at
+A library word that calls no def-phrase word costs nothing to call, and an error in it is reported at
 the line that uses it.
 
 
@@ -211,7 +211,7 @@ def AMOUNT (UNIT as written) in meters
 say 5 km in meters          // the app multiplies by 1000
 ```
 
-A def-lang word of the form `NAME (DEFINITION as written)` that speaks of `self` is also a modifier: in
+A def-phrase word of the form `NAME (DEFINITION as written)` that speaks of `self` is also a modifier: in
 front of a definition it runs while compiling, with DEFINITION the table of what is being made
 (`naming`, `block`), and `self["last word"]` the word before:
 

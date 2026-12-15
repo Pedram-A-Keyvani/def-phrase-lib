@@ -40,7 +40,7 @@ static const char *phrase_said(const Word *word, const Tokens *pattern) {
 
 static int *uses; /* how often each word is used, by its number */
 
-/* ---- lines that come again: each block of def-lang lines is a run of texts */
+/* ---- lines that come again: each block of def-phrase lines is a run of texts */
 typedef struct { List lines; } Run; /* of Line */
 static List runs; /* of Run */
 static void runs_of(const List *lines) {

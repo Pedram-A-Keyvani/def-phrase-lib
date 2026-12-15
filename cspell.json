@@ -1,8 +1,8 @@
 {
   "version": "0.2",
   "language": "en",
-  "words": ["ccode", "cshared", "def-phrase", "def-lang", "dl", "memmem", "memmove", "memcmp", "memcpy", "strndup", "strtod", "strtoll", "getline", "snprintf", "isfinite", "trunc", "rint", "errno", "localtime", "strftime", "getentropy", "bool", "uint", "tidy", "stdin", "stdout"],
+  "words": ["ccode", "cshared", "def-phrase", "dl", "memmem", "memmove", "memcmp", "memcpy", "strndup", "strtod", "strtoll", "getline", "snprintf", "isfinite", "trunc", "rint", "errno", "localtime", "strftime", "getentropy", "bool", "uint", "tidy", "stdin", "stdout"],
   "languageSettings": [
-    { "languageId": "def-lang", "dictionaries": ["cpp", "softwareTerms"] }
+    { "languageId": "def-phrase", "dictionaries": ["cpp", "softwareTerms"] }
   ]
 }

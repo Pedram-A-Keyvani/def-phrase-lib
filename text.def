@@ -104,7 +104,7 @@ machine words of TEXT
         dl_drop(dl_of_text(shown));
         return words;
 
-// ---- what def-lang cannot do for itself: the letters of a text. A letter is a
+// ---- what def-phrase cannot do for itself: the letters of a text. A letter is a
 // character of UTF-8; places count from 1.
 
 // How many letters a text has.
@@ -203,7 +203,7 @@ machine letter with code CODE
         out[0] = (char)(n == 1 ? code : (0xF00 >> n & 0xFF) | code); /* 110..., 1110... or 11110... */
         return dl_text_new(out, n);
 
-// ---- the bytes of a text, for def-lang that reads UTF-8 itself. Places count from 1.
+// ---- the bytes of a text, for def-phrase that reads UTF-8 itself. Places count from 1.
 
 // How many bytes a text has.
 // Example: bytes in "é"
@@ -244,7 +244,7 @@ machine bytes FIRST to LAST of TEXT
         dl_drop(dl_of_text(all));
         return part;
 
-// ---- the rest is def-lang
+// ---- the rest is def-phrase
 
 // How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a
 // space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
@@ -336,7 +336,7 @@ machine letters of TEXT
         dl_drop(dl_of_text(all));
         return letters;
 
-// The text TEXT with every OLD in it written as NEW. A text is built in one go: def-lang
+// The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase
 // has no way to add to a text without copying it.
 // Example: "a-b-c" with "-" replaced by "+"
 //          → "a+b+c"
