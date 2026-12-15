@@ -6,14 +6,21 @@ use flags
 // What the compiler does itself, because only part of the line may run, or a name is set.
 
 // Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range,
-// each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines
-// puts the new value in the list, in the place of the item.
+// each text of a stream as it is made, each letter of a text, each name of a table, each item of a
+// list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
 naming machine[block BODY] for each ITEM in ITEMS BODY
     given int, range
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
             SET(ITEM, item);
             BODY
             if (item == last) break;
+        }
+    given text, stream
+        for (bool (*next)(dl_stream, dl_value *) = ITEMS.as.stream->next;;) { /* taken at once, so the C compiler knows which */
+            dl_value item;
+            if (!next(ITEMS.as.stream, &item)) break;
+            SET(ITEM, item);
+            BODY
         }
     given text, text
         for (size_t at = 0, size = 0;;) {

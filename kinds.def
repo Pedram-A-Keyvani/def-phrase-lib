@@ -37,7 +37,7 @@ machine VALUE is a text
 machine VALUE is a list
     answers list
     given value, gives bool
-        return VALUE.tag == DL_LIST || VALUE.tag == DL_RANGE;
+        return VALUE.tag == DL_LIST || VALUE.tag == DL_RANGE || VALUE.tag == DL_STREAM;
 
 // Example: a new table is a table
 //          → True

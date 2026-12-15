@@ -57,52 +57,67 @@ cshared
         for (size_t i = 8; i < length; i += 8) h = (h ^ (h >> 29) ^ dl_eight(s + i, length - i, left - i)) * UINT64_C(0x9E3779B97F4A7C15);
         return h ^ (h >> 32);
     }
-    /* Equal words share one text, so a long text of few different words costs little. */
-    static dl_list dl_words(dl_text t) {
-        dl_list words = dl_list_new();
-        struct known { uint64_t hash, first; dl_text text; } *known = NULL;
-        size_t room = 0, used = 0;
-        for (size_t at = 0;;) {
-            size_t n;
-            while (at < t->length && (n = dl_space(t->at + at, t->length - at))) at += n;
-            size_t from = at;
-            at = dl_word_end(t->at, at, t->length);
-            if (at == from) {
-                for (size_t i = 0; i < room; i++) if (known[i].text) dl_drop(dl_of_text(known[i].text));
-                free(known);
-                return words;
+    /* Equal words share one text, so a long text of few different words costs little: each word
+     * met is kept in `known`, found by its hash. */
+    typedef struct { struct dl_known_word { uint64_t hash, first; dl_text text; } *known; size_t room, used; } dl_known_words;
+    static void dl_known_words_free(dl_known_words *seen) {
+        for (size_t i = 0; i < seen->room; i++) if (seen->known[i].text) dl_drop(dl_of_text(seen->known[i].text));
+        free(seen->known);
+    }
+    /* the word of t that follows *place, the caller's own, and *place moves past it; NULL after the last */
+    static inline dl_text dl_next_word(dl_text t, size_t *place, dl_known_words *seen) {
+        size_t at = *place, n;
+        while (at < t->length && (n = dl_space(t->at + at, t->length - at))) at += n;
+        size_t from = at;
+        at = dl_word_end(t->at, at, t->length);
+        *place = at;
+        if (at == from) return NULL;
+        size_t length = at - from, left = t->length - from;
+        if (seen->used * 2 >= seen->room) { /* grow */
+            size_t more = seen->room ? seen->room * 2 : 64;
+            struct dl_known_word *bigger = calloc(more, sizeof *bigger);
+            if (!bigger) dl_error(NULL, "out of memory");
+            for (size_t i = 0; i < seen->room; i++) if (seen->known[i].text) {
+                size_t j = seen->known[i].hash & (more - 1);
+                while (bigger[j].text) j = (j + 1) & (more - 1);
+                bigger[j] = seen->known[i];
             }
-            size_t length = at - from, left = t->length - from;
-            if (used * 2 >= room) { /* grow */
-                size_t more = room ? room * 2 : 64;
-                struct known *bigger = calloc(more, sizeof *bigger);
-                if (!bigger) dl_error(NULL, "out of memory");
-                for (size_t i = 0; i < room; i++) if (known[i].text) {
-                    size_t j = known[i].hash & (more - 1);
-                    while (bigger[j].text) j = (j + 1) & (more - 1);
-                    bigger[j] = known[i];
-                }
-                free(known), known = bigger, room = more;
-            }
-            uint64_t first = dl_eight(t->at + from, length, left), hash = dl_word_hash(t->at + from, length, first, left);
-            size_t i = hash & (room - 1);
-            for (; known[i].text; i = (i + 1) & (room - 1)) /* a word of up to 8 bytes is its `first` */
-                if (known[i].first == first && known[i].text->length == length && (length <= 8 || !memcmp(known[i].text->at + 8, t->at + from + 8, length - 8))) break;
-            if (!known[i].text) known[i] = (struct known){hash, first, dl_text_part(t, from, length)}, used++;
-            known[i].text->count++; /* one for the list */
-            dl_list_add(words, dl_of_text(known[i].text));
+            free(seen->known), seen->known = bigger, seen->room = more;
         }
+        struct dl_known_word *known = seen->known;
+        uint64_t first = dl_eight(t->at + from, length, left), hash = dl_word_hash(t->at + from, length, first, left);
+        size_t i = hash & (seen->room - 1);
+        for (; known[i].text; i = (i + 1) & (seen->room - 1)) /* a word of up to 8 bytes is its `first` */
+            if (known[i].first == first && known[i].text->length == length && (length <= 8 || !memcmp(known[i].text->at + 8, t->at + from + 8, length - 8))) break;
+        if (!known[i].text) known[i] = (struct dl_known_word){hash, first, dl_text_part(t, from, length)}, seen->used++;
+        known[i].text->count++; /* one for the caller */
+        return known[i].text;
+    }
+    /* `words of` gives its words as a stream: a loop takes them one at a time, and needs no list.
+     * Written out in the loop, its state stays in registers. */
+    static inline __attribute__((always_inline)) bool dl_words_next(dl_stream s, dl_value *item) {
+        if (!s->state && !(s->state = calloc(1, sizeof(dl_known_words)))) dl_error(NULL, "out of memory");
+        dl_text word = dl_next_word(s->whole, &s->at, s->state);
+        if (word) *item = dl_of_text(word);
+        return word != NULL;
+    }
+    static dl_list dl_words_rest(dl_stream s) {
+        dl_known_words seen = s->state ? *(dl_known_words *)s->state : (dl_known_words){0};
+        size_t at = s->at;
+        dl_list words = dl_list_new();
+        for (dl_text word; (word = dl_next_word(s->whole, &at, &seen));) dl_list_add(words, dl_of_text(word));
+        dl_known_words_free(&seen);
+        free(s->state), s->state = NULL, s->at = at;
+        return words;
+    }
+    static void dl_words_done(dl_stream s) {
+        if (s->state) dl_known_words_free(s->state), free(s->state);
     }
 
 // The words of a text, split at spaces.
 machine words of TEXT
-    given text, gives list
-        return dl_words(TEXT);
-    given value, gives list
-        dl_text shown = dl_shown(TEXT);
-        dl_list words = dl_words(shown);
-        dl_drop(dl_of_text(shown));
-        return words;
+    given value, gives stream
+        return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
 
 // ---- what def-phrase cannot do for itself: the letters of a text. A letter is a
 // character of UTF-8; places count from 1.

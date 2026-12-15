@@ -906,7 +906,7 @@ static const char *comment_above(const char *path, int number) {
 /* a kind as `given` writes it (`int or float`), in words */
 static const char *kinds_in_words(const char *kinds) {
     static const char *words[][2] = {{"value", "any value"}, {"int", "a whole number"}, {"float", "a number"}, {"bool", "true or false"},
-                                     {"text", "a text"}, {"list", "a list"}, {"table", "a table"}, {"range", "a range"}, {"nothing", "nothing"}};
+                                     {"text", "a text"}, {"list", "a list"}, {"table", "a table"}, {"range", "a range"}, {"stream", "texts made one at a time"}, {"nothing", "nothing"}};
     Text out = {0};
     add(&out, "%s", "");
     for (const char *at = kinds; *at;) {

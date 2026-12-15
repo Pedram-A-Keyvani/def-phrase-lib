@@ -57,7 +57,7 @@ cshared
         case DL_TEXT:
             dl_json_put_text(data, length, room, value.as.text);
             return;
-        case DL_LIST: case DL_RANGE: {
+        case DL_LIST: case DL_RANGE: case DL_STREAM: {
             dl_put(data, length, room, "[", 1);
             dl_value item;
             for (size_t at = 0, size = 0, n = 0; dl_next(value, &at, &size, &item, where); n++) {
