@@ -28,7 +28,7 @@ A mistake is how a library's words are written wrong, by someone used to another
 declared where the words are (`forms.def` says `while x < 3` means `repeat while x < 3`), has no hooks, and
 reaches the files that use its file.
 
-The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
+The C is the body of `void hook(Hook *self)`, written against src/def-phrase.h:
   self->word      the word being made (takes, naming, block, later, decides,
                   ends, inside, reads, versions), self->before the word made before it
   self->phrase    the phrase as written; a hook may change it
@@ -39,11 +39,11 @@ The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
   self->lines, self->scope, self->read   hook read and hook lines: the lines, the names they
                   see, and the tree read from them (a Statement for each line)
   self->body      hook done: the tree that was made
-  self->status    hook command: what `deflang COMMAND` exits with
+  self->status    hook command: what `def-phrase COMMAND` exits with
 
 A language can bring its own reader, in C: `hook read` reads a word's body into a tree, `hook lines`
 a program's own lines, `hook done` runs when a tree is made, and `hook command` runs the commands of
-`deflang` the kernel does not know. `def` does (`languages/def.def`, with its C in `languages/def/`,
+`def-phrase` the kernel does not know. `def` does (`languages/def.def`, with its C in `languages/def/`,
 included under `c for hooks`, C the hooks of a file share). Or a language writes its body as
 def-lang while compiling, with `hook body WORD`: WORD["text"] is the body as written,
 WORD["places"] the names of the places, and what it adds to WORD["lines"] becomes the body, seeing

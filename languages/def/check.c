@@ -1,4 +1,4 @@
-/* `deflang check PROGRAM`: what could be cleaner in the words the program defines itself (not
+/* `def-phrase check PROGRAM`: what could be cleaner in the words the program defines itself (not
  * those of its packages). A word is either vocabulary, said again and again, or a step of the job,
  * said once to name what happens; each is short. It reports
  *   - a word nothing uses (lines run while compiling count too);

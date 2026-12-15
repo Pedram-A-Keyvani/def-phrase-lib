@@ -1,8 +1,8 @@
-# deflang-lib
+# def-phrase-lib
 
-The words of [deflang](https://github.com/Pedram-A-Keyvani/deflang-c): one file for each subject, in a
-package with the address `github.com/Pedram-A-Keyvani/deflang-lib`. An app lists it in its `package.txt`
-(`deflang new` does: `needs github.com/Pedram-A-Keyvani/deflang-lib v0.3.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
+The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
+package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
+(`def-phrase new` does: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.3.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
 with its hooks; the kernel knows only `use` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
@@ -33,14 +33,14 @@ Measured, and kept in C (instructions counted with valgrind):
 - A C word called with a value whose kind is not known (an item of a list) checks one kind;
   a def-lang word checks every kind it was made for. So `length of` stays C.
 - `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
-  deflang-sample: each letter became an item of a list, then a text again.
+  def-phrase-sample: each letter became an item of a list, then a text again.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 
 | File | Gives |
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
-| `languages/def/` | def-lang's reader, and `deflang read`, `check`, `find` and `index` ([DEFLANG.md](DEFLANG.md) says how it reads) |
+| `languages/def/` | def-lang's reader, and `def-phrase read`, `check`, `find` and `index` ([DEFLANG.md](DEFLANG.md) says how it reads) |
 | `forms` | `is`, `if ... otherwise`, `for each`, `repeat`, `repeat while`, `when`, `finish with` |
 | `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-lang while compiling |
 | `console` | say, ask for (give), wait |
@@ -56,8 +56,8 @@ Measured, and kept in C (instructions counted with valgrind):
 | `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME` |
 
 A word says nothing about how it groups: the compiler reads a line by what each word takes and
-gives, and by the shape of its words (see deflang-c's README). Where the kinds cannot tell, a word
-says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
+gives, and by the shape of its words (see def-phrase's README). Where the kinds cannot tell, a word
+says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file `use`s only what its own bodies and C need. Tests are in `def-phrase/tests`.
 
 The previous library, with its words written in Python, is at the git tag `python-library`, in
 `old/`. Not yet ported from it: files, web, server, templates and `every … seconds`.

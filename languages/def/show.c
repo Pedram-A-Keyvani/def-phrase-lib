@@ -1,4 +1,4 @@
-/* `deflang read FILE`: how each line of the file is read, for a tool to show.
+/* `def-phrase read FILE`: how each line of the file is read, for a tool to show.
  *   LINE \t = \t TEXT \t TEXT with the grouping in parentheses
  *   LINE \t OWN \t PARTS \t PHRASE      (one for each word of the line)
  * OWN are the word's own words and PARTS what fills it, each `from-to` columns of TEXT. */

@@ -1,4 +1,4 @@
-/* `deflang find QUERY`, and the "did you mean" of a line nothing reads: look through every phrase
+/* `def-phrase find QUERY`, and the "did you mean" of a line nothing reads: look through every phrase
  * of the program and of the libraries for the ones that say what the words ask for. */
 #include "def.h"
 #include <ctype.h>
@@ -689,7 +689,7 @@ static List wanted_words(const char *part) {
 }
 void find_words(Program *program, const char *text) {
     List all = words_of(text, NULL);
-    if (!all.length) fail(NULL, "find needs words to look for: deflang find \"add to a list\"");
+    if (!all.length) fail(NULL, "find needs words to look for: def-phrase find \"add to a list\"");
     Line asking = {0};
     asking.source = program->top;
     asking.file = program->top->path;
@@ -765,7 +765,7 @@ const char *suggest(Program *program, const Line *line) {
     List chosen = best(program, &asking, &query, true, 3);
     if (!chosen.length) return "";
     Text out = {0};
-    add(&out, "    did you mean one of these? (`deflang find \"...\"` looks for more)\n");
+    add(&out, "    did you mean one of these? (`def-phrase find \"...\"` looks for more)\n");
     for (size_t i = 0; i < chosen.length; i++) {
         add(&out, "      ");
         show_hit(&out, chosen.at[i], line->file, false);
@@ -773,7 +773,7 @@ const char *suggest(Program *program, const Line *line) {
     return out.at;
 }
 
-/* `deflang index`: every phrase of every library, a line each, grouped by the `use` that brings it */
+/* `def-phrase index`: every phrase of every library, a line each, grouped by the `use` that brings it */
 void index_words(Program *program) {
     Program *all = load_all();
     const char *from = program->top->path, *group = NULL;

@@ -19,7 +19,7 @@ use text
 // The records the compiler gave, as one text: "" when it gave none.
 machine the records of the compiler
     given nothing, gives text
-        const char *path = getenv("DEFLANG_STATE");
+        const char *path = getenv("DEF_PHRASE_STATE");
         FILE *from = path ? fopen(path, "rb") : NULL;
         char *data = NULL;
         size_t room = 0;
@@ -124,7 +124,7 @@ def keep the record of VALUE named NAME at DEPTH in LINES
 
 machine write RECORDS for the compiler
     given text
-        const char *path = getenv("DEFLANG_TOLD");
+        const char *path = getenv("DEF_PHRASE_TOLD");
         FILE *to = path ? fopen(path, "wb") : NULL;
         if (!to) dl_error(where, "only the compiler can be told");
         fwrite(RECORDS->at, 1, RECORDS->length, to);

@@ -1,25 +1,25 @@
 /* def-lang: its reader, and the commands and errors that know it. Hooks of languages/def.def
- * include these files; they are written against the kernel's deflang.h. */
+ * include these files; they are written against the kernel's def-phrase.h. */
 #ifndef DEF_H
 #define DEF_H
-#include "deflang.h"
+#include "def-phrase.h"
 
 /* A statement whose line says which file's word to take where two words are written alike: the
  * fact `prefer` for the lines after it in its block, `prefer below` for the lines under it, and
  * `prefer within` for the words `part` takes, in brackets. `files` names them, first the one
  * taken first; it and `part` are as the hook wrote them, the names of `words` in them. The
- * statements are declared in deflang-lib's statements/; def-lang knows them by these facts. */
+ * statements are declared in def-phrase-lib's statements/; def-lang knows them by these facts. */
 typedef enum { PREFER_AFTER, PREFER_BELOW, PREFER_WITHIN } Prefers;
 typedef struct { Tokens words; const char *const *names; Prefers prefers; const char *files, *part; struct Source *home; } Chooser;
 
 /* read.c: lines of def-lang, made a tree */
 List read_body(Program *program, List *lines, Scope *scope);
-/* show.c: `deflang read`, and how a line was grouped, said with an error */
+/* show.c: `def-phrase read`, and how a line was grouped, said with an error */
 void show_reading(Program *program);
 const char *read_as(const Program *program, const Line *line, const Node *node);
-/* check.c: `deflang check`, what could be cleaner in the program's own words; 1 when there is something */
+/* check.c: `def-phrase check`, what could be cleaner in the program's own words; 1 when there is something */
 int check_program(Program *program);
-/* find.c: `deflang find`, and the phrases a line that nothing reads may have meant */
+/* find.c: `def-phrase find`, and the phrases a line that nothing reads may have meant */
 void find_words(Program *program, const char *query);
 void index_words(Program *program); /* every phrase of the libraries, as a page to read */
 const char *suggest(Program *program, const Line *line); /* "" when nothing is close */

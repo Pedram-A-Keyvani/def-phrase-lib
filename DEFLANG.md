@@ -1,10 +1,10 @@
 # How def-lang is read
 
-def-lang is a language of [deflang-lib](README.md): `language def`, in
+def-lang is a language of [def-phrase-lib](README.md): `language def`, in
 [languages/def.def](languages/def.def), with its reader in [languages/def/](languages/def). This
 page is the long form: how a line of def-lang is read, and what the kernel,
-[deflang-c](https://github.com/Pedram-A-Keyvani/deflang-c), does with what is read. What the words
-are, and how to write them, is in deflang-sample's GUIDE.md and CARD.md.
+[def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase), does with what is read. What the words
+are, and how to write them, is in def-phrase-sample's GUIDE.md and CARD.md.
 
 ## Lines and blocks
 
@@ -44,7 +44,7 @@ reading is the one way where each word gets what it takes, in the shape its word
 
 Brackets and commas group a line, so no phrase has `(`, `)`, `[`, `]` or `,`. A `:` is a word
 like any other. A line that still reads two ways is an error
-that shows both, to be said with brackets, a comma, or a name for a part. `deflang read` shows each
+that shows both, to be said with brackets, a comma, or a name for a part. `def-phrase read` shows each
 line grouped. When a word is given what it does not take, the error shows the grouping too:
 
 ```
@@ -76,7 +76,7 @@ a def line with nothing under it, and a phrase two files both define.
 What a library's own words mean when written another way, the library says, with a **mistake**
 entry (below): the line as it is often written wrong, what it means, and why. When a line cannot
 be read and is written so, the compiler reads what it means, and says it only if that reads.
-deflang-lib's `forms` and `comparison` say these:
+def-phrase-lib's `forms` and `comparison` say these:
 
 ```
 if x > 0             with no `otherwise`, the lines go under the question, with a `?`: `x > 0?`
@@ -92,8 +92,8 @@ When nothing explains it, it says no word fits the line, with the phrases closes
 When two files a line sees both have a word written `A + B`, and the line reads the same with
 either, the compiler stops. It says whose each word is, the first line of the comment above it,
 what it takes and gives or its first lines, and how to choose. A library declares how a line
-chooses, as statements whose facts the compiler acts on (see deflang-lib's ENTRIES.md);
-deflang-lib's `statements` say:
+chooses, as statements whose facts the compiler acts on (see def-phrase-lib's ENTRIES.md);
+def-phrase-lib's `statements` say:
 
 ```
 use lib/languages/def
@@ -116,7 +116,7 @@ A word is either **vocabulary**, about the subject and said again and again (`th
 `paid AMOUNT saying MESSAGE`), or a **step** of the job, said once so that the line using it reads
 like a sentence (`the dealer plays HAND from DECK`). Each is short. A word sees only what it is
 given, so a step that takes many things is carrying the state of the job around: give it one table
-of them, or let it do less. `deflang check` looks at the words in the program's own files, not
+of them, or let it do less. `def-phrase check` looks at the words in the program's own files, not
 its packages', and says:
 
 | Finding | Why |
