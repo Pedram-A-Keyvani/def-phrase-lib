@@ -16,8 +16,26 @@ machine add ITEM to LIST
         dl_list_add(LIST, dl_kept(ITEM));
 
 cshared
-    /* how many letters a text has */
-    static size_t dl_letters(dl_text t) {
+    /* how many letters a long text has: its bytes less those that go on a letter, 10xxxxxx. Read 8
+     * at a time, a 1 for each such byte is added in that byte's own lane of `on`, summed before it fills. */
+    __attribute__((noinline)) static size_t dl_letters_long(const char *s, const char *end) {
+        size_t n = (size_t)(end - s);
+        while (end - s >= 8) {
+            uint64_t on = 0;
+            for (int i = 0; i < 255 && end - s >= 8; i++, s += 8) {
+                uint64_t x;
+                memcpy(&x, s, 8);
+                on += (x & ~(x << 1) & 0x8080808080808080u) >> 7;
+            }
+            on = (on & 0x00FF00FF00FF00FFu) + (on >> 8 & 0x00FF00FF00FF00FFu); /* in 4 lanes of 16 bits */
+            n -= (size_t)((on * 0x0001000100010001u) >> 48);
+        }
+        for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
+        return n;
+    }
+    /* how many letters a text has: one shorter than 16 bytes is read a byte at a time */
+    static inline size_t dl_letters(dl_text t) {
+        if (t->length >= 16) return dl_letters_long(t->at, t->at + t->length);
         size_t n = 0;
         for (size_t i = 0; i < t->length; i++) n += ((unsigned char)t->at[i] & 0xC0) != 0x80;
         return n;
