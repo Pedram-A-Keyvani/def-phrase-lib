@@ -122,6 +122,7 @@ def keep the record of VALUE named NAME at DEPTH in LINES
         for each item in VALUE
             keep the record of item named "" at (DEPTH + 1) in LINES
 
+// Writes RECORDS for the compiler to read, when a hook runs the program.
 machine write RECORDS for the compiler
     given text
         const char *path = getenv("DEF_PHRASE_TOLD");

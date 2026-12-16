@@ -53,6 +53,7 @@ machine A = B
         return dl_same(A, B);
 
 // True if VALUE is LOW, HIGH or anything in between.
+// True if VALUE is LOW, HIGH or a number from one to the other.
 // Example: 3 is between 1 and 10
 //          → True
 // Example: 10 is between 1 and 10

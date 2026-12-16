@@ -5,7 +5,7 @@ use lists
 
 // Everyday ways to say things.
 
-// x is empty  /  is x empty?
+// True if VALUE has nothing in it: an empty text, list or table.
 // Example: [] is empty
 //          → True
 def VALUE is empty

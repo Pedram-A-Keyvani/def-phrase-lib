@@ -4,6 +4,7 @@ use statements
 use flags
 use numbers
 
+// NUMBER rounded to PLACES decimal places.
 // Example: 22.857 rounded to 1 place
 //          → 22.9
 machine NUMBER rounded to PLACES places
@@ -50,7 +51,7 @@ cshared
     }
 
 
-// Whole numbers stay exact; a result too big for 64 bits stops with an error.
+// A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error.
 // `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
 // (a count that goes up by one), it writes C's SIGN with no check.
 machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
@@ -62,6 +63,7 @@ machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
     given value, value, gives int or float
         return dl_arithmetic('SIGN', A, B, where);
 
+// A times B.
 machine A * B
     given int, int, gives int
         int64_t r;
@@ -70,13 +72,16 @@ machine A * B
     given value, value, gives int or float
         return dl_arithmetic('*', A, B, where);
 
+// A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 machine A / B
     given value, value, gives int or float
         return dl_arithmetic('/', A, B, where);
 
+// NUMBER times itself.
 def NUMBER squared
     NUMBER * NUMBER
 
+// NUMBER divided by 2.
 def half of NUMBER
     NUMBER / 2
 

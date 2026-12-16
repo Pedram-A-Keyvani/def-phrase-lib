@@ -41,6 +41,7 @@ cshared
         return n;
     }
 
+// How many items a list has, names a table has, or letters a text has.
 machine count of ITEMS
     given list, gives int
         return ITEMS->length;
@@ -64,6 +65,7 @@ machine sum of NUMBERS
         for (size_t i = 0; i < NUMBERS->length; i++) total = dl_arithmetic('+', total, dl_list_at(NUMBERS, i), where);
         return total;
 
+// The largest number in a list.
 machine largest of NUMBERS
     given list, gives int or float
         if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");

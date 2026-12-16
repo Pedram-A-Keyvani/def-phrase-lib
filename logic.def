@@ -2,6 +2,7 @@ use languages/def
 use languages/machine
 use flags
 
+// True if QUESTION is true, or OTHER is, or both are.
 // Example: either 1 > 2 or 3 > 2
 //          → True
 machine either QUESTION or OTHER
@@ -9,6 +10,7 @@ machine either QUESTION or OTHER
     given value, value, gives bool
         return dl_truth(QUESTION) || dl_truth(OTHER);
 
+// True if QUESTION and OTHER are both true.
 // Example: both 1 < 2 and 3 > 2
 //          → True
 machine both QUESTION and OTHER
@@ -16,6 +18,7 @@ machine both QUESTION and OTHER
     given value, value, gives bool
         return dl_truth(QUESTION) && dl_truth(OTHER);
 
+// True if QUESTION is false, and false if it is true.
 // Example: not 1 > 2
 //          → True
 machine not QUESTION
@@ -23,12 +26,14 @@ machine not QUESTION
     given value, gives bool
         return !dl_truth(QUESTION);
 
+// The answer yes.
 // Example: true
 //          → True
 machine true
     given nothing, gives bool
         return true;
 
+// The answer no.
 machine false
     given nothing, gives bool
         return false;

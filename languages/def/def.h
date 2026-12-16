@@ -20,7 +20,7 @@ const char *read_as(const Program *program, const Line *line, const Node *node);
 /* check.c: `def-phrase check`, what could be cleaner in the program's own words; 1 when there is something */
 int check_program(Program *program);
 /* find.c: `def-phrase find`, and the phrases a line that nothing reads may have meant */
-void find_words(Program *program, const char *query);
+void find_words(Program *program, const char *query, bool json); /* json: one JSON object, for a tool */
 void index_words(Program *program); /* every phrase of the libraries, as a page to read */
 const char *suggest(Program *program, const Line *line); /* "" when nothing is close */
 /* a line nothing reads, written as phrases would say it: the best first, each with the `use` lines it needs */

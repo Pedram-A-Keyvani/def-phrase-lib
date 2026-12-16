@@ -8,11 +8,13 @@
 
 typedef struct {
     const Word *word;
+    size_t k; /* which of its phrases */
     const char *phrase, *path;
     int number;
     bool in_scope;
-    bool literal; /* a word of the query is a word of the phrase itself, written the same or nearly */
+    bool literal; /* a word of the query is a word of the phrase itself, written the same, nearly, or another word for it */
     int matched;  /* how many words of the query are words of the phrase */
+    int covered;  /* how many are words of the phrase, its places, or what its comment says it does */
     double score;
 } Hit;
 
@@ -105,6 +107,26 @@ static List comment_over(const Line *header) {
     return comment;
 }
 
+/* the comment over a phrase: over the first of a word's phrases, when the others have none of their own */
+static List about(const Word *word, size_t k) {
+    List comment = comment_over(word->headers.at[k]);
+    return comment.length || !k ? comment : comment_over(word->headers.at[0]);
+}
+/* what the comment says the word does: its lines before the first example. `how many` is `count`, as
+ * a request is read */
+static List said_of(const Word *word, size_t k) {
+    List comment = about(word, k), said = {0};
+    for (size_t c = 0; c < comment.length && strncmp(comment.at[c], "Example:", 8); c++) {
+        List more = words_of(comment.at[c], NULL);
+        for (size_t m = 0; m < more.length; m++) {
+            bool how = !strcmp(more.at[m], "how") && m + 1 < more.length && (!strcmp(more.at[m + 1], "many") || !strcmp(more.at[m + 1], "much"));
+            push(&said, how ? "count" : more.at[m]);
+            m += how;
+        }
+    }
+    return said;
+}
+
 static const char *real(const char *path) {
     char *whole = realpath(path, NULL);
     return whole ? whole : path;
@@ -134,7 +156,7 @@ static void collect(List *hits, List *keys, Program *program, bool in_scope, con
             int tail = -1; /* a block place that ends the phrase is the lines below, not a part of the line */
             if (last && pattern->length && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail)
                 phrase = copy(phrase, last - phrase);
-            *hit = (Hit){word, phrase, header->source->path, header->number, in_scope, false, 0, 0};
+            *hit = (Hit){word, k, phrase, header->source->path, header->number, in_scope, false, 0, 0, 0};
             push(hits, hit);
         }
     }
@@ -151,31 +173,75 @@ static int frequency(const List *hits, const char *word) {
     return count;
 }
 
+/* Words that mean the same in a request: a request says `biggest` for `largest`, `delete` for `remove` */
+static const char *const meanings[][8] = {
+    {"largest", "biggest", "greatest", "highest", "maximum", "max"}, {"smallest", "lowest", "least", "minimum", "min"},
+    {"remove", "delete", "drop", "erase"}, {"upper", "uppercase", "capital", "capitals"}, {"lower", "lowercase"},
+    {"text", "string"}, {"letter", "character", "char"}, {"join", "combine", "concatenate", "concat", "glue"},
+    {"split", "separate"}, {"write", "save", "store"}, {"read", "load"}, {"contains", "includes", "include"},
+    {"count", "size", "length"}, {"average", "mean"}, {"sum", "total"}, {"table", "dictionary", "dict", "map"},
+    {"list", "array"}, {"whole", "integer", "int"}, {"trimmed", "trim", "strip"}, {"replaced", "replace", "substitute"},
+    {"random", "randomly"}, {"ask", "input", "prompt"}, {"say", "show", "print", "display", "output"},
+};
+static const char *stem(const char *word);
+/* which line of `meanings` a word is on, or -1 */
+static int meaning_of(const char *word) {
+    const char *stemmed = stem(word);
+    for (size_t m = 0; m < sizeof meanings / sizeof *meanings; m++)
+        for (size_t i = 0; i < 8 && meanings[m][i]; i++)
+            if (!strcmp(word, meanings[m][i]) || !strcmp(stemmed, meanings[m][i])) return (int)m;
+    return -1;
+}
+/* how well a word of a request is a word a phrase or its comment says: as `likeness`, and 0.8 for the
+ * same word with another ending (`rounding`, `rounded`) or another word for it */
+static double meaning_like(const char *query, const char *word) {
+    double like = likeness(query, word);
+    if (like >= 0.8) return like;
+    const char *sq = stem(query), *sw = stem(word);
+    if ((strlen(sq) >= 3 || strlen(sw) >= 3) && (!strcmp(sq, sw) || !strcmp(sq, word) || !strcmp(query, sw))) return 0.8;
+    int m = meaning_of(query);
+    return m >= 0 && m == meaning_of(word) ? 0.8 : like;
+}
+
+/* how many phrases' comments say the word */
+static int said_by(const List *hits, const List *saids, const char *word) {
+    int count = 0;
+    for (size_t i = 0; i < hits->length; i++) {
+        const List *said = saids->at[i];
+        for (size_t w = 0; w < said->length; w++)
+            if (!strcmp(said->at[w], word)) { count++; break; }
+    }
+    return count;
+}
+
+/* A word of the request found in the phrase counts most, and the rarer it is among the phrases, the
+ * more; one found in a place (`LIST`) or in what the comment says the word does counts less. */
 static void score(List *hits, const List *query) {
-    int *common = take((query->length + 1) * sizeof *common);
-    for (size_t q = 0; q < query->length; q++) common[q] = frequency(hits, query->at[q]);
+    List saids = {0};
+    for (size_t i = 0; i < hits->length; i++) {
+        List *said = take(sizeof *said);
+        *said = said_of(((Hit *)hits->at[i])->word, ((Hit *)hits->at[i])->k);
+        push(&saids, said);
+    }
+    int *common = take((query->length + 1) * sizeof *common), *told = take((query->length + 1) * sizeof *told);
+    for (size_t q = 0; q < query->length; q++) common[q] = frequency(hits, query->at[q]), told[q] = said_by(hits, &saids, query->at[q]);
     for (size_t i = 0; i < hits->length; i++) {
         Hit *hit = hits->at[i];
         List places = {0}, words = words_of(hit->phrase, &places);
-        List comment = comment_over(hit->word->headers.at[0]);
-        List said = {0};
-        for (size_t c = 0; c < comment.length; c++) {
-            List more = words_of(comment.at[c], NULL);
-            for (size_t m = 0; m < more.length; m++) push(&said, more.at[m]);
-        }
+        const List *said = saids.at[i];
         for (size_t q = 0; q < query->length; q++) {
             const char *wanted = query->at[q];
             double best = 0, rare = 1 / (1.0 + 0.25 * common[q]);
             for (size_t w = 0; w < words.length; w++) {
-                double like = likeness(wanted, words.at[w]);
-                if (like > 0) hit->literal = true;
+                double like = meaning_like(wanted, words.at[w]);
                 if (like > best) best = like;
             }
-            if (best > 0) { hit->score += best * (0.4 + rare); hit->matched++; continue; }
+            if (best > 0) { hit->score += best * (0.4 + rare); hit->matched++, hit->covered++, hit->literal = true; continue; }
             for (size_t p = 0; p < places.length; p++)
-                if (likeness(wanted, places.at[p]) > 0) best = 0.3;
-            for (size_t c = 0; !best && c < said.length; c++)
-                if (likeness(wanted, said.at[c]) >= 0.9) best = 0.25;
+                if (meaning_like(wanted, places.at[p]) >= 0.8) best = 0.3;
+            for (size_t c = 0; !best && c < said->length; c++)
+                if (meaning_like(wanted, said->at[c]) >= 0.8) best = 0.2 + 0.2 / (1.0 + 0.1 * told[q]);
+            if (best > 0) hit->covered++;
             hit->score += best;
         }
         if (hit->in_scope) hit->score *= 1.01; /* what the file can write already comes first */
@@ -212,7 +278,7 @@ static void show_hit(Text *out, const Hit *hit, const char *from, bool details) 
     const char *home = hit->in_scope ? "" : form("  use %s", use_name(from, hit->path));
     add(out, "%-40s %s:%d%s\n", hit->phrase, file_of(hit->path), hit->number, home);
     if (!details) return;
-    List comment = comment_over(hit->word->headers.at[0]);
+    List comment = about(hit->word, hit->k);
     size_t example = comment.length;
     for (size_t i = 0; i < comment.length; i++)
         if (!strncmp(comment.at[i], "Example:", 8)) { example = i; break; }
@@ -270,7 +336,8 @@ static const char *stem(const char *word) {
 static bool asking_word(const char *word) {
     static const char *asking[] = {"i", "we", "you", "me", "us", "want", "wants", "need", "needs", "please", "then", "also", "next",
                                    "should", "will", "can", "could", "would", "let", "just", "finally", "now", "so",
-                                   "what", "calculate", "compute", "work", "out", "figure", "does", "do"};
+                                   "what", "calculate", "compute", "work", "out", "figure", "does", "do",
+                                   "make", "turn", "into", "convert", "change", "get"};
     for (size_t i = 0; i < sizeof asking / sizeof *asking; i++)
         if (!strcmp(word, asking[i])) return true;
     return false;
@@ -535,7 +602,7 @@ static const char *plainly(const char *clause) {
         {"is less than", "<"}, {"is smaller than", "<"}, {"less than", "<"}, {"smaller than", "<"},
         {"is at least", ">="}, {"at least", ">="}, {"is at most", "<="}, {"at most", "<="},
         {"is equal to", "="}, {"equals", "="}, {"save", "write"}, {"store", "write"}, {"percentage", "percent"}, {"percentages", "percent"}, {"a comma", "\", \""}, {"commas", "\", \""}, {"a space", "\" \""}, {"spaces", "\" \""},
-        {"show", "say"}, {"print", "say"}, {"display", "say"},
+        {"show", "say"}, {"print", "say"}, {"display", "say"}, {"how many", "count"}, {"how much", "count"}, {"the number of", "count of"}, {"number of", "count of"},
     };
     Text out = {0};
     for (const char *s = clause; *s;) {
@@ -687,7 +754,58 @@ static List wanted_words(const char *part) {
         if (!is_stop(all.at[i]) && !asking_word(all.at[i])) push(&query, all.at[i]);
     return query;
 }
-void find_words(Program *program, const char *text) {
+/* TEXT in quotes, as JSON writes a string */
+static void json_text(Text *out, const char *text) {
+    add(out, "\"");
+    for (const unsigned char *s = (const unsigned char *)text; *s; s++) {
+        if (*s == '"' || *s == '\\') add(out, "\\%c", *s);
+        else if (*s == '\n') add(out, "\\n");
+        else if (*s == '\t') add(out, "\\t");
+        else if (*s < 0x20) add(out, "\\u%04x", *s);
+        else add(out, "%c", *s);
+    }
+    add(out, "\"");
+}
+static void json_uses(Text *out, const List *uses) {
+    add(out, "[");
+    for (size_t u = 0; u < uses->length; u++) add(out, "%s", u ? ", " : ""), json_text(out, uses->at[u]);
+    add(out, "]");
+}
+/* a phrase as a JSON object: where it is, the `use` it needs (null when the file has it), what it does,
+ * its examples and the kinds its versions take and give */
+static void json_hit(Text *out, const Hit *hit, const char *from) {
+    add(out, "{\"phrase\": "), json_text(out, hit->phrase);
+    add(out, ", \"file\": "), json_text(out, real(hit->path));
+    add(out, ", \"line\": %d, \"use\": ", hit->number);
+    if (hit->in_scope) add(out, "null");
+    else json_text(out, form("use %s", use_name(from, hit->path)));
+    List comment = about(hit->word, hit->k);
+    Text what = {0};
+    size_t c = 0;
+    for (; c < comment.length && strncmp(comment.at[c], "Example:", 8); c++) add(&what, "%s%s", c ? " " : "", (char *)comment.at[c]);
+    add(out, ", \"does\": "), json_text(out, what.length ? what.at : "");
+    add(out, ", \"examples\": [");
+    for (bool first = true; c < comment.length; c++) {
+        if (strncmp(comment.at[c], "Example:", 8)) continue;
+        const char *line = (char *)comment.at[c] + 8, *gives = NULL;
+        while (*line == ' ') line++;
+        if (c + 1 < comment.length) {
+            const char *next = (char *)comment.at[c + 1] + strspn(comment.at[c + 1], " ");
+            if (!strncmp(next, "→", strlen("→"))) gives = next + strlen("→") + strspn(next + strlen("→"), " ");
+        }
+        add(out, "%s{\"line\": ", first ? "" : ", "), json_text(out, line);
+        add(out, ", \"gives\": ");
+        if (gives) json_text(out, gives);
+        else add(out, "null");
+        add(out, "}");
+        first = false;
+    }
+    add(out, "], \"kinds\": [");
+    for (size_t v = 0; hit->word->reads == BODY_VERSIONS && v < hit->word->versions.length; v++)
+        add(out, "%s", v ? ", " : ""), json_text(out, ((Version *)hit->word->versions.at[v])->line->text + strspn(((Version *)hit->word->versions.at[v])->line->text, " "));
+    add(out, "]}");
+}
+void find_words(Program *program, const char *text, bool json) {
     List all = words_of(text, NULL);
     if (!all.length) fail(NULL, "find needs words to look for: def-phrase find \"add to a list\"");
     Line asking = {0};
@@ -714,7 +832,7 @@ void find_words(Program *program, const char *text) {
         size_t most = parts.length == 1 ? 8 : 3;
         for (size_t i = 0; i < hits.length && chosen.length < most; i++) {
             Hit *hit = hits.at[i];
-            if (hit->matched < need || has(&shown, hit->phrase)) continue;
+            if ((hit->matched < need && hit->covered < (int)query.length) || has(&shown, hit->phrase)) continue; /* its own words, or all of them somewhere */
             push(&chosen, hit), push(&shown, (void *)hit->phrase);
         }
         if (!chosen.length) continue;
@@ -722,6 +840,27 @@ void find_words(Program *program, const char *text) {
         *kept = chosen;
         push(&found, kept);
         push(&labels, parts.at[p]);
+    }
+    if (json) { /* {"query", "write": [{"line", "uses"}], "parts": [{"part", "phrases": [...]}]} */
+        Text out = {0};
+        add(&out, "{\"query\": "), json_text(&out, text);
+        add(&out, ", \"write\": [");
+        for (size_t i = 0; i < lines.length; i++) {
+            const Fit *fit = lines.at[i];
+            add(&out, "%s{\"line\": ", i ? ", " : ""), json_text(&out, fit->text);
+            add(&out, ", \"uses\": "), json_uses(&out, &fit->uses), add(&out, "}");
+        }
+        add(&out, "], \"parts\": [");
+        for (size_t f = 0; f < found.length; f++) {
+            const List *chosen = found.at[f];
+            add(&out, "%s{\"part\": ", f ? ", " : ""), json_text(&out, labels.at[f]);
+            add(&out, ", \"phrases\": [");
+            for (size_t i = 0; i < chosen->length; i++) add(&out, "%s", i ? ", " : ""), json_hit(&out, chosen->at[i], program->top->path);
+            add(&out, "]}");
+        }
+        add(&out, "]}\n");
+        fputs(out.at, stdout);
+        return;
     }
     if (!found.length && !lines.length) {
         printf("no phrase says anything like \"%s\"\n", text);
@@ -786,7 +925,7 @@ void index_words(Program *program) {
             const char *use = form("use %s", use_name(from, header->source->path));
             if (!group || strcmp(group, use)) add(&out, "\n## `%s`\n\n", use);
             group = use;
-            List comment = comment_over(header);
+            List comment = about(word, k);
             size_t example = comment.length;
             for (size_t c = 0; c < comment.length; c++)
                 if (!strncmp(comment.at[c], "Example:", 8)) { example = c; break; }

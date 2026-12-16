@@ -6,6 +6,7 @@ use forms
 
 // Tables hold values under names, in the order the names were put in.
 
+// A table with no names in it yet.
 machine a new table
     given nothing, gives table
         return dl_table_new();
@@ -25,9 +26,11 @@ machine TABLE at KEY
         if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
+// True if the table TABLE has the name KEY.
 def TABLE has KEY
     TABLE contains KEY
 
+// The names of a table, in the order they were put in.
 machine names of TABLE
     given table, gives list
         dl_list names = dl_list_new();

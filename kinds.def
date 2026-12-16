@@ -4,6 +4,7 @@ use flags
 
 // What kind a value is. A text with a number in it is still a text.
 
+// True if VALUE is a whole number.
 // Example: 8000 is a whole number
 //          → True
 machine VALUE is a whole number
@@ -11,6 +12,7 @@ machine VALUE is a whole number
     given value, gives bool
         return VALUE.tag == DL_INT;
 
+// True if VALUE is a number, whole or not.
 // Example: 0.5 is a number
 //          → True
 machine VALUE is a number
@@ -18,6 +20,7 @@ machine VALUE is a number
     given value, gives bool
         return VALUE.tag == DL_INT || VALUE.tag == DL_FLOAT;
 
+// True if VALUE is true or false, as a question answers.
 // Example: 1 > 2 is true or false
 //          → True
 machine VALUE is true or false
@@ -25,6 +28,7 @@ machine VALUE is true or false
     given value, gives bool
         return VALUE.tag == DL_BOOL;
 
+// True if VALUE is a text.
 // Example: "hi" is a text
 //          → True
 machine VALUE is a text
@@ -32,6 +36,7 @@ machine VALUE is a text
     given value, gives bool
         return VALUE.tag == DL_TEXT;
 
+// True if VALUE is a list: numbers counted through and texts made one at a time are lists too.
 // Example: [1] is a list
 //          → True
 machine VALUE is a list
@@ -39,6 +44,7 @@ machine VALUE is a list
     given value, gives bool
         return VALUE.tag == DL_LIST || VALUE.tag == DL_RANGE || VALUE.tag == DL_STREAM;
 
+// True if VALUE is a table.
 // Example: a new table is a table
 //          → True
 machine VALUE is a table
@@ -46,6 +52,7 @@ machine VALUE is a table
     given value, gives bool
         return VALUE.tag == DL_TABLE;
 
+// True if VALUE is nothing: what a table gives for a name it does not have.
 // Example: a new table at "missing" is nothing
 //          → True
 machine VALUE is nothing
