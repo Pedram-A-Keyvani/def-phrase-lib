@@ -1335,6 +1335,20 @@ void plan_words(Program *program, const char *text, bool json) {
     fputs(out.at, stdout);
 }
 
+/* `def-phrase help`: the commands of def-phrase, the first to start with */
+void help_commands(void) {
+    static const char *commands[][2] = {
+        {"plan [--json] \"PLAN\" [PROGRAM]", "writes a program from what it does, in plain words: start here"},
+        {"find [--json] \"WORDS\" [PROGRAM]", "writes one line, and lists the phrases that say or do something like it"},
+        {"index [PROGRAM]", "every phrase of every library, a line each, as a page to read"},
+        {"read PROGRAM", "how each line is grouped"},
+        {"check PROGRAM", "what could be cleaner in the program's own words"},
+    };
+    puts("def-phrase, the language, has these commands:");
+    for (size_t i = 0; i < sizeof commands / sizeof *commands; i++) printf("  def-phrase %-34s %s\n", commands[i][0], commands[i][1]);
+    puts("For example: def-phrase plan \"ask for the height and the weight. say the weight divided by the height squared\"");
+}
+
 const char *suggest(Program *program, const Line *line) {
     List query = {0}, all = words_of(line->text, NULL);
     Line asking = *line;

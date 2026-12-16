@@ -19,7 +19,8 @@ language def
         self->program->shown = read_as;
         self->read = read_body(self->program, self->lines, self->scope);
     hook command
-        if (!strcmp(self->args[0], "read")) show_reading(self->program);
+        if (!strcmp(self->args[0], "help")) help_commands();
+        else if (!strcmp(self->args[0], "read")) show_reading(self->program);
         else if (!strcmp(self->args[0], "check")) self->status = check_program(self->program);
         else if (!strcmp(self->args[0], "index")) index_words(self->program);
         else if (!strcmp(self->args[0], "find") && self->args[1] && strcmp(self->args[1], "--json")) find_words(self->program, self->args[1], false);

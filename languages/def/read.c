@@ -1169,6 +1169,12 @@ static const char *reading_of(Program *program, const Scope *scope, const Line *
     if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status)) return NULL;
     return said.at;
 }
+/* how many words a text has */
+static int words_in(const char *text) {
+    int words = 0;
+    for (const char *s = text; *s; s++) words += !isspace((unsigned char)*s) && (s == text || isspace((unsigned char)s[-1]));
+    return words;
+}
 /* the line as the phrases would say it, each tried here first: a line that reads, or one that would
  * after a `use` */
 static const char *rewritten(Program *program, const Scope *scope, const Line *line) {
@@ -1570,6 +1576,8 @@ static List statements(Program *program, List *lines, Scope *scope) {
             say_why(&r);
             const char *close = *rewrite ? "" : suggest(program, line);
             if (*close) note(copy(close, strlen(close) - 1));
+            else if (!*rewrite && words_in(line->text) >= 3) /* a line that says something no phrase says */
+                note("    say what the line does in plain words, and `def-phrase plan \"...\"` writes it as phrases");
             fail(line, "cannot read this line: no word fits it, or it uses a name that is never set");
         }
         in_place(line, statement->node, !statement->question);

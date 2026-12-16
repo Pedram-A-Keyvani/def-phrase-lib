@@ -23,6 +23,7 @@ int check_program(Program *program);
 void find_words(Program *program, const char *query, bool json); /* json: one JSON object, for a tool */
 void index_words(Program *program); /* every phrase of the libraries, as a page to read */
 void plan_words(Program *program, const char *plan, bool json); /* `def-phrase plan`: a program drafted from a plan */
+void help_commands(void); /* `def-phrase help`: the commands of the language */
 const char *suggest(Program *program, const Line *line); /* "" when nothing is close */
 /* a line nothing reads, written as phrases would say it: the best first, each with the `use` lines it needs */
 typedef struct { const char *text, *uses; } Rewrite;
