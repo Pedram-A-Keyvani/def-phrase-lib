@@ -1,9 +1,11 @@
-// How an entry and its hooks are written: see def-phrase's KERNEL.md.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+═══════════════════════════════════════════════════════════════════
 
-// `shared total is 0` makes a name that words share while the app runs. The words of this file
-// read and set that one `total`; another file takes it with `use total from FILE`, or under its
-// own name with `use total as OTHER from FILE`. The line runs where it is written in a program,
-// and before the program in a library.
+`shared total is 0` makes a name that words share while the app runs. The words of this file
+read and set that one `total`; another file takes it with `use total from FILE`, or under its
+own name with `use total as OTHER from FILE`. The line runs where it is written in a program,
+and before the program in a library.
+─────────────────────────────────────────────────────────────────────────────────────────────
 statement shared NAME
     hook line
         Tokens said = tokens_of(self->line, self->line->text);

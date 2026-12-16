@@ -3,9 +3,10 @@ use languages/machine
 use statements
 use flags
 
-// Files: what a program keeps from one run to the next. A path is a text, from the folder the
-// program runs in unless it starts with `/`. A file that cannot be read or written is an error that
-// names it and says why.
+Files: what a program keeps from one run to the next. A path is a text, from the folder the
+program runs in unless it starts with `/`. A file that cannot be read or written is an error that
+names it and says why.
+─────────────────────────────────────────────────────────────────────────────────────────────────
 
 cshared
     #include <errno.h>
@@ -54,8 +55,9 @@ cshared
         free(name);
     }
 
-// Reads the text in the file at PATH.
-// Example: text of file "notes.txt"
+Reads the text in the file at PATH.
+Example: text of file "notes.txt"
+───────────────────────────────────
 machine text of file PATH
     given value, gives text
         char *name = dl_path_of(PATH);
@@ -63,8 +65,9 @@ machine text of file PATH
         free(name);
         return text;
 
-// Reads the file at PATH: its lines, without their line ends, and none for an empty file.
-// Example: for each line in lines of file "notes.txt"
+Reads the file at PATH: its lines, without their line ends, and none for an empty file.
+Example: for each line in lines of file "notes.txt"
+───────────────────────────────────────────────────────────────────────────────────────
 machine lines of file PATH
     given value, gives list
         char *name = dl_path_of(PATH);
@@ -81,21 +84,24 @@ machine lines of file PATH
         dl_drop(dl_of_text(all));
         return lines;
 
-// Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
-// Example: write (books as json) to file "books.json"
+Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
+Example: write (books as json) to file "books.json"
+─────────────────────────────────────────────────────────────────────────────────────────────────
 machine write TEXT to file PATH
     given value, value
         dl_file_write(TEXT, PATH, "wb", false, where);
 
-// Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
-// Example: append "read Dune" to file "log.txt"
+Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
+Example: append "read Dune" to file "log.txt"
+─────────────────────────────────────────────────────────────────────────────────
 machine append TEXT to file PATH
     given value, value
         dl_file_write(TEXT, PATH, "ab", true, where);
 
-// True if there is a file (or a folder) at PATH.
-// Example: file "no/such/file.txt" exists
-//          → False
+True if there is a file (or a folder) at PATH.
+Example: file "no/such/file.txt" exists
+         → False
+──────────────────────────────────────────────
 machine file PATH exists
     given value, gives bool
         char *name = dl_path_of(PATH);

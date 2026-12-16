@@ -4,21 +4,25 @@ use flags
 use comparison
 use forms
 
-// Tables hold values under names, in the order the names were put in.
+Tables hold values under names, in the order the names were put in.
+───────────────────────────────────────────────────────────────────
 
-// A table with no names in it yet.
+A table with no names in it yet.
+────────────────────────────────
 machine a new table
     given nothing, gives table
         return dl_table_new();
 
-// Puts VALUE in the table TABLE under the name KEY.
+Puts VALUE in the table TABLE under the name KEY.
+─────────────────────────────────────────────────
 machine put VALUE in TABLE at KEY
     given value kept, table, value
         dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
         dl_table_set(TABLE, name, dl_kept(VALUE));
         if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
 
-// What is under the name KEY, or nothing.
+What is under the name KEY, or nothing.
+───────────────────────────────────────
 machine TABLE at KEY
     given table, value, gives value
         dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
@@ -26,11 +30,13 @@ machine TABLE at KEY
         if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
-// True if the table TABLE has the name KEY.
+True if the table TABLE has the name KEY.
+─────────────────────────────────────────
 def TABLE has KEY
     TABLE contains KEY
 
-// The names of a table, in the order they were put in.
+The names of a table, in the order they were put in.
+────────────────────────────────────────────────────
 machine names of TABLE
     given table, gives list
         dl_list names = dl_list_new();
@@ -38,9 +44,10 @@ machine names of TABLE
             dl_list_add(names, dl_keep(dl_of_text(TABLE->keys[i])));
         return names;
 
-// The table TABLE, with the values of the table DEFAULTS where TABLE has none.
-// Example: mine over defaults
-//          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
+The table TABLE, with the values of the table DEFAULTS where TABLE has none.
+Example: mine over defaults
+         → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
+──────────────────────────────────────────────────────────────────────────────────────────────────────
 def TABLE over DEFAULTS
     all is a new table
     for each name in names of DEFAULTS

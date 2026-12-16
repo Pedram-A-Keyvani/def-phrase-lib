@@ -4,9 +4,10 @@ use statements
 use flags
 use numbers
 
-// NUMBER rounded to PLACES decimal places.
-// Example: 22.857 rounded to 1 place
-//          → 22.9
+NUMBER rounded to PLACES decimal places.
+Example: 22.857 rounded to 1 place
+         → 22.9
+────────────────────────────────────────
 machine NUMBER rounded to PLACES places
 machine NUMBER rounded to PLACES place
     given value, value, gives int or float
@@ -23,7 +24,8 @@ machine NUMBER rounded
     given value, gives int or float
         return dl_tidy(rint(dl_real(NUMBER, where)), where);
 
-// The whole numbers from FIRST to LAST, counting down if LAST is smaller.
+The whole numbers from FIRST to LAST, counting down if LAST is smaller.
+───────────────────────────────────────────────────────────────────────
 machine numbers from FIRST to LAST
     given int, int, gives range
         return dl_range(FIRST, LAST);
@@ -51,9 +53,10 @@ cshared
     }
 
 
-// A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error.
-// `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
-// (a count that goes up by one), it writes C's SIGN with no check.
+A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error.
+`answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
+(a count that goes up by one), it writes C's SIGN with no check.
+───────────────────────────────────────────────────────────────────────────────────────────────────
 machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
     answers SIGN
     given int, int, gives int
@@ -63,7 +66,8 @@ machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
     given value, value, gives int or float
         return dl_arithmetic('SIGN', A, B, where);
 
-// A times B.
+A times B.
+──────────
 machine A * B
     given int, int, gives int
         int64_t r;
@@ -72,28 +76,33 @@ machine A * B
     given value, value, gives int or float
         return dl_arithmetic('*', A, B, where);
 
-// A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
+A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
+───────────────────────────────────────────────────────────────────────
 machine A / B
     given value, value, gives int or float
         return dl_arithmetic('/', A, B, where);
 
-// NUMBER times itself.
+NUMBER times itself.
+────────────────────
 def NUMBER squared
     NUMBER * NUMBER
 
-// NUMBER divided by 2.
+NUMBER divided by 2.
+────────────────────
 def half of NUMBER
     NUMBER / 2
 
-// PERCENT hundredths of WHOLE: a percentage of a number.
-// Example: 15 percent of 80
-//          → 12
+PERCENT hundredths of WHOLE: a percentage of a number.
+Example: 15 percent of 80
+         → 12
+──────────────────────────────────────────────────────
 def PERCENT percent of WHOLE
     PERCENT * WHOLE / 100
 
-// A text that holds a number, as the number. A text that does not is an error.
-// Example: "8000" as a number
-//          → 8000
+A text that holds a number, as the number. A text that does not is an error.
+Example: "8000" as a number
+         → 8000
+────────────────────────────────────────────────────────────────────────────
 machine VALUE as a number
     given value, gives int or float
         return dl_number(VALUE, where);

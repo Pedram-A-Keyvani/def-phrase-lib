@@ -1,7 +1,9 @@
-// How an entry and its hooks are written: see def-phrase's KERNEL.md.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+═══════════════════════════════════════════════════════════════════
 
-// `[block BODY]` after a language: BODY is the lines indented under the line where the word is
-// used, and its C puts them where they run: `machine[block BODY] repeat COUNT times BODY`.
+`[block BODY]` after a language: BODY is the lines indented under the line where the word is
+used, and its C puts them where they run: `machine[block BODY] repeat COUNT times BODY`.
+────────────────────────────────────────────────────────────────────────────────────────────
 flag block NAMES
     hook define WORD
         add "NAMES" to WORD["block"]

@@ -126,15 +126,18 @@ cshared
         if (s->state) dl_known_words_free(s->state), free(s->state);
     }
 
-// The words of a text, split at spaces.
+The words of a text, split at spaces.
+─────────────────────────────────────
 machine words of TEXT
     given value, gives stream
         return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
 
-// ---- what def-phrase cannot do for itself: the letters of a text. A letter is a
-// character of UTF-8; places count from 1.
+what def-phrase cannot do for itself: the letters of a text. A letter is a
+character of UTF-8; places count from 1.
+──────────────────────────────────────────────────────────────────────────
 
-// How many letters a text has.
+How many letters a text has.
+────────────────────────────
 machine length of TEXT
     given text, gives int
         return dl_letters(TEXT);
@@ -169,9 +172,10 @@ cshared
         return n.as.i;
     }
 
-// The letter at place PLACE of a text.
-// Example: letter 2 of "abc"
-//          → "b"
+The letter at place PLACE of a text.
+Example: letter 2 of "abc"
+         → "b"
+────────────────────────────────────
 machine letter PLACE of TEXT
     given value, value, gives text
         dl_text all = dl_shown(TEXT);
@@ -184,9 +188,10 @@ machine letter PLACE of TEXT
         dl_drop(dl_of_text(all));
         return one;
 
-// The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
-// Example: part of "hello" from 2 to 4
-//          → "ell"
+The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
+Example: part of "hello" from 2 to 4
+         → "ell"
+────────────────────────────────────────────────────────────────────────────────────────────────────────────
 machine part of TEXT from FIRST to LAST
     given value, value, value, gives text
         dl_text all = dl_shown(TEXT);
@@ -198,9 +203,10 @@ machine part of TEXT from FIRST to LAST
         dl_drop(dl_of_text(all));
         return part;
 
-// The place where the text PART first is in the text TEXT, or 0 if it is not in it.
-// Example: position of "lo" in "hello"
-//          → 4
+The place where the text PART first is in the text TEXT, or 0 if it is not in it.
+Example: position of "lo" in "hello"
+         → 4
+─────────────────────────────────────────────────────────────────────────────────
 machine position of PART in TEXT
     given value, value, gives int
         dl_text needle = dl_shown(PART), all = dl_shown(TEXT);
@@ -213,9 +219,10 @@ machine position of PART in TEXT
         dl_drop(dl_of_text(needle)), dl_drop(dl_of_text(all));
         return place;
 
-// The number of a letter, as Unicode gives it.
-// Example: code of "a"
-//          → 97
+The number of a letter, as Unicode gives it.
+Example: code of "a"
+         → 97
+────────────────────────────────────────────
 machine code of LETTER
     given value, gives int
         dl_text one = dl_shown(LETTER);
@@ -230,9 +237,10 @@ machine code of LETTER
         dl_drop(dl_of_text(one));
         return code;
 
-// The letter that has the number CODE.
-// Example: letter with code 97
-//          → "a"
+The letter that has the number CODE.
+Example: letter with code 97
+         → "a"
+────────────────────────────────────
 machine letter with code CODE
     given value, gives text
         int64_t code = dl_whole(CODE, where);
@@ -243,11 +251,13 @@ machine letter with code CODE
         out[0] = (char)(n == 1 ? code : (0xF00 >> n & 0xFF) | code); /* 110..., 1110... or 11110... */
         return dl_text_new(out, n);
 
-// ---- the bytes of a text, for def-phrase that reads UTF-8 itself. Places count from 1.
+the bytes of a text, for def-phrase that reads UTF-8 itself. Places count from 1.
+─────────────────────────────────────────────────────────────────────────────────
 
-// How many bytes a text has.
-// Example: bytes in "é"
-//          → 2
+How many bytes a text has.
+Example: bytes in "é"
+         → 2
+──────────────────────────
 machine bytes in TEXT
     given text, gives int
         return (int64_t)TEXT->length;
@@ -257,9 +267,10 @@ machine bytes in TEXT
         dl_drop(dl_of_text(shown));
         return n;
 
-// The byte at place PLACE of a text, a number from 0 to 255.
-// Example: byte 1 of "a"
-//          → 97
+The byte at place PLACE of a text, a number from 0 to 255.
+Example: byte 1 of "a"
+         → 97
+──────────────────────────────────────────────────────────
 machine byte PLACE of TEXT
     given int, text, gives int
         if (PLACE < 1 || (uint64_t)PLACE > TEXT->length) dl_error(where, "there is no byte %lld: the text has %zu", (long long)PLACE, TEXT->length);
@@ -272,9 +283,10 @@ machine byte PLACE of TEXT
         if (b < 0) dl_error(where, "there is no byte %lld: the text has %zu", (long long)PLACE, length);
         return b;
 
-// The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
-// Example: bytes 2 to 3 of "abcd"
-//          → "bc"
+The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
+Example: bytes 2 to 3 of "abcd"
+         → "bc"
+───────────────────────────────────────────────────────────────────────────────────────────────
 machine bytes FIRST to LAST of TEXT
     given int, int, value, gives text
         dl_text all = dl_shown(TEXT);
@@ -285,12 +297,14 @@ machine bytes FIRST to LAST of TEXT
         dl_drop(dl_of_text(all));
         return part;
 
-// ---- the rest is def-phrase
+the rest is def-phrase
+──────────────────────
 
-// How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a
-// space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
-// Example: space bytes at 2 of "a b"
-//          → 1
+How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a
+space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
+Example: space bytes at 2 of "a b"
+         → 1
+──────────────────────────────────────────────────────────────────────────────────────────────────
 def space bytes at PLACE of TEXT
     a is byte PLACE of TEXT
     finish with 0 when both a > 32 and a < 128
@@ -298,8 +312,9 @@ def space bytes at PLACE of TEXT
     finish with 1 when either a = 32 or either (a is between 9 and 13) or (a is between 28 and 31)
     0
 
-// How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
-// 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
+How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
+133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
+────────────────────────────────────────────────────────────────────────────────────────────────
 def wide space bytes at PLACE of TEXT
     left is (bytes in TEXT) - PLACE
     a is byte PLACE of TEXT
@@ -310,7 +325,8 @@ def wide space bytes at PLACE of TEXT
     finish with 3 when either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128))
     0
 
-// How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
+How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
+─────────────────────────────────────────────────────────────────────────────────────────────
 def space bytes before PLACE of TEXT
     finish with space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128
     finish with 1 when (space bytes at PLACE of TEXT) = 1
@@ -318,17 +334,19 @@ def space bytes before PLACE of TEXT
     finish with 3 when ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false
     0
 
-// True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
-// Example: " " is blank
-//          → True
+True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
+Example: " " is blank
+         → True
+───────────────────────────────────────────────────────────────────────────────────────
 def LETTER is blank
     n is bytes in LETTER
     finish with false when n = 0
     (space bytes at 1 of LETTER) = n
 
-// The text TEXT without the spaces around it. Only the spaces are read, from both ends.
-// Example: "  hi " trimmed
-//          → "hi"
+The text TEXT without the spaces around it. Only the spaces are read, from both ends.
+Example: "  hi " trimmed
+         → "hi"
+─────────────────────────────────────────────────────────────────────────────────────
 def TEXT trimmed
     first is 1
     last is bytes in TEXT
@@ -343,15 +361,17 @@ def TEXT trimmed
     bytes first to last of TEXT
 
 
-// True if the text TEXT starts with START.
-// Example: "/admin/users" starts with "/admin/"
-//          → True
+True if the text TEXT starts with START.
+Example: "/admin/users" starts with "/admin/"
+         → True
+─────────────────────────────────────────────
 def TEXT starts with START
     position of START in (part of TEXT from 1 to length of START) = 1
 
-// True if the text TEXT ends with ENDING.
-// Example: "/admin/" ends with "/"
-//          → True
+True if the text TEXT ends with ENDING.
+Example: "/admin/" ends with "/"
+         → True
+───────────────────────────────────────
 def TEXT ends with ENDING
     size is length of TEXT
     n is length of ENDING
@@ -359,18 +379,20 @@ def TEXT ends with ENDING
     position of ENDING in (part of TEXT from (size - n + 1) to size) = 1
 
 
-// The text TEXT without ENDING at its end, as often as it is there.
-// Example: "/admin//" without "/" at the end
-//          → "/admin"
+The text TEXT without ENDING at its end, as often as it is there.
+Example: "/admin//" without "/" at the end
+         → "/admin"
+─────────────────────────────────────────────────────────────────
 def TEXT without ENDING at the end
     rest is "" TEXT
     repeat while both length of ENDING > 0 and rest ends with ENDING
         rest is part of rest from 1 to (length of rest - length of ENDING)
     rest
 
-// The letters of a text, one by one.
-// Example: letters of "abc"
-//          → ["a", "b", "c"]
+The letters of a text, one by one.
+Example: letters of "abc"
+         → ["a", "b", "c"]
+──────────────────────────────────
 machine letters of TEXT
     given value, gives list
         dl_text all = dl_shown(TEXT);
@@ -383,10 +405,11 @@ machine letters of TEXT
         dl_drop(dl_of_text(all));
         return letters;
 
-// The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase
-// has no way to add to a text without copying it.
-// Example: "a-b-c" with "-" replaced by "+"
-//          → "a+b+c"
+The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase
+has no way to add to a text without copying it.
+Example: "a-b-c" with "-" replaced by "+"
+         → "a+b+c"
+────────────────────────────────────────────────────────────────────────────────────────
 machine TEXT with OLD replaced by NEW
     given value, value, value, gives text
         dl_text all = dl_shown(TEXT), old = dl_shown(OLD), by = dl_shown(NEW);
@@ -406,9 +429,10 @@ machine TEXT with OLD replaced by NEW
         dl_drop(dl_of_text(all)), dl_drop(dl_of_text(old)), dl_drop(dl_of_text(by));
         return done;
 
-// The parts of the text TEXT between each SEPARATOR, without the spaces around them.
-// Example: "visits, time" split by ","
-//          → ["visits", "time"]
+The parts of the text TEXT between each SEPARATOR, without the spaces around them.
+Example: "visits, time" split by ","
+         → ["visits", "time"]
+──────────────────────────────────────────────────────────────────────────────────
 machine TEXT split by SEPARATOR
     given value, value, gives list
         dl_text all = dl_shown(TEXT), by = dl_shown(SEPARATOR);
@@ -426,9 +450,10 @@ machine TEXT split by SEPARATOR
         dl_drop(dl_of_text(all)), dl_drop(dl_of_text(by));
         return parts;
 
-// The text in capital letters (English letters only).
-// Example: "hi" in upper case
-//          → "HI"
+The text in capital letters (English letters only).
+Example: "hi" in upper case
+         → "HI"
+───────────────────────────────────────────────────
 def TEXT in upper case
     done is []
     for each c in letters of TEXT
@@ -436,9 +461,10 @@ def TEXT in upper case
         add (letter with code (n - 32 if both n >= 97 and n <= 122 otherwise n)) to done
     done joined with ""
 
-// The text in small letters (English letters only).
-// Example: "HI" in lower case
-//          → "hi"
+The text in small letters (English letters only).
+Example: "HI" in lower case
+         → "hi"
+─────────────────────────────────────────────────
 def TEXT in lower case
     done is []
     for each c in letters of TEXT

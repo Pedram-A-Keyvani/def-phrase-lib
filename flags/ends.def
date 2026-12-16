@@ -1,7 +1,9 @@
-// How an entry and its hooks are written: see def-phrase's KERNEL.md.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+═══════════════════════════════════════════════════════════════════
 
-// `[ends]` after a language: the word's C may end the word it is used in, with END(PLACE), and
-// that place's value is what that word gives.
+`[ends]` after a language: the word's C may end the word it is used in, with END(PLACE), and
+that place's value is what that word gives.
+────────────────────────────────────────────────────────────────────────────────────────────
 flag ends
     hook define WORD
         WORD["ends"] is true

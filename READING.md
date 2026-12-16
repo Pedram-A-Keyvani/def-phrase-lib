@@ -208,8 +208,10 @@ self["units"]["km"] is 1000
 def AMOUNT (UNIT as written) in meters
     AMOUNT * self["units"][UNIT]
 
-say 5 km in meters          // the app multiplies by 1000
+say 5 km in meters
 ```
+
+The app only multiplies by 1000: the unit was looked up while compiling.
 
 A def-phrase word of the form `NAME (DEFINITION as written)` that speaks of `self` is also a modifier: in
 front of a definition it runs while compiling, with DEFINITION the table of what is being made

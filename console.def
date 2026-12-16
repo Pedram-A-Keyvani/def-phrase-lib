@@ -6,16 +6,19 @@ use forms
 use kinds
 use numbers
 
-// Talking with the person who runs the program.
+Talking with the person who runs the program.
+─────────────────────────────────────────────
 
-// Prints a value.
-// Example: say "Hello world!"
+Prints a value.
+Example: say "Hello world!"
+───────────────────────────
 machine say VALUE
     given value
         dl_print(VALUE);
 
-// Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
-// Example: ask for weight
+Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+Example: ask for weight
+──────────────────────────────────────────────────────────────────────────────────────────────
 naming machine give NAME
 naming machine ask for NAME
     given text, gives int or float or text
@@ -37,8 +40,9 @@ naming machine ask for NAME
         if (found < 0) dl_error(where, "the number does not fit in 64 bits");
         return number;
 
-// What the environment variable NAME holds, or nothing when it is not set.
-// Example: port is the environment "PORT"
+What the environment variable NAME holds, or nothing when it is not set.
+Example: port is the environment "PORT"
+────────────────────────────────────────────────────────────────────────
 machine the environment NAME
     given text, gives value
         char *key = strndup(NAME->at, NAME->length);
@@ -47,15 +51,17 @@ machine the environment NAME
         free(key);
         return found ? dl_of_text(dl_text_new(found, strlen(found))) : dl_nothing();
 
-// What the environment variable NAME holds, or ELSE when it is not set.
-// Example: port is the environment "PORT" or else "8000"
+What the environment variable NAME holds, or ELSE when it is not set.
+Example: port is the environment "PORT" or else "8000"
+─────────────────────────────────────────────────────────────────────
 def the environment NAME or else ELSE
     found is the environment NAME
     finish with ELSE when found is nothing
     found
 
-// Waits until the person has pressed enter COUNT times.
-// Example: wait 2 times
+Waits until the person has pressed enter COUNT times.
+Example: wait 2 times
+─────────────────────────────────────────────────────
 machine wait COUNT times
 machine wait COUNT
     given value

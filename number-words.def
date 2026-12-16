@@ -2,7 +2,8 @@ use languages/def
 use flags
 use math
 
-// Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
+Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
+────────────────────────────────────────────────────────────────────────────────────
 
 def zero
     0
@@ -61,7 +62,8 @@ def eighty
 def ninety
     90
 
-// twenty one
+twenty one
+──────────
 def twenty UNITS
     20 + UNITS
 def thirty UNITS
@@ -79,14 +81,16 @@ def eighty UNITS
 def ninety UNITS
     90 + UNITS
 
-// one hundred and five
+one hundred and five
+────────────────────
 def[inside thousand million billion] COUNT hundred
     COUNT * 100
 def[inside thousand million billion] COUNT hundred and REST
 def COUNT hundred REST
     COUNT * 100 + REST
 
-// two thousand twenty six
+two thousand twenty six
+───────────────────────
 def[inside million billion] COUNT thousand
     COUNT * 1000
 def[inside million billion] COUNT thousand and REST

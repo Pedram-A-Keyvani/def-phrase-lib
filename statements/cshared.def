@@ -1,7 +1,9 @@
-// How an entry and its hooks are written: see def-phrase's KERNEL.md.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+═══════════════════════════════════════════════════════════════════
 
-// C that every word of the library shares (includes, types, helpers): the lines below it are
-// written at the top of the C file.
+C that every word of the library shares (includes, types, helpers): the lines below it are
+written at the top of the C file.
+──────────────────────────────────────────────────────────────────────────────────────────
 statement cshared
     hook line LINE
         LINE["shared c"] is true

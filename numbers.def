@@ -1,6 +1,7 @@
 use statements
 
-// C that the words about numbers share.
+C that the words about numbers share.
+─────────────────────────────────────
 
 cshared
     #include <errno.h>

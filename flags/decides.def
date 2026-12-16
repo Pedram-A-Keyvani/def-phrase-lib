@@ -1,7 +1,9 @@
-// How an entry and its hooks are written: see def-phrase's KERNEL.md.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+═══════════════════════════════════════════════════════════════════
 
-// `[decides QUESTION]` after a language: when the answer to QUESTION is known while compiling,
-// only the first later place (yes) or the second (no) is worked out and written.
+`[decides QUESTION]` after a language: when the answer to QUESTION is known while compiling,
+only the first later place (yes) or the second (no) is worked out and written.
+────────────────────────────────────────────────────────────────────────────────────────────
 flag decides NAME
     hook define WORD
         WORD["decides"] is "NAME"

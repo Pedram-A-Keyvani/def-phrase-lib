@@ -888,20 +888,8 @@ static void find_chosen(Reading *r) {
 
 /* the first line of the comment just above line NUMBER of a file: what its writer says the word does */
 static const char *comment_above(const char *path, int number) {
-    FILE *file = fopen(path, "rb");
-    if (!file) return "";
-    Text said = {0};
-    char *buffer = NULL;
-    size_t room = 0;
-    for (int at = 1; at < number && getline(&buffer, &room, file) >= 0; at++) {
-        const char *text = buffer + strspn(buffer, " \t");
-        if (strncmp(text, "//", 2)) { said.length = 0; continue; }
-        text += 2 + (text[2] == ' ');
-        if (!said.length) add(&said, "%.*s", (int)strcspn(text, "\r\n"), text);
-    }
-    free(buffer);
-    fclose(file);
-    return said.length ? said.at : "";
+    List comment = comment_over(path, number);
+    return comment.length ? comment.at[0] : "";
 }
 /* a kind as `given` writes it (`int or float`), in words */
 static const char *kinds_in_words(const char *kinds) {

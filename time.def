@@ -3,7 +3,8 @@ use languages/machine
 use statements
 use flags
 
-// The clock.
+The clock.
+──────────
 
 cshared
     #include <time.h>
@@ -16,16 +17,18 @@ cshared
         return dl_text_new(shown, strftime(shown, sizeof shown, format, &local));
     }
 
-// The current time, like 14:05.
-// Example: the time
-//          → "14:05", the time now (not checked)
+The current time, like 14:05.
+Example: the time
+         → "14:05", the time now (not checked)
+──────────────────────────────────────────────
 machine time
     given nothing, gives text
         return dl_now("%H:%M");
 
-// Today's date, like 2026-11-21.
-// Example: today
-//          → "2026-11-21", today's date (not checked)
+Today's date, like 2026-11-21.
+Example: today
+         → "2026-11-21", today's date (not checked)
+───────────────────────────────────────────────────
 machine today
     given nothing, gives text
         return dl_now("%Y-%m-%d");

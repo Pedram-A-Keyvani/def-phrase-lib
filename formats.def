@@ -9,7 +9,8 @@ use lists
 use tables
 use text
 
-// Values written for others to read.
+Values written for others to read.
+──────────────────────────────────
 
 cshared
     /* A text made piece by piece is made where it is kept: its pieces go after room for the
@@ -94,9 +95,10 @@ cshared
         }
     }
 
-// A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
-// Example: json text of "é"
-//          → "\"\\u00e9\""
+A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
+Example: json text of "é"
+         → "\"\\u00e9\""
+─────────────────────────────────────────────────────────────────────
 machine json text of VALUE
     given value, gives text
         dl_text shown = dl_shown(VALUE);
@@ -106,9 +108,10 @@ machine json text of VALUE
         dl_drop(dl_of_text(shown));
         return dl_put_done(data, length);
 
-// The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
-// Example: "<b>" as html
-//          → "&lt;b&gt;"
+The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
+Example: "<b>" as html
+         → "&lt;b&gt;"
+───────────────────────────────────────────────────────────────────────────────────────────
 def TEXT as html
     shown is "" TEXT
     shown is shown with "&" replaced by "&amp;"
@@ -118,10 +121,11 @@ def TEXT as html
     shown is shown with "'" replaced by "&#x27;"
     shown
 
-// VALUE as JSON: a table is an object, a list an array. It is C because it builds one text from
-// many pieces.
-// Example: [1, "a"] as json
-//          → '[1, "a"]'
+VALUE as JSON: a table is an object, a list an array. It is C because it builds one text from
+many pieces.
+Example: [1, "a"] as json
+         → '[1, "a"]'
+─────────────────────────────────────────────────────────────────────────────────────────────
 machine VALUE as json
     given value, gives text
         char *data = NULL;
@@ -243,10 +247,11 @@ cshared
         return dl_float(f);
     }
 
-// The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
-// not JSON is an error that says where.
-// Example: "[1, 2.5, [true, null]]" read as json
-//          → [1, 2.5, [true, null]]
+The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
+not JSON is an error that says where.
+Example: "[1, 2.5, [true, null]]" read as json
+         → [1, 2.5, [true, null]]
+─────────────────────────────────────────────────────────────────────────────────────────────────
 machine TEXT read as json
     given value, gives value
         dl_text shown = dl_shown(TEXT);

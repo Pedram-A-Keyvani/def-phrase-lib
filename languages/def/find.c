@@ -91,27 +91,11 @@ static const List *file_lines(const char *path) {
     push(&cached, file);
     return &file->lines;
 }
-static List comment_over(const Line *header) {
-    const List *lines = file_lines(header->source->path);
-    List comment = {0};
-    for (int n = header->number - 2; n >= 0 && (size_t)n < lines->length; n--) {
-        const char *text = lines->at[n];
-        while (*text == ' ') text++;
-        if (strncmp(text, "//", 2)) break;
-        text += 2;
-        if (*text == ' ') text++;
-        List shifted = {0};
-        push(&shifted, (void *)text);
-        for (size_t i = 0; i < comment.length; i++) push(&shifted, comment.at[i]);
-        comment = shifted;
-    }
-    return comment;
-}
-
 /* the comment over a phrase: over the first of a word's phrases, when the others have none of their own */
 static List about(const Word *word, size_t k) {
-    List comment = comment_over(word->headers.at[k]);
-    return comment.length || !k ? comment : comment_over(word->headers.at[0]);
+    const Line *header = word->headers.at[k], *first = word->headers.at[0];
+    List comment = comment_over(header->source->path, header->number);
+    return comment.length || !k ? comment : comment_over(first->source->path, first->number);
 }
 /* what the comment says the word does: its lines before the first example. `how many` is `count`, as
  * a request is read */
@@ -1280,6 +1264,12 @@ static List plan_uses(const List *steps) {
 }
 /* the draft: the `use` lines, then the lines of each step, which say what they do; a step no phrase
  * says, as a comment with the closest phrases, which is what is left to write */
+/* how many letters TEXT has, not bytes */
+static size_t letters_in(const char *text) {
+    size_t letters = 0;
+    for (const unsigned char *s = (const unsigned char *)text; *s; s++) letters += (*s & 0xC0) != 0x80;
+    return letters;
+}
 static const char *draft_of(const List *steps, const List *uses, const char *from) {
     Text out = {0};
     for (size_t u = 0; u < uses->length; u++) add(&out, "%s\n", (char *)uses->at[u]);
@@ -1291,13 +1281,24 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
             for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", ((Fit *)step->lines.at[l])->text);
             continue;
         }
-        add(&out, "%*s// %s\n", in, "", step->step);
-        add(&out, "%*s// no phrase says this yet%s\n", in, "", step->phrases.length ? "; the closest:" : "");
+        List said = {0};
+        push(&said, (void *)step->step);
+        push(&said, (void *)form("no phrase says this yet%s", step->phrases.length ? "; the closest:" : ""));
         for (size_t p = 0; p < step->phrases.length; p++) {
             const Hit *hit = step->phrases.at[p];
-            add(&out, "%*s//     %-32s%s\n", in, "", hit->phrase, hit->in_scope ? "" : form(" use %s", use_name(from, hit->path)));
+            push(&said, (void *)(hit->in_scope ? form("    %s", hit->phrase) : form("    %-32s use %s", hit->phrase, use_name(from, hit->path))));
         }
+        size_t widest = 3;
+        if (out.length && strcmp(out.at + out.length - 1, "\n") == 0 && (out.length < 2 || out.at[out.length - 2] != '\n')) add(&out, "\n");
+        for (size_t l = 0; l < said.length; l++) {
+            add(&out, "%*s%s\n", in, "", (char *)said.at[l]);
+            if (letters_in(said.at[l]) > widest) widest = letters_in(said.at[l]);
+        }
+        add(&out, "%*s", in, "");
+        for (size_t l = 0; l < widest; l++) add(&out, "─");
+        add(&out, "\n\n");
     }
+    if (out.length > 1 && !strcmp(out.at + out.length - 2, "\n\n")) out.at[--out.length] = 0;
     return out.at ? out.at : "";
 }
 void plan_words(Program *program, const char *text, bool json) {

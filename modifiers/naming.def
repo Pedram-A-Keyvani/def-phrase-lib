@@ -1,7 +1,9 @@
-// How an entry and its hooks are written: see def-phrase's KERNEL.md.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+═══════════════════════════════════════════════════════════════════
 
-// The first argument is the name of a variable. The word gets the name as a text, and the name gets what the
-// word gives (`give weight`).
+The first argument is the name of a variable. The word gets the name as a text, and the name gets what the
+word gives (`give weight`).
+──────────────────────────────────────────────────────────────────────────────────────────────────────────
 modifier naming
     hook define WORD
         WORD["naming"] is true
