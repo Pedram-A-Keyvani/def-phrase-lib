@@ -1,8 +1,10 @@
 /* `def-phrase describe LINE [PROGRAM]`: a draft of the comment over the def at LINE of the program's
  * file, said as a plan says it: a line for each of its lines, the lines under one indented under it. A
  * word written with a sign, as `N * 2`, is said as its comment says it, `N times 2`; any other as it is
- * written. The last line, when it gives a value, is what the def gives. Why the def is there, and an
- * example of it, are left for its writer. */
+ * written. The last line, when it gives a value, is what the def gives. A def that gives one of a few
+ * values written as they are, `finish with VALUE when QUESTION` and then a value, says them instead, with
+ * an example when its questions set its one place against numbers. Why a def is there is left for its
+ * writer. */
 #include "def.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -166,6 +168,133 @@ static void described(List *steps, const List *statements, int depth, bool last_
         described(steps, &node->block, depth + 1, false);
     }
 }
+/* One of the values a def gives: VALUE as written, and when it is given: a place of the def against a
+ * number (PLACE SIGN NUMBER), or `place` -1 when it cannot be said so; `last` for its last line. */
+typedef struct { const char *value; int place; const char *sign; double number; bool last; } Given;
+static bool is_value(const Node *node) { return node->what == INTEGER || node->what == REAL || node->what == STRING_VALUE; }
+/* the sign of a comparison NODE written on the line, `<` of `BMI < 18.5`; NULL when it has none */
+static const char *comparison_sign(const Node *node, Tokens tokens) {
+    static const char *signs[] = {"<", "<=", ">", ">=", "="};
+    if (node->what != CALL || node->length != 2 || !node->at[0] || !node->at[1]) return NULL;
+    for (int t = node->at[0]->to; t < node->at[1]->from && t < tokens.length; t++)
+        for (size_t s = 0; s < sizeof signs / sizeof *signs; s++)
+            if (tokens.at[t].kind == MARK && !strcmp(tokens.at[t].text, signs[s]) && node->at[1]->from == t + 1) return signs[s];
+    return NULL;
+}
+/* QUESTION of a `when`, as a place of WORD against a number, into GIVEN */
+static void compared(Given *given, const Word *word, const Node *question, Tokens tokens) {
+    const char *sign = comparison_sign(question, tokens);
+    given->place = -1;
+    if (!sign) return;
+    const Node *a = question->at[0], *b = question->at[1];
+    bool flipped = a->what != VARIABLE;
+    const Node *place = flipped ? b : a, *number = flipped ? a : b;
+    if (place->what != VARIABLE || place->variable >= word->takes || (number->what != INTEGER && number->what != REAL)) return;
+    static const char *turned[][2] = {{"<", ">"}, {"<=", ">="}, {">", "<"}, {">=", "<="}, {"=", "="}};
+    for (size_t s = 0; flipped && s < sizeof turned / sizeof *turned; s++)
+        if (!strcmp(sign, turned[s][0])) { sign = turned[s][1]; break; }
+    *given = (Given){given->value, place->variable, sign, strtod(number->text, NULL), false};
+}
+/* what WORD gives, when its lines are `finish with VALUE when QUESTION` and then a value, each written as
+ * it is: of Given, in the order of its lines; empty when its lines are not so */
+static List gives_of(const Word *word) {
+    List gives = {0}, none = {0};
+    const List *lines = &word->body->lines;
+    for (size_t s = 0; s < lines->length; s++) {
+        const Statement *statement = lines->at[s];
+        const Node *node = statement->node;
+        if (!node || statement->question || statement->block.length) return none;
+        Tokens tokens = tokens_of(statement->line, statement->line->text);
+        Given *given = take(sizeof *given);
+        bool last = s + 1 == lines->length;
+        if (last && is_value(node)) *given = (Given){said_node(node, statement->line, tokens, tokens.length), -1, NULL, 0, true};
+        else if (node->what == CALL && !strcmp(phrase_text(node->word, 0), "STEP when QUESTION") && node->at[0] && node->at[0]->what == CALL &&
+                 node->at[0]->word->ends && node->at[0]->length == 1 && is_value(node->at[0]->at[0])) {
+            given->value = said_node(node->at[0]->at[0], statement->line, tokens, tokens.length);
+            compared(given, word, node->at[1], tokens);
+        } else return none;
+        push(&gives, given);
+    }
+    return gives.length >= 2 && ((Given *)gives.at[gives.length - 1])->last ? gives : none;
+}
+/* which of GIVES the place has with the value X: the first whose question holds, else the last */
+static const Given *given_for(const List *gives, double x) {
+    for (size_t g = 0; g + 1 < gives->length; g++) {
+        const Given *given = gives->at[g];
+        const char *s = given->sign;
+        double n = given->number;
+        if ((!strcmp(s, "<") && x < n) || (!strcmp(s, "<=") && x <= n) || (!strcmp(s, ">") && x > n) || (!strcmp(s, ">=") && x >= n) || (!strcmp(s, "=") && x == n)) return given;
+    }
+    return gives->at[gives->length - 1];
+}
+/* a round value between A and B, those not included: the whole number nearest the middle, when there is one */
+static double round_between(double a, double b) {
+    double middle = (a + b) / 2, whole = (double)(long long)(middle + (middle < 0 ? -0.5 : 0.5));
+    return whole > a && whole < b ? whole : middle;
+}
+/* the largest whole number not above X */
+static double whole_below(double x) {
+    double whole = (double)(long long)x;
+    return whole > x ? whole - 1 : whole;
+}
+static int by_number(const void *a, const void *b) { double x = *(const double *)a, y = *(const double *)b; return (x > y) - (x < y); }
+/* the comment over WORD when it gives one of a few values, each written as it is:
+ *   "underweight", "healthy" or "overweight" for a BMI.
+ *   Example: verdict for 22
+ *            → "healthy"
+ * in the order the values come as its one place grows, when each question sets it against a number;
+ * NULL when its lines are not so */
+static const char *gives_said(const Word *word) {
+    List gives = gives_of(word);
+    if (!gives.length) return NULL;
+    bool numbered = word->takes == 1;
+    for (size_t g = 0; g + 1 < gives.length; g++) numbered &= ((Given *)gives.at[g])->place == 0;
+    List order = {0}; /* of Given, each value once */
+    double *tried = NULL, example = 0;
+    size_t count = 0;
+    bool exampled = false;
+    if (numbered) { /* a value below each number, between each two, and above them */
+        double *numbers = take((gives.length - 1) * sizeof *numbers);
+        for (size_t g = 0; g + 1 < gives.length; g++) numbers[g] = ((Given *)gives.at[g])->number;
+        qsort(numbers, gives.length - 1, sizeof *numbers, by_number);
+        tried = take(2 * (gives.length + 1) * sizeof *tried);
+        bool *inside = take(2 * (gives.length + 1) * sizeof *inside); /* between two numbers: the example, when one is */
+        tried[count++] = whole_below(numbers[0]) - 1;
+        for (size_t n = 0; n + 1 < gives.length; n++) {
+            tried[count++] = numbers[n];
+            if (n + 2 < gives.length && numbers[n + 1] > numbers[n]) inside[count] = true, tried[count++] = round_between(numbers[n], numbers[n + 1]);
+        }
+        tried[count++] = whole_below(numbers[gives.length - 2]) + 1;
+        for (int round = 0; round < 2 && !exampled; round++)
+            for (size_t t = 0; t < count && !exampled; t++)
+                if ((round || inside[t]) && given_for(&gives, tried[t])->last) example = tried[t], exampled = true;
+        for (size_t t = 0; t < count; t++) {
+            const Given *given = given_for(&gives, tried[t]);
+            bool seen = false;
+            for (size_t o = 0; o < order.length; o++) seen |= !strcmp(((Given *)order.at[o])->value, given->value);
+            if (!seen) push(&order, (void *)given);
+        }
+    }
+    for (size_t g = 0; g < gives.length; g++) { /* any not reached, in the order of the lines */
+        bool seen = false;
+        for (size_t o = 0; o < order.length; o++) seen |= !strcmp(((Given *)order.at[o])->value, ((Given *)gives.at[g])->value);
+        if (!seen) push(&order, gives.at[g]);
+    }
+    Text out = {0};
+    for (size_t o = 0; o < order.length; o++) add(&out, "%s%s", o == 0 ? "" : o + 1 == order.length ? " or " : ", ", ((Given *)order.at[o])->value);
+    for (int p = 0; p < word->takes; p++) {
+        const char *name = word->names[p] ? word->names[p] : "VALUE";
+        bool vowel = strchr(name[1] ? "AEIOU" : "AEFHILMNORSX", name[0]) != NULL; /* `an N`, said `en` */
+        add(&out, "%s %s %s", p ? " and" : " for", vowel ? "an" : "a", name);
+    }
+    add(&out, ".\n");
+    const char *phrase = phrase_text(word, 0), *name = word->names[0], *at = exampled && name ? strstr(phrase, name) : NULL;
+    if (at) {
+        add(&out, "Example: %.*s%g%s\n", (int)(at - phrase), phrase, example, at + strlen(name));
+        add(&out, "         → %s\n", ((Given *)gives.at[gives.length - 1])->value);
+    }
+    return out.at;
+}
 void describe_def(Program *program, const char *at, bool json) {
     char *end;
     long number = strtol(at, &end, 10);
@@ -186,11 +315,18 @@ void describe_def(Program *program, const char *at, bool json) {
     List steps = {0};
     described(&steps, &word->body->lines, 0, true);
     Text draft = {0};
-    size_t widest = 3;
-    for (size_t i = 0; i < steps.length; i++) {
+    const char *gives = gives_said(word);
+    for (size_t i = 0; !gives && i < steps.length; i++) {
         const Described *d = steps.at[i];
         add(&draft, "%*s%s\n", 4 * d->depth, "", d->step);
-        if (4 * d->depth + letters_in(d->step) > widest) widest = 4 * d->depth + letters_in(d->step);
+    }
+    if (gives) add(&draft, "%s", gives);
+    size_t widest = 3;
+    for (const char *line = draft.at; line && *line;) { /* the marks as wide as the widest line */
+        const char *end = strchr(line, '\n');
+        size_t letters = letters_in(copy(line, end - line));
+        if (letters > widest) widest = letters;
+        line = end + 1;
     }
     for (size_t l = 0; l < widest; l++) add(&draft, "-");
     add(&draft, "\n");
