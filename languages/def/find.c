@@ -1295,7 +1295,7 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
             if (letters_in(said.at[l]) > widest) widest = letters_in(said.at[l]);
         }
         add(&out, "%*s", in, "");
-        for (size_t l = 0; l < widest; l++) add(&out, "─");
+        for (size_t l = 0; l < widest; l++) add(&out, "-");
         add(&out, "\n\n");
     }
     if (out.length > 1 && !strcmp(out.at + out.length - 2, "\n\n")) out.at[--out.length] = 0;

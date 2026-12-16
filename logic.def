@@ -1,3 +1,6 @@
+True and false, and the questions that join or turn them: `either`, `both` and `not`.
+=====================================================================================
+
 use languages/def
 use languages/machine
 use flags
@@ -5,7 +8,7 @@ use flags
 True if QUESTION is true, or OTHER is, or both are.
 Example: either 1 > 2 or 3 > 2
          → True
-───────────────────────────────────────────────────
+---------------------------------------------------
 machine either QUESTION or OTHER
     answers or
     given value, value, gives bool
@@ -14,7 +17,7 @@ machine either QUESTION or OTHER
 True if QUESTION and OTHER are both true.
 Example: both 1 < 2 and 3 > 2
          → True
-─────────────────────────────────────────
+-----------------------------------------
 machine both QUESTION and OTHER
     answers and
     given value, value, gives bool
@@ -23,7 +26,7 @@ machine both QUESTION and OTHER
 True if QUESTION is false, and false if it is true.
 Example: not 1 > 2
          → True
-───────────────────────────────────────────────────
+---------------------------------------------------
 machine not QUESTION
     answers not
     given value, gives bool
@@ -32,13 +35,13 @@ machine not QUESTION
 The answer yes.
 Example: true
          → True
-───────────────
+---------------
 machine true
     given nothing, gives bool
         return true;
 
 The answer no.
-──────────────
+--------------
 machine false
     given nothing, gives bool
         return false;

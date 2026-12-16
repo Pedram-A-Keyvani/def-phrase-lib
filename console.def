@@ -1,3 +1,7 @@
+Talking with the person who runs the program: `say`, `give` and `ask for`, the environment the
+program runs in, and waiting.
+==============================================================================================
+
 use languages/def
 use languages/machine
 use modifiers
@@ -6,19 +10,16 @@ use forms
 use kinds
 use numbers
 
-Talking with the person who runs the program.
-─────────────────────────────────────────────
-
 Prints a value.
 Example: say "Hello world!"
-───────────────────────────
+---------------------------
 machine say VALUE
     given value
         dl_print(VALUE);
 
 Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
 Example: ask for weight
-──────────────────────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------------------------
 naming machine give NAME
 naming machine ask for NAME
     given text, gives int or float or text
@@ -42,7 +43,7 @@ naming machine ask for NAME
 
 What the environment variable NAME holds, or nothing when it is not set.
 Example: port is the environment "PORT"
-────────────────────────────────────────────────────────────────────────
+------------------------------------------------------------------------
 machine the environment NAME
     given text, gives value
         char *key = strndup(NAME->at, NAME->length);
@@ -53,7 +54,7 @@ machine the environment NAME
 
 What the environment variable NAME holds, or ELSE when it is not set.
 Example: port is the environment "PORT" or else "8000"
-─────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------
 def the environment NAME or else ELSE
     found is the environment NAME
     finish with ELSE when found is nothing
@@ -61,7 +62,7 @@ def the environment NAME or else ELSE
 
 Waits until the person has pressed enter COUNT times.
 Example: wait 2 times
-─────────────────────────────────────────────────────
+-----------------------------------------------------
 machine wait COUNT times
 machine wait COUNT
     given value

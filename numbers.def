@@ -1,7 +1,7 @@
-use statements
+C that the words about numbers share: no word of its own.
+=========================================================
 
-C that the words about numbers share.
-─────────────────────────────────────
+use statements
 
 cshared
     #include <errno.h>

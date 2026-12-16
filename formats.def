@@ -1,3 +1,6 @@
+Values written for others to read: as JSON and as HTML, and JSON read back as values.
+=====================================================================================
+
 use languages/def
 use languages/machine
 use statements
@@ -8,9 +11,6 @@ use kinds
 use lists
 use tables
 use text
-
-Values written for others to read.
-──────────────────────────────────
 
 cshared
     /* A text made piece by piece is made where it is kept: its pieces go after room for the
@@ -98,7 +98,7 @@ cshared
 A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
 Example: json text of "é"
          → "\"\\u00e9\""
-─────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------
 machine json text of VALUE
     given value, gives text
         dl_text shown = dl_shown(VALUE);
@@ -111,7 +111,7 @@ machine json text of VALUE
 The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 Example: "<b>" as html
          → "&lt;b&gt;"
-───────────────────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------------------
 def TEXT as html
     shown is "" TEXT
     shown is shown with "&" replaced by "&amp;"
@@ -125,7 +125,7 @@ VALUE as JSON: a table is an object, a list an array. It is C because it builds 
 many pieces.
 Example: [1, "a"] as json
          → '[1, "a"]'
-─────────────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------------
 machine VALUE as json
     given value, gives text
         char *data = NULL;
@@ -251,7 +251,7 @@ The value a JSON text holds: an object is a table, an array a list, null is noth
 not JSON is an error that says where.
 Example: "[1, 2.5, [true, null]]" read as json
          → [1, 2.5, [true, null]]
-─────────────────────────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------------------------
 machine TEXT read as json
     given value, gives value
         dl_text shown = dl_shown(TEXT);

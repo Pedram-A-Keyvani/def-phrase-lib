@@ -1,5 +1,8 @@
+The language `template`: a word whose body is text, with the names of its places written as
+their values.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-═══════════════════════════════════════════════════════════════════
+===========================================================================================
+
 use languages/def
 use kernel as self
 use forms
@@ -11,7 +14,7 @@ use tables
 A word whose body is text: what it gives is the text as written, with the name of each place
 written as its value. While compiling, the body becomes one line of def-phrase that joins the
 parts of the text and the values, so the app reads no text to fill it.
-─────────────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------------
 language template
     hook define WORD
         WORD["reads"] is "def"

@@ -1,15 +1,17 @@
+The forms of a program: `for each`, `repeat`, `if ... otherwise`, `when`, `finish with`, and `is`
+for a name. The compiler does these itself, because only part of the line may run, or a name is
+set.
+=================================================================================================
+
 use languages/def
 use languages/machine
 use modifiers
 use flags
 
-What the compiler does itself, because only part of the line may run, or a name is set.
-───────────────────────────────────────────────────────────────────────────────────────
-
 Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range,
 each text of a stream as it is made, each letter of a text, each name of a table, each item of a
 list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
-────────────────────────────────────────────────────────────────────────────────────────────────
+------------------------------------------------------------------------------------------------
 naming machine[block BODY] for each ITEM in ITEMS BODY
     given int, range
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
@@ -50,20 +52,20 @@ naming machine[block BODY] for each ITEM in ITEMS BODY
         }
 
 NAME names the value of VALUE. A list or table is kept as a copy of its own.
-────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------
 naming machine NAME is VALUE
     given value, value
         SET(NAME, VALUE);
 
 VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs, and when the
 answer is known while compiling, only that part is written.
-─────────────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------------
 machine[later VALUE OTHER, decides QUESTION] VALUE if QUESTION otherwise OTHER
     given value, bool, value gives VALUE or OTHER
         if (QUESTION) GIVE(VALUE); else GIVE(OTHER);
 
 Runs the lines below COUNT times. COUNT is worked out once.
-───────────────────────────────────────────────────────────
+-----------------------------------------------------------
 machine[block BODY] repeat COUNT times BODY
     given int
         for (int64_t again = 0, count = COUNT; again < count; again++) BODY
@@ -71,7 +73,7 @@ machine[block BODY] repeat COUNT times BODY
         for (int64_t again = 0, count = dl_times(COUNT, where); again < count; again++) BODY
 
 Runs the lines below as long as QUESTION is true: it is asked before each time.
-───────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------
 machine[block BODY, later QUESTION] repeat while QUESTION BODY
     given bool
         while (QUESTION) BODY
@@ -81,28 +83,28 @@ Example: if count of letters > 80
              say "long"
          otherwise
              say "short"
-─────────────────────────────────────────────────────────────────────────────────────────
+-----------------------------------------------------------------------------------------
 machine[block THEN ELSE, decides QUESTION] if QUESTION THEN otherwise ELSE
     given bool
         if (QUESTION) THEN else ELSE
 
 Runs STEP only when QUESTION is true.
 Example: finish with "too long" when count of letters > 8000
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 machine[later STEP, decides QUESTION] STEP when QUESTION
     given nothing, bool
         if (QUESTION) STEP;
 
 Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
 Example: finish with "empty" when TEXT = ""
-────────────────────────────────────────────────────────────────────────────────────────────────
+------------------------------------------------------------------------------------------------
 machine[later VALUE, ends] finish with VALUE
     given value
         END(VALUE);
 
 Ends the word it is in, which gives nothing more: its lines after this one are not run.
 Example: finish
-───────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------
 machine[ends] finish
     given nothing
         END();
@@ -110,7 +112,7 @@ machine[ends] finish
 How these are written wrong, by someone used to another language: when a line that cannot be
 read is written so, the compiler says what is meant, if that reads (see `mistake` in the
 compiler's KERNEL.md).
-────────────────────────────────────────────────────────────────────────────────────────────
+--------------------------------------------------------------------------------------------
 mistake if QUESTION
     write QUESTION?
     because lines run only when a question is true go under the question, with a `?` at its end; `if` needs an `otherwise`

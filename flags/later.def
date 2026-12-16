@@ -1,9 +1,10 @@
+The flag `[later QUESTION]`: a place worked out where the word's C uses it.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-═══════════════════════════════════════════════════════════════════
+===========================================================================
 
 `[later QUESTION]` after a language: QUESTION is worked out where the word's C uses it, not
 before the word runs: `machine[later QUESTION] repeat while QUESTION BODY` asks it each time.
-─────────────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------------
 flag later NAMES
     hook define WORD
         add "NAMES" to WORD["later"]

@@ -1,10 +1,10 @@
+Text and values next to each other join into one text: `"x = " x`.
+==================================================================
+
 use languages/def
 use languages/machine
 use statements
 use flags
-
-Text and values next to each other join into one text.
-──────────────────────────────────────────────────────
 
 cshared
     static dl_text dl_joined(int count, const dl_value *parts) {
@@ -25,19 +25,19 @@ cshared
 LEFT, the text MIDDLE and RIGHT as one text, a number or any other value written as `say` writes it.
 Example: "x = " 2 " here"
          → "x = 2 here"
-────────────────────────────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------------------------------
 machine LEFT "MIDDLE" RIGHT
     given value, text, value, gives text
         return dl_joined(3, (dl_value[]){LEFT, dl_of_text(MIDDLE), RIGHT});
 
 The text TEXT and then VALUE, as one text: `"" VALUE` writes a number, or any value, as a text.
-───────────────────────────────────────────────────────────────────────────────────────────────
+-----------------------------------------------------------------------------------------------
 machine "TEXT" VALUE
     given text, value, gives text
         return dl_joined(2, (dl_value[]){dl_of_text(TEXT), VALUE});
 
 VALUE and then the text TEXT, as one text.
-──────────────────────────────────────────
+------------------------------------------
 machine VALUE "TEXT"
     given value, text, gives text
         return dl_joined(2, (dl_value[]){VALUE, dl_of_text(TEXT)});

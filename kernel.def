@@ -1,3 +1,7 @@
+`self`: what the compiler knows of the program, read and changed by lines that run while
+compiling, and written back for the compiler when they end.
+========================================================================================
+
 use languages/def
 use languages/machine
 use statements
@@ -15,10 +19,10 @@ use text
 
 How `self` travels between the compiler and the lines that run while compiling.
 A record is a line: how deep, the name, the kind of value, and the value.
-───────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------
 
 The records the compiler gave, as one text: "" when it gave none.
-─────────────────────────────────────────────────────────────────
+-----------------------------------------------------------------
 machine the records of the compiler
     given nothing, gives text
         const char *path = getenv("DEF_PHRASE_STATE");
@@ -32,7 +36,7 @@ machine the records of the compiler
         return all;
 
 VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
-──────────────────────────────────────────────────────────────────────────────────────
+--------------------------------------------------------------------------------------
 def VALUE from a record
     slash is letter with code 92
     finish with VALUE when not (VALUE contains slash)
@@ -48,14 +52,14 @@ def VALUE from a record
     letters joined with ""
 
 The letter that a backslash and LETTER write: \t a tab, \n a line break, any other LETTER itself.
-─────────────────────────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------------------------
 def the letter written slash LETTER
     finish with letter with code 9 when LETTER = "t"
     finish with letter with code 10 when LETTER = "n"
     LETTER
 
 The value of the record at place AT of RECORDS, with what is inside it.
-───────────────────────────────────────────────────────────────────────
+-----------------------------------------------------------------------
 def the record AT of RECORDS
     record is RECORDS # AT
     kind is record # 3
@@ -69,7 +73,7 @@ def the record AT of RECORDS
 
 INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS.
 At place 0 there is none: those at depth 0 go in.
-───────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------
 def INSIDE filled from record AT of RECORDS
     all is INSIDE
     depth is (((RECORDS # AT) # 1) as a number) if AT > 0 otherwise (0 - 1)
@@ -85,7 +89,7 @@ def INSIDE filled from record AT of RECORDS
     all
 
 `self` as the compiler has it.
-──────────────────────────────
+------------------------------
 def the language as it is
     found is []
     for each line in (the records of the compiler) split by (letter with code 10)
@@ -97,7 +101,7 @@ def the language as it is
     (a new table) filled from record 0 of found
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
-──────────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------------
 def VALUE for a record
     slash is letter with code 92
     shown is ("" VALUE) with slash replaced by (slash "" slash)
@@ -105,7 +109,7 @@ def VALUE for a record
     shown with (letter with code 10) replaced by (slash "n")
 
 The kind of VALUE as a record writes it: b, i, f, s, t, l, or n for nothing.
-────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------
 def the record kind of VALUE
     finish with "b" when VALUE is true or false
     finish with "i" if VALUE is a whole number otherwise "f" when VALUE is a number
@@ -115,7 +119,7 @@ def the record kind of VALUE
     "n"
 
 VALUE as a record writes it after its kind: a truth as 1 or 0, a text with \\, \\t and \\n.
-───────────────────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------------------
 def the record text of VALUE
     finish with 1 if VALUE otherwise 0 when VALUE is true or false
     finish with VALUE when VALUE is a number
@@ -123,7 +127,7 @@ def the record text of VALUE
     ""
 
 Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
-───────────────────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------------------
 def keep the record of VALUE named NAME at DEPTH in LINES
     add (([DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE] joined with (letter with code 9)) "" (letter with code 10)) to LINES
     VALUE is a table ?
@@ -134,7 +138,7 @@ def keep the record of VALUE named NAME at DEPTH in LINES
             keep the record of item named "" at (DEPTH + 1) in LINES
 
 Writes RECORDS for the compiler to read, when a hook runs the program.
-──────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------
 machine write RECORDS for the compiler
     given text
         const char *path = getenv("DEF_PHRASE_TOLD");
@@ -144,7 +148,7 @@ machine write RECORDS for the compiler
         fclose(to);
 
 Gives `self` back to the compiler, which takes what changed.
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 def tell the compiler STATE
     lines is []
     for each name in names of STATE

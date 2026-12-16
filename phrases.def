@@ -1,15 +1,15 @@
+Everyday ways to say things: `is empty`.
+========================================
+
 use languages/def
 use flags
 use comparison
 use lists
 
-Everyday ways to say things.
-────────────────────────────
-
 True if VALUE has nothing in it: an empty text, list or table.
 Example: [] is empty
          → True
-──────────────────────────────────────────────────────────────
+--------------------------------------------------------------
 def VALUE is empty
 def VALUE empty
     count of VALUE = 0

@@ -1,14 +1,14 @@
+Stopping the program with a message: `fail with`.
+=================================================
+
 use languages/def
 use languages/machine
 use flags
 
-Stopping.
-─────────
-
 Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
 Example: fail with "no " 1 + 1
          → error: no 2
-─────────────────────────────────────────────────────────────────────────────────────────────
+---------------------------------------------------------------------------------------------
 machine fail with MESSAGE
     given value
         dl_text shown = dl_shown(MESSAGE);

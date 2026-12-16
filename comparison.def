@@ -1,3 +1,7 @@
+Comparing values: `=`, `<`, `>` and the others, whether a value is between two, and whether a
+text, list or table contains something.
+=============================================================================================
+
 use languages/def
 use languages/machine
 use statements
@@ -37,7 +41,7 @@ cshared
 
 
 The four orders of two numbers (or two texts): one word for each sign.
-──────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------
 machine[for SIGN in [>=, >, <=, <]] A SIGN B
     given int, int, gives bool
         return A SIGN B;
@@ -47,7 +51,7 @@ machine[for SIGN in [>=, >, <=, <]] A SIGN B
         return dl_compare(A, B, where) SIGN 0;
 
 True if A and B are equal: as numbers when both are numbers.
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 machine A = B
     given int, int, gives bool
         return A == B;
@@ -60,7 +64,7 @@ Example: 3 is between 1 and 10
          → True
 Example: 10 is between 1 and 10
          → True
-─────────────────────────────────────────────────────────────
+-------------------------------------------------------------
 def VALUE is between LOW and HIGH
 def VALUE between LOW and HIGH
     both VALUE >= LOW and VALUE <= HIGH
@@ -68,7 +72,7 @@ def VALUE between LOW and HIGH
 True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 Example: "hello" contains "ell"
          → True
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------------------------------------------
 machine WHOLE contains PART
     given text, value, gives bool
         dl_text part = dl_shown(PART);
@@ -86,7 +90,7 @@ machine WHOLE contains PART
         return found;
 
 How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).
-──────────────────────────────────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------------------------------------
 mistake if A is B
     write A = B?
     because a question is asked with a `?` at its end, and `=` asks whether two values are the same (`is` sets a name)

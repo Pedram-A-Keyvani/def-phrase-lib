@@ -1,3 +1,7 @@
+Lists: adding and removing items, an item by its place, the first and the last, and their count,
+sum, average, largest and smallest.
+================================================================================================
+
 use languages/def
 use languages/machine
 use flags
@@ -11,7 +15,7 @@ use math
 use numbers
 
 Adds ITEM to the end of the list LIST.
-──────────────────────────────────────
+--------------------------------------
 machine add ITEM to LIST
     given value kept, list
         dl_list_add(LIST, dl_kept(ITEM));
@@ -43,7 +47,7 @@ cshared
     }
 
 How many items a list has, names a table has, or letters a text has.
-────────────────────────────────────────────────────────────────────
+--------------------------------------------------------------------
 machine count of ITEMS
     given list, gives int
         return ITEMS->length;
@@ -55,7 +59,7 @@ machine count of ITEMS
 Adds up the numbers in a list.
 Example: sum of [1, 2, 3]
          → 6
-──────────────────────────────
+------------------------------
 machine sum of NUMBERS
     given list, gives int or float
         if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
@@ -69,7 +73,7 @@ machine sum of NUMBERS
         return total;
 
 The largest number in a list.
-─────────────────────────────
+-----------------------------
 machine largest of NUMBERS
     given list, gives int or float
         if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
@@ -88,7 +92,7 @@ machine largest of NUMBERS
 The item at position PLACE of a list, counting from 1.
 Example: [10, 20] # 2
          → 20
-──────────────────────────────────────────────────────
+------------------------------------------------------
 machine LIST # PLACE
 machine LIST No. PLACE
     given list, value, gives value
@@ -101,26 +105,26 @@ machine LIST No. PLACE
 The average of the numbers in a list.
 Example: average of [2, 4, 9]
          → 5
-─────────────────────────────────────
+-------------------------------------
 def average of NUMBERS
     sum of NUMBERS / count of NUMBERS
 
 The first item of a list.
 Example: first of [3, 9, 2]
          → 3
-───────────────────────────
+---------------------------
 def first of LIST
     LIST # 1
 
 The last item of a list.
 Example: last of [3, 9, 2]
          → 2
-──────────────────────────
+--------------------------
 def last of LIST
     LIST # count of LIST
 
 Removes the item at place PLACE of the list LIST.
-─────────────────────────────────────────────────
+-------------------------------------------------
 machine remove item PLACE of LIST
     given value, list
         dl_value place = dl_number(PLACE, where);
@@ -135,7 +139,7 @@ machine remove item PLACE of LIST
 Removes ITEM from the list LIST; an error if it isn't there.
 Example: remove "milk" from list
          → list is ["eggs"], when it was ["milk", "eggs"]
-────────────────────────────────────────────────────────────
+------------------------------------------------------------
 def remove ITEM from LIST
     n is 1
     repeat while (not (LIST # n = ITEM)) if n <= count of LIST otherwise false
@@ -146,7 +150,7 @@ def remove ITEM from LIST
 The smallest number in a list.
 Example: smallest of [3, 9, 2]
          → 2
-──────────────────────────────
+------------------------------
 def smallest of NUMBERS
     best is NUMBERS # 1
     for each n in NUMBERS
@@ -157,7 +161,7 @@ The items of a list as one text, with BETWEEN between them. A text is built in o
 def-phrase has no way to add to a text without copying it.
 Example: ["milk", "eggs"] joined with ", "
          → "milk, eggs"
-──────────────────────────────────────────────────────────────────────────────────────
+--------------------------------------------------------------------------------------
 machine ITEMS joined with BETWEEN
     given list, value, gives text
         dl_text between = dl_shown(BETWEEN);

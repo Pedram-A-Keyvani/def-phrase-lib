@@ -1,10 +1,11 @@
+The statement `c for hooks`: C that the hooks of a file share.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-═══════════════════════════════════════════════════════════════════
+===================================================================
 
 C that the hooks of this file share: types, helpers, or files from this folder with
 `#include "NAME"`. The lines below it are written before the hooks when they are compiled,
 so write it above the entries whose hooks use it.
-──────────────────────────────────────────────────────────────────────────────────────────
+------------------------------------------------------------------------------------------
 statement c for hooks
     hook line LINE
         LINE["hook c"] is true

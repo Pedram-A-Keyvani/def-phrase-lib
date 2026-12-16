@@ -1,9 +1,10 @@
+The flag `[for NAME in [a, b, c]]`: one word for each item.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-═══════════════════════════════════════════════════════════════════
+===================================================================
 
 `[for NAME in [a, b, c]]` after a language makes one word for each of a, b and c, with NAME
 written as that value in the phrase and the body. Several names take several words from each item: `[for X Y in [a b, c d]]`.
-─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+-----------------------------------------------------------------------------------------------------------------------------
 flag for NAMES in ITEMS
     hook define WORD
         WORD["one for each"] is "NAMES in ITEMS"

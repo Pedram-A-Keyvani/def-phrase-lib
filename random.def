@@ -1,12 +1,12 @@
+Chance: a random whole number between two, and a random item of a list.
+=======================================================================
+
 use languages/def
 use languages/machine
 use statements
 use flags
 use lists
 use numbers
-
-Chance.
-───────
 
 cshared
     #include <time.h>
@@ -34,7 +34,7 @@ cshared
 A random whole number from LOW to HIGH.
 Example: random number between 1 and 6
          → a whole number from 1 to 6, like 4
-─────────────────────────────────────────────
+---------------------------------------------
 machine random number between LOW and HIGH
     given value, value, gives int
         dl_value low = dl_number(LOW, where), high = dl_number(HIGH, where);
@@ -45,6 +45,6 @@ machine random number between LOW and HIGH
 A random item of a list.
 Example: random item of ["rock", "paper", "scissors"]
          → one of them, like "paper"
-─────────────────────────────────────────────────────
+-----------------------------------------------------
 def random item of LIST
     LIST # random number between 1 and count of LIST

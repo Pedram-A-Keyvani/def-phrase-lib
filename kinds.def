@@ -1,14 +1,15 @@
+What kind a value is: a whole number, a number, true or false, a text, a list, a table, or
+nothing. A text with a number in it is still a text.
+==========================================================================================
+
 use languages/def
 use languages/machine
 use flags
 
-What kind a value is. A text with a number in it is still a text.
-─────────────────────────────────────────────────────────────────
-
 True if VALUE is a whole number.
 Example: 8000 is a whole number
          → True
-────────────────────────────────
+--------------------------------
 machine VALUE is a whole number
     answers int
     given value, gives bool
@@ -17,7 +18,7 @@ machine VALUE is a whole number
 True if VALUE is a number, whole or not.
 Example: 0.5 is a number
          → True
-────────────────────────────────────────
+----------------------------------------
 machine VALUE is a number
     answers int or float
     given value, gives bool
@@ -26,7 +27,7 @@ machine VALUE is a number
 True if VALUE is true or false, as a question answers.
 Example: 1 > 2 is true or false
          → True
-──────────────────────────────────────────────────────
+------------------------------------------------------
 machine VALUE is true or false
     answers bool
     given value, gives bool
@@ -35,7 +36,7 @@ machine VALUE is true or false
 True if VALUE is a text.
 Example: "hi" is a text
          → True
-────────────────────────
+------------------------
 machine VALUE is a text
     answers text
     given value, gives bool
@@ -44,7 +45,7 @@ machine VALUE is a text
 True if VALUE is a list: numbers counted through and texts made one at a time are lists too.
 Example: [1] is a list
          → True
-────────────────────────────────────────────────────────────────────────────────────────────
+--------------------------------------------------------------------------------------------
 machine VALUE is a list
     answers list
     given value, gives bool
@@ -53,7 +54,7 @@ machine VALUE is a list
 True if VALUE is a table.
 Example: a new table is a table
          → True
-───────────────────────────────
+-------------------------------
 machine VALUE is a table
     answers table
     given value, gives bool
@@ -62,7 +63,7 @@ machine VALUE is a table
 True if VALUE is nothing: what a table gives for a name it does not have.
 Example: a new table at "missing" is nothing
          → True
-─────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------
 machine VALUE is nothing
     answers nothing
     given value, gives bool

@@ -1,15 +1,16 @@
+The language `machine`: a word whose body is C, once for each kind of values it takes.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-═══════════════════════════════════════════════════════════════════
+======================================================================================
 
 A word whose body is C, once for each kind of values it takes: a `given` line lists one kind
 for each argument, in order, then `gives` the kind of value it makes (or several kinds, with `or`
 between). The C lines below it are the function body, where the arguments go by their names.
-─────────────────────────────────────────────────────────────────────────────────────────────────
+-------------------------------------------------------------------------------------------------
 
 An `answers` line lets the compiler answer a question while compiling, when it knows the
 kinds: `answers int or float` says the word is true exactly when its argument is one of those;
 `answers and`, `answers or` and `answers not` say it joins or turns such questions.
-──────────────────────────────────────────────────────────────────────────────────────────────
+----------------------------------------------------------------------------------------------
 language machine
     hook define WORD
         WORD["reads"] is "c"

@@ -1,10 +1,11 @@
+The flag `[inside ...]`: a word that goes inside phrases with those words.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-═══════════════════════════════════════════════════════════════════
+==========================================================================
 
 `[inside thousand million]` after a language: the word's phrase goes inside phrases with those
 words, where the kinds cannot tell which goes inside which. number-words says `COUNT hundred
 [inside thousand million billion]`, so `two thousand three hundred` is `two thousand (three hundred)`.
-──────────────────────────────────────────────────────────────────────────────────────────────────────
+------------------------------------------------------------------------------------------------------
 flag inside NAMES
     hook define WORD
         add "NAMES" to WORD["inside"]
