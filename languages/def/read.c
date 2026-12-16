@@ -200,6 +200,7 @@ static Word *made_for(Reading *r, Word *word, Node **arguments) {
  *  - a truth goes where a question is asked or to a step, unless it is one word or in brackets;
  *  - a choice (`if ... otherwise`) takes whole sides, and `both`, `either` and `not` whole questions;
  *  - a sign (`+ - * /`, or a comparison) joins whole phrases: `* /` before `+ -`, from the left;
+ *    a phrase `A is ... B` compares whole phrases too: `a / b is more than 25`;
  *  - a phrase that starts with a word takes all that follows it; one with places at both ends
  *    reads from the left; a word said to go `inside` others goes inside them;
  *  - a comma closes all that came before it, as far as it can.
@@ -328,12 +329,18 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     }
     return false;
 }
+/* a phrase `A is ... B` says what A is: it compares whole phrases, as a sign does (`a / b is more than 25`) */
+static bool says_is(const Word *word) {
+    const Tokens *p = word->patterns.at[0];
+    int n;
+    return p->length > 2 && is_slot(p->at[0].text, &n) && p->at[1].kind == WORD && !strcmp(p->at[1].text, "is");
+}
 static char role_of(const Word *word, const Alt *made) {
     if (decides_place(word) >= 0 && !made->step) return 'c'; /* a choice: `A if Q otherwise B` */
     if (logic(word)) return 'l';
     if (symbol(word)) return 's';
     if (made->step || (word->does != TREE && word->does != CCODE) || joins(word)) return 'o';
-    return word->does == CCODE && made->gives == BOOL ? 'q' : 'p';
+    return (word->does == CCODE && made->gives == BOOL) || says_is(word) ? 'q' : 'p';
 }
 /* whether `word`'s phrase has the fixed word `name` */
 static bool has_word(const Word *word, const char *name) {
@@ -364,6 +371,7 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
         if (a->role == 'c' && !(word->ends || (decides_place(word) >= 0 && !word->ends && i == last) || role == 'o' || role == 'l')) return false;
         if (a->role == 'l' && (phrase || role == 's')) return false;
         if (role == 'p' && a->role == 's' && (i == first || i == last)) return false;
+        if ((sign || role == 'p') && a->role == 'q' && says_is(a->word)) return false;
         if (sign && ((sign == '*' && i == 0 && a->sign == '+') || (i == 1 && a->sign && (sign == '*' || a->sign == '+')))) return false;
         if (goes_inside(a->word, word)) continue;
         if (phrase && i == first && a->role == 'p' && a->open_right && !a->open_left) return false;
@@ -1330,7 +1338,7 @@ static void check_words(const Reading *r) {
     Program *program = r->program;
     for (int t = 0; t < r->tokens.length; t++) {
         Token token = r->tokens.at[t];
-        if (token.kind != WORD || find(r->scope, token.text, NULL) >= 0) continue;
+        if (token.kind != WORD || is(token, "is") || find(r->scope, token.text, NULL) >= 0) continue;
         /* is it a word of the phrase whose body this line is? */
         for (size_t w = 0; w < program->words.length; w++) {
             const Word *word = program->words.at[w];

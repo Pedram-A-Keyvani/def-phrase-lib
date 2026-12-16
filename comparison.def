@@ -50,6 +50,39 @@ machine[for SIGN in [>=, >, <=, <]] A SIGN B
     given value, value, gives bool
         return dl_compare(A, B, where) SIGN 0;
 
+True if A is more than B, said in words.
+Example: 30 is more than 25
+         → True
+-----------------------------------------
+def A is more than B
+def A is bigger than B
+def A is greater than B
+def A is larger than B
+    A > B
+
+True if A is less than B, said in words.
+Example: 20 is less than 25
+         → True
+-----------------------------------------
+def A is less than B
+def A is smaller than B
+def A is fewer than B
+    A < B
+
+True if A is B or more, said in words.
+Example: 25 is at least 25
+         → True
+--------------------------------------
+def A is at least B
+    A >= B
+
+True if A is B or less, said in words.
+Example: 25 is at most 20
+         → False
+--------------------------------------
+def A is at most B
+    A <= B
+
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
 machine A = B

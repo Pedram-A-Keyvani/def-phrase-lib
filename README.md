@@ -59,7 +59,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | `files` | what a program keeps between runs: text of, lines of, write, append, exists |
 | `errors` | stopping with an error |
 | `joined` | joining |
-| `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is empty |
+| `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty |
 | `tables` | put, at, has |
 | `numbers`, `math` | numbers, arithmetic, rounding, counting through |
 | `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
