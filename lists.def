@@ -89,7 +89,7 @@ machine largest of NUMBERS
         return dl_number(dl_list_at(NUMBERS, best), where);
 
 
-The item at position PLACE of a list, counting from 1.
+The item at position PLACE of LIST, counting from 1.
 Example: [10, 20] # 2
          → 20
 ------------------------------------------------------

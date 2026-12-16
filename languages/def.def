@@ -11,6 +11,7 @@ c for hooks
     #include "def/read.c"
     #include "def/find.c"
     #include "def/show.c"
+    #include "def/describe.c"
     #include "def/check.c"
 
 A word whose body is lines of def-phrase.
@@ -35,4 +36,7 @@ language def
         else if (!strcmp(self->args[0], "plan") && self->args[1] && strcmp(self->args[1], "--json")) plan_words(self->program, self->args[1], false);
         else if (!strcmp(self->args[0], "plan") && self->args[1] && self->args[2]) plan_words(self->program, self->args[2], true);
         else if (!strcmp(self->args[0], "plan")) fail(NULL, "write `def-phrase plan [--json] \"PLAN\" [PROGRAM]`");
+        else if (!strcmp(self->args[0], "describe") && self->args[1] && strcmp(self->args[1], "--json")) describe_def(self->program, self->args[1], false);
+        else if (!strcmp(self->args[0], "describe") && self->args[1] && self->args[2]) describe_def(self->program, self->args[2], true);
+        else if (!strcmp(self->args[0], "describe")) fail(NULL, "write `def-phrase describe [--json] LINE [PROGRAM]`");
         else self->declined = true;

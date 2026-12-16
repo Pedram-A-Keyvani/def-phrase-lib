@@ -1341,6 +1341,7 @@ void help_commands(void) {
     static const char *commands[][2] = {
         {"plan [--json] \"PLAN\" [PROGRAM]", "writes a program from what it does, in plain words: start here"},
         {"find [--json] \"WORDS\" [PROGRAM]", "writes one line, and lists the phrases that say or do something like it"},
+        {"describe [--json] LINE [PROGRAM]", "says what the def at LINE does, as a comment to write over it"},
         {"index [PROGRAM]", "every phrase of every library, a line each, as a page to read"},
         {"read PROGRAM", "how each line is grouped"},
         {"check PROGRAM", "what could be cleaner in the program's own words"},
