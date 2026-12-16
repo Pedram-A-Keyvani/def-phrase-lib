@@ -1278,8 +1278,8 @@ static List plan_uses(const List *steps) {
     }
     return uses;
 }
-/* the draft: the `use` lines, then each step as a comment with its lines under it; a step no phrase
- * says, as a comment with the closest phrases */
+/* the draft: the `use` lines, then the lines of each step, which say what they do; a step no phrase
+ * says, as a comment with the closest phrases, which is what is left to write */
 static const char *draft_of(const List *steps, const List *uses, const char *from) {
     Text out = {0};
     for (size_t u = 0; u < uses->length; u++) add(&out, "%s\n", (char *)uses->at[u]);
@@ -1287,11 +1287,11 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
     for (size_t i = 0; i < steps->length; i++) {
         const Planned *step = steps->at[i];
         int in = 4 * step->depth;
-        add(&out, "%*s// %s\n", in, "", step->step);
         if (step->found) {
             for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", ((Fit *)step->lines.at[l])->text);
             continue;
         }
+        add(&out, "%*s// %s\n", in, "", step->step);
         add(&out, "%*s// no phrase says this yet%s\n", in, "", step->phrases.length ? "; the closest:" : "");
         for (size_t p = 0; p < step->phrases.length; p++) {
             const Hit *hit = step->phrases.at[p];
