@@ -52,7 +52,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | File | Gives |
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (the kernel's [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md) says how entries work) |
-| `languages/def/` | def-phrase's reader, and `def-phrase read`, `check`, `find` and `index` ([READING.md](READING.md) says how it reads) |
+| `languages/def/` | def-phrase's reader, and `def-phrase read`, `check`, `find`, `plan` and `index` ([READING.md](READING.md) says how it reads) |
 | `forms` | `is`, `if ... otherwise`, `for each`, `repeat`, `repeat while`, `when`, `finish with` |
 | `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-phrase while compiling |
 | `console` | say, ask for (give), wait |

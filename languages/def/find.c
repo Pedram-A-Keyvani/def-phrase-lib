@@ -2,6 +2,7 @@
  * of the program and of the libraries for the ones that say what the words ask for. */
 #include "def.h"
 #include <ctype.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -298,12 +299,19 @@ static void show_hit(Text *out, const Hit *hit, const char *from, bool details) 
  * more than one step gives a line for each, with the words between left out. */
 
 #define LONGEST_CLAUSE 32
-typedef struct { const Word *word; size_t k; const Tokens *pattern; bool in_scope; } Shape;
+/* in a plan, the value named last: what a place the words leave out is likely about; and every name
+ * the plan gave so far, each a value where it is written */
+static const char *recent;
+static List *plan_names, *plan_numbers; /* plan_numbers: the names it gave a number: `total is 0` */
+static List *plan_aliases; /* the words a name was made from, then the name: `tip percent`, `percent` */
+typedef struct { const Word *word; size_t k; const Tokens *pattern; bool in_scope, block; /* block: the lines below it are a part of it */ } Shape;
 typedef struct Fit {
     double score;
     const Shape *shape;      /* NULL: the words as written */
     const char *text;        /* the line it gives */
     List uses;               /* of char: the files it needs that the asking file does not use */
+    const char *named;       /* the name it gives a value, when it names one: `ask for weight` names `weight` */
+    const char *named_from;  /* the words it was named from, when they were more: `tip percent` */
 } Fit;
 typedef struct {
     Token *tokens;
@@ -356,7 +364,7 @@ static double token_like(const Token *asked, const Token *wanted) {
     if (like < 0.9 && (strlen(a) < 5 || strlen(b) < 5)) like = 0; /* a slip between short words is another word: then, ten */
     const char *sa = stem(a), *sb = stem(b);
     bool same = !strcmp(sa, sb) || !strcmp(sa, b) || !strcmp(a, sb);
-    if (like < 0.8 && same && (strlen(sa) >= 3 || strlen(sb) >= 3)) like = 0.8; /* round, rounded; join, joined */
+    if (like < 0.8 && same && (strlen(sa) >= 4 || strlen(sb) >= 4)) like = 0.8; /* round, rounded; join, joined; not notes, not */
     return like;
 }
 static void add_use(List *uses, const char *use) {
@@ -383,17 +391,41 @@ static Fit *as_written(Clause *c, int from, int to) {
     bool plain = content > 1;
     for (int t = from; t < to; t++) plain &= c->tokens[t].kind == WORD && strcasecmp(c->tokens[t].text, "and") && strcasecmp(c->tokens[t].text, "then"); /* `a and b` is two things */
     if (plain) fit->score = -0.2, fit->text = form("\"%s\"", fit->text); /* `say too big` says a text */
+    if (content == 1 && plan_names && to - from == 1 && c->tokens[from].kind == WORD) { /* in a plan */
+        if (has(plan_names, lower(c->tokens[from].text))) fit->score = 0.8; /* `count` the plan named, not `count of` */
+        else if (strcasecmp(c->tokens[from].text, "it")) fit->text = form("\"%s\"", fit->text); /* `say fine`, `at apples`: a word it never named is a text */
+    }
     if (joined) fit->score -= 2;
     return fit;
 }
 static Fit *best_phrase(Clause *c, int from, int to);
+/* the name in the words from..to, which are words only: the last of them, as `a list of numbers` names `numbers` */
+static Fit *name_in(Clause *c, int from, int to) {
+    int last = -1, content = 0;
+    if (to - from > 5) return NULL; /* a name is said in a few words */
+    for (int t = from; t < to; t++) {
+        if (c->tokens[t].kind != WORD || !strcasecmp(c->tokens[t].text, "and") || !strcasecmp(c->tokens[t].text, "then")) return NULL;
+        if (!stop_token(&c->tokens[t])) last = t, content++;
+    }
+    if (last < 0) return NULL;
+    Fit *fit = take(sizeof *fit);
+    fit->score = -0.1 - 0.1 * (content - 1), fit->text = c->tokens[last].text; /* less than a word left out */
+    Text from_words = {0};
+    for (int t = from; t < to && content > 1; t++)
+        if (!stop_token(&c->tokens[t])) add(&from_words, "%s%s", from_words.length ? " " : "", c->tokens[t].text);
+    fit->named_from = from_words.at;
+    return fit;
+}
 /* what fills a place from..to: another phrase, or the words as written */
 static Fit *place_fit(Clause *c, int from, int to) {
     Fit *phrase = best_phrase(c, from, to), *written = as_written(c, from, to);
+    if (phrase && phrase->shape->word->naming) phrase = NULL; /* a name is not set in the middle of a line */
     return phrase && phrase->score > written->score ? phrase : written;
 }
 /* how well one phrase covers the words from..to: its words in order, a place taking one or more words */
 typedef struct { double score; int next; Fit *fill; bool over; /* a little word of the text passed, the phrase's word still to come */ } Step;
+/* whether place N of a word takes a name: the first of a naming word (`NAME is VALUE`), or one called NAME */
+static bool name_place(const Word *word, int n) { return (n == 0 && word->naming) || (word->names[n] && !strncmp(word->names[n], "NAME", 4)); }
 static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
     const Tokens *pattern = shape->pattern;
     int length = pattern->length, width = to - from + 1;
@@ -411,13 +443,15 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
                 if (after > NONE && shape->word->names[n]) {
                     Fit *blank = take(sizeof *blank);
                     blank->score = -0.7, blank->text = shape->word->names[n];
+                    bool then = t >= c->length || is_mark(&c->tokens[t]) || stop_token(&c->tokens[t]); /* no words that fill it come next */
+                    if (recent && then && !name_place(shape->word, n)) blank->score = 0.2, blank->text = recent; /* `the average` of the numbers just named */
                     if (blank->score + after > here->score) *here = (Step){blank->score + after, t, blank, false};
                 }
                 for (int end = t + 1; end <= to; end++) {
                     double rest = table[(p + 1) * width + (end - from)].score;
                     if (rest <= NONE) continue;
                     Fit *fill = place_fit(c, t, end);
-                    if (shape->word->names[n] && !strncmp(shape->word->names[n], "NAME", 4) && (fill->shape || strchr(fill->text, ' ') || strchr(fill->text, '"'))) continue; /* a name is one word */
+                    if (name_place(shape->word, n) && (fill->shape || strchr(fill->text, ' ') || strchr(fill->text, '"')) && !(fill = name_in(c, t, end))) continue; /* a name is one word */
                     if (fill->score + rest > here->score) *here = (Step){fill->score + rest, end, fill, false};
                 }
                 continue;
@@ -441,6 +475,7 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
     if (!shape->in_scope) add_use(&fit->uses, form("use %s", use_name(c->from, shape->word->line->source->path)));
     Text out = {0};
     bool said = false, little = true, left_out = false; /* `NAME is VALUE` has only little words: all must be written */
+    bool places = false, slip = false; /* a phrase with no places is a word of its own: `eight` is no slip of `height` */
     for (int p = 0; p < length; p++) {
         const Token *wanted = &pattern->at[p];
         int n;
@@ -453,19 +488,22 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
         int n;
         const char *piece;
         if (wanted->kind != STRING && is_slot(wanted->text, &n)) {
-            piece = step->fill->text;
+            piece = step->fill->text, places = true;
+            if (name_place(shape->word, n) && !fit->named) fit->named = piece, fit->named_from = step->fill->named_from;
             for (size_t u = 0; u < step->fill->uses.length; u++) add_use(&fit->uses, step->fill->uses.at[u]);
-            if (step->fill->shape && p + 1 < length) piece = form("(%s)", piece); /* a phrase in the middle keeps to itself */
+            if (step->fill->shape && p + 1 < length) piece = form("(%s)", piece), fit->score -= 0.05; /* a phrase in the middle keeps to itself, and is harder to read */
         } else {
             piece = wanted->kind == STRING ? form("\"%s\"", wanted->text) : wanted->text;
             said |= step->next > t && !little_mark(wanted) && (is_mark(wanted) || !is_stop(lower(wanted->text)));
             left_out |= step->next == t;
+            slip |= step->next > t && wanted->kind == WORD && token_like(&c->tokens[t], wanted) < 0.9;
         }
         bool tight = out.length && (!strcmp(piece, ",") || !strcmp(piece, ")") || !strcmp(piece, "]") || !strcmp(piece, ":") || out.at[out.length - 1] == '(' || out.at[out.length - 1] == '[');
         add(&out, "%s%s", out.length && !tight ? " " : "", piece);
         t = step->next;
     }
-    if (little ? left_out : !said) return NULL;
+    if ((little ? left_out : !said) || (slip && !places)) return NULL;
+    if (little && shape->word->naming) fit->score += 0.5; /* `total is 0`: its little words are all it has */
     fit->text = out.at;
     return fit;
 }
@@ -524,13 +562,13 @@ static List shapes_for(Program *program, const Line *asking) {
                 if (has(&keys, key)) continue;
                 push(&keys, (void *)key);
                 Shape *shape = take(sizeof *shape);
-                *shape = (Shape){word, k, word->patterns.at[k], !pass};
+                *shape = (Shape){word, k, word->patterns.at[k], !pass, false};
                 const Tokens *pattern = shape->pattern;
                 int tail = -1; /* a block place that ends the phrase is the lines below: no part of the line fills it */
                 if (pattern->length > 1 && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail) {
                     Tokens *shorter = take(sizeof *shorter);
                     *shorter = *pattern, shorter->length--;
-                    shape->pattern = shorter;
+                    shape->pattern = shorter, shape->block = true;
                 }
                 push(&shapes, shape);
             }
@@ -538,8 +576,8 @@ static List shapes_for(Program *program, const Line *asking) {
     }
     return shapes;
 }
-/* the steps of one clause: phrases one after another, the words between them left out */
-static List steps_of(Clause *c, double *total) {
+/* the steps of one clause: phrases one after another, the words between them left out, and put in LEFT */
+static List steps_of(Clause *c, double *total, List *left) {
     double *score = take((size_t)(c->length + 1) * sizeof *score);
     int *next = take((size_t)(c->length + 1) * sizeof *next);
     Fit **taken = take((size_t)(c->length + 1) * sizeof *taken);
@@ -554,6 +592,7 @@ static List steps_of(Clause *c, double *total) {
     List steps = {0};
     for (int i = 0; i < c->length; i = next[i])
         if (taken[i]) push(&steps, taken[i]);
+        else if (!stop_token(&c->tokens[i]) && !is_mark(&c->tokens[i])) push(left, (void *)c->tokens[i].text);
     *total = score[0];
     return steps;
 }
@@ -602,7 +641,8 @@ static const char *plainly(const char *clause) {
         {"is less than", "<"}, {"is smaller than", "<"}, {"less than", "<"}, {"smaller than", "<"},
         {"is at least", ">="}, {"at least", ">="}, {"is at most", "<="}, {"at most", "<="},
         {"is equal to", "="}, {"equals", "="}, {"save", "write"}, {"store", "write"}, {"percentage", "percent"}, {"percentages", "percent"}, {"a comma", "\", \""}, {"commas", "\", \""}, {"a space", "\" \""}, {"spaces", "\" \""},
-        {"show", "say"}, {"print", "say"}, {"display", "say"}, {"how many", "count"}, {"how much", "count"}, {"the number of", "count of"}, {"number of", "count of"},
+        {"show", "say"}, {"print", "say"}, {"display", "say"},
+        {"divided by", "/"}, {"multiplied by", "*"}, {"plus", "+"}, {"minus", "-"}, {"how many", "count"}, {"how much", "count"}, {"the number of", "count of"}, {"number of", "count of"},
     };
     Text out = {0};
     for (const char *s = clause; *s;) {
@@ -617,6 +657,26 @@ static const char *plainly(const char *clause) {
     }
     return out.at ? out.at : "";
 }
+/* a request that says the name before the value said as phrases do: `set total to 0` is `total is 0` */
+static const char *reordered(const char *clause) {
+    static const char *said[][2] = {{"set ", " to "}, {"let ", " be "}};
+    const char *s = clause;
+    while (isspace((unsigned char)*s)) s++;
+    static const char *making[] = {"make ", "create "}, *calling[] = {" called ", " named "};
+    for (size_t m = 0; m < 2; m++) /* `make a new table called stock` is `stock is a new table` */
+        for (size_t k = 0; !strncasecmp(s, making[m], strlen(making[m])) && k < 2; k++) {
+            const char *called = strcasestr(s, calling[k]);
+            if (called) return form("%s is %.*s", called + strlen(calling[k]), (int)(called - s - strlen(making[m])), s + strlen(making[m]));
+        }
+    for (size_t i = 0; i < sizeof said / sizeof *said; i++) {
+        if (strncasecmp(s, said[i][0], strlen(said[i][0]))) continue;
+        const char *name = s + strlen(said[i][0]), *to = strcasestr(name, said[i][1]);
+        if (!to) continue;
+        if (!strncasecmp(name, "the ", 4)) name += 4;
+        return form("%.*s is %s", (int)(to - name), name, to + strlen(said[i][1]));
+    }
+    return clause;
+}
 /* whether TEXT has WORD as a whole word, in any case */
 static bool has_word_in(const char *text, const char *word) {
     size_t n = strlen(word);
@@ -625,9 +685,9 @@ static bool has_word_in(const char *text, const char *word) {
     return false;
 }
 /* the steps of one clause, its first word tried later too: `round the price` as `the price round` */
-static List clause_steps(const char *text, List shapes, const char *from) {
+static List clause_steps(const char *text, List shapes, const char *from, double *score, List *left) {
     double best = -1e9;
-    List chosen = {0};
+    List chosen = {0}, unused = {0};
     for (int moved = 0; moved <= 6; moved++) {
         Clause c = clause_of(text, shapes, from);
         int first = 0;
@@ -637,7 +697,7 @@ static List clause_steps(const char *text, List shapes, const char *from) {
         for (int t = first; t < first + moved; t++) c.tokens[t] = c.tokens[t + 1];
         c.tokens[first + moved] = word;
         double total;
-        List steps = steps_of(&c, &total);
+        List out = {0}, steps = steps_of(&c, &total, &out);
         if (moved) total -= 0.3;
         bool taken_as_value = false; /* a word moved later is a word of the phrase, not what fills a place: `lines of file read` */
         for (size_t i = 0; moved && i < steps.length && !taken_as_value; i++) {
@@ -646,8 +706,10 @@ static List clause_steps(const char *text, List shapes, const char *from) {
             taken_as_value = has_word_in(fit->text, word.text) && !has_word_in(phrase_text(fit->shape->word, fit->shape->k), word.text);
         }
         if (taken_as_value) continue;
-        if (total > best) best = total, chosen = steps;
+        if (total > best) best = total, chosen = steps, unused = out;
     }
+    if (score) *score = best;
+    if (left) for (size_t i = 0; i < unused.length; i++) push(left, unused.at[i]);
     return chosen;
 }
 static Fit *indented(const Fit *fit) {
@@ -662,11 +724,11 @@ static List lines_for(Program *program, const Line *asking, const char *text) {
     List shapes = shapes_for(program, asking), out = {0}, clauses = clauses_of(text);
     const char *from = asking->source ? asking->source->path : program->top->path;
     for (size_t i = 0; i < clauses.length; i++) {
-        const char *clause = plainly(clauses.at[i]), *s = clause;
+        const char *clause = plainly(reordered(clauses.at[i])), *s = clause;
         while (isspace((unsigned char)*s)) s++;
         const char *comma = strchr(s, ',');
         if (!strncasecmp(s, "if ", 3) && comma) {
-            List question = clause_steps(copy(s + 3, comma - s - 3), shapes, from), then = clause_steps(comma + 1, shapes, from);
+            List question = clause_steps(copy(s + 3, comma - s - 3), shapes, from, NULL, NULL), then = clause_steps(comma + 1, shapes, from, NULL, NULL);
             if (question.length == 1 && then.length) {
                 Fit *asked = take(sizeof *asked);
                 *asked = *(Fit *)question.at[0];
@@ -676,7 +738,7 @@ static List lines_for(Program *program, const Line *asking, const char *text) {
                 continue;
             }
         }
-        List steps = clause_steps(clause, shapes, from);
+        List steps = clause_steps(clause, shapes, from, NULL, NULL);
         for (size_t t = 0; t < steps.length; t++) push(&out, steps.at[t]);
     }
     return out;
@@ -805,6 +867,25 @@ static void json_hit(Text *out, const Hit *hit, const char *from) {
         add(out, "%s", v ? ", " : ""), json_text(out, ((Version *)hit->word->versions.at[v])->line->text + strspn(((Version *)hit->word->versions.at[v])->line->text, " "));
     add(out, "]}");
 }
+/* the phrases that say what the words of QUERY ask: those that have half of them, or one when there are
+ * one or two, or that say all of them somewhere; at most MOST, and none of SHOWN, which gets them */
+static List phrases_for(Program *program, const Line *asking, List query, size_t most, List *shown) {
+    int need = query.length <= 2 ? 1 : (int)(query.length + 1) / 2;
+    List hits = best(program, asking, &query, false, 40), chosen = {0};
+    for (size_t i = 0; i < hits.length; i++) { /* a phrase that starts with the part's first word says what it does: `ask for NAME` */
+        Hit *hit = hits.at[i];
+        List places = {0}, words = words_of(hit->phrase, &places);
+        const char *first = hit->phrase;
+        while (*first == ' ') first++;
+        if (words.length && isupper((unsigned char)*first) == 0 && likeness(query.at[0], words.at[0]) >= 0.9) hit->matched++;
+    }
+    for (size_t i = 0; i < hits.length && chosen.length < most; i++) {
+        Hit *hit = hits.at[i];
+        if ((hit->matched < need && hit->covered < (int)query.length) || has(shown, hit->phrase)) continue; /* its own words, or all of them somewhere */
+        push(&chosen, hit), push(shown, (void *)hit->phrase);
+    }
+    return chosen;
+}
 void find_words(Program *program, const char *text, bool json) {
     List all = words_of(text, NULL);
     if (!all.length) fail(NULL, "find needs words to look for: def-phrase find \"add to a list\"");
@@ -820,21 +901,7 @@ void find_words(Program *program, const char *text, bool json) {
         List query = wanted_words(parts.at[p]);
         if (!query.length && parts.length == 1) query = all;
         if (!query.length) continue;
-        int need = query.length <= 2 ? 1 : (int)(query.length + 1) / 2;
-        List hits = best(program, &asking, &query, false, 40), chosen = {0};
-        for (size_t i = 0; i < hits.length; i++) { /* a phrase that starts with the part's first word says what it does: `ask for NAME` */
-            Hit *hit = hits.at[i];
-            List places = {0}, words = words_of(hit->phrase, &places);
-            const char *first = hit->phrase;
-            while (*first == ' ') first++;
-            if (words.length && isupper((unsigned char)*first) == 0 && likeness(query.at[0], words.at[0]) >= 0.9) hit->matched++;
-        }
-        size_t most = parts.length == 1 ? 8 : 3;
-        for (size_t i = 0; i < hits.length && chosen.length < most; i++) {
-            Hit *hit = hits.at[i];
-            if ((hit->matched < need && hit->covered < (int)query.length) || has(&shown, hit->phrase)) continue; /* its own words, or all of them somewhere */
-            push(&chosen, hit), push(&shown, (void *)hit->phrase);
-        }
+        List chosen = phrases_for(program, &asking, query, parts.length == 1 ? 8 : 3, &shown);
         if (!chosen.length) continue;
         List *kept = take(sizeof *kept);
         *kept = chosen;
@@ -882,6 +949,389 @@ void find_words(Program *program, const char *text, bool json) {
         else if (lines.length) add(&out, "\nphrases:\n");
         for (size_t i = 0; i < chosen->length; i++) show_hit(&out, chosen->at[i], program->top->path, true);
     }
+    fputs(out.at, stdout);
+}
+
+/* ---- `def-phrase plan TEXT`: a program drafted from a plan in plain words. Each sentence of the plan
+ * is a step, and a line indented under another is a part of it. A step is written as `find` writes it,
+ * and more: `it` and `them` are the last value named, `say A and B` says both, and the steps after a
+ * phrase that takes lines below it (`for each`, `repeat`) are those lines. A step no phrase says is
+ * left as a comment, with the phrases closest to it. */
+
+typedef struct {
+    const char *step;   /* the sentence of the plan */
+    int depth;          /* how far in its lines go */
+    List lines;         /* of Fit: their text indented from the depth */
+    List left;          /* of char: its words no line says */
+    bool found;         /* every part of it was written as phrases */
+    List phrases;       /* of Hit: those closest to it */
+    Fit *asked, *asked_if; /* a question it starts with: `QUESTION?`, and `if QUESTION` when an `otherwise` follows */
+} Planned;
+
+/* TEXT with `it`, `them` and `they` as NAME */
+static const char *named_as(const char *text, const char *name) {
+    if (!name) return text;
+    static const char *pronouns[] = {"it", "them", "they"};
+    Text out = {0};
+    for (const char *s = text; *s;) {
+        bool start = s == text || !is_letter((unsigned char)s[-1]), done = false;
+        for (size_t i = 0; start && i < sizeof pronouns / sizeof *pronouns; i++) {
+            size_t n = strlen(pronouns[i]);
+            if (strncasecmp(s, pronouns[i], n) || is_letter((unsigned char)s[n])) continue;
+            add(&out, "%s", name), s += n, done = true;
+            break;
+        }
+        if (!done) add(&out, "%c", *s++);
+    }
+    return out.at ? out.at : "";
+}
+/* whether a line made words of the plan a text in its middle: a guess at the values, not a step */
+static bool guessed(const char *line) {
+    const char *open = strchr(line, '"');
+    if (!open) return false;
+    const char *close = strchr(open + 1, '"');
+    return close && close[1];
+}
+/* the words of a phrase before its first place: `say` of `say VALUE` */
+static const char *verb_of(const Shape *shape) {
+    Text out = {0};
+    for (int p = 0, n; p < shape->pattern->length; p++) {
+        const Token *token = &shape->pattern->at[p];
+        if (token->kind == STRING || is_slot(token->text, &n)) break;
+        add(&out, "%s%s", out.length ? " " : "", token->text);
+    }
+    return out.at;
+}
+/* what a plan says that a request to `find` may not mean: `1 to 10` counts, and `the count times the
+ * number` multiplies, unless the step repeats */
+static const char *planly(const char *text) {
+    for (size_t a = 0; plan_aliases && a + 1 < plan_aliases->length; a += 2) { /* `the tip percent` is `percent`, as the plan named it */
+        const char *words = plan_aliases->at[a], *name = plan_aliases->at[a + 1];
+        size_t n = strlen(words);
+        Text with = {0};
+        for (const char *s = text; *s;) {
+            if ((s == text || !is_letter((unsigned char)s[-1])) && !strncasecmp(s, words, n) && !is_letter((unsigned char)s[n])) add(&with, "%s", name), s += n;
+            else add(&with, "%c", *s++);
+        }
+        text = with.at ? with.at : "";
+    }
+    { /* `how many words it has`, said `count words sentence has`: `count of words of sentence` */
+        List words = {0};
+        char *rest, *copied = copy(text, strlen(text));
+        for (char *w = strtok_r(copied, " ", &rest); w; w = strtok_r(NULL, " ", &rest)) push(&words, w);
+        if (words.length >= 4 && (!strcasecmp(words.at[words.length - 1], "has") || !strcasecmp(words.at[words.length - 1], "have")) && !strcasecmp(words.at[words.length - 4], "count")) {
+            Text counted = {0};
+            for (size_t w = 0; w + 4 < words.length; w++) add(&counted, "%s ", (char *)words.at[w]);
+            add(&counted, "count of %s of %s", (char *)words.at[words.length - 3], (char *)words.at[words.length - 2]);
+            text = counted.at;
+        }
+    }
+    Text out = {0};
+    bool repeats = !strncasecmp(text + strspn(text, " "), "repeat", 6), quoted = false;
+    for (const char *s = text; *s;) {
+        if (*s == '"') quoted = !quoted;
+        size_t name = 0; /* `notes.txt` is a text: a word, a dot and letters */
+        while (!quoted && (s == text || !is_letter((unsigned char)s[-1])) && is_letter((unsigned char)s[name])) name++;
+        if (name && s[name] == '.' && isalpha((unsigned char)s[name + 1])) {
+            size_t end = name + 1;
+            while (is_letter((unsigned char)s[end]) || s[end] == '.') end++;
+            add(&out, "\"%.*s\"", (int)end, s), s += end;
+            continue;
+        }
+        const char *to = isdigit((unsigned char)*s) && (s == text || !isalnum((unsigned char)s[-1])) ? s + strspn(s, "0123456789") : NULL;
+        bool from = s - text >= 5 && !strncasecmp(s - 5, "from ", 5);
+        if (to && !strncasecmp(to, " to ", 4) && isdigit((unsigned char)to[4]) && !from) {
+            add(&out, "numbers from %.*s", (int)(to - s), s), s = to;
+            continue;
+        }
+        if (!repeats && !strncasecmp(s, " times ", 7) && s[7]) {
+            add(&out, " * "), s += 7;
+            continue;
+        }
+        add(&out, "%c", *s++);
+    }
+    return out.at ? out.at : "";
+}
+/* `add 5 to the total`, when the plan gave `total` a number: `total is total + 5` */
+static const char *added(const char *text) {
+    const char *s = text + strspn(text, " ");
+    if (strncasecmp(s, "add ", 4)) return text;
+    const char *to = NULL;
+    for (const char *t = s; (t = strcasestr(t, " to ")); t++) to = t; /* the last `to` */
+    if (!to) return text;
+    const char *name = to + 4;
+    if (!strncasecmp(name, "the ", 4)) name += 4;
+    if (!has(plan_numbers, lower(name))) return text;
+    return form("%s is %s + %.*s", name, name, (int)(to - s - 4), s + 4);
+}
+/* the lines of one part of a step; NAME is the last value named, and becomes the one this part names */
+static List part_lines(const char *part, List shapes, const char *from, const char **name, Planned *planned) {
+    const char *text = planly(plainly(added(reordered(named_as(part, *name)))));
+    double total;
+    recent = *name && !has_word_in(text, *name) ? *name : NULL;
+    List left = {0}, lines = clause_steps(text, shapes, from, &total, &left);
+    /* `say the largest and the average`: the phrase said first goes with each value after `and` */
+    const char *and = strcasestr(text, " and ");
+    if (and && strncasecmp(and + 5, "then ", 5)) {
+        double first_total, then_total;
+        const char *before = copy(text, and - text);
+        recent = *name && !has_word_in(before, *name) ? *name : NULL;
+        List first_left = {0}, then_left = {0}, first = clause_steps(before, shapes, from, &first_total, &first_left);
+        const char *verb = first.length == 1 && ((Fit *)first.at[0])->shape ? verb_of(((Fit *)first.at[0])->shape) : NULL;
+        if (verb) {
+            recent = *name && !has_word_in(and + 5, *name) ? *name : NULL;
+            List then = clause_steps(form("%s %s", verb, and + 5), shapes, from, &then_total, &then_left);
+            if (then.length && first_total + then_total >= total) {
+                lines = first, left = first_left;
+                for (size_t i = 0; i < then.length; i++) push(&lines, then.at[i]);
+                for (size_t i = 0; i < then_left.length; i++) push(&left, then_left.at[i]);
+            }
+        }
+    }
+    recent = NULL;
+    for (size_t i = 0; i < left.length; i++) push(&planned->left, left.at[i]);
+    bool found = lines.length && !left.length; /* a word of it no line says: `remove` of `numbers < 0` */
+    for (size_t i = 0; i < lines.length; i++) found &= !guessed(((Fit *)lines.at[i])->text);
+    if (lines.length && left.length) { /* a word the comment of a line's phrase says is said: `read` of `lines of file` */
+        List still = {0};
+        for (size_t w = 0; w < left.length; w++) {
+            bool told = false;
+            for (size_t i = 0; i < lines.length && !told; i++) {
+                const Fit *fit = lines.at[i];
+                List said = fit->shape ? said_of(fit->shape->word, fit->shape->k) : (List){0};
+                for (size_t c = 0; c < said.length && !told; c++) told = meaning_like(lower(left.at[w]), said.at[c]) >= 0.8;
+            }
+            if (!told) push(&still, left.at[w]);
+        }
+        planned->left.length -= left.length - still.length;
+        for (size_t w = 0; w < still.length; w++) planned->left.at[planned->left.length - still.length + w] = still.at[w];
+        found = !still.length;
+        for (size_t i = 0; i < lines.length; i++) found &= !guessed(((Fit *)lines.at[i])->text);
+    }
+    if (!found) { /* a guess names nothing the steps after it may use */
+        planned->found = false;
+        return lines;
+    }
+    for (size_t i = 0; i < lines.length; i++) {
+        Fit *fit = lines.at[i];
+        if (fit->named) *name = fit->named, add_use(plan_names, lower(fit->named));
+        if (fit->named && fit->named_from) push(plan_aliases, (void *)fit->named_from), push(plan_aliases, (void *)fit->named);
+        const char *is = fit->named ? strstr(fit->text, " is ") : NULL;
+        if (is && strspn(is + 4, "0123456789.-") == strlen(is + 4)) add_use(plan_numbers, lower(fit->named));
+    }
+    return lines;
+}
+/* whether a line is a value only: a phrase of C that gives one, and names nothing */
+static bool gives_value(const Fit *fit) {
+    if (!fit->shape || fit->shape->block || fit->shape->word->naming || fit->shape->word->reads != BODY_VERSIONS) return false;
+    for (size_t v = 0; v < fit->shape->word->versions.length; v++)
+        if (((Version *)fit->shape->word->versions.at[v])->gives) return true;
+    return false;
+}
+/* the first phrase that starts with START: `if ` is `if QUESTION THEN otherwise ELSE` */
+static const Shape *shape_named(List shapes, const char *start) {
+    for (size_t i = 0; i < shapes.length; i++) {
+        const Shape *shape = shapes.at[i];
+        if (!strncmp(phrase_text(shape->word, shape->k), start, strlen(start))) return shape;
+    }
+    return NULL;
+}
+/* the parts of a sentence: cut at its commas, but not inside brackets or a text */
+static List commas_of(const char *sentence) {
+    List parts = {0};
+    int deep = 0;
+    bool quoted = false;
+    const char *start = sentence;
+    for (const char *s = sentence;; s++) {
+        if (*s == '"') quoted = !quoted;
+        else if (!quoted && (*s == '(' || *s == '[')) deep++;
+        else if (!quoted && (*s == ')' || *s == ']') && deep) deep--;
+        if (*s && (*s != ',' || quoted || deep)) continue;
+        const char *a = start, *b = s;
+        while (a < b && isspace((unsigned char)*a)) a++;
+        while (b > a && isspace((unsigned char)b[-1])) b--;
+        if (b > a) push(&parts, copy(a, b - a));
+        if (!*s) break;
+        start = s + 1;
+    }
+    return parts;
+}
+static void indent_into(List *lines, const List *more, int by) {
+    for (size_t i = 0; i < more->length; i++) {
+        Fit *in = take(sizeof *in);
+        *in = *(Fit *)more->at[i];
+        in->text = form("%*s%s", 4 * by, "", in->text);
+        push(lines, in);
+    }
+}
+/* one sentence of the plan: `if QUESTION, STEPS` is a question with its lines under it, `otherwise,
+ * STEPS` the lines when it is false; else each part one after another, and those after a phrase that
+ * takes the lines below it under it */
+static Planned *plan_step(Program *program, const Line *asking, List shapes, const char *sentence, int depth, const char **name) {
+    Planned *planned = take(sizeof *planned);
+    *planned = (Planned){sentence, depth, {0}, {0}, true, {0}, NULL, NULL};
+    const char *from = asking->source ? asking->source->path : program->top->path, *s = sentence;
+    List parts = commas_of(sentence);
+    int under = 0;
+    if (!strncasecmp(s, "if ", 3) && parts.length > 1) {
+        List question = part_lines(plainly((char *)parts.at[0] + 3), shapes, from, name, planned);
+        const Shape *asking_if = shape_named(shapes, "if ");
+        if (question.length == 1 && asking_if) {
+            Fit *asked = take(sizeof *asked), *asked_if = take(sizeof *asked_if);
+            *asked = *(Fit *)question.at[0];
+            asked->text = form("%s?", asked->text);
+            *asked_if = *(Fit *)question.at[0];
+            asked_if->text = form("if %s", asked_if->text), asked_if->uses = (List){0};
+            for (size_t u = 0; u < asked->uses.length; u++) add_use(&asked_if->uses, asked->uses.at[u]);
+            if (!asking_if->in_scope) add_use(&asked_if->uses, form("use %s", use_name(from, asking_if->word->line->source->path)));
+            push(&planned->lines, asked);
+            planned->asked = asked, planned->asked_if = asked_if;
+        } else planned->found = false;
+        under = 1, parts.at++, parts.length--;
+    } else {
+        size_t n = !strncasecmp(s, "otherwise", 9) ? 9 : !strncasecmp(s, "else", 4) ? 4 : 0;
+        if (n && !is_letter((unsigned char)s[n])) {
+            Fit *otherwise = take(sizeof *otherwise);
+            otherwise->text = "otherwise";
+            push(&planned->lines, otherwise);
+            const char *rest = s + n;
+            while (*rest == ',' || isspace((unsigned char)*rest)) rest++;
+            parts = commas_of(rest), under = 1;
+        }
+    }
+    for (size_t p = 0; p < parts.length; p++) {
+        List lines = part_lines(parts.at[p], shapes, from, name, planned);
+        if (planned->found && lines.length == 1 && gives_value(lines.at[0])) { /* a value alone is named, for the steps after it: `lines is lines of file PATH` */
+            Fit *named = take(sizeof *named);
+            *named = *(Fit *)lines.at[0];
+            const Tokens *pattern = named->shape->pattern;
+            int slot;
+            bool of = pattern->length > 1 && pattern->at[0].kind == WORD && !is_slot(pattern->at[0].text, &slot) && !strcmp(pattern->at[1].text, "of");
+            named->named = of ? pattern->at[0].text : "result", named->named_from = NULL;
+            named->text = form("%s is %s", named->named, named->text);
+            const Shape *naming = shape_named(shapes, "NAME is ");
+            if (naming && !naming->in_scope) add_use(&named->uses, form("use %s", use_name(from, naming->word->line->source->path)));
+            lines.at[0] = named, *name = named->named;
+            add_use(plan_names, lower(named->named));
+        }
+        indent_into(&planned->lines, &lines, under);
+        if (lines.length && ((Fit *)lines.at[lines.length - 1])->shape && ((Fit *)lines.at[lines.length - 1])->shape->block) under++;
+    }
+    Text plain = {0}; /* what it asks, without the texts it gives: `notes.txt` */
+    bool quoted = false;
+    for (const char *q = planly(plainly(reordered(sentence))); *q; q++)
+        if (*q == '"') quoted = !quoted;
+        else if (!quoted) add(&plain, "%c", *q);
+    List query = wanted_words(plain.at ? plain.at : ""), shown = {0};
+    if (query.length) planned->phrases = phrases_for(program, asking, query, planned->found ? 3 : 5, &shown);
+    return planned;
+}
+/* the steps of a plan: its lines, each cut into sentences, and how far each line is indented, by the
+ * lines it is under */
+static List plan_of(Program *program, const Line *asking, const char *text) {
+    List shapes = shapes_for(program, asking), steps = {0}, widths = {0}, names = {0}, numbers = {0}, aliases = {0};
+    const char *name = NULL;
+    plan_names = &names, plan_numbers = &numbers, plan_aliases = &aliases;
+    for (const char *line = text; *line;) {
+        const char *end = strchr(line, '\n');
+        if (!end) end = line + strlen(line);
+        int width = 0;
+        const char *s = line;
+        for (; s < end && (*s == ' ' || *s == '\t'); s++) width += *s == '\t' ? 4 : 1;
+        if (s < end) {
+            while (widths.length && (intptr_t)widths.at[widths.length - 1] > width) widths.length--;
+            if (!widths.length || (intptr_t)widths.at[widths.length - 1] < width) push(&widths, (void *)(intptr_t)width);
+            List sentences = {0};
+            const char *start = s;
+            for (const char *t = s;; t++) {
+                bool stop = t == end || *t == ';' || *t == '?' || *t == '!' ||
+                            (*t == '.' && !(t + 1 < end && isalnum((unsigned char)t[1]))); /* not `2.5` nor `notes.txt` */
+                if (!stop) continue;
+                const char *a = start, *b = t;
+                while (a < b && isspace((unsigned char)*a)) a++;
+                while (b > a && (isspace((unsigned char)b[-1]) || b[-1] == ':')) b--;
+                if (b > a) push(&sentences, copy(a, b - a));
+                if (t == end) break;
+                start = t + 1;
+            }
+            for (size_t i = 0; i < sentences.length; i++) push(&steps, plan_step(program, asking, shapes, sentences.at[i], (int)widths.length - 1, &name));
+        }
+        line = *end ? end + 1 : end;
+    }
+    plan_names = plan_numbers = plan_aliases = NULL;
+    for (size_t i = 0; i + 1 < steps.length; i++) { /* a question an `otherwise` follows is `if QUESTION` */
+        Planned *step = steps.at[i], *next = steps.at[i + 1];
+        if (step->asked && next->depth == step->depth && next->lines.length && !strcmp(((Fit *)next->lines.at[0])->text, "otherwise"))
+            *step->asked = *step->asked_if;
+    }
+    return steps;
+}
+/* the `use` lines the steps need, each once, in the order they are first needed */
+static List plan_uses(const List *steps) {
+    List uses = {0};
+    for (size_t i = 0; i < steps->length; i++) {
+        const Planned *step = steps->at[i];
+        for (size_t l = 0; step->found && l < step->lines.length; l++) {
+            const Fit *fit = step->lines.at[l];
+            for (size_t u = 0; u < fit->uses.length; u++) add_use(&uses, fit->uses.at[u]);
+        }
+    }
+    return uses;
+}
+/* the draft: the `use` lines, then each step as a comment with its lines under it; a step no phrase
+ * says, as a comment with the closest phrases */
+static const char *draft_of(const List *steps, const List *uses, const char *from) {
+    Text out = {0};
+    for (size_t u = 0; u < uses->length; u++) add(&out, "%s\n", (char *)uses->at[u]);
+    if (uses->length) add(&out, "\n");
+    for (size_t i = 0; i < steps->length; i++) {
+        const Planned *step = steps->at[i];
+        int in = 4 * step->depth;
+        add(&out, "%*s// %s\n", in, "", step->step);
+        if (step->found) {
+            for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", ((Fit *)step->lines.at[l])->text);
+            continue;
+        }
+        add(&out, "%*s// no phrase says this yet%s\n", in, "", step->phrases.length ? "; the closest:" : "");
+        for (size_t p = 0; p < step->phrases.length; p++) {
+            const Hit *hit = step->phrases.at[p];
+            add(&out, "%*s//     %-32s%s\n", in, "", hit->phrase, hit->in_scope ? "" : form(" use %s", use_name(from, hit->path)));
+        }
+    }
+    return out.at ? out.at : "";
+}
+void plan_words(Program *program, const char *text, bool json) {
+    if (!words_of(text, NULL).length) fail(NULL, "plan needs a plan to write: def-phrase plan \"ask for a number. say it times 2\"");
+    Line asking = {0};
+    asking.source = program->top;
+    asking.file = program->top->path;
+    List steps = plan_of(program, &asking, text), uses = plan_uses(&steps);
+    const char *from = program->top->path, *draft = draft_of(&steps, &uses, from);
+    if (!json) {
+        fputs(draft, stdout);
+        return;
+    }
+    /* {"plan", "draft", "uses", "steps": [{"step", "depth", "found", "lines": [{"line", "uses"}], "left", "phrases"}]} */
+    Text out = {0};
+    add(&out, "{\"plan\": "), json_text(&out, text);
+    add(&out, ", \"draft\": "), json_text(&out, draft);
+    add(&out, ", \"uses\": "), json_uses(&out, &uses);
+    add(&out, ", \"steps\": [");
+    for (size_t i = 0; i < steps.length; i++) {
+        const Planned *step = steps.at[i];
+        add(&out, "%s{\"step\": ", i ? ", " : ""), json_text(&out, step->step);
+        add(&out, ", \"depth\": %d, \"found\": %s, \"lines\": [", step->depth, step->found ? "true" : "false");
+        for (size_t l = 0; l < step->lines.length; l++) {
+            const Fit *fit = step->lines.at[l];
+            add(&out, "%s{\"line\": ", l ? ", " : ""), json_text(&out, fit->text);
+            add(&out, ", \"uses\": "), json_uses(&out, &fit->uses), add(&out, "}");
+        }
+        add(&out, "], \"left\": "), json_uses(&out, &step->left);
+        add(&out, ", \"phrases\": [");
+        for (size_t p = 0; p < step->phrases.length; p++) add(&out, "%s", p ? ", " : ""), json_hit(&out, step->phrases.at[p], from);
+        add(&out, "]}");
+    }
+    add(&out, "]}\n");
     fputs(out.at, stdout);
 }
 

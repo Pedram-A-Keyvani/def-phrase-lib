@@ -25,4 +25,7 @@ language def
         else if (!strcmp(self->args[0], "find") && self->args[1] && strcmp(self->args[1], "--json")) find_words(self->program, self->args[1], false);
         else if (!strcmp(self->args[0], "find") && self->args[1] && self->args[2]) find_words(self->program, self->args[2], true);
         else if (!strcmp(self->args[0], "find")) fail(NULL, "write `def-phrase find [--json] WORDS [PROGRAM]`");
+        else if (!strcmp(self->args[0], "plan") && self->args[1] && strcmp(self->args[1], "--json")) plan_words(self->program, self->args[1], false);
+        else if (!strcmp(self->args[0], "plan") && self->args[1] && self->args[2]) plan_words(self->program, self->args[2], true);
+        else if (!strcmp(self->args[0], "plan")) fail(NULL, "write `def-phrase plan [--json] \"PLAN\" [PROGRAM]`");
         else self->declined = true;

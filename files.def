@@ -54,7 +54,7 @@ cshared
         free(name);
     }
 
-// The text in the file at PATH.
+// Reads the text in the file at PATH.
 // Example: text of file "notes.txt"
 machine text of file PATH
     given value, gives text
@@ -63,7 +63,7 @@ machine text of file PATH
         free(name);
         return text;
 
-// The lines of the file at PATH, without their line ends: none for an empty file.
+// Reads the file at PATH: its lines, without their line ends, and none for an empty file.
 // Example: for each line in lines of file "notes.txt"
 machine lines of file PATH
     given value, gives list
