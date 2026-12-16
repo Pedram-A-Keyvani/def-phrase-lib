@@ -156,6 +156,13 @@ cshared
         for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
         return code;
     }
+    /* the text of one letter of ASCII, the same one each time: the program holds it to the end */
+    static dl_text dl_ascii_letter(unsigned char c) {
+        static dl_text known[128];
+        if (!known[c]) known[c] = dl_fixed((const char *)&c, 1).as.text;
+        known[c]->count++;
+        return known[c];
+    }
     static int64_t dl_whole(dl_value v, const dl_site *where) {
         dl_value n = dl_number(v, where);
         if (n.tag != DL_INT) dl_error(where, "a place in a text is a whole number");
@@ -169,10 +176,11 @@ machine letter PLACE of TEXT
     given value, value, gives text
         dl_text all = dl_shown(TEXT);
         int64_t n = dl_whole(PLACE, where);
-        size_t letters = dl_letters(all);
-        if (n < 1 || (uint64_t)n > letters) dl_error(where, "there is no letter %lld: the text has %zu", (long long)n, letters);
-        size_t from = dl_byte(all, (size_t)n - 1), to = dl_byte(all, (size_t)n);
-        dl_text one = dl_text_part(all, from, to - from);
+        size_t from = n < 1 ? all->length : dl_byte(all, (size_t)n - 1), to = from + 1;
+        if (from == all->length) dl_error(where, "there is no letter %lld: the text has %zu", (long long)n, dl_letters(all));
+        while (to < all->length && ((unsigned char)all->at[to] & 0xC0) == 0x80) to++;
+        if (from == 0 && to == all->length) return all; /* a text of one letter */
+        dl_text one = to - from == 1 && (unsigned char)all->at[from] < 0x80 ? dl_ascii_letter((unsigned char)all->at[from]) : dl_text_part(all, from, to - from);
         dl_drop(dl_of_text(all));
         return one;
 
@@ -211,6 +219,11 @@ machine position of PART in TEXT
 machine code of LETTER
     given value, gives int
         dl_text one = dl_shown(LETTER);
+        if (one->length == 1 && (unsigned char)one->at[0] < 0x80) { /* a letter of ASCII */
+            int64_t code = (unsigned char)one->at[0];
+            dl_drop(dl_of_text(one));
+            return code;
+        }
         if (dl_letters(one) != 1) dl_error(where, "only one letter has a code");
         const unsigned char *s = (const unsigned char *)one->at;
         int64_t code = dl_code_at(&s, s + one->length);
@@ -267,6 +280,7 @@ machine bytes FIRST to LAST of TEXT
         dl_text all = dl_shown(TEXT);
         if (FIRST < 1) FIRST = 1;
         if (LAST > (int64_t)all->length) LAST = (int64_t)all->length;
+        if (FIRST == 1 && LAST == (int64_t)all->length) return all; /* all of it: no new part */
         dl_text part = FIRST > LAST ? dl_text_part(all, 0, 0) : dl_text_part(all, (size_t)FIRST - 1, (size_t)(LAST - FIRST + 1));
         dl_drop(dl_of_text(all));
         return part;
@@ -279,6 +293,7 @@ machine bytes FIRST to LAST of TEXT
 //          → 1
 def space bytes at PLACE of TEXT
     a is byte PLACE of TEXT
+    finish with 0 when both a > 32 and a < 128
     finish with wide space bytes at PLACE of TEXT when a >= 128
     finish with 1 when either a = 32 or either (a is between 9 and 13) or (a is between 28 and 31)
     0
@@ -295,8 +310,9 @@ def wide space bytes at PLACE of TEXT
     finish with 3 when either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128))
     0
 
-// How many bytes of space end at byte PLACE of TEXT: 0 for none.
+// How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 def space bytes before PLACE of TEXT
+    finish with space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128
     finish with 1 when (space bytes at PLACE of TEXT) = 1
     finish with 2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false
     finish with 3 when ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false
@@ -316,10 +332,14 @@ def LETTER is blank
 def TEXT trimmed
     first is 1
     last is bytes in TEXT
-    repeat while ((space bytes at first of TEXT) > 0) if first <= last otherwise false
-        first is first + (space bytes at first of TEXT)
-    repeat while ((space bytes before last of TEXT) > 0) if last >= first otherwise false
-        last is last - (space bytes before last of TEXT)
+    n is (space bytes at first of TEXT) if first <= last otherwise 0
+    repeat while n > 0
+        first is first + n
+        n is (space bytes at first of TEXT) if first <= last otherwise 0
+    n is (space bytes before last of TEXT) if last >= first otherwise 0
+    repeat while n > 0
+        last is last - n
+        n is (space bytes before last of TEXT) if last >= first otherwise 0
     bytes first to last of TEXT
 
 
