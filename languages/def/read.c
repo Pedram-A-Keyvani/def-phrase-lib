@@ -590,8 +590,9 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             alt->word = word, alt->naming = as.naming, alt->from = from, alt->to = to, alt->split = at->split;
                             memcpy(alt->at, args, sizeof args);
                             alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(word);
-                            alt->open_left = pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &slot);
-                            alt->open_right = pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &slot);
+                            /* a place at an end that takes one word as written takes nothing past it: `x of item_a of point` */
+                            alt->open_left = pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &slot) && !(word->written & 1u << slot);
+                            alt->open_right = pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &slot) && !(word->written & 1u << slot);
                             keep(r, out, alt);
                         }
                     }
@@ -1113,43 +1114,57 @@ static void in_place(Line *line, Node *node, bool alone) {
         if (node->at[i]) in_place(line, node->at[i], alone && node->what == CALL && steps_at(node->word, i)); /* a step place is the line's own step */
 }
 
-/* PHRASE is VALUE, where PHRASE is a word whose body is one line, a part of one of its places
- * (`def (ITEM as written) of TABLE` / `TABLE[ITEM]`): the value is put in that part, as the body
- * written with the line's values would put it. `x of point is 10` is `point["x"] is 10`. */
+/* tokens FROM..TO as a part of a name, `NAME[K]...`: the name itself, a part written so, or a word
+ * whose body is one line, a part of one of its places (`TABLE[ITEM]`), with the line's values in
+ * its places; `x of item_a of point` is `point["item_a"]["x"]`. NULL when they are none of these. */
+static const char *name_part(Reading *r, int from, int to, int depth) {
+    if (from >= to || depth > 16) return NULL;
+    if (to - from == 1) return r->tokens.at[from].kind == WORD && variable_of(r, r->tokens.at[from].text) >= 0 ? r->tokens.at[from].text : NULL;
+    if (r->tokens.at[from].kind == WORD && is(r->tokens.at[from + 1], "[") && bracket(r, from + 1, to) >= 0) {
+        int end = from + 1;
+        while (end >= 0 && end < to && is(r->tokens.at[end], "[")) end = bracket(r, end, to);
+        if (end == to && variable_of(r, r->tokens.at[from].text) >= 0) return span_text(r, from, to);
+    }
+    if (is(r->tokens.at[from], "(") && is(r->tokens.at[to - 1], ")") && balanced(r, from + 1, to - 1)) return name_part(r, from + 1, to - 1, depth + 1);
+    List *alts = readings(r, from, to);
+    for (size_t a = 0; a < alts->length; a++) {
+        const Alt *alt = alts->at[a];
+        const Word *word = alt->word;
+        if (!word || word->does != TREE || !word->line || word->line->below.length != 1) continue;
+        const Line *body = word->line->below.at[0];
+        Tokens part = tokens_of(body, body->text);
+        if (body->below.length || part.length < 4 || part.at[0].kind != WORD || !is(part.at[1], "[") || !is(part.at[part.length - 1], "]")) continue;
+        Text said = {0};
+        bool whole = true, placed = false;
+        for (int t = 0; t < part.length && whole; t++) {
+            const char *text = part.at[t].kind == STRING ? form("\"%s\"", part.at[t].text) : part.at[t].text;
+            for (int n = 0; n < word->takes && part.at[t].kind == WORD; n++) {
+                if (!word->names[n] || strcmp(word->names[n], part.at[t].text) || !alt->at[n]) continue;
+                const Alt *value = alt->at[n];
+                if (t == 0) text = name_part(r, value->from, value->to, depth + 1), placed = true, whole = text != NULL; /* the table: a name, or a part of one */
+                else text = word->written & 1u << n ? form("\"%s\"", value->text)
+                          : value->to - value->from > 1 ? form("(%s)", span_text(r, value->from, value->to)) : span_text(r, value->from, value->to);
+            }
+            if (whole) add(&said, "%s%s", t ? " " : "", text);
+        }
+        if (whole && placed) return said.at;
+    }
+    return NULL;
+}
+/* PHRASE is VALUE, where PHRASE is a part of a name through words (name_part): the value is put in
+ * that part, as `NAME[K]... is VALUE` puts it. `x of point is 10` is `point["x"] is 10`. */
 static Node *put_through(Reading *r, int to) {
     for (int k = 1, depth = 0; k < to - 1; k++) {
         depth += step(r->tokens.at[k - 1]);
         if (depth || !is(r->tokens.at[k], "is")) continue;
-        List *alts = readings(r, 0, k);
-        for (size_t a = 0; a < alts->length; a++) {
-            const Alt *alt = alts->at[a];
-            const Word *word = alt->word;
-            if (!word || word->does != TREE || !word->line || word->line->below.length != 1) continue;
-            const Line *body = word->line->below.at[0];
-            Tokens part = tokens_of(body, body->text);
-            if (body->below.length || part.length < 4 || part.at[0].kind != WORD || !is(part.at[1], "[") || !is(part.at[part.length - 1], "]")) continue;
-            Text said = {0};
-            bool placed = false;
-            for (int t = 0; t < part.length; t++) {
-                const char *text = part.at[t].kind == STRING ? form("\"%s\"", part.at[t].text) : part.at[t].text;
-                for (int n = 0; n < word->takes && part.at[t].kind == WORD; n++) {
-                    if (!word->names[n] || strcmp(word->names[n], part.at[t].text) || !alt->at[n]) continue;
-                    const Alt *value = alt->at[n];
-                    text = word->written & 1u << n ? form("\"%s\"", value->text)
-                         : value->to - value->from > 1 ? form("(%s)", span_text(r, value->from, value->to)) : span_text(r, value->from, value->to);
-                    placed |= t == 0;
-                }
-                add(&said, "%s%s", t ? " " : "", text);
-            }
-            if (!placed) continue; /* the part is of a place, not of a name of the word's own */
-            add(&said, " is %s", span_text(r, k + 1, to));
-            Reading again = *r;
-            again.tokens = tokens_of(r->line, said.at);
-            size_t cells = (size_t)(again.tokens.length + 1) * (again.tokens.length + 1);
-            again.memo = take(cells * sizeof *again.memo), again.done = take(cells);
-            Node *put = put_under(&again, again.tokens.length);
-            if (put) return put;
-        }
+        const char *part = name_part(r, 0, k, 0);
+        if (!part || !strchr(part, '[')) continue;
+        Reading again = *r;
+        again.tokens = tokens_of(r->line, form("%s is %s", part, span_text(r, k + 1, to)));
+        size_t cells = (size_t)(again.tokens.length + 1) * (again.tokens.length + 1);
+        again.memo = take(cells * sizeof *again.memo), again.done = take(cells);
+        Node *put = put_under(&again, again.tokens.length);
+        if (put) return put;
     }
     return NULL;
 }
