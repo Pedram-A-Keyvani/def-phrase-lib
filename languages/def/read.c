@@ -1392,6 +1392,12 @@ static void check_words(const Reading *r) {
             }
         }
         if (close) FAIL_AT(line, token, "no word here has `%s`: did you mean %s%s?", token.text, listed > 1 ? "one of " : "", phrases.at);
+        if (t && is(r->tokens.at[t - 1], ".")) /* `point.x`, of another language */
+            FAIL_AT(line, token, "no value here has a part `.%s`: keep each part as a name of its own (`x1`, `y1`), or put them in a table "
+                    "and take one with `TABLE at \"%s\"` (`use lib/tables`)", token.text, token.text);
+        if (t + 1 < r->tokens.length && is(r->tokens.at[t + 1], ":")) /* `{x: 1}`, of another language */
+            FAIL_AT(line, token, "no value here is written `{%s: ...}`: keep each part as a name of its own (`x1`, `y1`), or make a "
+                    "table with `a new table` and `put VALUE in TABLE at \"%s\"` (`use lib/tables`)", token.text, token.text);
         bool called = t + 1 < r->tokens.length && !strcmp(r->tokens.at[t + 1].text, "("); /* `sqrt(x)`, of another language */
         if (called)
             FAIL_AT(line, token, "no word here is written `%s(...)`: a word is a phrase of the listed words, with its values in its places and no "
