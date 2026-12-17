@@ -43,6 +43,30 @@ say "Your BMI is: " bmi
   one word or words joined by `_`: `total_cost`.
 - The program's lines run from the top. A line says one thing.
 
+## Values and their kinds
+
+Every value is of a kind, and each phrase under **Phrases** says the kinds it is given and gives:
+`given int, int, gives bool` is a phrase of two places, each a whole number, that gives true or false.
+No kind is written in a program: the compiler works out each from the values, and a new word's
+from how it is used.
+
+| Kind | Is | Written |
+|---|---|---|
+| `int` | a whole number | `3`, `-2` |
+| `float` | a number with a point; dividing whole numbers gives one (`7 / 2` is 3.5) | `2.5` |
+| `bool` | true or false: what a question gives | `true`, `false`, `A > B` |
+| `text` | letters | `"Ann"` |
+| `list` | items in order, counted from 1 | `[3, 9, 2]`; the second item of a list xs is `xs # 2` (`use lib/lists`) |
+| `table` | values under names, the parts of one thing | made by a word of its own, below; a part `SIZE["width"]` (`use lib/tables`) |
+| `range` | whole numbers from one to another | `numbers from 1 to 10`, gone through with `for each` |
+| `nothing` | no value: what a word that only does something gives, like `say` | |
+| `value` | any of these | |
+
+Take the phrase whose kinds fit the values it is given: `length of TEXT` for a text, `count of ITEMS`
+for a list. A value of several parts is one table, not a name of several words. `def-phrase kinds
+FILE` says the kinds the compiler worked out for each name and each new word, as
+`area of (int) and (int) gives int`: a check that a word takes and gives what you meant.
+
 ## A new word
 
 When no phrase works out what the program needs, write a new word for it, over the program's lines:
