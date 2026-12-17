@@ -4,8 +4,9 @@ def-phrase is a language whose words are phrases of plain English. It is not in 
 The page before this one, the kernel's, says how every language of def-phrase reads: `use`, the words
 that declare entries, the facts of a word, and how a word becomes C. This page says how a program is
 written in the language `def`. Read both, then write only with the phrases listed under **Phrases**,
-exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language reads: there are no
-semicolons, braces, `print(...)`, `//`, `return` or `import`.
+exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language
+reads: there are no semicolons, braces, `let`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`, `//`,
+`return` or `import`, and texts are not joined with `+`.
 
 ## A program
 
@@ -39,7 +40,8 @@ say "Your BMI is: " bmi
   several numbers, like a point, is asked for a number at a time: `ask for x1`, `ask for y1`. `say VALUE`
   writes a line. `"TEXT" VALUE` is one text, so `say "Your BMI is: " bmi` needs `use lib/joined` and a
   space at the end of the text.
-- `NAME is VALUE` (`use lib/forms`) names a value, and names it again later. Names are lower case, one word or words joined by `_`: `total_cost`.
+- `NAME is VALUE` (`use lib/forms`) names a value, and names it again later. Names are lower case,
+  one word or words joined by `_`: `total_cost`.
 - The program's lines run from the top. A line says one thing.
 
 ## A new word
@@ -86,3 +88,51 @@ Words say nothing about grouping: a line is read the one way where every word ge
 A comment is plain lines with a line of `---` under them, or `===` under what the file is. It is on
 lines of its own, never at the end of a line. A comment says what a word does, over its `def`; a plan
 still to write is a comment too, with an empty line after it.
+
+## Requests, and what is written for them
+
+Each request below is said as a person says it, and the program under it is what is written for it:
+what is asked for, what is worked out, and what is said.
+
+Request: i give my height and my weight, and i want to know my BMI
+
+```def
+use lib/languages/def
+use lib/console
+use lib/math
+use lib/forms
+use lib/joined
+use lib/flags
+
+The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
+Example: BMI of 70 and 1.75
+         → 22.857142857142858
+----------------------------------------------------------------------
+def[literal BMI] BMI of WEIGHT and HEIGHT
+    WEIGHT / HEIGHT squared
+
+ask for height
+ask for weight
+bmi is BMI of weight and height
+say "Your BMI is: " bmi
+```
+
+Request: let me type numbers until i type 0, then tell me how many there were, their average and the largest
+
+```def
+use lib/languages/def
+use lib/console
+use lib/forms
+use lib/lists
+use lib/comparison
+use lib/joined
+
+numbers is []
+ask for number
+repeat while number is more than 0
+    add number to numbers
+    ask for number
+say "You gave " (count of numbers) " numbers."
+say "Their average is " average of numbers
+say "The largest is " largest of numbers
+```
