@@ -130,8 +130,9 @@ def cost of COUNT at PRICE with RATE percent tax
 ```
 
 - Where a line is needed that no listed phrase says and no new word you can write works out: a
-  comment saying what that line should do, in place of the line and of the lines that need its value.
-  Do not make up a word, a flag or a name for it: a person writes it later.
+  comment saying what that line should do, in place of the line and of the lines that need its value,
+  with an empty line over it (a comment's lines go back to one). Do not make up a word, a flag or a
+  name for it: a person writes it later. A program need not be whole: write what you can.
 
 ```
 The day of the week of the date, from its day, month and year.
