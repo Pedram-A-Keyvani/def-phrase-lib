@@ -5,8 +5,8 @@ The page before this one, the kernel's, says how every language of def-phrase re
 that declare entries, the facts of a word, and how a word becomes C. This page says how a program is
 written in the language `def`. Read both, then write only with the phrases listed under **Phrases**,
 exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language
-reads: there are no semicolons, braces, `let`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`, `//`,
-`return` or `import`, and texts are not joined with `+`.
+reads: there are no semicolons, braces, `let`, `set`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`,
+`point.x`, `{x: 1}`, `//` or `#` comments, `return` or `import`, and texts are not joined with `+`.
 
 ## A program
 
@@ -86,9 +86,24 @@ Words say nothing about grouping: a line is read the one way where every word ge
 
 ## Comments
 
-A comment is plain lines with a line of `---` under them, or `===` under what the file is. It is on
-lines of its own, never at the end of a line. A comment says what a word does, over its `def`; a plan
-still to write is a comment too, with an empty line after it.
+A comment is plain English lines with a line of `---` under them; there is no `#` or `//` before
+them. The compiler never reads a comment, so its words are not words of the program: nothing in a
+comment is defined, set or used. There are two places for one:
+
+- At the top, what the file is, with a line of `===` under it.
+- Just over a `def`, what the word gives, as in **A new word**:
+
+```
+The price of COUNT things of PRICE each, with the tax of RATE percent.
+Example: cost of 3 at 10 with 20 percent tax
+         → 36
+----------------------------------------------------------------------
+def cost of COUNT at PRICE with RATE percent tax
+    COUNT * PRICE * (1 + RATE / 100)
+```
+
+A comment is on lines of its own, never at the end of a line, and nowhere else: the program's lines
+have none between them.
 
 ## Requests, and what is written for them
 

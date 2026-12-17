@@ -1392,6 +1392,12 @@ static void check_words(const Reading *r) {
             }
         }
         if (close) FAIL_AT(line, token, "no word here has `%s`: did you mean %s%s?", token.text, listed > 1 ? "one of " : "", phrases.at);
+        bool called = t + 1 < r->tokens.length && !strcmp(r->tokens.at[t + 1].text, "("); /* `sqrt(x)`, of another language */
+        if (called)
+            FAIL_AT(line, token, "no word here is written `%s(...)`: a word is a phrase of the listed words, with its values in its places and no "
+                    "brackets around them", token.text);
+        if (!t && r->tokens.length > 1) /* `set x is 4`: a line of another language */
+            FAIL_AT(line, token, "no word here starts with `%s`: a line is a phrase of the listed words, or `NAME is VALUE`", token.text);
         FAIL_AT(line, token, "%s is not set before this line, and no word here has it: set it on a line before (`%s is ...`)",
                 token.text, token.text);
     }

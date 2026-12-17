@@ -125,6 +125,10 @@ mistake set NAME to VALUE
     write NAME is VALUE
     because a name is set with `is`
 
+mistake set NAME is VALUE
+    write NAME is VALUE
+    because a name is set with `is`, with no `set`
+
 mistake while QUESTION
     write repeat while QUESTION
     because a loop that runs while a question is true starts with `repeat`
