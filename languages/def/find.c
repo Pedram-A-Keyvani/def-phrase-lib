@@ -586,9 +586,11 @@ static List steps_of(Clause *c, double *total, List *left) {
 static List clauses_of(const char *text) {
     List clauses = {0};
     const char *start = text;
+    bool quoted = false; /* in a text: `"units."` ends nothing */
     for (const char *s = text;; s++) {
-        bool end = !*s || *s == '\n' || *s == ';' || *s == '?' || *s == '!' ||
-                   (*s == '.' && !(s > text && isdigit((unsigned char)s[-1]) && isdigit((unsigned char)s[1])));
+        if (*s == '"') quoted = !quoted;
+        bool end = !*s || *s == '\n' || (!quoted && (*s == ';' || *s == '?' || *s == '!' ||
+                   (*s == '.' && !(s > text && isdigit((unsigned char)s[-1]) && isdigit((unsigned char)s[1])))));
         if (!end) continue;
         if (s > start) push(&clauses, copy(start, s - start));
         if (!*s) break;
@@ -1340,6 +1342,16 @@ static void new_word(Planned *planned, const char *step) {
     }
     planned->define = define.at, planned->line_for = call.at;
 }
+/* whether TEXT has its brackets in pairs: `(a + b) squared`, not `(a + b squared` */
+static bool paired(const char *text) {
+    int depth = 0;
+    bool quoted = false;
+    for (const char *s = text; *s && depth >= 0; s++) {
+        if (*s == '"') quoted = !quoted;
+        if (!quoted) depth += (*s == '(') - (*s == ')');
+    }
+    return !depth;
+}
 static Planned *plan_step(Program *program, const Line *asking, List shapes, const char *sentence, int depth, const char **name) {
     Planned *planned = take(sizeof *planned);
     *planned = (Planned){sentence, depth, {0}, {0}, true, {0}, NULL, NULL, NULL, NULL, NULL};
@@ -1347,6 +1359,7 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
         planned->found = false, planned->said = "this says how the values are: it stays a comment";
         return planned;
     }
+    const char *written = sentence;
     const char *values = given_values(sentence), *thing;
     if (values) sentence = form("ask for %s", values);
     const char *as = works_out(sentence, &thing) ? strcasestr(thing, " as ") : NULL;
@@ -1401,6 +1414,19 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
         }
         indent_into(&planned->lines, &lines, under);
         if (lines.length && ((Fit *)lines.at[lines.length - 1])->shape && ((Fit *)lines.at[lines.length - 1])->shape->block) under++;
+    }
+    List kept = {0}; /* a line whose brackets are not in pairs is none */
+    for (size_t l = 0; l < planned->lines.length; l++)
+        if (paired(((const Fit *)planned->lines.at[l])->text)) push(&kept, planned->lines.at[l]);
+    if (kept.length < planned->lines.length && !(planned->lines = kept).length) planned->found = false;
+    bool same = planned->found && planned->lines.length == 1 && !strcmp(((const Fit *)planned->lines.at[0])->text, written);
+    if (!same && !under && reads_as_written(program, written)) { /* a line already: written as it is, not as the phrases would say it */
+        Fit *fit = take(sizeof *fit);
+        *fit = (Fit){0};
+        fit->text = written;
+        planned->lines = (List){0};
+        push(&planned->lines, fit);
+        planned->found = true;
     }
     Text plain = {0}; /* what it asks, without the texts it gives: `notes.txt` */
     bool quoted = false;
@@ -1515,9 +1541,11 @@ static List plan_of(Program *program, const Line *asking, const char *text) {
             if (!widths.length || (intptr_t)widths.at[widths.length - 1] < width) push(&widths, (void *)(intptr_t)width);
             List sentences = {0};
             const char *start = s;
+            bool quoted = false; /* in a text: `"units."` ends nothing */
             for (const char *t = s;; t++) {
-                bool stop = t == end || *t == ';' || *t == '?' || *t == '!' ||
-                            (*t == '.' && !(t + 1 < end && isalnum((unsigned char)t[1]))); /* not `2.5` nor `notes.txt` */
+                if (t < end && *t == '"') quoted = !quoted;
+                bool stop = t == end || (!quoted && (*t == ';' || *t == '?' || *t == '!' ||
+                            (*t == '.' && !(t + 1 < end && isalnum((unsigned char)t[1]))))); /* not `2.5` nor `notes.txt` */
                 if (!stop) continue;
                 const char *a = start, *b = t;
                 while (a < b && isspace((unsigned char)*a)) a++;

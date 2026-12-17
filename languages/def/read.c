@@ -1391,6 +1391,7 @@ static const char *formula_tried(Program *program, const char *text, bool any_na
     if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status)) return NULL;
     return said.at;
 }
+bool reads_as_written(Program *program, const char *text) { return formula_tried(program, text, false) != NULL; }
 const char *formula_of(Program *program, const char *text, const char **use) {
     const char *said = formula_tried(program, text, false);
     if (!said) said = formula_tried(program, text, true);

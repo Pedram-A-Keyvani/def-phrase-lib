@@ -34,4 +34,5 @@ List rewrites_of(Program *program, const Line *line, size_t most);
  * the program has it); TEXT itself when it reads and no phrase of it is a formula; NULL when it does
  * not read */
 const char *formula_of(Program *program, const char *text, const char **use);
+bool reads_as_written(Program *program, const char *text); /* TEXT reads as a line, its names those the program sets and words no phrase has */
 #endif
