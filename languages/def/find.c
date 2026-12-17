@@ -955,7 +955,9 @@ typedef struct {
     Fit *asked, *asked_if; /* a question it starts with: `QUESTION?`, and `if QUESTION` when an `otherwise` follows */
     const char *said;   /* for a step no phrase says: what the comment says under it */
     const char *define, *line_for; /* and a new word that would say it, `the bmi of HEIGHT and WEIGHT`, with its line */
-    List line_uses;     /* of char: the `use` lines its line needs, for `bmi is ...` the one with `NAME is` */
+    List line_uses;     /* of char: the `use` lines its def and its line need: `NAME is` for `bmi is ...`, flags for `[literal BMI]` */
+    const char *literal; /* the words in capitals its new word has, which are no places: `BMI` */
+    const char *describe; /* what the new word's body says until it is written: `describe how you want to calculate BMI` */
 } Planned;
 
 /* TEXT with `it`, `them` and `they` as NAME */
@@ -1300,7 +1302,17 @@ static void new_word(Planned *planned, const char *step) {
             if (plan_names && has(plan_names, said.at[w])) push(&places, (void *)said.at[w]);
         bool any = places.length;
         for (size_t n = 0; !any && plan_names && n < plan_names->length; n++) push(&places, plan_names->at[n]);
-        add(&define, "%s", lower(copy(thing, head))), add(&call, "%s", lower(copy(thing, head)));
+        const char *name = copy(thing, head); /* as it is written, without `the`: `BMI` */
+        for (const char *article = NULL; (article = !strncasecmp(name, "the ", 4) ? "the " : !strncasecmp(name, "an ", 3) ? "an " : !strncasecmp(name, "a ", 2) ? "a " : NULL);) name += strlen(article);
+        Text literal = {0};
+        for (const char *s = name; *s;) { /* a word of two capitals or more is a word of the phrase, said so */
+            size_t n = 0, capitals = 0;
+            while (is_letter((unsigned char)s[n])) capitals += isupper((unsigned char)s[n]) != 0, n++;
+            if (n > 1 && capitals == n) add(&literal, "%s%.*s", literal.length ? " " : "", (int)n, s);
+            s += n ? n : 1;
+        }
+        planned->literal = literal.at;
+        add(&define, "%s", name), add(&call, "%s", name);
         for (size_t n = 0; n < places.length; n++) {
             const char *place = lower(places.at[n]);
             Text capitals = {0};
@@ -1396,6 +1408,14 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
     const Shape *naming = shape_named(shapes, "NAME is ");
     if (planned->line_for && strstr(planned->line_for, " is ") && naming && !naming->in_scope)
         add_use(&planned->line_uses, form("use %s", use_name(from, naming->word->line->source->path)));
+    if (planned->define) { /* its def is written at once, its body saying what to describe */
+        int verb = (int)strcspn(planned->step, " ");
+        const char *object = planned->step + verb + (planned->step[verb] == ' ');
+        if (!strncasecmp(object, "the ", 4)) object += 4; /* `calculate BMI`, as its word names it */
+        planned->describe = form("describe how you want to %c%.*s%s%s", tolower((unsigned char)*planned->step), verb - 1, planned->step + 1, *object ? " " : "", object);
+        const char *home = naming ? naming->word->line->source->path : NULL, *slash = home ? strrchr(home, '/') : NULL;
+        if (planned->literal && slash) add_use(&planned->line_uses, form("use %s", use_name(from, form("%.*s/flags/literal.def", (int)(slash - home), home))));
+    }
     bool working = works_out(sentence, &thing);
     size_t head = working ? strcspn(thing, "") : 0;
     for (const char *f = working ? thing : NULL; f && *f; f++)
@@ -1515,7 +1535,22 @@ static List plan_of(Program *program, const Line *asking, const char *text) {
             add_use(plan_names, lower(named));
             push(&steps, NULL);
             memmove(&steps.at[i + 2], &steps.at[i + 1], (steps.length - i - 2) * sizeof *steps.at);
-            steps.at[i + 1] = plan_step(program, asking, shapes, form("say %s", named), 0, &name);
+            const char *shown = step->define ? copy(step->define, strcspn(step->define, " ")) : named; /* as it is written: `BMI` */
+            if (step->define && strstr(step->define, " of ")) shown = copy(step->define, strstr(step->define, " of ") - step->define);
+            Planned *say = take(sizeof *say);
+            Fit *line = take(sizeof *line);
+            *say = (Planned){form("say the %s", shown), 0, {0}, {0}, true, {0}, NULL, NULL, NULL, NULL, NULL};
+            line->text = form("say \"The %s is: \" %s", shown, named);
+            const char *from = asking->source ? asking->source->path : program->top->path;
+            const Shape *saying = shape_named(shapes, "say "), *joining = NULL;
+            for (size_t s = 0; s < shapes.length && !joining; s++) { /* `"TEXT" VALUE`: a text, then a value */
+                const Tokens *pattern = ((const Shape *)shapes.at[s])->pattern;
+                if (pattern->length == 2 && pattern->at[0].kind == STRING && pattern->at[1].kind == WORD && is_slot(pattern->at[1].text, NULL)) joining = shapes.at[s];
+            }
+            if (saying && !saying->in_scope) add_use(&line->uses, form("use %s", use_name(from, saying->word->line->source->path)));
+            if (joining && !joining->in_scope) add_use(&line->uses, form("use %s", use_name(from, joining->word->line->source->path)));
+            push(&say->lines, line);
+            steps.at[i + 1] = say;
         }
         break;
     }
@@ -1558,9 +1593,20 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
     Text out = {0};
     for (size_t u = 0; u < uses->length; u++) add(&out, "%s\n", (char *)uses->at[u]);
     if (uses->length) add(&out, "\n");
+    for (size_t i = 0; i < steps->length; i++) { /* the new words first, their bodies saying what to describe */
+        const Planned *step = steps->at[i];
+        if (!step->define || !step->describe) continue;
+        add(&out, "def%s%s%s %s\n    %s\n    ", step->literal ? "[literal " : "", step->literal ? step->literal : "", step->literal ? "]" : "", step->define, step->describe);
+        for (size_t l = letters_in(step->describe); l; l--) add(&out, "-");
+        add(&out, "\n\n");
+    }
     for (size_t i = 0; i < steps->length; i++) {
         const Planned *step = steps->at[i];
         int in = 4 * step->depth;
+        if (step->define && step->describe) {
+            add(&out, "%*s%s\n", in, "", step->line_for);
+            continue;
+        }
         if (step->found) {
             for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", ((Fit *)step->lines.at[l])->text);
             continue;
@@ -1601,7 +1647,7 @@ void plan_words(Program *program, const char *text, bool json) {
         fputs(draft, stdout);
         return;
     }
-    /* {"plan", "draft", "uses", "steps": [{"step", "depth", "found", "lines": [{"line", "uses"}], "left", "said", "define", "line_for", "line_uses", "phrases"}]} */
+    /* {"plan", "draft", "uses", "steps": [{"step", "depth", "found", "lines": [{"line", "uses"}], "left", "said", "define", "line_for", "line_uses", "literal", "describe", "phrases"}]} */
     Text out = {0};
     add(&out, "{\"plan\": "), json_text(&out, text);
     add(&out, ", \"draft\": "), json_text(&out, draft);
@@ -1620,6 +1666,8 @@ void plan_words(Program *program, const char *text, bool json) {
         if (step->said) add(&out, ", \"said\": "), json_text(&out, step->said);
         if (step->define) add(&out, ", \"define\": "), json_text(&out, step->define), add(&out, ", \"line_for\": "), json_text(&out, step->line_for),
                           add(&out, ", \"line_uses\": "), json_uses(&out, &step->line_uses);
+        if (step->literal) add(&out, ", \"literal\": "), json_text(&out, step->literal);
+        if (step->describe) add(&out, ", \"describe\": "), json_text(&out, step->describe);
         add(&out, ", \"phrases\": [");
         for (size_t p = 0; p < step->phrases.length; p++) add(&out, "%s", p ? ", " : ""), json_hit(&out, step->phrases.at[p], from);
         add(&out, "]}");
