@@ -6,6 +6,7 @@ use languages/def
 use languages/machine
 use statements
 use flags
+use logic
 use comparison
 use math
 
@@ -44,24 +45,23 @@ Example: √((3 - 0)² + (4 - 0)²)
 def √NUMBER
     square root of NUMBER
 
-True if A is B or more, or B or less, written as in mathematics.
+True if A is B or less, written as in mathematics.
+Example: 25 ≤ 20
+         → False
+--------------------------------------------------
+def A ≤ B
+    A <= B
+
+True if A is B or more, written as in mathematics.
 Example: 25 ≥ 25
          → True
-----------------------------------------------------------------
-machine[for SIGN C in [≥ >=, ≤ <=]] A SIGN B
-    given int, int, gives bool
-        return A C B;
-    given float, float, gives bool
-        return A C B;
-    given value, value, gives bool
-        return dl_compare(A, B, where) C 0;
+--------------------------------------------------
+def A ≥ B
+    A >= B
 
 True if A and B are not equal, written as in mathematics: as numbers when both are numbers.
 Example: 3 ≠ 4
          → True
 -------------------------------------------------------------------------------------------
-machine A ≠ B
-    given int, int, gives bool
-        return A != B;
-    given value, value, gives bool
-        return !dl_same(A, B);
+def A ≠ B
+    not (A = B)

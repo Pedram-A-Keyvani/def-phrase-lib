@@ -295,8 +295,63 @@ static bool steps_at(const Word *word, int n) {
         if (!strcmp(((const Version *)word->versions.at[v])->given[n], "nothing")) return true;
     return false;
 }
+/* what a def gives whose body is one phrase of another word, its places and what is in brackets
+ * filling that word's places: what that word gives (`def A ≥ B` over `A >= B`: a truth); else any */
+static Kinds def_gives(const Program *program, const Word *word, int depth) {
+    if (word->does != TREE || !word->line || word->line->below.length != 1 || depth > 4) return ANY;
+    const Line *body = word->line->below.at[0];
+    if (body->below.length) return ANY;
+    Tokens t = tokens_of(body, body->text);
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *other = program->words.at[w];
+        if (other == word || (other->does != TREE && other->does != CCODE)) continue;
+        for (size_t k = 0; k < other->patterns.length; k++) {
+            const Tokens *pattern = other->patterns.at[k];
+            int at = 0, n;
+            bool fit = true;
+            for (int p = 0; p < pattern->length && fit; p++) {
+                if (at >= t.length) { fit = false; break; }
+                if (pattern->at[p].kind != STRING && is_slot(pattern->at[p].text, &n)) { /* a place of WORD, or a group in brackets */
+                    if (is(t.at[at], "(")) {
+                        for (int depth_in = 0; at < t.length; at++) {
+                            depth_in += is(t.at[at], "(") - is(t.at[at], ")");
+                            if (!depth_in) break;
+                        }
+                        at++;
+                    } else {
+                        bool place = false;
+                        for (int m = 0; m < word->takes && !place; m++) place = word->names[m] && !strcmp(word->names[m], t.at[at].text);
+                        fit = place, at++;
+                    }
+                } else fit = t.at[at].kind != STRING && !strcmp(t.at[at].text, pattern->at[p].text), at++;
+            }
+            if (!fit || at != t.length) continue;
+            if (other->does == TREE) return def_gives(program, other, depth + 1);
+            Kinds out = 0;
+            for (size_t v = 0; v < other->versions.length; v++)
+                if (((const Version *)other->versions.at[v])->gives) out |= gives(other->versions.at[v]);
+            if (other->answers != ASKS_NOTHING && !other->adds) out |= BOOL;
+            return out ? out : ANY;
+        }
+    }
+    return ANY;
+}
+/* def_gives, worked out once for each word of a program: a line tries a word many times */
+static Kinds def_gives_once(const Program *program, const Word *word) {
+    static const Program *of;
+    static Kinds *known;
+    static size_t count;
+    if (of != program || (size_t)word->number >= count) {
+        of = program, count = program->words.length;
+        known = take(count * sizeof *known);
+        for (size_t i = 0; i < count; i++) known[i] = 0;
+    }
+    if (word->number < 0 || (size_t)word->number >= count) return def_gives(program, word, 0);
+    if (!known[word->number]) known[word->number] = def_gives(program, word, 0);
+    return known[word->number];
+}
 /* what the word gives with these, or false when they do not fit it */
-static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
+static bool fits(const Program *program, Word *word, Alt **args, const bool *special, Alt *out) {
     int n = word->takes;
     for (int i = 0; i < n; i++)
         if (loose != 2 && args[i] && args[i]->step && !steps_at(word, i)) return false; /* a step goes where `given nothing` is */
@@ -304,7 +359,7 @@ static bool fits(Word *word, Alt **args, const bool *special, Alt *out) {
     case TREE:
         for (int i = 0; i < n; i++)
             if (args[i] && !special[i] && !given_fits(args[i]->gives, (ANY | RANGE) & ~BOOL, args[i])) return false;
-        out->gives = ANY;
+        out->gives = symbol(word) ? def_gives_once(program, word) : ANY; /* `A ≥ B`: what the sign it is written over gives */
         return true;
     case CCODE: {
         bool step = false, any = false;
@@ -512,7 +567,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                     Alt *args[8] = {0};
                     for (int a = 0; a < n; a++) args[a] = each[a] ? each[a]->at[pick[a]] : NULL;
                     Alt made = {0};
-                    if (fits(&shape, args, at->special, &made)) {
+                    if (fits(r->program, &shape, args, at->special, &made)) {
                         char role = role_of(word, &made);
                         if (shaped(r, word, &pattern, args, role)) {
                             Text canon = {0}, pretty = {0};
