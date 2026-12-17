@@ -61,6 +61,8 @@ When no phrase works out what the program needs, write a new word for it, over t
   anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
   listed phrase first: `square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
   are in `use lib/math`.
+- A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (`use lib/formulas`), and names
+  and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
 
 ## Lines that hold lines
 
@@ -78,7 +80,8 @@ When no phrase works out what the program needs, write a new word for it, over t
 
 Words say nothing about grouping: a line is read the one way where every word gets what it takes.
 
-- `* /` join before `+ -`, from the left: `a + b * c` is `a + (b * c)`.
+- `* / × ÷` join before `+ -`, from the left: `a + b × c` is `a + (b × c)`. `²`, `³` and `√` take
+  the value next to them: `√a + b²` is `(√a) + (b²)`.
 - A phrase that starts with a word takes all that follows: `say "x: " x` is `say ("x: " x)`;
   `half of n squared` is `half of (n squared)`.
 - A comma closes all before it: `w / h squared, rounded to 1 place`.

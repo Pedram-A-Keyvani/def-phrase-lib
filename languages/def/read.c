@@ -199,7 +199,7 @@ static Word *made_for(Reading *r, Word *word, Node **arguments) {
  * A grouping fits when each place gets what it takes and the words keep their shape:
  *  - a truth goes where a question is asked or to a step, unless it is one word or in brackets;
  *  - a choice (`if ... otherwise`) takes whole sides, and `both`, `either` and `not` whole questions;
- *  - a sign (`+ - * /`, or a comparison) joins whole phrases: `* /` before `+ -`, from the left;
+ *  - a sign (`+ - * / × ÷`, or a comparison) joins whole phrases: `* / × ÷` before `+ -`, from the left;
  *    a phrase `A is ... B` compares whole phrases too: `a / b is more than 25`;
  *  - a phrase that starts with a word takes all that follows it; one with places at both ends
  *    reads from the left; a word said to go `inside` others goes inside them;
@@ -246,8 +246,10 @@ static void keep(Reading *r, List *list, Alt *alt) {
 static char sign_of(const Word *word) {
     const Tokens *p = word->patterns.at[0];
     int n;
-    if (word->does != CCODE || p->length != 3 || !is_slot(p->at[0].text, &n) || !is_slot(p->at[2].text, &n)) return 0;
+    if (p->length != 3 || !is_slot(p->at[0].text, &n) || !is_slot(p->at[2].text, &n)) return 0;
     const char *s = p->at[1].text;
+    if (!strcmp(s, "×") || !strcmp(s, "÷")) return '*'; /* as in mathematics: a def over `*` and `/` */
+    if (word->does != CCODE) return 0;
     return !strcmp(s, "+") || !strcmp(s, "-") ? '+' : !strcmp(s, "*") || !strcmp(s, "/") ? '*' : 0;
 }
 static bool symbol(const Word *word) {

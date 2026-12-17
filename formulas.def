@@ -1,0 +1,67 @@
+Formulas written as in mathematics: `× ÷` join as `* /` do, `² ³` and `√` take the value next to
+them, and `≤ ≥ ≠` compare: `√((x₂ - x₁)² + (y₂ - y₁)²)`. Names and places take subscripts: `x₂`.
+=================================================================================================
+
+use languages/def
+use languages/machine
+use statements
+use flags
+use comparison
+use math
+
+A times B, written as in mathematics.
+Example: 2 × 3
+         → 6
+-------------------------------------
+def A × B
+    A * B
+
+A divided by B, written as in mathematics.
+Example: 7 ÷ 2
+         → 3.5
+------------------------------------------
+def A ÷ B
+    A / B
+
+NUMBER times itself, written as in mathematics.
+Example: 3²
+         → 9
+-----------------------------------------------
+def NUMBER²
+    NUMBER squared
+
+NUMBER times itself, and times itself again, written as in mathematics.
+Example: 2³
+         → 8
+-----------------------------------------------------------------------
+def NUMBER³
+    NUMBER * NUMBER * NUMBER
+
+The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
+Example: √((3 - 0)² + (4 - 0)²)
+         → 5
+----------------------------------------------------------------------------------------
+def √NUMBER
+    square root of NUMBER
+
+True if A is B or more, or B or less, written as in mathematics.
+Example: 25 ≥ 25
+         → True
+----------------------------------------------------------------
+machine[for SIGN C in [≥ >=, ≤ <=]] A SIGN B
+    given int, int, gives bool
+        return A C B;
+    given float, float, gives bool
+        return A C B;
+    given value, value, gives bool
+        return dl_compare(A, B, where) C 0;
+
+True if A and B are not equal, written as in mathematics: as numbers when both are numbers.
+Example: 3 ≠ 4
+         → True
+-------------------------------------------------------------------------------------------
+machine A ≠ B
+    given int, int, gives bool
+        return A != B;
+    given value, value, gives bool
+        return !dl_same(A, B);

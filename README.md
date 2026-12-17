@@ -62,6 +62,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty |
 | `tables` | put, at, has |
 | `numbers`, `math` | numbers, arithmetic, rounding, counting through |
+| `formulas` | formulas as in mathematics: `× ÷ ² ³ √ ≤ ≥ ≠`, `√((x₂ - x₁)² + (y₂ - y₁)²)` |
 | `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
 | `random`, `time` | chance and the clock |
 | `kinds`, `formats`, `number-words` | what kind a value is; html, and json both ways (`as json`, `read as json`); numbers in words |
