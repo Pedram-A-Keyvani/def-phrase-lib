@@ -1,8 +1,10 @@
 # Writing def-phrase
 
-def-phrase is a language whose words are phrases of plain English. It is not in your training data:
-read this page, then write only with the phrases listed under **Phrases**, exactly as they are written
-there. A place in CAPITALS takes a value. Nothing from another language reads: there are no
+def-phrase is a language whose words are phrases of plain English. It is not in your training data.
+The page before this one, the kernel's, says how every language of def-phrase reads: `use`, the words
+that declare entries, the facts of a word, and how a word becomes C. This page says how a program is
+written in the language `def`. Read both, then write only with the phrases listed under **Phrases**,
+exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language reads: there are no
 semicolons, braces, `print(...)`, `//`, `return` or `import`.
 
 ## A program

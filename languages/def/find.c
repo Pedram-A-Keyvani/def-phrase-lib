@@ -1719,22 +1719,28 @@ const char *suggest(Program *program, const Line *line) {
 }
 
 /* `def-phrase index`: every phrase of every library, a line each, grouped by the `use` that brings it */
-/* every phrase of every library, a line each, as a page to read. For a model, the page that says how the
- * language reads comes first (MODELS.md, beside this file), and each phrase says the kinds it takes */
+/* the file at PATH, and an empty line, added to OUT: nothing when there is none */
+static void page_into(Text *out, const char *path) {
+    FILE *page = fopen(path, "r");
+    if (!page) return;
+    char chunk[4096];
+    for (size_t n; (n = fread(chunk, 1, sizeof chunk, page));) add(out, "%.*s", (int)n, chunk);
+    fclose(page);
+    add(out, "\n");
+}
+/* every phrase of every library, a line each, as a page to read. For a model, the kernel's page (KERNEL.md)
+ * and the page that says how the language reads (MODELS.md, beside this file) come first, and each phrase
+ * says the kinds it takes */
 void index_words(Program *program, bool for_models) {
     Program *all = load_all();
     const char *from = program->top->path, *group = NULL;
     Text out = {0};
+    if (for_models) page_into(&out, form("%s/KERNEL.md", kernel_home())); /* what every language shares */
     for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, in languages/def.def */
         const Declared *entry = program->declared.at[i];
         if (strcmp(entry->kind, "language") || strcmp(entry->name, "def") || !entry->home) continue;
         const char *path = entry->home->path, *slash = strrchr(path, '/');
-        FILE *page = fopen(form("%.*s/def/MODELS.md", slash ? (int)(slash - path) : 1, slash ? path : "."), "r");
-        if (!page) break;
-        char chunk[4096];
-        for (size_t n; (n = fread(chunk, 1, sizeof chunk, page));) add(&out, "%.*s", (int)n, chunk);
-        fclose(page);
-        add(&out, "\n");
+        page_into(&out, form("%.*s/def/MODELS.md", slash ? (int)(slash - path) : 1, slash ? path : "."));
         break;
     }
     add(&out, "# Phrases\n\nEvery phrase the libraries give, by the `use` line that brings it. A place in capitals\n(`ITEM`) takes a value; `e.g.` shows a phrase at work and what it gives.\n");
