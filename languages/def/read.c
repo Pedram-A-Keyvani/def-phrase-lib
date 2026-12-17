@@ -1113,6 +1113,47 @@ static void in_place(Line *line, Node *node, bool alone) {
         if (node->at[i]) in_place(line, node->at[i], alone && node->what == CALL && steps_at(node->word, i)); /* a step place is the line's own step */
 }
 
+/* PHRASE is VALUE, where PHRASE is a word whose body is one line, a part of one of its places
+ * (`def (ITEM as written) of TABLE` / `TABLE[ITEM]`): the value is put in that part, as the body
+ * written with the line's values would put it. `x of point is 10` is `point["x"] is 10`. */
+static Node *put_through(Reading *r, int to) {
+    for (int k = 1, depth = 0; k < to - 1; k++) {
+        depth += step(r->tokens.at[k - 1]);
+        if (depth || !is(r->tokens.at[k], "is")) continue;
+        List *alts = readings(r, 0, k);
+        for (size_t a = 0; a < alts->length; a++) {
+            const Alt *alt = alts->at[a];
+            const Word *word = alt->word;
+            if (!word || word->does != TREE || !word->line || word->line->below.length != 1) continue;
+            const Line *body = word->line->below.at[0];
+            Tokens part = tokens_of(body, body->text);
+            if (body->below.length || part.length < 4 || part.at[0].kind != WORD || !is(part.at[1], "[") || !is(part.at[part.length - 1], "]")) continue;
+            Text said = {0};
+            bool placed = false;
+            for (int t = 0; t < part.length; t++) {
+                const char *text = part.at[t].kind == STRING ? form("\"%s\"", part.at[t].text) : part.at[t].text;
+                for (int n = 0; n < word->takes && part.at[t].kind == WORD; n++) {
+                    if (!word->names[n] || strcmp(word->names[n], part.at[t].text) || !alt->at[n]) continue;
+                    const Alt *value = alt->at[n];
+                    text = word->written & 1u << n ? form("\"%s\"", value->text)
+                         : value->to - value->from > 1 ? form("(%s)", span_text(r, value->from, value->to)) : span_text(r, value->from, value->to);
+                    placed |= t == 0;
+                }
+                add(&said, "%s%s", t ? " " : "", text);
+            }
+            if (!placed) continue; /* the part is of a place, not of a name of the word's own */
+            add(&said, " is %s", span_text(r, k + 1, to));
+            Reading again = *r;
+            again.tokens = tokens_of(r->line, said.at);
+            size_t cells = (size_t)(again.tokens.length + 1) * (again.tokens.length + 1);
+            again.memo = take(cells * sizeof *again.memo), again.done = take(cells);
+            Node *put = put_under(&again, again.tokens.length);
+            if (put) return put;
+        }
+    }
+    return NULL;
+}
+
 static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement) {
     Reading r = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
     find_chosen(&r);
@@ -1128,7 +1169,7 @@ static Reading read_whole(Program *program, Scope *scope, Line *line, Statement 
     } else if (line->below.length || joined) {
         statement->node = phrase(&r, 0, to, true);
         if (statement->node) statement->node->to = to;
-    } else if (!(statement->node = put_under(&r, to))) statement->node = expression(&r, 0, to);
+    } else if (!(statement->node = put_under(&r, to)) && !(statement->node = put_through(&r, to))) statement->node = expression(&r, 0, to);
     return r;
 }
 /* adds `use X` for each file whose words the reading takes and the line's file does not use */
