@@ -1,6 +1,6 @@
-Numbers: `+ - * /`, squared, half and percent, rounding, a range of whole numbers, and a text
-read as a number.
-=============================================================================================
+Numbers: `+ - * /`, squared, square roots and powers, half and percent, rounding, a range of whole
+numbers, and a text read as a number.
+===================================================================================================
 
 use languages/def
 use languages/machine
@@ -90,6 +90,39 @@ NUMBER times itself.
 --------------------
 def NUMBER squared
     NUMBER * NUMBER
+
+The number that, times itself, is NUMBER: NUMBER is 0 or more.
+Example: square root of 25
+         → 5
+---------------------------------------------------------------
+machine square root of NUMBER
+    given value, gives int or float
+        double f = dl_real(NUMBER, where);
+        if (f < 0) dl_error(where, "a number below 0 has no square root");
+        return dl_tidy(sqrt(f), where);
+
+NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root.
+Example: 2 to the power of 10
+         → 1024
+----------------------------------------------------------------------------------
+machine NUMBER to the power of POWER
+    given value, value, gives int or float
+        return dl_tidy(pow(dl_real(NUMBER, where), dl_real(POWER, where)), where);
+
+How these are written wrong, by someone used to another language (see `mistake` in the compiler's
+KERNEL.md).
+---------------------------------------------------------------------------------------------------
+mistake sqrt VALUE
+    write square root of VALUE
+    because a square root is `square root of VALUE`
+
+mistake LEFT sqrt VALUE
+    write LEFT square root of VALUE
+    because a square root is `square root of VALUE`
+
+mistake A ^ B
+    write A to the power of B
+    because a power is `A to the power of B`, and `B squared` a square
 
 NUMBER divided by 2.
 --------------------

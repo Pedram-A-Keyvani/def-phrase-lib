@@ -58,8 +58,9 @@ When no phrase works out what the program needs, write a new word for it, over t
   with values in its places, and under it `         → ` and the value it gives; then a line of `---`
   as long as the longest line of the comment. The example is run.
 - A word can use other new words, and a body can use questions and loops, so a new word can work out
-  anything that is not listed: a square root is a few lines of Newton's method, with `repeat COUNT
-  times` and names the body sets again.
+  anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
+  listed phrase first: `square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
+  are in `use lib/math`.
 
 ## Lines that hold lines
 

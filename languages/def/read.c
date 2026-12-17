@@ -1343,8 +1343,10 @@ static void check_words(const Reading *r) {
         for (size_t w = 0; w < program->words.length; w++) {
             const Word *word = program->words.at[w];
             if (word->does != TREE || !word->line || !holds(&word->line->below, line) || !has_word(word, token.text)) continue;
-            FAIL_AT(line, token, "%s is a word of the phrase `%s`, not its argument: an argument is written in capitals (`%s` for %s)",
-                    token.text, phrase_text(word, 0), form("%c%s", toupper((unsigned char)*token.text), token.text + 1), token.text);
+            char *capitals = (char *)copy(token.text, strlen(token.text));
+            for (char *c = capitals; *c; c++) *c = (char)toupper((unsigned char)*c);
+            FAIL_AT(line, token, "%s is a word of the phrase `%s`, not its argument: an argument is written in capitals, in the def's line and in its body (`%s` for %s)",
+                    token.text, phrase_text(word, 0), capitals, token.text);
         }
         bool known = false;
         for (size_t w = 0; w < program->words.length && !known; w++)

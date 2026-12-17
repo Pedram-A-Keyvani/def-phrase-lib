@@ -117,6 +117,14 @@ mistake if QUESTION
     write QUESTION?
     because lines run only when a question is true go under the question, with a `?` at its end; `if` needs an `otherwise`
 
+mistake let NAME = VALUE
+    write NAME is VALUE
+    because a name is set with `is`, with no `let`
+
+mistake set NAME to VALUE
+    write NAME is VALUE
+    because a name is set with `is`
+
 mistake while QUESTION
     write repeat while QUESTION
     because a loop that runs while a question is true starts with `repeat`
