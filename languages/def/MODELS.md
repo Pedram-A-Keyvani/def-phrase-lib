@@ -19,18 +19,17 @@ use lib/console
 use lib/math
 use lib/forms
 use lib/joined
-use lib/flags
 
 The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
-Example: BMI of 70 and 1.75
+Example: body mass index of 70 and 1.75
          → 22.857142857142858
 ----------------------------------------------------------------------
-def[literal BMI] BMI of WEIGHT and HEIGHT
+def body mass index of WEIGHT and HEIGHT
     WEIGHT / HEIGHT squared
 
 ask for height
 ask for weight
-bmi is BMI of weight and height
+bmi is body mass index of weight and height
 say "Your BMI is: " bmi
 ```
 
@@ -51,8 +50,9 @@ When no phrase works out what the program needs, write a new word for it, over t
 - `def PHRASE` and its body indented four spaces under it. Its places are words in CAPITALS; in the
   body they are what the word was given, and lower-case names are the body's own.
 - The value of the body's last line is what the word gives. `finish with VALUE` gives VALUE at once.
-- A word in capitals that is not a place, like `BMI`, is written `def[literal BMI] ...` (`use
-  lib/flags`). Every place is used in the body.
+- A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
+  after `def`: a word in capitals that is not a place, like `BMI`, is written `def[literal BMI] BMI of
+  WEIGHT and HEIGHT` (`use lib/flags`). Every place is used in the body.
 - Put a word between two places: `distance from A to B`, not `distance A B`.
 - Over it, a comment: one sentence saying what it gives, with the units of its values; then `Example:`
   with values in its places, and under it `         → ` and the value it gives; then a line of `---`
@@ -85,8 +85,8 @@ def area of SIZE
     SIZE["width"] * SIZE["height"]
 ```
 
-- A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (`use lib/formulas`), and names
-  and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
+- A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (`use lib/formulas`, and `use
+  lib/math` for `+ -`), and names and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
 
 ## Lines that hold lines
 
@@ -153,18 +153,17 @@ use lib/console
 use lib/math
 use lib/forms
 use lib/joined
-use lib/flags
 
 The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
-Example: BMI of 70 and 1.75
+Example: body mass index of 70 and 1.75
          → 22.857142857142858
 ----------------------------------------------------------------------
-def[literal BMI] BMI of WEIGHT and HEIGHT
+def body mass index of WEIGHT and HEIGHT
     WEIGHT / HEIGHT squared
 
 ask for height
 ask for weight
-bmi is BMI of weight and height
+bmi is body mass index of weight and height
 say "Your BMI is: " bmi
 ```
 
