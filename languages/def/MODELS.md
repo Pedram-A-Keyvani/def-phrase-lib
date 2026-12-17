@@ -1,0 +1,86 @@
+# Writing def-phrase
+
+def-phrase is a language whose words are phrases of plain English. It is not in your training data:
+read this page, then write only with the phrases listed under **Phrases**, exactly as they are written
+there. A place in CAPITALS takes a value. Nothing from another language reads: there are no
+semicolons, braces, `print(...)`, `//`, `return` or `import`.
+
+## A program
+
+```
+How heavy a person is for their height.
+=======================================
+
+use lib/languages/def
+use lib/console
+use lib/math
+use lib/forms
+use lib/joined
+use lib/flags
+
+The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
+Example: BMI of 70 and 1.75
+         → 22.857142857142858
+----------------------------------------------------------------------
+def[literal BMI] BMI of WEIGHT and HEIGHT
+    WEIGHT / HEIGHT squared
+
+ask for height
+ask for weight
+bmi is BMI of weight and height
+say "Your BMI is: " bmi
+```
+
+- A file starts with its `use` lines, `use lib/languages/def` first. A phrase needs the `use` line it
+  is listed under.
+- `ask for NAME` asks the user for a value and names it; a number typed is a number. A thing of
+  several numbers, like a point, is asked for a number at a time: `ask for x1`, `ask for y1`. `say VALUE`
+  writes a line. `"TEXT" VALUE` is one text, so `say "Your BMI is: " bmi` needs `use lib/joined` and a
+  space at the end of the text.
+- `NAME is VALUE` (`use lib/forms`) names a value, and names it again later. Names are lower case, one word or words joined by `_`: `total_cost`.
+- The program's lines run from the top. A line says one thing.
+
+## A new word
+
+When no phrase works out what the program needs, write a new word for it, over the program's lines:
+
+- `def PHRASE` and its body indented four spaces under it. Its places are words in CAPITALS; in the
+  body they are what the word was given, and lower-case names are the body's own.
+- The value of the body's last line is what the word gives. `finish with VALUE` gives VALUE at once.
+- A word in capitals that is not a place, like `BMI`, is written `def[literal BMI] ...` (`use
+  lib/flags`). Every place is used in the body.
+- Put a word between two places: `distance from A to B`, not `distance A B`.
+- Over it, a comment: one sentence saying what it gives, with the units of its values; then `Example:`
+  with values in its places, and under it `         → ` and the value it gives; then a line of `---`
+  as long as the longest line of the comment. The example is run.
+- A word can use other new words, and a body can use questions and loops, so a new word can work out
+  anything that is not listed: a square root is a few lines of Newton's method, with `repeat COUNT
+  times` and names the body sets again.
+
+## Lines that hold lines
+
+| Line | Says |
+|---|---|
+| `QUESTION?` | the lines indented under it run when it holds: `total > 21?` |
+| `if QUESTION`, lines, `otherwise`, lines | the lines under `if` when it holds, else those under `otherwise` |
+| `VALUE if QUESTION otherwise OTHER` | one of two values |
+| `STEP when QUESTION` | runs one step when the question holds |
+| `for each ITEM in ITEMS` | the lines indented under it, for each item |
+| `repeat COUNT times`, `repeat while QUESTION` | the lines indented under it, again and again |
+| `fail with MESSAGE` | stops, with the message |
+
+## How a line is grouped
+
+Words say nothing about grouping: a line is read the one way where every word gets what it takes.
+
+- `* /` join before `+ -`, from the left: `a + b * c` is `a + (b * c)`.
+- A phrase that starts with a word takes all that follows: `say "x: " x` is `say ("x: " x)`;
+  `half of n squared` is `half of (n squared)`.
+- A comma closes all before it: `w / h squared, rounded to 1 place`.
+- When unsure, use parentheses: `(x2 - x1) squared + (y2 - y1) squared`.
+
+## Comments
+
+A comment is plain lines with a line of `---` under them, or `===` under what the file is. It is on
+lines of its own, never at the end of a line. A comment says what a word does, over its `def`; a plan
+still to write is a comment too, with an empty line after it.

@@ -1682,7 +1682,7 @@ void help_commands(void) {
         {"plan [--json] \"PLAN\" [PROGRAM]", "writes a program from what it does, in plain words: start here"},
         {"find [--json] \"WORDS\" [PROGRAM]", "writes one line, and lists the phrases that say or do something like it"},
         {"describe [--json] LINE [PROGRAM]", "says what the def at LINE does, as a comment to write over it"},
-        {"index [PROGRAM]", "every phrase of every library, a line each, as a page to read"},
+        {"index [--models] [PROGRAM]", "every phrase of every library, a line each, as a page to read; --models: how the language reads first"},
         {"read PROGRAM", "how each line is grouped"},
         {"check PROGRAM", "what could be cleaner in the program's own words"},
     };
@@ -1719,10 +1719,24 @@ const char *suggest(Program *program, const Line *line) {
 }
 
 /* `def-phrase index`: every phrase of every library, a line each, grouped by the `use` that brings it */
-void index_words(Program *program) {
+/* every phrase of every library, a line each, as a page to read. For a model, the page that says how the
+ * language reads comes first (MODELS.md, beside this file), and each phrase says the kinds it takes */
+void index_words(Program *program, bool for_models) {
     Program *all = load_all();
     const char *from = program->top->path, *group = NULL;
     Text out = {0};
+    for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, in languages/def.def */
+        const Declared *entry = program->declared.at[i];
+        if (strcmp(entry->kind, "language") || strcmp(entry->name, "def") || !entry->home) continue;
+        const char *path = entry->home->path, *slash = strrchr(path, '/');
+        FILE *page = fopen(form("%.*s/def/MODELS.md", slash ? (int)(slash - path) : 1, slash ? path : "."), "r");
+        if (!page) break;
+        char chunk[4096];
+        for (size_t n; (n = fread(chunk, 1, sizeof chunk, page));) add(&out, "%.*s", (int)n, chunk);
+        fclose(page);
+        add(&out, "\n");
+        break;
+    }
     add(&out, "# Phrases\n\nEvery phrase the libraries give, by the `use` line that brings it. A place in capitals\n(`ITEM`) takes a value; `e.g.` shows a phrase at work and what it gives.\n");
     for (size_t i = 0; i < all->words.length; i++) {
         const Word *word = all->words.at[i];
@@ -1748,6 +1762,10 @@ void index_words(Program *program) {
                 while (*shown == ' ') shown++;
                 add(&out, "\n  e.g. `%s`", shown);
                 if (example + 1 < comment.length) add(&out, " %s", (char *)comment.at[example + 1] + strspn(comment.at[example + 1], " "));
+            }
+            for (size_t v = 0; for_models && word->reads == BODY_VERSIONS && v < word->versions.length; v++) { /* `given number, gives text` */
+                const char *kinds = ((Version *)word->versions.at[v])->line->text;
+                add(&out, "\n  %s", kinds + strspn(kinds, " "));
             }
             add(&out, "\n");
         }
