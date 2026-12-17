@@ -877,7 +877,15 @@ void find_words(Program *program, const char *text, bool json) {
     Line asking = {0};
     asking.source = program->top;
     asking.file = program->top->path;
-    List lines = lines_for(program, &asking, text), parts = parts_of(text);
+    const char *use = NULL, *formula = formula_of(program, text, &use); /* a line that reads is written as it is, or as a formula */
+    List lines = {0}, parts = parts_of(text);
+    if (formula && strcmp(formula, text)) {
+        Fit *fit = take(sizeof *fit);
+        *fit = (Fit){0};
+        fit->text = formula;
+        if (use) push(&fit->uses, (void *)use);
+        push(&lines, fit);
+    } else if (!formula) lines = lines_for(program, &asking, text);
     if (!parts.length) push(&parts, (void *)text);
     /* each part's phrases: those that have half its words, or one when it has one or two. A word of a
      * long request alone (`split` of `split between people`) is too little to go by */

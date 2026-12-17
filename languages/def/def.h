@@ -30,4 +30,8 @@ const char *suggest(Program *program, const Line *line); /* "" when nothing is c
 /* a line nothing reads, written as phrases would say it: the best first, each with the `use` lines it needs */
 typedef struct { const char *text, *uses; } Rewrite;
 List rewrites_of(Program *program, const Line *line, size_t most);
+/* read.c: TEXT written as a formula (`√(dx² + dy²)`), with the `use` line it needs in USE (NULL when
+ * the program has it); TEXT itself when it reads and no phrase of it is a formula; NULL when it does
+ * not read */
+const char *formula_of(Program *program, const char *text, const char **use);
 #endif
