@@ -1570,6 +1570,47 @@ static int distance(const char *a, const char *b) {
         }
     return d[n][m];
 }
+/* TEXT with each whole word of NAMES (a NULL-ended list) in capitals, but not in quotes */
+static char *in_capitals(const char *text, const char **names) {
+    Text out = {0};
+    bool quoted = false;
+    for (const char *s = text; *s;) {
+        if (*s == '"') quoted = !quoted;
+        bool starts = !quoted && (isalnum((unsigned char)*s) || *s == '_') && (s == text || !(isalnum((unsigned char)s[-1]) || s[-1] == '_'));
+        const char *end = s;
+        if (starts) while (isalnum((unsigned char)*end) || *end == '_') end++;
+        bool named = false;
+        for (const char **n = names; starts && *n && !named; n++) named = strlen(*n) == (size_t)(end - s) && !strncmp(*n, s, end - s);
+        if (!named) { add(&out, "%.*s", starts ? (int)(end - s) : 1, s), s = starts ? end : s + 1; continue; }
+        for (; s < end; s++) add(&out, "%c", toupper((unsigned char)*s));
+    }
+    return out.length ? out.at : (char *)"";
+}
+/* the words of WORD's phrase its body LINES use as names, no other word has and nothing sets */
+static void names_meant(const Word *word, const List *lines, const Program *program, Scope *scope, List *names) {
+    for (size_t i = 0; i < lines->length; i++) {
+        const Line *line = lines->at[i];
+        Tokens tokens = tokens_of(line, line->text);
+        for (int t = 0; t < tokens.length; t++) {
+            const char *name = tokens.at[t].text;
+            if (tokens.at[t].kind != WORD || !has_word(word, name) || find(scope, name, NULL) >= 0) continue;
+            bool other = false, seen = false;
+            for (size_t w = 0; w < program->words.length && !other; w++)
+                other = program->words.at[w] != word && has_word(program->words.at[w], name);
+            for (size_t n = 0; n < names->length && !seen; n++) seen = !strcmp(names->at[n], name);
+            if (!other && !seen) push(names, (void *)name);
+        }
+        names_meant(word, &line->below, program, scope, names);
+    }
+}
+/* WORD's line and its body, each line that changes, with those NAMES in capitals: what fixes `def twice x` */
+static void rewrite_places(const Line *line, const List *names) {
+    const char **all = take((names->length + 1) * sizeof *all);
+    for (size_t n = 0; n < names->length; n++) all[n] = names->at[n];
+    const char *text = in_capitals(line->text, all);
+    if (strcmp(text, line->text)) rewrite(line, text);
+    for (size_t i = 0; i < line->below.length; i++) rewrite_places(line->below.at[i], names);
+}
 /* a name in small letters where its word's argument is meant (`def twice x`), a word no phrase
  * here has, or a name nothing sets: the first of them, with what is close to it */
 static void check_words(const Reading *r) {
@@ -1584,6 +1625,10 @@ static void check_words(const Reading *r) {
             if (word->does != TREE || !word->line || !holds(&word->line->below, line) || !has_word(word, token.text)) continue;
             char *capitals = (char *)copy(token.text, strlen(token.text));
             for (char *c = capitals; *c; c++) *c = (char)toupper((unsigned char)*c);
+            List names = {0};
+            push(&names, (void *)token.text);
+            names_meant(word, &word->line->below, program, r->scope, &names);
+            rewrite_places(word->line, &names);
             FAIL_AT(line, token, "%s is a word of the phrase `%s`, not its argument: an argument is written in capitals, in the def's line and in its body (`%s` for %s)",
                     token.text, phrase_text(word, 0), capitals, token.text);
         }
