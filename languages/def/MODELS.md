@@ -115,7 +115,7 @@ Words say nothing about grouping: a line is read the one way where every word ge
 
 A comment is plain English lines with a line of `---` under them; there is no `#` or `//` before
 them. The compiler never reads a comment, so its words are not words of the program: nothing in a
-comment is defined, set or used. There are two places for one:
+comment is defined, set or used. There are three places for one:
 
 - At the top, what the file is, with a line of `===` under it.
 - Just over a `def`, what the word gives, as in **A new word**:
@@ -129,8 +129,16 @@ def cost of COUNT at PRICE with RATE percent tax
     COUNT * PRICE * (1 + RATE / 100)
 ```
 
-A comment is on lines of its own, never at the end of a line, and nowhere else: the program's lines
-have none between them.
+- Where a line is needed that no listed phrase says and no new word you can write works out: a
+  comment saying what that line should do, in place of the line and of the lines that need its value.
+  Do not make up a word, a flag or a name for it: a person writes it later.
+
+```
+The day of the week of the date, from its day, month and year.
+--------------------------------------------------------------
+```
+
+A comment is on lines of its own, never at the end of a line, and nowhere else.
 
 ## Requests, and what is written for them
 
