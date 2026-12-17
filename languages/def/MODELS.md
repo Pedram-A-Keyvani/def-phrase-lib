@@ -61,6 +61,30 @@ When no phrase works out what the program needs, write a new word for it, over t
   anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
   listed phrase first: `square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
   are in `use lib/math`.
+- A value of several parts is a table (`use lib/tables`), made by a word of its own, a line for each
+  part; a place named after that word, with a number or a subscript if there are more (`SIZE`,
+  `SIZE1`, `SIZE₂`), is what it makes, and its parts are taken as `SIZE1["width"]`. The compiler
+  checks they are the parts the word puts in:
+
+```
+A size of W meters across and H meters high.
+Example: size of 3 by 2
+         → {"width": 3, "height": 2}
+--------------------------------------------
+def size of W by H
+    size is a new table
+    size["width"] is W
+    size["height"] is H
+    size
+
+The floor area of SIZE, in square meters.
+Example: area of (size of 3 by 2)
+         → 6
+-----------------------------------------
+def area of SIZE
+    SIZE["width"] * SIZE["height"]
+```
+
 - A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (`use lib/formulas`), and names
   and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
 

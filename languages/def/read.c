@@ -1449,12 +1449,14 @@ static void check_words(const Reading *r) {
             }
         }
         if (close) FAIL_AT(line, token, "no word here has `%s`: did you mean %s%s?", token.text, listed > 1 ? "one of " : "", phrases.at);
-        if (t && is(r->tokens.at[t - 1], ".")) /* `point.x`, of another language */
-            FAIL_AT(line, token, "no value here has a part `.%s`: keep each part as a name of its own (`x1`, `y1`), or put them in a table "
-                    "and take one with `TABLE at \"%s\"` (`use lib/tables`)", token.text, token.text);
+        if (t > 1 && is(r->tokens.at[t - 1], ".")) /* `point.x`, of another language */
+            FAIL_AT(line, token, "a part is not taken with `.`: a part of a table is `%s[\"%s\"]` (`use lib/tables`). A table of parts is "
+                    "made by a word of its own (`point is a new table`, `point[\"%s\"] is X`, `point`), and a place named after it, like "
+                    "`POINT1`, is what it makes; or keep each part as a name of its own (`x1`, `y1`)", r->tokens.at[t - 2].text, token.text, token.text);
         if (t + 1 < r->tokens.length && is(r->tokens.at[t + 1], ":")) /* `{x: 1}`, of another language */
-            FAIL_AT(line, token, "no value here is written `{%s: ...}`: keep each part as a name of its own (`x1`, `y1`), or make a "
-                    "table with `a new table` and `put VALUE in TABLE at \"%s\"` (`use lib/tables`)", token.text, token.text);
+            FAIL_AT(line, token, "no value here is written `{%s: ...}`: a table of parts is made by a word of its own, a line for each part "
+                    "(`point is a new table`, `point[\"%s\"] is X`, `point`, with `use lib/tables`); or keep each part as a name of its own (`x1`, `y1`)",
+                    token.text, token.text);
         bool called = t + 1 < r->tokens.length && !strcmp(r->tokens.at[t + 1].text, "("); /* `sqrt(x)`, of another language */
         if (called)
             FAIL_AT(line, token, "no word here is written `%s(...)`: a word is a phrase of the listed words, with its values in its places and no "
@@ -1573,12 +1575,68 @@ static Statement *read_joined(Program *program, List *lines, size_t i, int used,
         }
     return statement;
 }
+/* ---- A place named after the word that makes its value: `POINT1` after `point at X and Y`, whose
+ * body puts its parts in a table (`point["x"] is X`). A part the line takes of it is one of those. */
+/* the parts a word's body puts in, the texts of `NAME["PART"] is ...`, each once */
+static void parts_put(const List *lines, Text *parts) {
+    for (size_t i = 0; i < lines->length; i++) {
+        const Line *line = lines->at[i];
+        Tokens t = tokens_of(line, line->text);
+        if (t.length >= 5 && t.at[0].kind == WORD && is(t.at[1], "[") && t.at[2].kind == STRING && is(t.at[3], "]") && is(t.at[4], "is")) {
+            const char *quoted = form("\"%s\"", t.at[2].text);
+            if (!parts->length || !strstr(parts->at, quoted)) add(parts, "%s%s", parts->length ? ", " : "", quoted);
+        }
+        parts_put(&line->below, parts);
+    }
+}
+/* the word PLACE is named after, by its first word in small letters (`POINT1`: `point at X and Y`),
+ * when that word puts parts in; NULL otherwise */
+static const Word *maker_of(const Program *program, const char *place, Text *parts) {
+    char base[64];
+    size_t n = 0;
+    for (const char *c = place; *c && n + 1 < sizeof base; c++) {
+        if (isdigit((unsigned char)*c) || (unsigned char)*c >= 0x80 || *c == '_') break; /* `1`, `₁`: which one it is */
+        base[n++] = (char)tolower((unsigned char)*c);
+    }
+    base[n] = 0;
+    if (!n) return NULL;
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        const Tokens *pattern = word->patterns.at[0];
+        if (word->does != TREE || !word->line || pattern->at[0].kind != WORD || strcmp(pattern->at[0].text, base)) continue;
+        *parts = (Text){0};
+        parts_put(&word->line->below, parts);
+        if (parts->length) return word;
+    }
+    return NULL;
+}
+/* LINE, in the body of a word: each part it takes of a place named after a word that makes it */
+static void check_parts(const Program *program, const Line *line, const Tokens *tokens) {
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        if (word->does != TREE || !word->line || !holds(&word->line->below, line)) continue;
+        for (int t = 0; t + 3 < tokens->length; t++) {
+            Token place = tokens->at[t];
+            if (place.kind != WORD || !is(tokens->at[t + 1], "[") || tokens->at[t + 2].kind != STRING || !is(tokens->at[t + 3], "]")) continue;
+            bool named = false;
+            for (int n = 0; n < word->takes && !named; n++) named = word->names[n] && !strcmp(word->names[n], place.text);
+            Text parts = {0};
+            const Word *maker = named ? maker_of(program, place.text, &parts) : NULL;
+            if (!maker || strstr(parts.at, form("\"%s\"", tokens->at[t + 2].text))) continue;
+            FAIL_AT(line, tokens->at[t + 2], "%s is a %s, made by `%s`: it has %s, not \"%s\"", place.text, ((const Tokens *)maker->patterns.at[0])->at[0].text,
+                    phrase_text(maker, 0), parts.at, tokens->at[t + 2].text);
+        }
+        return;
+    }
+}
+
 static List statements(Program *program, List *lines, Scope *scope) {
     List read = {0};
     Choice *before = preferred; /* a `prefer` reaches the lines after it in its block, and what is below them */
     for (size_t i = 0; i < lines->length; i++) {
         Line *line = lines->at[i];
         Reading said = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
+        check_parts(program, line, &said.tokens);
         bool below = false;
         Choice *choice = chosen_by_line(&said, before, &below); /* a line that says which word to take where two are alike */
         const char *said_files = unchosen;
