@@ -12,24 +12,28 @@ cshared
     #include <time.h>
     #include <unistd.h>
     static uint64_t dl_chance_state;
-    /* 64 random bits: seeded from the system on first use */
-    static uint64_t dl_chance(void) {
+
+64 random bits, as a whole number: the first are seeded from the system.
+------------------------------------------------------------------------
+machine[c dl_chance] random bits
+    given nothing, gives int
         if (!dl_chance_state) {
             if (getentropy(&dl_chance_state, sizeof dl_chance_state)) dl_chance_state = (uint64_t)time(NULL) * 2654435761u;
             dl_chance_state |= 1;
         }
         uint64_t x = dl_chance_state;
         x ^= x << 13, x ^= x >> 7, x ^= x << 17;
-        return dl_chance_state = x;
-    }
-    /* a whole number from 0 to `last`, each as likely as another */
-    static uint64_t dl_chance_to(uint64_t last) {
-        if (last == UINT64_MAX) return dl_chance();
-        uint64_t many = last + 1, limit = UINT64_MAX - UINT64_MAX % many;
-        uint64_t x;
-        do x = dl_chance(); while (x >= limit);
-        return x % many;
-    }
+        return (int64_t)(dl_chance_state = x);
+
+A whole number from 0 to LAST, each as likely as another; LAST is read as 64 bits without a sign.
+---------------------------------------------------------------------------------------------
+machine[c dl_chance_to] a random number up to LAST
+    given int, gives int
+        uint64_t last = (uint64_t)LAST;
+        if (last == UINT64_MAX) return dl_chance(where);
+        uint64_t many = last + 1, limit = UINT64_MAX - UINT64_MAX % many, x;
+        do x = (uint64_t)dl_chance(where); while (x >= limit);
+        return (int64_t)(x % many);
 
 A random whole number from LOW to HIGH.
 Example: random number between 1 and 6
@@ -40,7 +44,7 @@ machine random number between LOW and HIGH
         dl_value low = dl_number(LOW, where), high = dl_number(HIGH, where);
         if (low.tag != DL_INT || high.tag != DL_INT) dl_error(where, "a random number is chosen between whole numbers");
         if (low.as.i > high.as.i) dl_error(where, "no whole number lies between %lld and %lld", (long long)low.as.i, (long long)high.as.i);
-        return (int64_t)((uint64_t)low.as.i + dl_chance_to((uint64_t)high.as.i - (uint64_t)low.as.i));
+        return (int64_t)((uint64_t)low.as.i + (uint64_t)dl_chance_to((int64_t)((uint64_t)high.as.i - (uint64_t)low.as.i), where));
 
 A random item of a list.
 Example: random item of ["rock", "paper", "scissors"]

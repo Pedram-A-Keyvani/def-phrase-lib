@@ -142,18 +142,10 @@ character of UTF-8; places count from 1.
 
 How many letters a text has.
 ----------------------------
-machine length of TEXT
-    given text, gives int
-        return dl_letters(TEXT);
+def length of TEXT
+    number of letters in TEXT
 
 cshared
-    /* the byte where the letter `place` (counted from 0) starts, or the end */
-    static size_t dl_byte(dl_text t, size_t place) {
-        size_t i = 0;
-        for (; i < t->length; i++)
-            if (((unsigned char)t->at[i] & 0xC0) != 0x80 && !place--) return i;
-        return t->length;
-    }
     /* the code of the letter that starts at *s, which then moves past it */
     static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
         unsigned c = *(*s)++;
@@ -163,18 +155,34 @@ cshared
         for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
         return code;
     }
-    /* the text of one letter of ASCII, the same one each time: the program holds it to the end */
-    static dl_text dl_ascii_letter(unsigned char c) {
+
+The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
+----------------------------------------------------------------------------------
+machine[c dl_byte] where in TEXT letter PLACE starts
+    given text, int, gives int
+        size_t place = (size_t)PLACE, i = 0;
+        for (; i < TEXT->length; i++)
+            if (((unsigned char)TEXT->at[i] & 0xC0) != 0x80 && !place--) return (int64_t)i;
+        return (int64_t)TEXT->length;
+
+The text of the letter of plain ASCII with the code CODE, the same one each time: the program holds
+it to the end.
+-------------------------------------------------------------------------------------------------
+machine[c dl_ascii_letter] the plain letter CODE
+    given int, gives text
         static dl_text known[128];
+        unsigned char c = (unsigned char)CODE;
         if (!known[c]) known[c] = dl_fixed((const char *)&c, 1).as.text;
         known[c]->count++;
         return known[c];
-    }
-    static int64_t dl_whole(dl_value v, const dl_site *where) {
-        dl_value n = dl_number(v, where);
+
+PLACE as a place in a text: a whole number, or an error.
+--------------------------------------------------------
+machine[c dl_whole] PLACE as a place in a text
+    given value, gives int
+        dl_value n = dl_number(PLACE, where);
         if (n.tag != DL_INT) dl_error(where, "a place in a text is a whole number");
         return n.as.i;
-    }
 
 The letter at place PLACE of a text.
 Example: letter 2 of "abc"
@@ -184,11 +192,11 @@ machine letter PLACE of TEXT
     given value, value, gives text
         dl_text all = dl_shown(TEXT);
         int64_t n = dl_whole(PLACE, where);
-        size_t from = n < 1 ? all->length : dl_byte(all, (size_t)n - 1), to = from + 1;
-        if (from == all->length) dl_error(where, "there is no letter %lld: the text has %zu", (long long)n, dl_letters(all));
+        size_t from = n < 1 ? all->length : (size_t)dl_byte(all, n - 1, where), to = from + 1;
+        if (from == all->length) dl_error(where, "there is no letter %lld: the text has %lld", (long long)n, (long long)dl_letters(all, where));
         while (to < all->length && ((unsigned char)all->at[to] & 0xC0) == 0x80) to++;
         if (from == 0 && to == all->length) return all; /* a text of one letter */
-        dl_text one = to - from == 1 && (unsigned char)all->at[from] < 0x80 ? dl_ascii_letter((unsigned char)all->at[from]) : dl_text_part(all, from, to - from);
+        dl_text one = to - from == 1 && (unsigned char)all->at[from] < 0x80 ? dl_ascii_letter((unsigned char)all->at[from], where) : dl_text_part(all, from, to - from);
         dl_drop(dl_of_text(all));
         return one;
 
@@ -199,10 +207,10 @@ Example: part of "hello" from 2 to 4
 machine part of TEXT from FIRST to LAST
     given value, value, value, gives text
         dl_text all = dl_shown(TEXT);
-        int64_t from = dl_whole(FIRST, where), to = dl_whole(LAST, where), last = (int64_t)dl_letters(all);
+        int64_t from = dl_whole(FIRST, where), to = dl_whole(LAST, where), last = dl_letters(all, where);
         if (from < 1) from = 1;
         if (to > last) to = last;
-        size_t start = from > to ? 0 : dl_byte(all, (size_t)from - 1), end = from > to ? 0 : dl_byte(all, (size_t)to);
+        size_t start = from > to ? 0 : (size_t)dl_byte(all, from - 1, where), end = from > to ? 0 : (size_t)dl_byte(all, to, where);
         dl_text part = dl_text_part(all, start, end - start);
         dl_drop(dl_of_text(all));
         return part;
@@ -218,7 +226,7 @@ machine position of PART in TEXT
         int64_t place = 0;
         if (found) {
             for (const char *s = all->at; s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
-            if (found == all->at + all->length) place = (int64_t)dl_letters(all) + 1;
+            if (found == all->at + all->length) place = dl_letters(all, where) + 1;
         }
         dl_drop(dl_of_text(needle)), dl_drop(dl_of_text(all));
         return place;
@@ -235,7 +243,7 @@ machine code of LETTER
             dl_drop(dl_of_text(one));
             return code;
         }
-        if (dl_letters(one) != 1) dl_error(where, "only one letter has a code");
+        if (dl_letters(one, where) != 1) dl_error(where, "only one letter has a code");
         const unsigned char *s = (const unsigned char *)one->at;
         int64_t code = dl_code_at(&s, s + one->length);
         dl_drop(dl_of_text(one));

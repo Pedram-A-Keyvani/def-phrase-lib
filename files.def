@@ -3,6 +3,7 @@ program runs in unless it starts with `/`. A file that cannot be read or written
 names it and says why.
 =================================================================================================
 
+use logic
 use languages/def
 use languages/machine
 use statements
@@ -26,9 +27,14 @@ cshared
         if (!file) dl_error(where, "cannot %s the file %s: %s", *mode == 'r' ? "read" : "write", path, strerror(errno));
         return file;
     }
-    /* all of the file at PATH, as a text */
-    static dl_text dl_file_text(const char *path, const dl_site *where) {
-        FILE *file = dl_open(path, "rb", where);
+
+Reads the text in the file at PATH.
+Example: text of file "notes.txt"
+-----------------------------------
+machine[c dl_file_text] text of file PATH
+    given value, gives text
+        char *name = dl_path_of(PATH);
+        FILE *file = dl_open(name, "rb", where);
         char *data = NULL;
         size_t length = 0, room = 0, got;
         do {
@@ -38,31 +44,10 @@ cshared
         } while (got);
         bool failed = ferror(file);
         fclose(file);
-        if (failed) dl_error(where, "cannot read the file %s", path);
+        if (failed) dl_error(where, "cannot read the file %s", name);
+        free(name);
         dl_text text = dl_text_new(data ? data : "", length);
         free(data);
-        return text;
-    }
-    /* writes TEXT to the file at PATH: in place of what it held (MODE "wb"), or after it ("ab") */
-    static void dl_file_write(dl_value text, dl_value path, const char *mode, bool line, const dl_site *where) {
-        char *name = dl_path_of(path);
-        dl_text shown = dl_shown(text);
-        FILE *file = dl_open(name, mode, where);
-        bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (line && fputc('\n', file) == EOF);
-        failed |= fclose(file) != 0;
-        dl_drop(dl_of_text(shown));
-        if (failed) dl_error(where, "cannot write the file %s: %s", name, strerror(errno));
-        free(name);
-    }
-
-Reads the text in the file at PATH.
-Example: text of file "notes.txt"
------------------------------------
-machine text of file PATH
-    given value, gives text
-        char *name = dl_path_of(PATH);
-        dl_text text = dl_file_text(name, where);
-        free(name);
         return text;
 
 Reads the file at PATH: its lines, without their line ends, and none for an empty file.
@@ -70,9 +55,7 @@ Example: for each line in lines of file "notes.txt"
 ---------------------------------------------------------------------------------------
 machine lines of file PATH
     given value, gives list
-        char *name = dl_path_of(PATH);
-        dl_text all = dl_file_text(name, where);
-        free(name);
+        dl_text all = dl_file_text(PATH, where);
         dl_list lines = dl_list_new();
         for (size_t from = 0; from < all->length;) {
             const char *end = memchr(all->at + from, '\n', all->length - from);
@@ -84,19 +67,33 @@ machine lines of file PATH
         dl_drop(dl_of_text(all));
         return lines;
 
+Puts TEXT in the file at PATH, making it if it is not there: as a line at its end when ADDING is
+true, else as the whole of it, and what it held is gone.
+Example: put "read Dune" in file "log.txt" at the end when true
+-------------------------------------------------------------------------------------------------
+machine[c dl_file_write] put TEXT in file PATH at the end when ADDING
+    given value, value, value
+        bool adding = dl_truth(ADDING);
+        char *name = dl_path_of(PATH);
+        dl_text shown = dl_shown(TEXT);
+        FILE *file = dl_open(name, adding ? "ab" : "wb", where);
+        bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (adding && fputc('\n', file) == EOF);
+        failed |= fclose(file) != 0;
+        dl_drop(dl_of_text(shown));
+        if (failed) dl_error(where, "cannot write the file %s: %s", name, strerror(errno));
+        free(name);
+
 Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 Example: write (books as json) to file "books.json"
 -------------------------------------------------------------------------------------------------
-machine write TEXT to file PATH
-    given value, value
-        dl_file_write(TEXT, PATH, "wb", false, where);
+def write TEXT to file PATH
+    put TEXT in file PATH at the end when false
 
 Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
 Example: append "read Dune" to file "log.txt"
 ---------------------------------------------------------------------------------
-machine append TEXT to file PATH
-    given value, value
-        dl_file_write(TEXT, PATH, "ab", true, where);
+def append TEXT to file PATH
+    put TEXT in file PATH at the end when true
 
 True if there is a file (or a folder) at PATH.
 Example: file "no/such/file.txt" exists

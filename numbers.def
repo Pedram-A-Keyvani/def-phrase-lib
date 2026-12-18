@@ -1,17 +1,13 @@
-C that the words about numbers share: no word of its own.
-=========================================================
+The words about numbers that the C of other words calls, and C they share.
+==========================================================================
 
+use languages/machine
 use statements
+use flags
 
 cshared
     #include <errno.h>
     #include <math.h>
-    /* a whole float is a whole number */
-    static dl_value dl_tidy(double f, const dl_site *where) {
-        if (!isfinite(f) || f != trunc(f)) return dl_float(f);
-        if (!(f >= -0x1p63 && f < 0x1p63)) dl_error(where, "the result does not fit in 64 bits");
-        return dl_int((int64_t)f);
-    }
     /* whether a text reads as a number: 0 no, 1 yes, -1 one too large to hold */
     static int dl_read_number(dl_text t, dl_value *out) {
         size_t from = 0, to = t->length;
@@ -32,26 +28,43 @@ cshared
         free(copy);
         return found;
     }
-    static dl_value dl_number(dl_value v, const dl_site *where) {
+
+NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
+--------------------------------------------------------------------------------
+machine[c dl_tidy] NUMBER whole if it can be
+    given float, gives int or float
+        if (!isfinite(NUMBER) || NUMBER != trunc(NUMBER)) return dl_float(NUMBER);
+        if (!(NUMBER >= -0x1p63 && NUMBER < 0x1p63)) dl_error(where, "the result does not fit in 64 bits");
+        return dl_int((int64_t)NUMBER);
+
+VALUE as a number: a number as it is, true and false as 1 and 0, and a text read as a number.
+A text that does not hold a number is an error.
+--------------------------------------------------------------------------------------------
+machine[c dl_number] VALUE read as a number
+    given value, gives int or float
         dl_value out;
-        if (v.tag == DL_INT || v.tag == DL_BOOL) return dl_int(v.as.i);
-        if (v.tag == DL_FLOAT) return dl_tidy(v.as.f, where);
-        if (v.tag == DL_TEXT) {
-            int found = dl_read_number(v.as.text, &out);
+        if (VALUE.tag == DL_INT || VALUE.tag == DL_BOOL) return dl_int(VALUE.as.i);
+        if (VALUE.tag == DL_FLOAT) return dl_tidy(VALUE.as.f, where);
+        if (VALUE.tag == DL_TEXT) {
+            int found = dl_read_number(VALUE.as.text, &out);
             if (found < 0) dl_error(where, "the number does not fit in 64 bits");
             if (found) return out;
-            dl_error(where, "expected a number, got \"%.*s\"", (int)(v.as.text->length < 60 ? v.as.text->length : 60), v.as.text->at);
+            dl_error(where, "expected a number, got \"%.*s\"", (int)(VALUE.as.text->length < 60 ? VALUE.as.text->length : 60), VALUE.as.text->at);
         }
-        dl_error(where, "expected a number, got %s", dl_kind(v));
-    }
-    static double dl_real(dl_value v, const dl_site *where) {
-        dl_value n = dl_number(v, where);
+        dl_error(where, "expected a number, got %s", dl_kind(VALUE));
+
+VALUE read as a number, with a fraction: 2 is 2.0.
+--------------------------------------------------
+machine[c dl_real] VALUE read as a number with a fraction
+    given value, gives float
+        dl_value n = dl_number(VALUE, where);
         return n.tag == DL_INT ? (double)n.as.i : n.as.f;
-    }
-    /* below 0, 0 or above 0 as a is smaller than, equal to or larger than b */
-    static int dl_compare(dl_value a, dl_value b, const dl_site *where) {
-        dl_value x = dl_number(a, where), y = dl_number(b, where);
+
+Below 0, 0 or above 0 as A is smaller than, equal to or larger than B, both read as numbers.
+--------------------------------------------------------------------------------------------
+machine[c dl_compare] A compared with B
+    given value, value, gives int
+        dl_value x = dl_number(A, where), y = dl_number(B, where);
         long double p = x.tag == DL_INT ? (long double)x.as.i : (long double)x.as.f;
         long double q = y.tag == DL_INT ? (long double)y.as.i : (long double)y.as.f;
         return (p > q) - (p < q);
-    }

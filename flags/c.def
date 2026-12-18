@@ -1,0 +1,11 @@
+The flag `[c NAME]`: a C word that the C of other words calls by NAME.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+======================================================================
+
+`[c NAME]` after `machine`: C anywhere in the program calls the word by NAME, with its places
+from the left and then `where`, as `machine[c dl_tidy] NUMBER whole if it can be` is called
+`dl_tidy(f, where)`. With one `given` line it takes and gives those kinds; with more, values.
+---------------------------------------------------------------------------------------------
+flag c NAME
+    hook define WORD
+        WORD["c name"] is "NAME"

@@ -15,30 +15,6 @@ cshared
     static inline const char *dl_find(const char *s, size_t n, const char *needle, size_t length) {
         return length == 1 ? memchr(s, needle[0], n) : memmem(s, n, needle, length);
     }
-    static bool dl_same(dl_value a, dl_value b) {
-        dl_value x, y;
-        bool numbers = a.tag != DL_LIST && a.tag != DL_TABLE && a.tag != DL_NOTHING && b.tag != DL_LIST && b.tag != DL_TABLE && b.tag != DL_NOTHING
-            && (a.tag != DL_TEXT || dl_read_number(a.as.text, &x) > 0) && (b.tag != DL_TEXT || dl_read_number(b.as.text, &y) > 0);
-        if (numbers) return !dl_compare(a, b, NULL);
-        if (a.tag != b.tag) return false;
-        if (a.tag == DL_TEXT) return a.as.text->length == b.as.text->length && !memcmp(a.as.text->at, b.as.text->at, a.as.text->length);
-        if (a.tag == DL_LIST) {
-            if (a.as.list->length != b.as.list->length) return false;
-            for (size_t i = 0; i < a.as.list->length; i++)
-                if (!dl_same(dl_list_at(a.as.list, i), dl_list_at(b.as.list, i))) return false;
-            return true;
-        }
-        if (a.tag == DL_TABLE) {
-            if (a.as.table->length != b.as.table->length) return false;
-            for (size_t i = 0; i < a.as.table->length; i++) {
-                const dl_value *found = dl_table_find(b.as.table, a.as.table->keys[i]);
-                if (!found || !dl_same(a.as.table->values[i], *found)) return false;
-            }
-            return true;
-        }
-        return true;
-    }
-
 
 The four orders of two numbers (or two texts): one word for each sign.
 ----------------------------------------------------------------------
@@ -83,13 +59,40 @@ Example: 25 is at most 20
 def A is at most B
     A <= B
 
+True if A and B are the same: as numbers when both are numbers, else the same kind with the
+same texts, items or names and values.
+-------------------------------------------------------------------------------------------
+machine[c dl_same] A is the same as B
+    given value, value, gives bool
+        dl_value x, y;
+        bool numbers = A.tag != DL_LIST && A.tag != DL_TABLE && A.tag != DL_NOTHING && B.tag != DL_LIST && B.tag != DL_TABLE && B.tag != DL_NOTHING
+            && (A.tag != DL_TEXT || dl_read_number(A.as.text, &x) > 0) && (B.tag != DL_TEXT || dl_read_number(B.as.text, &y) > 0);
+        if (numbers) return !dl_compare(A, B, where);
+        if (A.tag != B.tag) return false;
+        if (A.tag == DL_TEXT) return A.as.text->length == B.as.text->length && !memcmp(A.as.text->at, B.as.text->at, A.as.text->length);
+        if (A.tag == DL_LIST) {
+            if (A.as.list->length != B.as.list->length) return false;
+            for (size_t i = 0; i < A.as.list->length; i++)
+                if (!dl_same(dl_list_at(A.as.list, i), dl_list_at(B.as.list, i), where)) return false;
+            return true;
+        }
+        if (A.tag == DL_TABLE) {
+            if (A.as.table->length != B.as.table->length) return false;
+            for (size_t i = 0; i < A.as.table->length; i++) {
+                const dl_value *found = dl_table_find(B.as.table, A.as.table->keys[i]);
+                if (!found || !dl_same(A.as.table->values[i], *found, where)) return false;
+            }
+            return true;
+        }
+        return true;
+
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
 machine A = B
     given int, int, gives bool
         return A == B;
     given value, value, gives bool
-        return dl_same(A, B);
+        return dl_same(A, B, where);
 
 True if VALUE is LOW, HIGH or anything in between.
 True if VALUE is LOW, HIGH or a number from one to the other.
@@ -114,7 +117,7 @@ machine WHOLE contains PART
         return found;
     given list, value, gives bool
         for (size_t i = 0; i < WHOLE->length; i++)
-            if (dl_same(dl_list_at(WHOLE, i), PART)) return true;
+            if (dl_same(dl_list_at(WHOLE, i), PART, where)) return true;
         return false;
     given table, value, gives bool
         dl_text name = PART.tag == DL_TEXT ? PART.as.text : dl_shown(PART); /* a text is only looked at */

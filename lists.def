@@ -38,13 +38,15 @@ cshared
         for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
         return n;
     }
-    /* how many letters a text has: one shorter than 16 bytes is read a byte at a time */
-    static inline size_t dl_letters(dl_text t) {
-        if (t->length >= 16) return dl_letters_long(t->at, t->at + t->length);
-        size_t n = 0;
-        for (size_t i = 0; i < t->length; i++) n += ((unsigned char)t->at[i] & 0xC0) != 0x80;
+
+How many letters TEXT has: one shorter than 16 bytes is read a byte at a time.
+------------------------------------------------------------------------------
+machine[c dl_letters] number of letters in TEXT
+    given text, gives int
+        if (TEXT->length >= 16) return (int64_t)dl_letters_long(TEXT->at, TEXT->at + TEXT->length);
+        int64_t n = 0;
+        for (size_t i = 0; i < TEXT->length; i++) n += ((unsigned char)TEXT->at[i] & 0xC0) != 0x80;
         return n;
-    }
 
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
@@ -54,7 +56,7 @@ machine count of ITEMS
     given table, gives int
         return ITEMS->length;
     given text, gives int
-        return dl_letters(ITEMS);
+        return dl_letters(ITEMS, where);
 
 Adds up the numbers in a list.
 Example: sum of [1, 2, 3]
@@ -69,7 +71,7 @@ machine sum of NUMBERS
             return dl_int(total);
         }
         dl_value total = dl_int(0);
-        for (size_t i = 0; i < NUMBERS->length; i++) total = dl_arithmetic('+', total, dl_list_at(NUMBERS, i), where);
+        for (size_t i = 0; i < NUMBERS->length; i++) total = dl_arithmetic(total, dl_list_at(NUMBERS, i), '+', where);
         return total;
 
 The largest number in a list.

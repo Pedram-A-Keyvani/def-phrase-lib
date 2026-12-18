@@ -42,20 +42,25 @@ machine numbers from FIRST to LAST
 cshared
     /* whether A OP B does not fit in 64 bits, with RESULT set to A OP B: OP is add, sub or mul */
     #define dl_overflows(OP, A, B, RESULT) __builtin_##OP##_overflow((A), (B), &(RESULT))
-    static dl_value dl_arithmetic(char operation, dl_value a, dl_value b, const dl_site *where) {
-        dl_value x = dl_number(a, where), y = dl_number(b, where);
-        if (x.tag == DL_INT && y.tag == DL_INT && operation != '/') {
+
+A and B worked out with the sign whose letter code is CODE: `+`, `-`, `*` or `/`. Whole numbers
+stay exact, and a result too big for 64 bits stops with an error.
+Example: 7 and 2 worked out with the sign 47
+         → 3.5
+-----------------------------------------------------------------------------------------------
+machine[c dl_arithmetic] A and B worked out with the sign CODE
+    given value, value, int, gives int or float
+        dl_value x = dl_number(A, where), y = dl_number(B, where);
+        if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
             int64_t r;
-            bool over = operation == '+' ? dl_overflows(add, x.as.i, y.as.i, r)
-                      : operation == '-' ? dl_overflows(sub, x.as.i, y.as.i, r) : dl_overflows(mul, x.as.i, y.as.i, r);
+            bool over = CODE == '+' ? dl_overflows(add, x.as.i, y.as.i, r)
+                      : CODE == '-' ? dl_overflows(sub, x.as.i, y.as.i, r) : dl_overflows(mul, x.as.i, y.as.i, r);
             if (over) dl_error(where, "the result does not fit in 64 bits");
             return dl_int(r);
         }
         double p = dl_real(x, where), q = dl_real(y, where);
-        if (operation == '/' && q == 0) dl_error(where, "cannot divide by zero");
-        return dl_tidy(operation == '+' ? p + q : operation == '-' ? p - q : operation == '*' ? p * q : p / q, where);
-    }
-
+        if (CODE == '/' && q == 0) dl_error(where, "cannot divide by zero");
+        return dl_tidy(CODE == '+' ? p + q : CODE == '-' ? p - q : CODE == '*' ? p * q : p / q, where);
 
 A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error.
 `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
@@ -68,7 +73,7 @@ machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
         if (dl_overflows(CHECK, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
-        return dl_arithmetic('SIGN', A, B, where);
+        return dl_arithmetic(A, B, 'SIGN', where);
 
 A times B.
 ----------
@@ -78,13 +83,13 @@ machine A * B
         if (dl_overflows(mul, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
-        return dl_arithmetic('*', A, B, where);
+        return dl_arithmetic(A, B, '*', where);
 
 A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
 machine A / B
     given value, value, gives int or float
-        return dl_arithmetic('/', A, B, where);
+        return dl_arithmetic(A, B, '/', where);
 
 NUMBER times itself.
 --------------------
@@ -140,6 +145,5 @@ A text that holds a number, as the number. A text that does not is an error.
 Example: "8000" as a number
          → 8000
 ----------------------------------------------------------------------------
-machine VALUE as a number
-    given value, gives int or float
-        return dl_number(VALUE, where);
+def VALUE as a number
+    VALUE read as a number
