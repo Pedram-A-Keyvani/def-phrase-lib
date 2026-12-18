@@ -198,14 +198,14 @@ makes one, and the files that use it. The library whose word it is reads its own
 | anything else | yours: any key | kept from one run to the next |
 
 The program's own lines are read after every definition, so a change to a word reaches lines
-written above it too. A word that takes a word **as written** and speaks of `self` is looked up
+written above it too. A word with a place that **is its name** (`[UNIT is its name]`, `use lib/flags`) and speaks of `self` is looked up
 while compiling, so the app holds only the value:
 
 ```
 self["units"] is a new table
 self["units"]["km"] is 1000
 
-def AMOUNT (UNIT as written) in meters
+def[UNIT is its name] AMOUNT UNIT in meters
     AMOUNT * self["units"][UNIT]
 
 say 5 km in meters
@@ -213,12 +213,12 @@ say 5 km in meters
 
 The app only multiplies by 1000: the unit was looked up while compiling.
 
-A def-phrase word of the form `NAME (DEFINITION as written)` that speaks of `self` is also a modifier: in
+A def-phrase word of the form `def[DEFINITION is its name] NAME DEFINITION` that speaks of `self` is also a modifier: in
 front of a definition it runs while compiling, with DEFINITION the table of what is being made
 (`has its name`, `reads`), and `self["last word"]` the word before:
 
 ```
-def alongside (DEFINITION as written)
+def[DEFINITION is its name] alongside DEFINITION
     DEFINITION["has its name"] is self["last word"]["has its name"]
 ```
 
