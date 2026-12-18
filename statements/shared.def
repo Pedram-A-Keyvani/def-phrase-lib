@@ -10,17 +10,35 @@ and before the program in a library.
 statement shared NAME
     hook line
         Tokens said = tokens_of(self->line, self->line->text);
-        if (said.length < 4 || strcmp(said.at[2].text, "is")) { self->declined = true; return; } /* `shared is 3` sets a name */
+        int separator = -1;
+        /* `is` is the separator only when it is a word on its own. This lets
+           punctuation in the shared name, including `a+is`, remain part of it. */
+        for (int t = 2; t < said.length; t++) {
+            Token *token = &said.at[t];
+            if (token->kind != WORD || strcmp(token->text, "is")) continue;
+            int end = token->at + token->length;
+            if (token->at > 0 && (self->line->text[token->at - 1] == ' ' || self->line->text[token->at - 1] == '\t') &&
+                (self->line->text[end] == ' ' || self->line->text[end] == '\t')) { separator = t; break; }
+        }
+        if (separator < 0 || separator + 1 >= said.length) { self->declined = true; return; }
+        size_t start = (size_t)(said.at[0].at + said.at[0].length);
+        while (self->line->text[start] == ' ' || self->line->text[start] == '\t') start++;
+        size_t end = (size_t)said.at[separator].at;
+        while (end > start && (self->line->text[end - 1] == ' ' || self->line->text[end - 1] == '\t')) end--;
+        if (end == start) { self->declined = true; return; }
+        for (size_t at = start; at < end; at++)
+            if (self->line->text[at] == ' ' || self->line->text[at] == '\t') { self->declined = true; return; }
+        const char *name = copy(self->line->text + start, end - start);
         Program *program = self->program;
         for (size_t i = 0; i < program->globals.length; i++) {
             Global *global = program->globals.at[i];
-            if (global->home == self->line->source && !strcmp(global->name, said.at[1].text)) fail(self->line, "`%s` is shared already", global->name);
+            if (global->home == self->line->source && !strcmp(global->name, name)) fail(self->line, "`%s` is shared already", global->name);
         }
         Global *global = take(sizeof *global);
-        *global = (Global){said.at[1].text, self->line->source, 0, program->globals.length, false};
+        *global = (Global){name, self->line->source, 0, program->globals.length, false};
         push(&program->globals, global);
         /* the line, from the name on, is read with the program's own lines: it sets the name first */
         Line *first = take(sizeof *first);
         *first = *self->line;
-        first->text = self->line->text + said.at[1].at;
+        first->text = self->line->text + start;
         push(&program->main, first);

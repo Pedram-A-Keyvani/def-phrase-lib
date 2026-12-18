@@ -39,8 +39,9 @@ say "Your BMI is: " bmi
   several numbers, like a point, is asked for a number at a time: `ask for x1`, `ask for y1`. `say VALUE`
   writes a line. `"TEXT" VALUE` is one text, so `say "Your BMI is: " bmi` needs `use lib/joined` and a
   space at the end of the text.
-- `NAME is VALUE` (`use lib/forms`) names a value, and names it again later. Names are lower case,
-  one word or words joined by `_`: `total_cost`.
+- `NAME is VALUE` (`use lib/forms`) names a value, and names it again later. A name is its
+  exact non-whitespace spelling and may include punctuation, as in `a+b`, `a/b`, or `a!~;b`.
+  `a+b` is one name, never addition; write `a + b` for addition.
 - The program's lines run from the top. A line says one thing.
 
 ## Values and their kinds

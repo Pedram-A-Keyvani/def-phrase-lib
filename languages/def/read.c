@@ -230,6 +230,30 @@ static const char *span_text(const Reading *r, int from, int to) {
     for (int i = from; i < to; i++) add(&out, "%s%s", i > from ? " " : "", r->tokens.at[i].kind == STRING ? form("\"%s\"", r->tokens.at[i].text) : r->tokens.at[i].text);
     return out.at ? out.at : "";
 }
+/* The spelling between whitespace boundaries, even when tokens_of split its punctuation. */
+static bool delimiter(Token token) {
+    return token.kind == MARK && (!strcmp(token.text, "(") || !strcmp(token.text, ")") ||
+                                  !strcmp(token.text, "[") || !strcmp(token.text, "]") || !strcmp(token.text, ","));
+}
+static const char *one_word(const Line *line, Tokens tokens, int from, int limit, int *after) {
+    if (from < 0 || from >= limit || limit > tokens.length || tokens.at[from].kind == STRING || delimiter(tokens.at[from])) return NULL;
+    int end = from + 1;
+    size_t start_at = (size_t)tokens.at[from].at;
+    size_t stop_at = start_at + (size_t)tokens.at[from].length;
+    while (end < limit && tokens.at[end].kind != STRING && !delimiter(tokens.at[end]) && (size_t)tokens.at[end].at == stop_at) {
+        stop_at = (size_t)tokens.at[end].at + (size_t)tokens.at[end].length;
+        end++;
+    }
+    if (after) *after = end;
+    return copy(line->text + start_at, stop_at - start_at);
+}
+static bool spaced_symbol(const Reading *r, int token) {
+    const Token *mark = &r->tokens.at[token];
+    if (mark->kind != MARK || mark->at <= 0) return false;
+    const char *before = r->line->text + mark->at - 1;
+    const char *after = r->line->text + mark->at + mark->length;
+    return (*before == ' ' || *before == '\t') && (*after == ' ' || *after == '\t');
+}
 static void keep(Reading *r, List *list, Alt *alt) {
     for (size_t i = 0; i < list->length; i++) {
         Alt *had = list->at[i];
@@ -455,6 +479,7 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
     int n;
     if (!is_slot(wanted.text, &n)) {
         if (!is(here, wanted.text)) return;
+        if (pattern->length == 3 && p == 1 && wanted.kind == MARK && symbol(word) && !spaced_symbol(r, t)) return;
         int split = s->split;
         if (split < 0) s->split = t;
         places_of(r, word, pattern, p + 1, t + 1, to, -1, s, found);
@@ -466,10 +491,17 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         places_of(r, word, pattern, p + 1, group + 1, to, -1, s, found);
         return;
     }
-    bool one = (word->written & 1u << n) || wanted.kind == STRING || n == word->naming - 1;
+    if (n == word->naming - 1) {
+        int end;
+        const char *name = one_word(r->line, r->tokens, t, to, &end);
+        if (!name || variable_of(r, name) < 0) return;
+        s->from[n] = t, s->to[n] = end, s->special[n] = true;
+        places_of(r, word, pattern, p + 1, end, to, -1, s, found);
+        return;
+    }
+    bool one = (word->written & 1u << n) || wanted.kind == STRING;
     if (one) {
         if (wanted.kind == STRING ? here.kind != STRING : here.kind != WORD) return;
-        if (n == word->naming - 1 && variable_of(r, here.text) < 0) return;
         s->from[n] = t, s->to[n] = t + 1, s->special[n] = wanted.kind != STRING;
         int split = s->split;
         if (wanted.kind == STRING && split < 0) s->split = t;
@@ -543,6 +575,9 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                     if (skip & 1u << a) continue; /* lines below */
                     if (at->special[a]) { /* a name, or a word taken as written */
                         Alt *one = simple_alt(r, at->from[a], at->to[a], word->written & 1u << a ? STRING_VALUE : VARIABLE, word->written & 1u << a ? TEXT : ANY);
+                        int after;
+                        const char *whole = one_word(r->line, r->tokens, at->from[a], at->to[a], &after);
+                        if (whole && after == at->to[a] && !(word->written & 1u << a)) one->text = one->canon = one->pretty = whole;
                         each[a] = take(sizeof(List));
                         push(each[a], one);
                         continue;
@@ -607,10 +642,17 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
 /* a literal, a name, NAME[K]..., (...) or [...]: or nothing */
 static void simple(Reading *r, int from, int to, List *out) {
     Token *token = &r->tokens.at[from];
+    int after;
+    const char *whole = one_word(r->line, r->tokens, from, to, &after);
+    if (whole && after == to && variable_of(r, whole) >= 0) {
+        Alt *name = simple_alt(r, from, to, VARIABLE, ANY);
+        name->text = name->canon = name->pretty = whole;
+        push(out, name);
+        return;
+    }
     if (to - from == 1) {
         if (token->kind == NUMBER) push(out, simple_alt(r, from, to, strchr(token->text, '.') ? REAL : INTEGER, strchr(token->text, '.') ? FLOAT : INT));
         if (token->kind == STRING) push(out, simple_alt(r, from, to, STRING_VALUE, TEXT));
-        if (token->kind == WORD && variable_of(r, token->text) >= 0) push(out, simple_alt(r, from, to, VARIABLE, ANY));
         if (out->length) return;
     }
     if (to - from >= 4 && is(r->tokens.at[from + 1], "[") && is(r->tokens.at[to - 1], "]")) {
@@ -1100,10 +1142,13 @@ static void names(Program *program, List *lines, Scope *scope) {
                     int t = plain ? q : 1, last = plain ? q : tokens.length - 1;
                     const char *name = NULL;
                     for (; t <= last && !name; t++) {
-                        if (tokens.at[t].kind != WORD) continue;
+                        if (t && tokens.at[t - 1].at + tokens.at[t - 1].length == tokens.at[t].at) continue; /* only the start of a spelling */
                         if (q && !(t && is(tokens.at[t - 1], pattern->at[q - 1].text))) continue;
-                        bool followed = q + 1 == pattern->length ? t + 1 == tokens.length : t + 1 < tokens.length && is(tokens.at[t + 1], pattern->at[q + 1].text);
-                        if (followed) name = tokens.at[t].text;
+                        int after;
+                        const char *whole = one_word(line, tokens, t, tokens.length, &after);
+                        if (!whole) continue;
+                        bool followed = q + 1 == pattern->length ? after == tokens.length : after < tokens.length && is(tokens.at[after], pattern->at[q + 1].text);
+                        if (followed) name = whole;
                     }
                     if (!name) continue;
                     Global *global = shared_as(program, line, name);
@@ -1130,7 +1175,9 @@ static void in_place(Line *line, Node *node, bool alone) {
  * its places; `x of item_a of point` is `point["item_a"]["x"]`. NULL when they are none of these. */
 static const char *name_part(Reading *r, int from, int to, int depth) {
     if (from >= to || depth > 16) return NULL;
-    if (to - from == 1) return r->tokens.at[from].kind == WORD && variable_of(r, r->tokens.at[from].text) >= 0 ? r->tokens.at[from].text : NULL;
+    int after;
+    const char *whole = one_word(r->line, r->tokens, from, to, &after);
+    if (whole && after == to && variable_of(r, whole) >= 0) return whole;
     if (r->tokens.at[from].kind == WORD && is(r->tokens.at[from + 1], "[") && bracket(r, from + 1, to) >= 0) {
         int end = from + 1;
         while (end >= 0 && end < to && is(r->tokens.at[end], "[")) end = bracket(r, end, to);
@@ -1170,8 +1217,11 @@ static Node *put_through(Reading *r, int to) {
         if (depth || !is(r->tokens.at[k], "is")) continue;
         const char *part = name_part(r, 0, k, 0);
         if (!part || !strchr(part, '[')) continue;
+        Line rewritten = *r->line;
+        rewritten.text = form("%s is %s", part, span_text(r, k + 1, to));
         Reading again = *r;
-        again.tokens = tokens_of(r->line, form("%s is %s", part, span_text(r, k + 1, to)));
+        again.line = &rewritten;
+        again.tokens = tokens_of(&rewritten, rewritten.text);
         size_t cells = (size_t)(again.tokens.length + 1) * (again.tokens.length + 1);
         again.memo = take(cells * sizeof *again.memo), again.done = take(cells);
         Node *put = put_under(&again, again.tokens.length);
