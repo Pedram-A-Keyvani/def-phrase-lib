@@ -1,0 +1,11 @@
+The flag `[ITEM is its name]`: the value of a place is the name written there, as a text.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+=========================================================================================
+
+`[ITEM is its name]` after a language: ITEM is the name written in its place, as a text, so
+`def[ITEM is its name] ITEM of TABLE` reads `x of point` with ITEM the text "x". Several places go
+in one: `[KEY PART is its name]`.
+---------------------------------------------------------------------------------------------------
+flag NAMES is its name
+    hook define WORD
+        add "NAMES" to WORD["is its name"]

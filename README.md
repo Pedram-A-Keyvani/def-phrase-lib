@@ -2,8 +2,8 @@
 
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.11.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
-the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
+(`def-phrase new` does: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.11.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `statements/` and `flags/` declare
+the words a library is written with (`def`, `machine`, `cshared`, `[NAME has its name]`, ...), one file each,
 with its hooks; the kernel knows only `use` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
 its loops and choices so). The language `def` itself is here too:

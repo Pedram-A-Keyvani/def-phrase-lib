@@ -5,14 +5,13 @@ set.
 
 use languages/def
 use languages/machine
-use modifiers
 use flags
 
 Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range,
 each text of a stream as it is made, each letter of a text, each name of a table, each item of a
 list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
 ------------------------------------------------------------------------------------------------
-naming machine[block BODY] for each ITEM in ITEMS BODY
+machine[block BODY, ITEM has its name] for each ITEM in ITEMS BODY
     given int, range
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
             SET(ITEM, item);
@@ -53,7 +52,7 @@ naming machine[block BODY] for each ITEM in ITEMS BODY
 
 NAME names the value of VALUE. A list or table is kept as a copy of its own.
 ----------------------------------------------------------------------------
-naming machine NAME is VALUE
+machine[NAME has its name] NAME is VALUE
     given value, value
         SET(NAME, VALUE);
 

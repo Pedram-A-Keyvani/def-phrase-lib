@@ -409,8 +409,8 @@ static Fit *place_fit(Clause *c, int from, int to) {
 }
 /* how well one phrase covers the words from..to: its words in order, a place taking one or more words */
 typedef struct { double score; int next; Fit *fill; bool over; /* a little word of the text passed, the phrase's word still to come */ } Step;
-/* whether place N of a word takes a name: the first of a naming word (`NAME is VALUE`), or one called NAME */
-static bool name_place(const Word *word, int n) { return (n == 0 && word->naming) || (word->names[n] && !strncmp(word->names[n], "NAME", 4)); }
+/* whether place N of a word takes a name: the place that has its name (`NAME is VALUE`), or one called NAME */
+static bool name_place(const Word *word, int n) { return n == word->naming - 1 || (word->names[n] && !strncmp(word->names[n], "NAME", 4)); }
 static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
     const Tokens *pattern = shape->pattern;
     int length = pattern->length, width = to - from + 1;
@@ -1501,7 +1501,7 @@ static List plan_of(Program *program, const Line *asking, const char *text) {
     plan_names = &names, plan_numbers = &numbers, plan_aliases = &aliases;
     List places = {0};
     const char *first = text + strspn(text, " \t\n");
-    if (!strncmp(first, "def ", 4) || !strncmp(first, "def[", 4) || !strncmp(first, "naming def", 10)) { /* a plan of a def's body, under its line */
+    if (!strncmp(first, "def ", 4) || !strncmp(first, "def[", 4)) { /* a plan of a def's body, under its line */
         const char *end = strchr(first, '\n');
         const char *header = end ? copy(first, end - first) : first;
         for (const char *s = header; *s;) { /* its places as it writes them */

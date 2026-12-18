@@ -109,11 +109,14 @@ def area of SIZE
     SIZE["width"] * SIZE["height"]
 ```
 
-- A word can be a part of a table, so that the part reads in words: the flag `[PART as written]`
-  (`use lib/flags`) makes PART take the word written there, as a text. With `def[PART as written]
-  PART of TABLE` and the body `TABLE[PART]`, `width of size` is `size["width"]`, and `width of size
+- A word can be a part of a table, so that the part reads in words: the flag `[PART is its name]`
+  (`use lib/flags`) makes the value of PART the name written there, as a text. With `def[PART is its
+  name] PART of TABLE` and the body `TABLE[PART]`, `width of size` is `size["width"]`, and `width of size
   is 3` sets it, as `size["width"] is 3` does, in a word's body too. Parts of parts read the same
   way: `width of floor of house` is `house["floor"]["width"]`.
+- A word can name what it gives: the flag `[NAME has its name]` (`use lib/flags`) makes NAME the
+  name of a variable, which gets what the word gives. With `def[NAME has its name] keep VALUE as
+  NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
 - A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (`use lib/formulas`, and `use
   lib/math` for `+ -`), and names and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.

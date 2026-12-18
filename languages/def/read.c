@@ -210,7 +210,7 @@ struct Alt {
     What what;
     const char *text;   /* a literal or a name, as written */
     Word *word;         /* the word, for a phrase */
-    bool naming;
+    int naming;         /* 1 + the place that has its name, or 0 */
     Alt *at[8];
     List items;         /* of Alt: a list's */
     Node *made;         /* NAME[K]..., read as it stands */
@@ -466,10 +466,10 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         places_of(r, word, pattern, p + 1, group + 1, to, -1, s, found);
         return;
     }
-    bool one = (word->written & 1u << n) || wanted.kind == STRING || (n == 0 && word->naming);
+    bool one = (word->written & 1u << n) || wanted.kind == STRING || n == word->naming - 1;
     if (one) {
         if (wanted.kind == STRING ? here.kind != STRING : here.kind != WORD) return;
-        if (n == 0 && word->naming && variable_of(r, here.text) < 0) return;
+        if (n == word->naming - 1 && variable_of(r, here.text) < 0) return;
         s->from[n] = t, s->to[n] = t + 1, s->special[n] = wanted.kind != STRING;
         int split = s->split;
         if (wanted.kind == STRING && split < 0) s->split = t;
@@ -1086,15 +1086,26 @@ static void names(Program *program, List *lines, Scope *scope) {
             for (size_t w = 0; w < program->words.length; w++) {
                 const char *clash;
                 Word *word = program->words.at[w];
-                if (!as_seen(line->source, word, &clash).naming) continue;
-                for (size_t k = 0; k < word->patterns.length; k++) {
+                int named = as_seen(line->source, word, &clash).naming - 1;
+                if (named < 0) continue;
+                for (size_t k = 0; k < word->patterns.length; k++) { /* the place that has its name, a word between the words around it */
                     Tokens *pattern = word->patterns.at[k];
-                    int t = 0, p = 0, n;
-                    while (p < pattern->length && t < tokens.length && !is_slot(pattern->at[p].text, &n) && is(tokens.at[t], pattern->at[p].text)) p++, t++;
-                    if (p == pattern->length || t >= tokens.length || !is_slot(pattern->at[p].text, &n) || n || tokens.at[t].kind != WORD) continue;
-                    const char *name = tokens.at[t].text;
-                    bool followed = p + 1 == pattern->length ? t + 1 == tokens.length : t + 1 < tokens.length && is(tokens.at[t + 1], pattern->at[p + 1].text);
-                    if (!followed) continue;
+                    int q = 0, n;
+                    while (q < pattern->length && !(is_slot(pattern->at[q].text, &n) && n == named)) q++;
+                    if (q == pattern->length) continue;
+                    bool plain = true, same = q < tokens.length;
+                    for (int p = 0; p < q; p++) plain &= !is_slot(pattern->at[p].text, &n);
+                    for (int p = 0; plain && same && p < q; p++) same = is(tokens.at[p], pattern->at[p].text);
+                    if (plain && !same) continue; /* the words before it start the line */
+                    int t = plain ? q : 1, last = plain ? q : tokens.length - 1;
+                    const char *name = NULL;
+                    for (; t <= last && !name; t++) {
+                        if (tokens.at[t].kind != WORD) continue;
+                        if (q && !(t && is(tokens.at[t - 1], pattern->at[q - 1].text))) continue;
+                        bool followed = q + 1 == pattern->length ? t + 1 == tokens.length : t + 1 < tokens.length && is(tokens.at[t + 1], pattern->at[q + 1].text);
+                        if (followed) name = tokens.at[t].text;
+                    }
+                    if (!name) continue;
                     Global *global = shared_as(program, line, name);
                     if (find(scope, name, global) < 0) name_it(scope, name, global);
                 }

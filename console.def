@@ -4,7 +4,6 @@ program runs in, and waiting.
 
 use languages/def
 use languages/machine
-use modifiers
 use flags
 use forms
 use kinds
@@ -20,8 +19,8 @@ machine say VALUE
 Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
 Example: ask for weight
 ----------------------------------------------------------------------------------------------
-naming machine give NAME
-naming machine ask for NAME
+machine[NAME has its name] give NAME
+machine ask for NAME
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);

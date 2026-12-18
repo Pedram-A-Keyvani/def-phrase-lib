@@ -1,0 +1,11 @@
+The flag `[NAME has its name]`: a place is the name of a variable, which gets what the word gives.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+==================================================================================================
+
+`[NAME has its name]` after a language: NAME is a variable's name, and the variable gets what the
+word gives, so `machine[NAME has its name] ask for NAME` gives what is typed to `weight` in
+`ask for weight`. A C word gets the name as a text, or sets the variable itself with SET(NAME, x).
+---------------------------------------------------------------------------------------------------
+flag NAME has its name
+    hook define WORD
+        WORD["has its name"] is "NAME"

@@ -21,7 +21,7 @@ with its own words, whatever the program loads. A line that wants a word from el
 which: ``cannot read this line without `use lib/math` ``.
 
 The same goes for the words a file is *written* with: a file that defines words says
-`use lib/languages/def` (and `lib/languages/machine` for `machine`), and `lib/modifiers`, `statements` or `flags` for `naming`, `cshared` or `[inside ...]`.
+`use lib/languages/def` (and `lib/languages/machine` for `machine`), and `lib/statements` or `lib/flags` for `cshared` or `[inside ...]`.
 
 ## How a line is grouped
 
@@ -191,7 +191,7 @@ makes one, and the files that use it. The library whose word it is reads its own
 
 | In `self` | What it is | Changing it |
 |---|---|---|
-| `["words"][PHRASE]` | every word: `naming`, `block`, `language` | changes the first two |
+| `["words"][PHRASE]` | every word: `has its name`, `language` | changes the first |
 | `["modifiers"]`, `["languages"]`, `["statements"]`, `["flags"]` | the entries, by name | a new name set to an existing one is another name for it |
 | `["last word"]` | the word defined last | no effect |
 | `["definition"]` | in a modifier, the word being made (its argument) | changes it |
@@ -215,11 +215,11 @@ The app only multiplies by 1000: the unit was looked up while compiling.
 
 A def-phrase word of the form `NAME (DEFINITION as written)` that speaks of `self` is also a modifier: in
 front of a definition it runs while compiling, with DEFINITION the table of what is being made
-(`naming`, `block`), and `self["last word"]` the word before:
+(`has its name`, `reads`), and `self["last word"]` the word before:
 
 ```
 def alongside (DEFINITION as written)
-    DEFINITION["naming"] is self["last word"]["naming"]
+    DEFINITION["has its name"] is self["last word"]["has its name"]
 ```
 
 Brackets read and set tables while the app runs too: `prices["tea"] is 3`. What runs while
