@@ -204,16 +204,15 @@ The part of a text from the letter at place FIRST to the one at place LAST; noth
 Example: part of "hello" from 2 to 4
          → "ell"
 ------------------------------------------------------------------------------------------------------------
-machine part of TEXT from FIRST to LAST
-    given value, value, value, gives text
-        dl_text all = dl_shown(TEXT);
-        int64_t from = dl_whole(FIRST, where), to = dl_whole(LAST, where), last = dl_letters(all, where);
-        if (from < 1) from = 1;
-        if (to > last) to = last;
-        size_t start = from > to ? 0 : (size_t)dl_byte(all, from - 1, where), end = from > to ? 0 : (size_t)dl_byte(all, to, where);
-        dl_text part = dl_text_part(all, start, end - start);
-        dl_drop(dl_of_text(all));
-        return part;
+def part of TEXT from FIRST to LAST
+    all is "" TEXT
+    from is FIRST as a place in a text
+    to is LAST as a place in a text
+    last is number of letters in all
+    from is 1 if from < 1 otherwise from
+    to is last if to > last otherwise to
+    finish with "" when from > to
+    bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts) of all
 
 The place where the text PART first is in the text TEXT, or 0 if it is not in it.
 Example: position of "lo" in "hello"
