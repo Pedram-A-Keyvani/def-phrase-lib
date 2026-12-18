@@ -1,10 +1,32 @@
-Everyday ways to say things: `is empty`.
-========================================
+Everyday ways to say things: `is empty`, and an empty list, text or table.
+=========================================================================
 
 use languages/def
 use flags
 use comparison
 use lists
+use tables
+
+A list with no items in it yet, as [] is.
+Example: an empty list
+         → []
+-----------------------------------------
+def an empty list
+    []
+
+A text with no letters in it, as "" is.
+Example: an empty text
+         → ""
+---------------------------------------
+def an empty text
+    ""
+
+A table with no names in it yet, as a new table is.
+Example: an empty table
+         → {}
+---------------------------------------------------
+def an empty table
+    a new table
 
 True if VALUE has nothing in it: an empty text, list or table.
 Example: [] is empty
