@@ -41,6 +41,20 @@ machine[block BODY, ITEM has its name] for each ITEM in ITEMS BODY
             BODY
             if (SETS(ITEM)) dl_replace(dl_of_table(ITEMS), at - 1, ITEM);
         }
+    given int, list of int
+        for (size_t at = 0; at < ITEMS->length; at++) {
+            int64_t item = ITEMS->items.same[at].i;
+            SET(ITEM, item);
+            BODY
+            if (SETS(ITEM)) ITEMS->items.same[at].i = ITEM;
+        }
+    given float, list of float
+        for (size_t at = 0; at < ITEMS->length; at++) {
+            dl_value item = dl_float(ITEMS->items.same[at].f);
+            SET(ITEM, item);
+            BODY
+            if (SETS(ITEM)) dl_replace(dl_of_list(ITEMS), at, ITEM);
+        }
     given value, value
         for (size_t at = 0, size = 0;;) {
             dl_value item;

@@ -51,6 +51,14 @@ machine[c dl_letters] number of letters in TEXT
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
 machine count of ITEMS
+    given list of int, gives int
+        return ITEMS->length;
+    given list of float, gives int
+        return ITEMS->length;
+    given list of text, gives int
+        return ITEMS->length;
+    given list of bool, gives int
+        return ITEMS->length;
     given list, gives int
         return ITEMS->length;
     given table, gives int
@@ -63,6 +71,11 @@ Example: sum of [1, 2, 3]
          → 6
 ------------------------------
 machine sum of NUMBERS
+    given list of int, gives int
+        int64_t total = 0;
+        for (size_t i = 0; i < NUMBERS->length; i++)
+            if (dl_overflows(add, total, NUMBERS->items.same[i].i, total)) dl_error(where, "the result does not fit in 64 bits");
+        return total;
     given list, gives int or float
         if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
             int64_t total = 0;
@@ -77,6 +90,12 @@ machine sum of NUMBERS
 The largest number in a list.
 -----------------------------
 machine largest of NUMBERS
+    given list of int, gives int
+        if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
+        int64_t most = NUMBERS->items.same[0].i;
+        for (size_t i = 1; i < NUMBERS->length; i++)
+            if (NUMBERS->items.same[i].i > most) most = NUMBERS->items.same[i].i;
+        return most;
     given list, gives int or float
         if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
         if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
@@ -97,6 +116,12 @@ Example: [10, 20] # 2
 ------------------------------------------------------
 machine LIST # PLACE
 machine LIST No. PLACE
+    given list of int, int, gives int
+        if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
+        return LIST->items.same[PLACE - 1].i;
+    given list of float, int, gives float
+        if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
+        return LIST->items.same[PLACE - 1].f;
     given list, value, gives value
         dl_value n = dl_number(PLACE, where);
         if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
