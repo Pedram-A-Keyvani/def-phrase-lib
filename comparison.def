@@ -9,12 +9,21 @@ use flags
 use logic
 use numbers
 
-cshared
-    /* where NEEDLE first is in the n bytes at s, or NULL; one byte is looked for with memchr,
-     * which glibc runs 16 or 32 bytes at a time */
-    static inline const char *dl_find(const char *s, size_t n, const char *needle, size_t length) {
-        return length == 1 ? memchr(s, needle[0], n) : memmem(s, n, needle, length);
-    }
+The byte where PART first starts in TEXT, looking from the byte BYTE on, or 0 if it is not there
+from BYTE on: an empty PART starts at BYTE, and none starts before the first byte or after the end. One byte is looked for 16 or 32 bytes at a time.
+Example: the byte where "lo" starts in "hello" from 1
+         → 4
+Example: the byte where "l" starts in "hello" from 4
+         → 4
+Example: the byte where "x" starts in "hello" from 1
+         → 0
+--------------------------------------------------------------------------------------------------
+machine[c dl_found] the byte where PART starts in TEXT from BYTE
+    given text, text, int, gives int
+        size_t at = (size_t)BYTE - 1, n = TEXT->length - at;
+        if (at > TEXT->length) return 0; /* BYTE is below 1, or past the end */
+        const char *found = PART->length == 1 ? memchr(TEXT->at + at, PART->at[0], n) : memmem(TEXT->at + at, n, PART->at, PART->length);
+        return found ? (int64_t)(found - TEXT->at) + 1 : 0;
 
 The four orders of two numbers (or two texts): one word for each sign.
 ----------------------------------------------------------------------
@@ -111,7 +120,7 @@ Example: "hello" contains "ell"
 machine WHOLE contains PART
     given text, value, gives bool
         dl_text part = dl_shown(PART);
-        bool found = part->length == 0 || (part->length <= WHOLE->length && dl_find(WHOLE->at, WHOLE->length, part->at, part->length));
+        bool found = dl_found(part, WHOLE, 1, where) > 0;
         dl_drop(dl_of_text(part));
         return found;
     given list, value, gives bool

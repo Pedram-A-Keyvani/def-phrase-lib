@@ -219,17 +219,9 @@ The place where the text PART first is in the text TEXT, or 0 if it is not in it
 Example: position of "lo" in "hello"
          → 4
 ---------------------------------------------------------------------------------
-machine position of PART in TEXT
-    given value, value, gives int
-        dl_text needle = dl_shown(PART), all = dl_shown(TEXT);
-        const char *found = needle->length ? dl_find(all->at, all->length, needle->at, needle->length) : all->at;
-        int64_t place = 0;
-        if (found) {
-            for (const char *s = all->at; s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
-            if (found == all->at + all->length) place = dl_letters(all, where) + 1;
-        }
-        dl_drop(dl_of_text(needle)), dl_drop(dl_of_text(all));
-        return place;
+def position of PART in TEXT
+    found is the byte where ("" PART) starts in ("" TEXT) from 1
+    0 if found = 0 otherwise (count of (bytes 1 to (found - 1) of TEXT)) + 1
 
 The number of a letter, as Unicode gives it.
 Example: code of "a"
@@ -428,8 +420,8 @@ machine TEXT with OLD replaced by NEW
         char *data = dl_allocate(NULL, 1, 1);
         size_t length = 0, room = 1;
         for (size_t at = 0; at < all->length;) {
-            const char *found = old->length ? dl_find(all->at + at, all->length - at, old->at, old->length) : NULL;
-            size_t to = found ? (size_t)(found - all->at) : all->length;
+            int64_t found = old->length ? dl_found(old, all, (int64_t)at + 1, where) : 0;
+            size_t to = found ? (size_t)found - 1 : all->length;
             size_t need = length + (to - at) + (found ? by->length : 0);
             if (need > room) data = dl_allocate(data, room = need * 2, 1);
             memcpy(data + length, all->at + at, to - at), length += to - at;
@@ -451,13 +443,13 @@ machine TEXT split by SEPARATOR
         if (!by->length) dl_error(where, "a text cannot be split by nothing");
         dl_list parts = dl_list_new();
         for (size_t from = 0;;) {
-            const char *next = from <= all->length ? dl_find(all->at + from, all->length - from, by->at, by->length) : NULL;
-            size_t to = next ? (size_t)(next - all->at) : all->length, start = from;
+            int64_t next = dl_found(by, all, (int64_t)from + 1, where);
+            size_t to = next ? (size_t)next - 1 : all->length, start = from;
             while (start < to && (all->at[start] == ' ' || (all->at[start] >= 9 && all->at[start] <= 13))) start++;
             while (to > start && (all->at[to - 1] == ' ' || (all->at[to - 1] >= 9 && all->at[to - 1] <= 13))) to--;
             dl_list_add_piece(parts, all, start, to - start);
             if (!next) break;
-            from = (size_t)(next - all->at) + by->length;
+            from = (size_t)next - 1 + by->length;
         }
         dl_drop(dl_of_text(all)), dl_drop(dl_of_text(by));
         return parts;

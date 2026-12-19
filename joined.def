@@ -11,6 +11,11 @@ cshared
         dl_text shown[3];
         size_t length = 0;
         for (int i = 0; i < count; i++) length += (shown[i] = dl_shown(parts[i]))->length;
+        for (int i = 0; i < count; i++)
+            if (shown[i]->length == length) { /* the rest are empty: this part is all of it, as it is */
+                for (int j = 0; j < count; j++) if (j != i) dl_drop(dl_of_text(shown[j]));
+                return shown[i];
+            }
         char *data = dl_allocate(NULL, length + 1, 1);
         for (size_t i = 0, at = 0; (int)i < count; i++) {
             memcpy(data + at, shown[i]->at, shown[i]->length);

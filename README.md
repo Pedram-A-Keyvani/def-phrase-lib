@@ -20,7 +20,8 @@ text letter by letter or piece by piece (`starts with`, `ends with`, the case wo
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
 and what a space is matches `words of`. So are `length of`, `part of`, `as html`, `remove`,
-`smallest of`, `average of`, `first of` and `last of`, `has`, `over`, `the environment … or else`,
+`smallest of`, `average of`, `first of` and `last of`, `position of` (over the C word `the byte
+where … starts in … from`), `has`, `over`, `the environment … or else`,
 `random number between`, and all of `use lib/kernel`: `tell the compiler` and `the language as it
 is` read and write the compiler's files with the words of `use lib/files`.
 C that other C words share is a word of its own with a C name, like `[c dl_letters] number of
