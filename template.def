@@ -10,6 +10,7 @@ use text
 use lists
 use joined
 use tables
+use phrases
 
 A word whose body is text: what it gives is the text as written, with the name of each place
 written as its value. While compiling, the body becomes one line of def-phrase that joins the
@@ -20,8 +21,8 @@ language template
         WORD["reads"] is "def"
     hook body WORD
         quote is letter with code 34
-        said is WORD["text"] with quote replaced by ([quote, " (letter with code 34) ", quote] joined with "")
-        said is said with (letter with code 10) replaced by ([quote, " (letter with code 10) ", quote] joined with "")
+        said is WORD["text"] with quote replaced by ([quote, " (letter with code 34) ", quote] joined with an empty text)
+        said is said with (letter with code 10) replaced by ([quote, " (letter with code 10) ", quote] joined with an empty text)
         for each place in WORD["places"]
-            said is said with place replaced by ([quote, " ", place, " ", quote] joined with "")
-        add ([quote, said, quote] joined with "") to WORD["lines"]
+            said is said with place replaced by ([quote, " ", place, " ", quote] joined with an empty text)
+        add ([quote, said, quote] joined with an empty text) to WORD["lines"]

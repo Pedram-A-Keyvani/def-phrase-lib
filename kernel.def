@@ -35,7 +35,7 @@ VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break 
 def VALUE from a record
     slash is letter with code 92
     finish with VALUE when not (VALUE contains slash)
-    letters is []
+    letters is an empty list
     after is false
     for each c in letters of VALUE
         plain is not after
@@ -59,8 +59,8 @@ def the record AT of RECORDS
     record is RECORDS # AT
     kind is record # 3
     written is record # 4
-    finish with (a new table) filled from record AT of RECORDS when kind = "t"
-    finish with [] filled from record AT of RECORDS when kind = "l"
+    finish with (an empty table) filled from record AT of RECORDS when kind = "t"
+    finish with (an empty list) filled from record AT of RECORDS when kind = "l"
     finish with written as a number when either kind = "i" or kind = "f"
     finish with written = "1" when kind = "b"
     finish with written from a record when kind = "s"
@@ -86,14 +86,14 @@ def INSIDE filled from record AT of RECORDS
 `self` as the compiler has it.
 ------------------------------
 def the language as it is
-    found is []
+    found is an empty list
     for each line in (the records of the compiler) split by (letter with code 10)
         fields is line split by (letter with code 9)
         count of fields = 3 ?
             add an empty text to fields
         count of fields = 4 ?
             add fields to found
-    (a new table) filled from record 0 of found
+    (an empty table) filled from record 0 of found
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 ----------------------------------------------------------------------------------
@@ -142,7 +142,7 @@ def write RECORDS for the compiler
 Gives `self` back to the compiler, which takes what changed.
 ------------------------------------------------------------
 def tell the compiler STATE
-    lines is []
+    lines is an empty list
     for each name in names of STATE
         keep the record of (STATE at name) named name at 0 in lines
     write (lines joined with an empty text) for the compiler
