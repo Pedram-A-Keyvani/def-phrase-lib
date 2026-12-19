@@ -64,9 +64,8 @@ same texts, items or names and values.
 -------------------------------------------------------------------------------------------
 machine[c dl_same] A is the same as B
     given value, value, gives bool
-        dl_value x, y;
         bool numbers = A.tag != DL_LIST && A.tag != DL_TABLE && A.tag != DL_NOTHING && B.tag != DL_LIST && B.tag != DL_TABLE && B.tag != DL_NOTHING
-            && (A.tag != DL_TEXT || dl_read_number(A.as.text, &x) > 0) && (B.tag != DL_TEXT || dl_read_number(B.as.text, &y) > 0);
+            && (A.tag != DL_TEXT || ({ dl_value n = dl_read_number(A.as.text, where); bool is = n.tag == DL_INT || n.tag == DL_FLOAT; dl_drop(n); is; })) && (B.tag != DL_TEXT || ({ dl_value n = dl_read_number(B.as.text, where); bool is = n.tag == DL_INT || n.tag == DL_FLOAT; dl_drop(n); is; }));
         if (numbers) return !dl_compare(A, B, where);
         if (A.tag != B.tag) return false;
         if (A.tag == DL_TEXT) return A.as.text->length == B.as.text->length && !memcmp(A.as.text->at, B.as.text->at, A.as.text->length);

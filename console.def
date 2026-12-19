@@ -33,11 +33,10 @@ machine ask for NAME
         while (to > from && strchr(" \t\r\n", line[to - 1])) to--;
         dl_text text = dl_text_new(line + from, to - from);
         free(line);
-        dl_value number;
-        int found = dl_read_number(text, &number);
-        if (!found) return dl_of_text(text);
+        dl_value number = dl_read_number(text, where);
+        if (number.tag == DL_NOTHING) return dl_of_text(text);
+        if (number.tag == DL_TEXT) dl_error(where, "the number does not fit in 64 bits");
         dl_drop(dl_of_text(text));
-        if (found < 0) dl_error(where, "the number does not fit in 64 bits");
         return number;
 
 What the environment variable NAME holds, or nothing when it is not set.
