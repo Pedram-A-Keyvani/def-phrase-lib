@@ -17,17 +17,18 @@ use kinds
 use lists
 use logic
 use math
+use phrases
 use text
 
 How `self` travels between the compiler and the lines that run while compiling.
 A record is a line: how deep, the name, the kind of value, and the value.
 -------------------------------------------------------------------------------
 
-The records the compiler gave, as one text: "" when it gave none.
------------------------------------------------------------------
+The records the compiler gave, as one text: an empty text when it gave none.
+----------------------------------------------------------------------------
 def the records of the compiler
     path is the environment "DEF_PHRASE_STATE"
-    "" if path is nothing otherwise (text of file path if file path exists otherwise "")
+    an empty text if path is nothing otherwise (text of file path if file path exists otherwise an empty text)
 
 VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 --------------------------------------------------------------------------------------
