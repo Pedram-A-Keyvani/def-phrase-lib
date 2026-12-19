@@ -8,6 +8,8 @@ use statements
 use forms
 use comparison
 use console
+use errors
+use files
 use tables
 use formats
 use joined
@@ -23,17 +25,9 @@ A record is a line: how deep, the name, the kind of value, and the value.
 
 The records the compiler gave, as one text: "" when it gave none.
 -----------------------------------------------------------------
-machine the records of the compiler
-    given nothing, gives text
-        const char *path = getenv("DEF_PHRASE_STATE");
-        FILE *from = path ? fopen(path, "rb") : NULL;
-        char *data = NULL;
-        size_t room = 0;
-        ssize_t length = from ? getdelim(&data, &room, 0, from) : -1;
-        if (from) fclose(from);
-        dl_text all = dl_text_new(data ? data : "", length > 0 ? (size_t)length : 0);
-        free(data);
-        return all;
+def the records of the compiler
+    path is the environment "DEF_PHRASE_STATE"
+    "" if path is nothing otherwise (text of file path if file path exists otherwise "")
 
 VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 --------------------------------------------------------------------------------------
@@ -139,13 +133,10 @@ def keep the record of VALUE named NAME at DEPTH in LINES
 
 Writes RECORDS for the compiler to read, when a hook runs the program.
 ----------------------------------------------------------------------
-machine write RECORDS for the compiler
-    given text
-        const char *path = getenv("DEF_PHRASE_TOLD");
-        FILE *to = path ? fopen(path, "wb") : NULL;
-        if (!to) dl_error(where, "only the compiler can be told");
-        fwrite(RECORDS->at, 1, RECORDS->length, to);
-        fclose(to);
+def write RECORDS for the compiler
+    path is the environment "DEF_PHRASE_TOLD"
+    fail with "only the compiler can be told" when path is nothing
+    write RECORDS to file path
 
 Gives `self` back to the compiler, which takes what changed.
 ------------------------------------------------------------

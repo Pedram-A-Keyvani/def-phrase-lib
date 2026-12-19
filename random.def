@@ -7,6 +7,13 @@ use statements
 use flags
 use lists
 use numbers
+use forms
+use logic
+use kinds
+use math
+use comparison
+use joined
+use errors
 
 cshared
     #include <time.h>
@@ -39,12 +46,12 @@ A random whole number from LOW to HIGH.
 Example: random number between 1 and 6
          → a whole number from 1 to 6, like 4
 ---------------------------------------------
-machine random number between LOW and HIGH
-    given value, value, gives int
-        dl_value low = dl_number(LOW, where), high = dl_number(HIGH, where);
-        if (low.tag != DL_INT || high.tag != DL_INT) dl_error(where, "a random number is chosen between whole numbers");
-        if (low.as.i > high.as.i) dl_error(where, "no whole number lies between %lld and %lld", (long long)low.as.i, (long long)high.as.i);
-        return (int64_t)((uint64_t)low.as.i + (uint64_t)dl_chance_to((int64_t)((uint64_t)high.as.i - (uint64_t)low.as.i), where));
+def random number between LOW and HIGH
+    low is LOW read as a number
+    high is HIGH read as a number
+    fail with "a random number is chosen between whole numbers" when not (both (low is a whole number) and (high is a whole number))
+    fail with ("no whole number lies between " low " and " high) when low > high
+    low + a random number up to (high - low)
 
 A random item of a list.
 Example: random item of ["rock", "paper", "scissors"]
