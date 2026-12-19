@@ -44,7 +44,7 @@ def VALUE from a record
             add c to letters
         not plain ?
             add (the letter written slash c) to letters
-    letters joined with ""
+    letters joined with an empty text
 
 The letter that a backslash and LETTER write: \t a tab, \n a line break, any other LETTER itself.
 -------------------------------------------------------------------------------------------------
@@ -64,7 +64,7 @@ def the record AT of RECORDS
     finish with written as a number when either kind = "i" or kind = "f"
     finish with written = "1" when kind = "b"
     finish with written from a record when kind = "s"
-    a new table at ""
+    a new table at an empty text
 
 INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS.
 At place 0 there is none: those at depth 0 go in.
@@ -90,7 +90,7 @@ def the language as it is
     for each line in (the records of the compiler) split by (letter with code 10)
         fields is line split by (letter with code 9)
         count of fields = 3 ?
-            add "" to fields
+            add an empty text to fields
         count of fields = 4 ?
             add fields to found
     (a new table) filled from record 0 of found
@@ -119,7 +119,7 @@ def the record text of VALUE
     finish with 1 if VALUE otherwise 0 when VALUE is true or false
     finish with VALUE when VALUE is a number
     finish with VALUE for a record when VALUE is a text
-    ""
+    an empty text
 
 Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
 -------------------------------------------------------------------------------------------
@@ -130,7 +130,7 @@ def keep the record of VALUE named NAME at DEPTH in LINES
             keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES
     VALUE is a list ?
         for each item in VALUE
-            keep the record of item named "" at (DEPTH + 1) in LINES
+            keep the record of item named an empty text at (DEPTH + 1) in LINES
 
 Writes RECORDS for the compiler to read, when a hook runs the program.
 ----------------------------------------------------------------------
@@ -145,4 +145,4 @@ def tell the compiler STATE
     lines is []
     for each name in names of STATE
         keep the record of (STATE at name) named name at 0 in lines
-    write (lines joined with "") for the compiler
+    write (lines joined with an empty text) for the compiler
