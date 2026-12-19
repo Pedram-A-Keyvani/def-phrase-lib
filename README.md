@@ -2,7 +2,7 @@
 
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.11.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `statements/` and `flags/` declare
+(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.37.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `cshared`, `[NAME has its name]`, ...), one file each,
 with its hooks; the kernel knows only `use` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
@@ -19,9 +19,18 @@ word that builds a text from many pieces (`joined with`, `split by`, `with … r
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
-and what a space is matches `words of`. So are `as html`, `remove`, `smallest of`, `average of`,
-`first of` and `last of`, `has`, `over`, `the environment … or else`, `tell the compiler` and
-`the language as it is` (only reading the file the compiler gives is C).
+and what a space is matches `words of`. So are `length of`, `part of`, `as html`, `remove`,
+`smallest of`, `average of`, `first of` and `last of`, `has`, `over`, `the environment … or else`,
+`tell the compiler` and `the language as it is` (only reading the file the compiler gives is C).
+C that other C words share is a word of its own with a C name, like `[c dl_letters] number of
+letters in TEXT`, so it is written once and C calls it by that name.
+
+The compiler knows what kinds of item a list can hold, and a version given `list of int` reads
+them as bare numbers. `for each`, `#`, `sum of` and `largest of` have one for whole numbers, and
+`for each` and `#` one for real numbers too, before the version for any list: a loop over a
+list of whole numbers reads plain C numbers. A word whose C is the same for any list, like
+`count of`, needs none. A C word puts in a list it is given only the values it keeps, so the
+compiler can tell what goes in.
 
 `add` and `put` say `kept` after the kind of the value they keep, so where a name is read for the
 last time they get its list or table without a copy: 20% fewer instructions on the `json`
@@ -40,8 +49,6 @@ Measured, and kept in C (instructions counted with valgrind):
 - `length of` over `byte … of` took 3 times as many in its loop while each `+` checked for
   overflow. Now `+` and `-` say `answers +` and `answers -`, the compiler writes C's own `+` for a
   count that goes up by one, and GCC runs the loop 16 bytes at a time: 1.24 times as many.
-- A C word called with a value whose kind is not known (an item of a list) checks one kind;
-  a def-phrase word checks every kind it was made for. So `length of` stays C.
 - `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
   def-phrase-sample: each letter became an item of a list, then a text again.
 - `as json` in def-phrase took 2.1 times as many on the same benchmark: every row became
@@ -59,7 +66,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | `files` | what a program keeps between runs: text of, lines of, write, append, exists |
 | `errors` | stopping with an error |
 | `joined` | joining |
-| `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty |
+| `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty; and `an empty list`, `an empty text`, `an empty table` |
 | `tables` | put, at, has |
 | `numbers`, `math` | numbers, arithmetic, rounding, counting through |
 | `formulas` | formulas as in mathematics: `× ÷ ² ³ √ ≤ ≥ ≠`, `√((x₂ - x₁)² + (y₂ - y₁)²)` |
