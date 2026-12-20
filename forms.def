@@ -11,7 +11,7 @@ Runs the lines below once for each item of ITEMS, with the item in ITEM: each nu
 each text of a stream as it is made, each letter of a text, each name of a table, each item of a
 list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
 ------------------------------------------------------------------------------------------------
-machine[block BODY, ITEM has its name] for each ITEM in ITEMS BODY
+machine[indented BODY, ITEM has its name] for each ITEM in ITEMS BODY
     given int, range
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
             SET(ITEM, item);
@@ -79,7 +79,7 @@ machine[later VALUE OTHER, decides QUESTION] VALUE if QUESTION otherwise OTHER
 
 Runs the lines below COUNT times. COUNT is worked out once.
 -----------------------------------------------------------
-machine[block BODY] repeat COUNT times BODY
+machine[indented BODY] repeat COUNT times BODY
     given int
         for (int64_t again = 0, count = COUNT; again < count; again++) BODY
     given value
@@ -87,7 +87,7 @@ machine[block BODY] repeat COUNT times BODY
 
 Runs the lines below as long as QUESTION is true: it is asked before each time.
 -------------------------------------------------------------------------------
-machine[block BODY, later QUESTION] repeat while QUESTION BODY
+machine[indented BODY, later QUESTION] repeat while QUESTION BODY
     given bool
         while (QUESTION) BODY
 
@@ -97,7 +97,7 @@ Example: if count of letters > 80
          otherwise
              say "short"
 -----------------------------------------------------------------------------------------
-machine[block THEN ELSE, decides QUESTION] if QUESTION THEN otherwise ELSE
+machine[indented THEN ELSE, decides QUESTION] if QUESTION THEN otherwise ELSE
     given bool
         if (QUESTION) THEN else ELSE
 

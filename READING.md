@@ -9,8 +9,8 @@ are, and how to write them, is in def-phrase-sample's [GUIDE.md](https://github.
 ## Lines and blocks
 
 A line is under the line above it when its indentation starts with that line's and goes on: any
-number of spaces, or tabs, or a tab and then spaces. The lines of one block are indented alike; a
-block indented with tabs in one line and spaces in the next is an error that names both lines.
+number of spaces, or tabs, or a tab and then spaces. The lines under one line are indented alike:
+tabs in one of them and spaces in the next is an error that names both lines.
 
 ## What a file can see
 
@@ -102,12 +102,12 @@ use lib/statements
 say (2 + 5 from lib/math)     the words in the brackets take lib/math's
 from lib/vectors:             the lines under it take lib/vectors'
     say A + B
-prefer lib/math, lib/vectors  the lines after it in its block take lib/math's, else lib/vectors'
+prefer lib/math, lib/vectors  the lines after it at its indent take lib/math's, else lib/vectors'
 say C + D
 ```
 
 `from lib/vectors` without the colon says the same. The nearest choice comes first: the brackets, then the lines a choice is over, and a `prefer`
-holds until another one in its block. A file chooses itself by its own name. It is all decided
+holds until another one at its indent. A file chooses itself by its own name. It is all decided
 while compiling: the C is what it would be with only the chosen word.
 
 ## Clean words
@@ -232,12 +232,12 @@ compiling is built by the same compiler, run, and kept in the cache folder.
 set, or a word ends: `NAME is VALUE`, `VALUE if QUESTION otherwise OTHER`, `for each ITEM in ITEMS`,
 `repeat COUNT times`, `repeat while QUESTION`, `if QUESTION ... otherwise ...`, `STEP when QUESTION`,
 `finish with VALUE` and `finish`. They are `machine` words with flags, not part of the kernel:
-`[block BODY]` takes the lines indented under the line, `[later QUESTION]` works QUESTION out where
+`[indented BODY]` takes the lines indented under the line, `[later QUESTION]` works QUESTION out where
 the word's C uses it, `[decides QUESTION]` writes only the side that runs when the answer is known
 while compiling, and `[ends]` lets the word end the word it is in. Their C is written where they are
 used, so they cost what the C costs.
 
-A block can be in the middle of a phrase. `if QUESTION THEN otherwise ELSE` is written
+An indented place can be in the middle of a phrase. `if QUESTION THEN otherwise ELSE` is written
 
 ```
 if count of letters > 80
