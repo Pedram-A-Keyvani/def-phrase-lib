@@ -13,6 +13,7 @@ c for hooks
     #include "def/show.c"
     #include "def/describe.c"
     #include "def/check.c"
+    #include "def/parts.c"
 
 A word whose body is lines of def-phrase.
 -----------------------------------------
@@ -25,6 +26,8 @@ language def
     hook lines
         self->program->shown = read_as;
         self->read = read_body(self->program, self->lines, self->scope);
+    hook done
+        parts_checked(&self->body->lines);
     hook command
         if (!strcmp(self->args[0], "help")) help_commands();
         else if (!strcmp(self->args[0], "read")) show_reading(self->program);

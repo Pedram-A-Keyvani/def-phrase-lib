@@ -73,6 +73,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | `formulas` | formulas as in mathematics: `× ÷ ² ³ √ ≤ ≥ ≠`, `√((x₂ - x₁)² + (y₂ - y₁)²)` |
 | `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
 | `random`, `time` | chance and the clock |
+| `parallel` | `for each … in parallel` and `find … in parallel where`: the items of a list in parts, each part in a process of its own, what they say in the order of the list |
 | `kinds`, `formats`, `number-words` | what kind a value is; html, and json both ways (`as json`, `read as json`); numbers in words |
 | `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME` |
 
