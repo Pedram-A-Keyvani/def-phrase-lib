@@ -99,7 +99,7 @@ VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \
 ----------------------------------------------------------------------------------
 def VALUE for a record
     slash is letter with code 92
-    shown is ("" VALUE) with slash replaced by (slash "" slash)
+    shown is (VALUE as a text) with slash replaced by (slash "" slash)
     shown is shown with (letter with code 9) replaced by (slash "t")
     shown with (letter with code 10) replaced by (slash "n")
 

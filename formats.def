@@ -113,7 +113,7 @@ Example: "<b>" as html
          → "&lt;b&gt;"
 -------------------------------------------------------------------------------------------
 def TEXT as html
-    shown is "" TEXT
+    shown is TEXT as a text
     shown is shown with "&" replaced by "&amp;"
     shown is shown with "<" replaced by "&lt;"
     shown is shown with ">" replaced by "&gt;"

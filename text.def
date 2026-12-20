@@ -137,6 +137,15 @@ machine words of TEXT
     given value, gives stream
         return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
 
+VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
+Example: 42 as a text
+         → "42"
+-------------------------------------------------------------------------------------------
+machine VALUE as a text
+machine VALUE as text
+    given value, gives text
+        return dl_shown(VALUE);
+
 what def-phrase cannot do for itself: the letters of a text. A letter is a
 character of UTF-8; places count from 1.
 --------------------------------------------------------------------------
@@ -206,7 +215,7 @@ Example: part of "hello" from 2 to 4
          → "ell"
 ------------------------------------------------------------------------------------------------------------
 def part of TEXT from FIRST to LAST
-    all is "" TEXT
+    all is TEXT as a text
     from is FIRST as a place in a text
     to is LAST as a place in a text
     last is number of letters in all
@@ -396,7 +405,7 @@ Example: "/admin//" without "/" at the end
          → "/admin"
 -----------------------------------------------------------------
 def TEXT without ENDING at the end
-    rest is "" TEXT
+    rest is TEXT as a text
     repeat while both length of ENDING > 0 and rest ends with ENDING
         rest is part of rest from 1 to (length of rest - length of ENDING)
     rest

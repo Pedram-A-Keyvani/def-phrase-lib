@@ -30,8 +30,8 @@ machine LEFT "MIDDLE" RIGHT
     given value, text, value, gives text
         return dl_joined(3, (dl_value[]){LEFT, dl_of_text(MIDDLE), RIGHT});
 
-The text TEXT and then VALUE, as one text: `"" VALUE` writes a number, or any value, as a text.
------------------------------------------------------------------------------------------------
+The text TEXT and then VALUE, as one text. `VALUE as a text` writes a value as a text alone.
+--------------------------------------------------------------------------------------------
 machine "TEXT" VALUE
     given text, value, gives text
         return dl_joined(2, (dl_value[]){dl_of_text(TEXT), VALUE});
