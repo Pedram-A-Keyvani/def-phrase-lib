@@ -7,20 +7,22 @@ use languages/machine
 use statements
 use flags
 use numbers
+use forms
+use logic
+use kinds
+use comparison
+use errors
 
 NUMBER rounded to PLACES decimal places.
 Example: 22.857 rounded to 1 place
          → 22.9
 ----------------------------------------
-machine NUMBER rounded to PLACES places
-machine NUMBER rounded to PLACES place
-    given value, value, gives int or float
-        double f = dl_real(NUMBER, where);
-        dl_value places = dl_number(PLACES, where);
-        if (places.tag != DL_INT || places.as.i < 0 || places.as.i > 20) dl_error(where, "round to 0 up to 20 places");
-        char written[400];
-        snprintf(written, sizeof written, "%.*f", (int)places.as.i, f);
-        return dl_tidy(strtod(written, NULL), where);
+def NUMBER rounded to PLACES places
+def NUMBER rounded to PLACES place
+    places is PLACES read as a number
+    fail with "round to 0 up to 20 places" when not (both (places is a whole number) and (places is between 0 and 20))
+    scale is 10 to the power of places
+    ((NUMBER * scale) rounded) / scale
 
 machine NUMBER rounded
     given int, gives int
@@ -90,6 +92,20 @@ A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 machine A / B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '/', where);
+
+The remainder of A divided by B, for whole numbers: it has the sign of A.
+Example: the remainder of 7 divided by 3
+         → 1
+------------------------------------------------------------------------
+machine the remainder of A divided by B
+    given int, int, gives int
+        if (!B) dl_error(where, "cannot divide by zero");
+        return B == -1 ? 0 : A % B;
+    given value, value, gives int
+        dl_value x = dl_number(A, where), y = dl_number(B, where);
+        if (x.tag != DL_INT || y.tag != DL_INT) dl_error(where, "only whole numbers have a remainder");
+        if (!y.as.i) dl_error(where, "cannot divide by zero");
+        return y.as.i == -1 ? 0 : x.as.i % y.as.i;
 
 NUMBER times itself.
 --------------------

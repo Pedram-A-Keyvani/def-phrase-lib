@@ -32,15 +32,22 @@ machine[c dl_chance] random bits
         x ^= x << 13, x ^= x >> 7, x ^= x << 17;
         return (int64_t)(dl_chance_state = x);
 
-A whole number from 0 to LAST, each as likely as another; LAST is read as 64 bits without a sign.
----------------------------------------------------------------------------------------------
-machine[c dl_chance_to] a random number up to LAST
-    given int, gives int
-        uint64_t last = (uint64_t)LAST;
-        if (last == UINT64_MAX) return dl_chance(where);
-        uint64_t many = last + 1, limit = UINT64_MAX - UINT64_MAX % many, x;
-        do x = (uint64_t)dl_chance(where); while (x >= limit);
-        return (int64_t)(x % many);
+A whole number from 0 to LAST, each as likely as another: LAST is 0 or more.
+Example: a random number up to 5
+         → a whole number from 0 to 5, like 3
+----------------------------------------------------------------------------
+def a random number up to LAST
+    last is LAST read as a number
+    fail with "a random number is chosen up to a whole number from 0" when not (both (last is a whole number) and last >= 0)
+    most is 9223372036854775807
+    many is last + 1
+    x is 0
+    whole is false
+    repeat while not whole
+        x is random bits
+        x is (x + most) + 1 if x < 0 otherwise x
+        whole is x - (the remainder of x divided by many) <= most - last if last < most otherwise true
+    x if last = most otherwise the remainder of x divided by many
 
 A random whole number from LOW to HIGH.
 Example: random number between 1 and 6
