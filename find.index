@@ -1,0 +1,691 @@
+def-phrase index v1
+
+phrase either QUESTION or OTHER
+description True if QUESTION is true, or OTHER is, or both are.
+example either 1 > 2 or 3 > 2 → True
+
+phrase both QUESTION and OTHER
+description True if QUESTION and OTHER are both true.
+example both 1 < 2 and 3 > 2 → True
+
+phrase not QUESTION
+description True if QUESTION is false, and false if it is true.
+example not 1 > 2 → True
+
+phrase true
+description The answer yes.
+example true → True
+
+phrase false
+description The answer no.
+
+phrase the number TEXT holds
+description The number a text holds, read as written, with spaces around it: a whole number or a number with a fraction. A text that holds no number gives nothing, and one too large to hold stays as it is.
+example the number " 42 " holds → 42 Example: the number "2.5e3" holds → 2500 Example: the number "forty" holds → nothing Example: the number "99999999999999999999" holds → "99999999999999999999"
+
+phrase NUMBER whole if it can be
+description NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
+
+phrase VALUE read as a number
+description VALUE as a number: a number as it is, true and false as 1 and 0, and a text read as a number. A text that does not hold a number is an error.
+
+phrase VALUE read as a number with a fraction
+description VALUE read as a number, with a fraction: 2 is 2.0.
+
+phrase A compared with B
+description Below 0, 0 or above 0 as A is smaller than, equal to or larger than B, both read as numbers.
+
+phrase A >= B
+description The four orders of two numbers (or two texts): one word for each sign.
+
+phrase A > B
+description The four orders of two numbers (or two texts): one word for each sign.
+
+phrase A <= B
+description The four orders of two numbers (or two texts): one word for each sign.
+
+phrase A < B
+description The four orders of two numbers (or two texts): one word for each sign.
+
+phrase A is more than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is bigger than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is greater than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is larger than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is less than B
+description True if A is less than B, said in words.
+example 20 is less than 25 → True
+
+phrase A is smaller than B
+description True if A is less than B, said in words.
+example 20 is less than 25 → True
+
+phrase A is fewer than B
+description True if A is less than B, said in words.
+example 20 is less than 25 → True
+
+phrase A is at least B
+description True if A is B or more, said in words.
+example 25 is at least 25 → True
+
+phrase A is at most B
+description True if A is B or less, said in words.
+example 25 is at most 20 → False
+
+phrase A is the same as B
+description True if A and B are the same: as numbers when both are numbers, else the same kind with the same texts, items or names and values.
+
+phrase A = B
+description True if A and B are equal: as numbers when both are numbers.
+
+phrase VALUE is between LOW and HIGH
+description True if VALUE is LOW, HIGH or anything in between. True if VALUE is LOW, HIGH or a number from one to the other.
+example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
+
+phrase VALUE between LOW and HIGH
+description True if VALUE is LOW, HIGH or anything in between. True if VALUE is LOW, HIGH or a number from one to the other.
+example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
+
+phrase WHOLE contains PART
+description True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
+example "hello" contains "ell" → True
+
+phrase for each ITEM in ITEMS BODY
+description Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range, each text of a stream as it is made, each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
+
+phrase NAME is VALUE
+description NAME names the value of VALUE. A list or table is kept as a copy of its own.
+
+phrase VALUE if QUESTION otherwise OTHER
+description VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs, and when the answer is known while compiling, only that part is written.
+
+phrase repeat COUNT times BODY
+description Runs the lines below COUNT times. COUNT is worked out once.
+
+phrase repeat while QUESTION BODY
+description Runs the lines below as long as QUESTION is true: it is asked before each time.
+
+phrase if QUESTION THEN otherwise ELSE
+description Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
+example if count of letters > 80 say "long" otherwise say "short"
+
+phrase STEP when QUESTION
+description Runs STEP only when QUESTION is true.
+example finish with "too long" when count of letters > 8000
+
+phrase finish with VALUE
+description Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
+example finish with "empty" when TEXT = ""
+
+phrase finish
+description Ends the word it is in, which gives nothing more: its lines after this one are not run.
+example finish
+
+phrase VALUE is a whole number
+description True if VALUE is a whole number.
+example 8000 is a whole number → True
+
+phrase VALUE is a number
+description True if VALUE is a number, whole or not.
+example 0.5 is a number → True
+
+phrase VALUE is true or false
+description True if VALUE is true or false, as a question answers.
+example 1 > 2 is true or false → True
+
+phrase VALUE is a text
+description True if VALUE is a text.
+example "hi" is a text → True
+
+phrase VALUE is a list
+description True if VALUE is a list: numbers counted through and texts made one at a time are lists too.
+example [1] is a list → True
+
+phrase VALUE is a table
+description True if VALUE is a table.
+example a new table is a table → True
+
+phrase VALUE is nothing
+description True if VALUE is nothing: what a table gives for a name it does not have.
+example a new table at "missing" is nothing → True
+
+phrase say VALUE
+description Prints a value.
+example say "Hello world!"
+
+phrase give NAME
+description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+example ask for weight
+
+phrase ask for NAME
+description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+example ask for weight
+
+phrase the environment NAME
+description What the environment variable NAME holds, or nothing when it is not set.
+example port is the environment "PORT"
+
+phrase the environment NAME or else ELSE
+description What the environment variable NAME holds, or ELSE when it is not set.
+example port is the environment "PORT" or else "8000"
+
+phrase wait COUNT times
+description Waits until the person has pressed enter COUNT times.
+example wait 2 times
+
+phrase wait COUNT
+description Waits until the person has pressed enter COUNT times.
+example wait 2 times
+
+phrase fail with MESSAGE
+description Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
+example fail with "no " 1 + 1 → error: no 2
+
+phrase text of file PATH
+description Reads the text in the file at PATH.
+example text of file "notes.txt"
+alias open read load open file
+
+phrase lines of file PATH
+description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
+example for each line in lines of file "notes.txt"
+alias open read load open file
+
+phrase put TEXT in file PATH at the end when ADDING
+description Puts TEXT in the file at PATH, making it if it is not there: as a line at its end when ADDING is true, else as the whole of it, and what it held is gone.
+example put "read Dune" in file "log.txt" at the end when true
+
+phrase write TEXT to file PATH
+description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
+example write (books as json) to file "books.json"
+alias save open write file
+
+phrase append TEXT to file PATH
+description Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
+example append "read Dune" to file "log.txt"
+alias add open append file
+
+phrase file PATH exists
+description True if there is a file (or a folder) at PATH.
+example file "no/such/file.txt" exists → False
+alias open check exists
+
+phrase LEFT A1 RIGHT
+description LEFT, the text MIDDLE and RIGHT as one text, a number or any other value written as `say` writes it.
+example "x = " 2 " here" → "x = 2 here"
+
+phrase A0 VALUE
+description The text TEXT and then VALUE, as one text. `VALUE as a text` writes a value as a text alone.
+
+phrase VALUE A1
+description VALUE and then the text TEXT, as one text.
+
+phrase NUMBER rounded to PLACES places
+description NUMBER rounded to PLACES decimal places.
+example 22.857 rounded to 1 place → 22.9
+
+phrase NUMBER rounded to PLACES place
+description NUMBER rounded to PLACES decimal places.
+example 22.857 rounded to 1 place → 22.9
+
+phrase NUMBER rounded
+
+phrase numbers from FIRST to LAST
+description The whole numbers from FIRST to LAST, counting down if LAST is smaller.
+
+phrase A and B worked out with the sign CODE
+description A and B worked out with the sign whose letter code is CODE: `+`, `-`, `*` or `/`. Whole numbers stay exact, and a result too big for 64 bits stops with an error.
+example 7 and 2 worked out with the sign 47 → 3.5
+
+phrase A + B
+description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
+
+phrase A - B
+description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
+
+phrase A * B
+description A times B.
+
+phrase A / B
+description A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
+
+phrase NUMBER squared
+description NUMBER times itself.
+
+phrase square root of NUMBER
+description The number that, times itself, is NUMBER: NUMBER is 0 or more.
+example square root of 25 → 5
+
+phrase NUMBER to the power of POWER
+description NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root.
+example 2 to the power of 10 → 1024
+
+phrase half of NUMBER
+description NUMBER divided by 2.
+
+phrase PERCENT percent of WHOLE
+description PERCENT hundredths of WHOLE: a percentage of a number.
+example 15 percent of 80 → 12
+
+phrase VALUE as a number
+description A text that holds a number, as the number. A text that does not is an error.
+example "8000" as a number → 8000
+
+phrase add ITEM to LIST
+description Adds ITEM to the end of the list LIST.
+
+phrase number of letters in TEXT
+description How many letters TEXT has: one shorter than 16 bytes is read a byte at a time.
+
+phrase count of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase sum of NUMBERS
+description Adds up the numbers in a list.
+example sum of [1, 2, 3] → 6
+
+phrase largest of NUMBERS
+description The largest number in a list.
+
+phrase LIST # PLACE
+description The item at position PLACE of LIST, counting from 1.
+example [10, 20] # 2 → 20
+
+phrase LIST No . PLACE
+description The item at position PLACE of LIST, counting from 1.
+example [10, 20] # 2 → 20
+
+phrase average of NUMBERS
+description The average of the numbers in a list.
+example average of [2, 4, 9] → 5
+
+phrase first of LIST
+description The first item of a list.
+example first of [3, 9, 2] → 3
+
+phrase last of LIST
+description The last item of a list.
+example last of [3, 9, 2] → 2
+
+phrase remove item PLACE of LIST
+description Removes the item at place PLACE of the list LIST.
+
+phrase remove ITEM from LIST
+description Removes ITEM from the list LIST; an error if it isn't there.
+example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
+
+phrase smallest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase ITEMS joined with BETWEEN
+description The items of a list as one text, with BETWEEN between them. A text is built in one go: def-phrase has no way to add to a text without copying it.
+example ["milk", "eggs"] joined with ", " → "milk, eggs"
+
+phrase a new table
+description A table with no names in it yet.
+
+phrase put VALUE in TABLE at KEY
+description Puts VALUE in the table TABLE under the name KEY.
+
+phrase TABLE at KEY
+description What is under the name KEY, or nothing.
+
+phrase TABLE has KEY
+description True if the table TABLE has the name KEY.
+
+phrase names of TABLE
+description The names of a table, in the order they were put in.
+
+phrase TABLE over DEFAULTS
+description The table TABLE, with the values of the table DEFAULTS where TABLE has none.
+example mine over defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
+
+phrase an empty list
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
+phrase an empty text
+description A text with no letters in it, as "" is.
+example an empty text → ""
+
+phrase an empty table
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase VALUE is empty
+description True if VALUE has nothing in it: an empty text, list or table.
+example [] is empty → True
+
+phrase VALUE empty
+description True if VALUE has nothing in it: an empty text, list or table.
+example [] is empty → True
+
+phrase words of TEXT
+description The words of a text, split at spaces.
+
+phrase VALUE as a text
+description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
+example 42 as a text → "42"
+
+phrase VALUE as text
+description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
+example 42 as a text → "42"
+
+phrase length of TEXT
+description How many letters a text has.
+
+phrase where in TEXT letter PLACE starts
+description The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
+
+phrase the plain letter CODE
+description The text of the letter of plain ASCII with the code CODE, the same one each time: the program holds it to the end.
+
+phrase PLACE as a place in a text
+description PLACE as a place in a text: a whole number, or an error.
+
+phrase letter PLACE of TEXT
+description The letter at place PLACE of a text.
+example letter 2 of "abc" → "b"
+
+phrase part of TEXT from FIRST to LAST
+description The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
+example part of "hello" from 2 to 4 → "ell"
+
+phrase position of PART in TEXT
+description The place where the text PART first is in the text TEXT, or 0 if it is not in it.
+example position of "lo" in "hello" → 4
+
+phrase code of LETTER
+description The number of a letter, as Unicode gives it.
+example code of "a" → 97
+
+phrase letter with code CODE
+description The letter that has the number CODE.
+example letter with code 97 → "a"
+
+phrase bytes in TEXT
+description How many bytes a text has.
+example bytes in "é" → 2
+
+phrase byte PLACE of TEXT
+description The byte at place PLACE of a text, a number from 0 to 255.
+example byte 1 of "a" → 97
+
+phrase bytes FIRST to LAST of TEXT
+description The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
+example bytes 2 to 3 of "abcd" → "bc"
+
+phrase space bytes at PLACE of TEXT
+description How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
+example space bytes at 2 of "a b" → 1
+
+phrase wide space bytes at PLACE of TEXT
+description How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
+
+phrase space bytes before PLACE of TEXT
+description How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
+
+phrase LETTER is blank
+description True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
+example " " is blank → True
+
+phrase TEXT trimmed
+description The text TEXT without the spaces around it. Only the spaces are read, from both ends.
+example "  hi " trimmed → "hi"
+
+phrase TEXT starts with START
+description True if the text TEXT starts with START.
+example "/admin/users" starts with "/admin/" → True
+
+phrase TEXT ends with ENDING
+description True if the text TEXT ends with ENDING.
+example "/admin/" ends with "/" → True
+
+phrase TEXT without ENDING at the end
+description The text TEXT without ENDING at its end, as often as it is there.
+example "/admin//" without "/" at the end → "/admin"
+
+phrase letters of TEXT
+description The letters of a text, one by one.
+example letters of "abc" → ["a", "b", "c"]
+
+phrase TEXT with OLD replaced by NEW
+description The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase has no way to add to a text without copying it.
+example "a-b-c" with "-" replaced by "+" → "a+b+c"
+
+phrase TEXT split by SEPARATOR
+description The parts of the text TEXT between each SEPARATOR, without the spaces around them.
+example "visits, time" split by "," → ["visits", "time"]
+
+phrase TEXT in upper case
+description The text in capital letters (English letters only).
+example "hi" in upper case → "HI"
+
+phrase TEXT in lower case
+description The text in small letters (English letters only).
+example "HI" in lower case → "hi"
+
+phrase json text of VALUE
+description A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
+example json text of "é" → "\"\\u00e9\""
+
+phrase TEXT as html
+description The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
+example "<b>" as html → "&lt;b&gt;"
+
+phrase VALUE as json
+description VALUE as JSON: a table is an object, a list an array. It is C because it builds one text from many pieces.
+example [1, "a"] as json → '[1, "a"]'
+
+phrase TEXT read as json
+description The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is not JSON is an error that says where.
+example "[1, 2.5, [true, null]]" read as json → [1, 2.5, [true, null]]
+
+phrase A × B
+description A times B, written as in mathematics.
+example 2 × 3 → 6
+
+phrase A ÷ B
+description A divided by B, written as in mathematics.
+example 7 ÷ 2 → 3.5
+
+phrase NUMBER ²
+description NUMBER times itself, written as in mathematics.
+example 3² → 9
+
+phrase NUMBER ³
+description NUMBER times itself, and times itself again, written as in mathematics.
+example 2³ → 8
+
+phrase √ NUMBER
+description The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
+example √((3 - 0)² + (4 - 0)²) → 5
+
+phrase A ≤ B
+description True if A is B or less, written as in mathematics.
+example 25 ≤ 20 → False
+
+phrase A ≥ B
+description True if A is B or more, written as in mathematics.
+example 25 ≥ 25 → True
+
+phrase A ≠ B
+description True if A and B are not equal, written as in mathematics: as numbers when both are numbers.
+example 3 ≠ 4 → True
+
+phrase the records of the compiler
+description The records the compiler gave, as one text: an empty text when it gave none.
+
+phrase VALUE from a record
+description VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
+
+phrase the letter written slash LETTER
+description The letter that a backslash and LETTER write: \t a tab, \n a line break, any other LETTER itself.
+
+phrase the record AT of RECORDS
+description The value of the record at place AT of RECORDS, with what is inside it.
+
+phrase INSIDE filled from record AT of RECORDS
+description INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS. At place 0 there is none: those at depth 0 go in.
+
+phrase the language as it is
+description `self` as the compiler has it.
+
+phrase VALUE for a record
+description VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
+
+phrase the record kind of VALUE
+description The kind of VALUE as a record writes it: b, i, f, s, t, l, or n for nothing.
+
+phrase the record text of VALUE
+description VALUE as a record writes it after its kind: a truth as 1 or 0, a text with \\, \\t and \\n.
+
+phrase keep the record of VALUE named NAME at DEPTH in LINES
+description Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
+
+phrase write RECORDS for the compiler
+description Writes RECORDS for the compiler to read, when a hook runs the program.
+
+phrase tell the compiler STATE
+description Gives `self` back to the compiler, which takes what changed.
+
+phrase zero
+
+phrase one
+
+phrase two
+
+phrase three
+
+phrase four
+
+phrase five
+
+phrase six
+
+phrase seven
+
+phrase eight
+
+phrase nine
+
+phrase ten
+
+phrase eleven
+
+phrase twelve
+
+phrase thirteen
+
+phrase fourteen
+
+phrase fifteen
+
+phrase sixteen
+
+phrase seventeen
+
+phrase eighteen
+
+phrase nineteen
+
+phrase twenty
+
+phrase thirty
+
+phrase forty
+
+phrase fifty
+
+phrase sixty
+
+phrase seventy
+
+phrase eighty
+
+phrase ninety
+
+phrase twenty UNITS
+description twenty one
+
+phrase thirty UNITS
+
+phrase forty UNITS
+
+phrase fifty UNITS
+
+phrase sixty UNITS
+
+phrase seventy UNITS
+
+phrase eighty UNITS
+
+phrase ninety UNITS
+
+phrase COUNT hundred
+description one hundred and five
+
+phrase COUNT hundred and REST
+
+phrase COUNT hundred REST
+
+phrase COUNT thousand
+description two thousand twenty six
+
+phrase COUNT thousand and REST
+
+phrase COUNT thousand REST
+
+phrase COUNT million
+
+phrase COUNT million REST
+
+phrase COUNT billion
+
+phrase COUNT billion REST
+
+phrase random bits
+description 64 random bits, as a whole number: the first are seeded from the system.
+
+phrase a random number up to LAST
+description A whole number from 0 to LAST, each as likely as another; LAST is read as 64 bits without a sign.
+
+phrase random number between LOW and HIGH
+description A random whole number from LOW to HIGH.
+example random number between 1 and 6 → a whole number from 1 to 6, like 4
+
+phrase random item of LIST
+description A random item of a list.
+example random item of ["rock", "paper", "scissors"] → one of them, like "paper"
+
+phrase for each ITEM in ITEMS in parallel BODY
+description Runs the lines below once for each item of ITEMS, as `for each` does, with the items cut into parts that run at the same time, each in a process of its own. Setting ITEM in the lines puts the new value in the list, in the place of the item; anything else the lines change stays in their part. What the lines say comes out in the order of the list. Worth it when each item takes long, a millisecond or more: starting a part takes about a tenth of one.
+example for each page in pages in parallel page is the page made from page
+
+phrase find ITEM in ITEMS in parallel where QUESTION
+description Sets ITEM to the first item of ITEMS for which QUESTION is true, or to nothing if there is none: the items are cut into parts that look at the same time, each in a process of its own, and the parts after the one that finds it are stopped. What the questions say comes out in the order of the list, up to the item found.
+example find request in requests in parallel where request is answered
+
+phrase the time now as FORMAT
+description The time now where the program runs, written as FORMAT says, as C's strftime writes it: `%H:%M` is like 14:05.
+example the time now as "%H:%M" → "14:05", the time now (not checked)
+
+phrase time
+description The current time, like 14:05.
+example the time → "14:05", the time now (not checked)
+
+phrase today
+description Today's date, like 2026-11-21.
+example today → "2026-11-21", today's date (not checked)

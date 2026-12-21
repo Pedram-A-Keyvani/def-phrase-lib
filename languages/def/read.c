@@ -1436,10 +1436,17 @@ static const char *as_formula(Rewriting *r, const Node *node) {
     add(&out, "%.*s", end - at, r->line->text + at);
     return out.at;
 }
+static Program *formula_all;
+/* every library loaded once for formula checks: a query of many steps shares the parent's copy,
+ * and each fork gets it without reading the libraries again */
+static Program *formula_all_program(void) {
+    return formula_all ? formula_all : (formula_all = load_all());
+}
 /* TEXT read with every word there is, and written as a formula, in a copy of the compiler: a line that
  * does not read stops only the copy. Its names are those the program's lines set, those it sets, and
  * the words no phrase has (`dx`); ANY_NAME: any word in lower case may be one too (`a`) */
 static const char *formula_tried(Program *program, const char *text, bool any_name) {
+    Program *all = formula_all_program();
     int pipes[2];
     fflush(NULL);
     if (pipe(pipes)) return NULL;
@@ -1448,7 +1455,6 @@ static const char *formula_tried(Program *program, const char *text, bool any_na
     if (!child) {
         close(pipes[0]);
         if (!freopen("/dev/null", "w", stderr)) _exit(1);
-        Program *all = load_all();
         Rewriting r = {0};
         const char *home = NULL;
         for (size_t w = 0; w < all->words.length; w++) {

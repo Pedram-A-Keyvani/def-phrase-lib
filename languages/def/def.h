@@ -22,6 +22,7 @@ int check_program(Program *program);
 /* find.c: `def-phrase find`, and the phrases a line that nothing reads may have meant */
 void find_words(Program *program, const char *query, bool json); /* json: one JSON object, for a tool */
 void index_words(Program *program, bool for_models); /* every phrase of the libraries, as a page to read; for a model, how the language reads first */
+void write_indexes(Program *program); /* `def-phrase index --write`: write each library package's standard find index */
 void plan_words(Program *program, const char *plan, bool json); /* `def-phrase plan`: a program drafted from a plan */
 void help_commands(void); /* `def-phrase help`: the commands of the language */
 /* describe.c: `def-phrase describe`, a draft of the comment over the def at line AT of the program's file */

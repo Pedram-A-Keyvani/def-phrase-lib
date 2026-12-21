@@ -2,10 +2,19 @@
  * of the program and of the libraries for the ones that say what the words ask for. */
 #include "def.h"
 #include <ctype.h>
+#include <dirent.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+
+typedef struct IndexEntry {
+    const char *phrase;
+    const Package *package;
+    List description, example, aliases; /* of char: words of the standard find index */
+} IndexEntry;
 
 typedef struct {
     const Word *word;
@@ -17,7 +26,46 @@ typedef struct {
     int matched;  /* how many words of the query are words of the phrase */
     int covered;  /* how many are words of the phrase, its places, or what its comment says it does */
     double score;
+    const IndexEntry *index;
 } Hit;
+
+static List index_entries; /* of IndexEntry: every package's standard find index */
+static bool indexes_loaded;
+static Program *all_loaded;
+
+/* A string map, open addressed, for the lookups find makes many times: phrase keys, index entries,
+ * package folders and the words of the loaded indexes. Everything lives until def-phrase exits. */
+typedef struct { const char **keys; void **values; size_t room, length; } Map;
+static void map_grow(Map *map) {
+    size_t room = map->room ? map->room * 2 : 64;
+    const char **keys = take(room * sizeof *keys);
+    void **values = take(room * sizeof *values);
+    for (size_t i = 0; i < map->room; i++) {
+        if (!map->keys[i]) continue;
+        size_t at = (size_t)hash_of(map->keys[i], HASH) & (room - 1);
+        while (keys[at]) at = (at + 1) & (room - 1);
+        keys[at] = map->keys[i], values[at] = map->values[i];
+    }
+    map->keys = keys, map->values = values, map->room = room;
+}
+static void *map_get(const Map *map, const char *key) {
+    if (!map->room) return NULL;
+    size_t at = (size_t)hash_of(key, HASH) & (map->room - 1);
+    while (map->keys[at]) {
+        if (!strcmp(map->keys[at], key)) return map->values[at];
+        at = (at + 1) & (map->room - 1);
+    }
+    return NULL;
+}
+static void map_put(Map *map, const char *key, void *value) {
+    if ((map->length + 1) * 10 >= map->room * 6) map_grow(map);
+    size_t at = (size_t)hash_of(key, HASH) & (map->room - 1);
+    while (map->keys[at]) {
+        if (!strcmp(map->keys[at], key)) { map->values[at] = value; return; }
+        at = (at + 1) & (map->room - 1);
+    }
+    map->keys[at] = key, map->values[at] = value, map->length++;
+}
 
 static bool is_letter(unsigned char c) { return c == '_' || c >= 0x80 || isalnum(c); }
 
@@ -73,6 +121,7 @@ static double likeness(const char *query, const char *word) {
 /* the comment lines over a header, without their slashes */
 typedef struct { const char *path; List lines; } Cached;
 static List cached;
+static Map cached_about, cached_said;
 static const List *file_lines(const char *path) {
     for (size_t i = 0; i < cached.length; i++)
         if (!strcmp(((Cached *)cached.at[i])->path, path)) return &((Cached *)cached.at[i])->lines;
@@ -91,15 +140,26 @@ static const List *file_lines(const char *path) {
     push(&cached, file);
     return &file->lines;
 }
+static const char *phrase_id(const Word *word, size_t k) { return form("%p:%zu", (const void *)word, k); }
 /* the comment over a phrase: over the first of a word's phrases, when the others have none of their own */
 static List about(const Word *word, size_t k) {
+    const char *key = phrase_id(word, k);
+    List *seen = map_get(&cached_about, key);
+    if (seen) return *seen;
     const Line *header = word->headers.at[k], *first = word->headers.at[0];
     List comment = comment_over(header->source->path, header->number);
-    return comment.length || !k ? comment : comment_over(first->source->path, first->number);
+    if (!comment.length && k) comment = comment_over(first->source->path, first->number);
+    List *kept = take(sizeof *kept);
+    *kept = comment;
+    map_put(&cached_about, key, kept);
+    return comment;
 }
 /* what the comment says the word does: its lines before the first example. `how many` is `count`, as
  * a request is read */
 static List said_of(const Word *word, size_t k) {
+    const char *key = phrase_id(word, k);
+    List *seen = map_get(&cached_said, key);
+    if (seen) return *seen;
     List comment = about(word, k), said = {0};
     for (size_t c = 0; c < comment.length && strncmp(comment.at[c], "Example:", 8); c++) {
         List more = words_of(comment.at[c], NULL);
@@ -109,12 +169,140 @@ static List said_of(const Word *word, size_t k) {
             m += how;
         }
     }
+    List *kept = take(sizeof *kept);
+    *kept = said;
+    map_put(&cached_said, key, kept);
     return said;
 }
 
+/* every loaded word, once, for the find index and the phrase list */
+static Program *all_of(void) { return all_loaded ? all_loaded : (all_loaded = formula_all_program()); }
+static void index_words_into(List *words, const char *text) {
+    List more = words_of(text, NULL);
+    for (size_t i = 0; i < more.length; i++) push(words, more.at[i]);
+}
+static void strip_newline(char *text) {
+    size_t n = strlen(text);
+    while (n && (text[n - 1] == '\n' || text[n - 1] == '\r' || text[n - 1] == ' ' || text[n - 1] == '\t')) text[--n] = 0;
+}
+static Map index_by_phrase, defined_phrases, path_packages, real_paths;
+static const char *phrase_key(const Package *package, const char *phrase) {
+    return form("%s\t%s", package ? package->folder : "", phrase);
+}
+/* the package a file is in, looked up once for each source path */
+static const Package *package_at(const char *path) {
+    const Package *seen = map_get(&path_packages, path);
+    if (seen) return seen;
+    const Package *package = package_of(path);
+    if (package) map_put(&path_packages, copy(path, strlen(path)), (void *)package);
+    return package;
+}
+/* the index entry of a phrase of a package, when it has one */
+static const IndexEntry *index_for(const char *phrase, const Package *package) {
+    return map_get(&index_by_phrase, phrase_key(package, phrase));
+}
+/* the newest `.def` under a package folder, for telling a stale index */
+static time_t newest_def(const char *folder) {
+    DIR *dir = opendir(folder);
+    if (!dir) return 0;
+    time_t newest = 0;
+    struct dirent *entry;
+    while ((entry = readdir(dir))) {
+        if (entry->d_name[0] == '.') continue;
+        const char *path = form("%s/%s", folder, entry->d_name);
+        struct stat found;
+        if (stat(path, &found)) continue;
+        if (S_ISDIR(found.st_mode)) {
+            time_t more = newest_def(path);
+            if (more > newest) newest = more;
+        } else if (S_ISREG(found.st_mode)) {
+            size_t n = strlen(entry->d_name);
+            if (n > 4 && !strcmp(entry->d_name + n - 4, ".def") && found.st_mtime > newest) newest = found.st_mtime;
+        }
+    }
+    closedir(dir);
+    return newest;
+}
+
+/* every phrase any library package defines, for validating an index in one lookup per entry */
+static void define_phrases(void) {
+    Program *all = all_of();
+    for (size_t w = 0; w < all->words.length; w++) {
+        const Word *word = all->words.at[w];
+        for (size_t k = 0; k < word->patterns.length; k++) {
+            const Line *header = word->headers.at[k];
+            const Package *package = package_at(header->source->path);
+            const char *key = phrase_key(package, phrase_text(word, k));
+            if (!map_get(&defined_phrases, key)) map_put(&defined_phrases, key, (void *)1);
+        }
+    }
+}
+/* the standard find index of every library package: `def-phrase index v1`, then a `phrase` line
+ * and its description, example and alias words. Every phrase must be one the package defines. */
+static void load_indexes(void) {
+    if (indexes_loaded) return;
+    indexes_loaded = true;
+    define_phrases();
+    List packages = package_list();
+    for (size_t p = 1; p < packages.length; p++) {
+        const Package *package = packages.at[p];
+        const char *path = form("%s/%s", package->folder, package->index ? package->index : "find.index");
+        FILE *file = fopen(path, "r");
+        if (!file) fail(NULL, "`%s` has no find index: run `def-phrase index --write PROGRAM` to write %s", package->path, path);
+        struct stat index_stat;
+        if (!stat(path, &index_stat) && newest_def(package->folder) > index_stat.st_mtime + 1)
+            fail(NULL, "%s is older than a .def file of `%s`: run `def-phrase index --write PROGRAM` to write it again", path, package->path);
+        char *buffer = NULL;
+        size_t room = 0;
+        if (getline(&buffer, &room, file) < 0) {
+            fclose(file);
+            fail(NULL, "%s: a find index starts with `def-phrase index v1`", path);
+        }
+        strip_newline(buffer);
+        char *first = buffer;
+        while (*first == ' ' || *first == '\t') first++;
+        if (strcmp(first, "def-phrase index v1")) fail(NULL, "%s, line 1: a find index starts with `def-phrase index v1`", path);
+        IndexEntry *entry = NULL;
+        int number = 1;
+        size_t before = index_entries.length;
+        ssize_t got;
+        while ((got = getline(&buffer, &room, file)) >= 0) {
+            number++;
+            strip_newline(buffer);
+            char *line = buffer;
+            while (*line == ' ' || *line == '\t') line++;
+            if (!*line || *line == '#') continue;
+            if (!strncmp(line, "phrase ", 7)) {
+                if (!line[7]) fail(NULL, "%s, line %d: a `phrase` line needs a phrase", path, number);
+                entry = take(sizeof *entry);
+                *entry = (IndexEntry){copy(line + 7, strlen(line + 7)), package, {0}, {0}, {0}};
+                const char *key = phrase_key(package, entry->phrase);
+                if (!map_get(&index_by_phrase, key)) map_put(&index_by_phrase, key, entry);
+                push(&index_entries, entry);
+            } else if (!entry) {
+                fail(NULL, "%s, line %d: before a `phrase` line, a find index has only the version line", path, number);
+            } else if (!strncmp(line, "description ", 12)) index_words_into(&entry->description, line + 12);
+            else if (!strncmp(line, "example ", 8)) index_words_into(&entry->example, line + 8);
+            else if (!strncmp(line, "alias ", 6)) index_words_into(&entry->aliases, line + 6);
+            else fail(NULL, "%s, line %d: a find index line is `phrase WORDS`, `description WORDS`, `example WORDS` or `alias WORDS`", path, number);
+        }
+        fclose(file);
+        free(buffer);
+        for (size_t e = before; e < index_entries.length; e++) {
+            const IndexEntry *one = index_entries.at[e];
+            if (map_get(&defined_phrases, phrase_key(package, one->phrase))) continue;
+            fail(NULL, "%s: the find index of `%s` lists `%s`, which is not a phrase of that package", path, package->path, one->phrase);
+        }
+    }
+}
+
 static const char *real(const char *path) {
+    const char *seen = map_get(&real_paths, path);
+    if (seen) return seen;
     char *whole = realpath(path, NULL);
-    return whole ? whole : path;
+    const char *made = whole ? whole : path;
+    map_put(&real_paths, copy(path, strlen(path)), (void *)made);
+    return made;
 }
 static const char *key_of(const Word *word, size_t k) {
     const Line *header = word->headers.at[k];
@@ -126,36 +314,33 @@ static bool has(const List *keys, const char *key) {
     return false;
 }
 
-static void collect(List *hits, List *keys, Program *program, bool in_scope, const Line *asking) {
-    for (size_t i = 0; i < program->words.length; i++) {
-        const Word *word = program->words.at[i];
-        if (asking && !sees(asking, word)) continue;
-        for (size_t k = 0; k < word->patterns.length; k++) {
-            const char *key = key_of(word, k);
-            if (has(keys, key)) continue;
-            push(keys, (void *)key);
-            Hit *hit = take(sizeof *hit);
-            const Line *header = word->headers.at[k];
-            const char *phrase = phrase_text(word, k), *last = strrchr(phrase, ' ');
-            const Tokens *pattern = word->patterns.at[k];
-            int tail = -1; /* a block place that ends the phrase is the lines below, not a part of the line */
-            if (last && pattern->length && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail)
-                phrase = copy(phrase, last - phrase);
-            *hit = (Hit){word, k, phrase, header->source->path, header->number, in_scope, false, 0, 0, 0};
-            push(hits, hit);
-        }
-    }
-}
-
-/* how many phrases have the word as one of their own words */
-static int frequency(const List *hits, const char *word) {
-    int count = 0;
-    for (size_t i = 0; i < hits->length; i++) {
-        List places = {0}, words = words_of(((Hit *)hits->at[i])->phrase, &places);
-        for (size_t w = 0; w < words.length; w++)
-            if (!strcmp(words.at[w], word)) { count++; break; }
-    }
-    return count;
+/* What find knows about one phrase, worked out once: its full and trimmed text, where it is,
+ * its package and index entry, and the words of its phrase and comment. */
+typedef struct {
+    const Word *word;
+    size_t k;
+    const char *full, *phrase, *key;
+    const Package *package;
+    List words, places, said, about;
+} PhraseInfo;
+static Map phrase_infos;
+static PhraseInfo *info_of(const Word *word, size_t k) {
+    const char *id = phrase_id(word, k);
+    PhraseInfo *info = map_get(&phrase_infos, id);
+    if (info) return info;
+    info = take(sizeof *info);
+    const Line *header = word->headers.at[k];
+    const char *full = phrase_text(word, k), *phrase = full, *last = strrchr(full, ' ');
+    const Tokens *pattern = word->patterns.at[k];
+    int tail = -1; /* a block place that ends the phrase is the lines below, not a part of the line */
+    if (last && pattern->length && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail)
+        phrase = copy(full, last - full);
+    *info = (PhraseInfo){word, k, full, phrase, key_of(word, k), package_at(header->source->path), {0}, {0}, {0}, {0}};
+    info->words = words_of(phrase, &info->places);
+    info->said = said_of(word, k);
+    info->about = about(word, k);
+    map_put(&phrase_infos, id, info);
+    return info;
 }
 
 /* Words that mean the same in a request: a request says `biggest` for `largest`, `delete` for `remove` */
@@ -169,13 +354,18 @@ static const char *const meanings[][8] = {
     {"random", "randomly"}, {"ask", "input", "prompt"}, {"say", "show", "print", "display", "output"},
 };
 static const char *stem(const char *word);
+static Map meaning_cache;
 /* which line of `meanings` a word is on, or -1 */
 static int meaning_of(const char *word) {
+    void *seen = map_get(&meaning_cache, word);
+    if (seen) return (int)(intptr_t)seen - 2;
     const char *stemmed = stem(word);
-    for (size_t m = 0; m < sizeof meanings / sizeof *meanings; m++)
+    int found = -1;
+    for (size_t m = 0; m < sizeof meanings / sizeof *meanings && found < 0; m++)
         for (size_t i = 0; i < 8 && meanings[m][i]; i++)
-            if (!strcmp(word, meanings[m][i]) || !strcmp(stemmed, meanings[m][i])) return (int)m;
-    return -1;
+            if (!strcmp(word, meanings[m][i]) || !strcmp(stemmed, meanings[m][i])) { found = (int)m; break; }
+    map_put(&meaning_cache, word, (void *)(intptr_t)(found + 2));
+    return found;
 }
 /* how well a word of a request is a word a phrase or its comment says: as `likeness`, and 0.8 for the
  * same word with another ending (`rounding`, `rounded`) or another word for it */
@@ -188,44 +378,188 @@ static double meaning_like(const char *query, const char *word) {
     return m >= 0 && m == meaning_of(word) ? 0.8 : like;
 }
 
-/* how many phrases' comments say the word */
-static int said_by(const List *hits, const List *saids, const char *word) {
-    int count = 0;
-    for (size_t i = 0; i < hits->length; i++) {
-        const List *said = saids->at[i];
-        for (size_t w = 0; w < said->length; w++)
-            if (!strcmp(said->at[w], word)) { count++; break; }
+/* how many phrases, and how many comments, have the word: the rarity counts for every query */
+static int told_count(const Map *counts, const char *word) {
+    return (int)(intptr_t)map_get(counts, word);
+}
+static bool earlier_in(const List *list, size_t at) {
+    for (size_t i = 0; i < at; i++)
+        if (!strcmp(list->at[i], list->at[at])) return true;
+    return false;
+}
+static void bump(Map *counts, const char *word) {
+    map_put(counts, word, (void *)((intptr_t)map_get(counts, word) + 1));
+}
+static void posting(Map *vocabulary, const char *word, size_t index) {
+    List *postings = map_get(vocabulary, word);
+    if (!postings) {
+        postings = take(sizeof *postings);
+        map_put(vocabulary, word, postings);
     }
-    return count;
+    push(postings, (void *)(index + 1));
+}
+static void add_word_to(Map *index, const char *key, const char *word) {
+    List *words = map_get(index, key);
+    if (!words) {
+        words = take(sizeof *words);
+        *words = (List){0};
+        map_put(index, key, words);
+    }
+    for (size_t i = 0; i < words->length; i++)
+        if (words->at[i] == word) return;
+    push(words, (void *)word);
+}
+/* one cached set of the program's and libraries' phrases, with the words that find them and the
+ * counts that make a rare word count more */
+typedef struct {
+    Program *program;
+    long version;
+    const Source *source;
+    bool sees_all;
+    const Source *words_of;
+    bool valid;
+    List seeds;      /* of Hit: the phrases before a query scores them */
+    Map vocabulary;  /* word -> List of seed indexes (index + 1) */
+    Map near_words, stem_words, meaning_words; /* signatures -> List of vocabulary words */
+    Map common, told; /* word -> how many phrases, how many comments say it */
+} SeedCache;
+static SeedCache seed_cache;
+
+static bool seeds_for_asking(Program *program, const Line *asking) {
+    return seed_cache.valid && seed_cache.program == program && seed_cache.version == program->version &&
+           seed_cache.source == (asking ? asking->source : NULL) && seed_cache.sees_all == (asking && asking->sees_all) &&
+           seed_cache.words_of == (asking ? asking->words_of : NULL);
+}
+static void add_posting_tokens(Map *vocabulary, Map *counts, const List *tokens, size_t index) {
+    for (size_t i = 0; i < tokens->length; i++) {
+        if (earlier_in(tokens, i)) continue;
+        posting(vocabulary, tokens->at[i], index);
+        if (counts) bump(counts, tokens->at[i]);
+    }
+}
+static SeedCache *seeds_for(Program *program, const Line *asking) {
+    if (seeds_for_asking(program, asking)) return &seed_cache;
+    SeedCache fresh = {0};
+    fresh.program = program, fresh.version = program->version, fresh.valid = true;
+    fresh.source = asking ? asking->source : NULL, fresh.sees_all = asking && asking->sees_all;
+    fresh.words_of = asking ? asking->words_of : NULL;
+    Map keys = {0};
+    for (int pass = 0; pass < 2; pass++) {
+        Program *from = pass ? all_of() : program;
+        for (size_t i = 0; i < from->words.length; i++) {
+            const Word *word = from->words.at[i];
+            if (!pass && asking && !sees(asking, word)) continue;
+            for (size_t k = 0; k < word->patterns.length; k++) {
+                PhraseInfo *info = info_of(word, k);
+                if (map_get(&keys, info->key)) continue;
+                map_put(&keys, info->key, (void *)1);
+                const Line *header = word->headers.at[k];
+                Hit *seed = take(sizeof *seed);
+                *seed = (Hit){word, k, info->phrase, header->source->path, header->number, !pass, false, 0, 0, 0, NULL};
+                seed->index = index_for(info->full, info->package);
+                push(&fresh.seeds, seed);
+            }
+        }
+    }
+    for (size_t i = 0; i < fresh.seeds.length; i++) {
+        const Hit *seed = fresh.seeds.at[i];
+        PhraseInfo *info = info_of(seed->word, seed->k);
+        add_posting_tokens(&fresh.vocabulary, &fresh.common, &info->words, i);
+        add_posting_tokens(&fresh.vocabulary, NULL, &info->places, i);
+        add_posting_tokens(&fresh.vocabulary, &fresh.told, &info->said, i);
+        if (seed->index) {
+            add_posting_tokens(&fresh.vocabulary, NULL, &seed->index->aliases, i);
+            add_posting_tokens(&fresh.vocabulary, NULL, &seed->index->description, i);
+            add_posting_tokens(&fresh.vocabulary, NULL, &seed->index->example, i);
+        }
+    }
+    for (size_t slot = 0; slot < fresh.vocabulary.room; slot++) { /* signatures the query can hash to */
+        const char *word = fresh.vocabulary.keys[slot];
+        if (!word) continue;
+        size_t length = strlen(word);
+        if (length >= 4) for (size_t c = 0; c < length; c++) {
+            if (c && word[c] == word[c - 1]) continue;
+            add_word_to(&fresh.near_words, form("%.*s%s", (int)c, word, word + c + 1), word);
+        }
+        const char *base = stem(word);
+        add_word_to(&fresh.stem_words, base, word);
+        int meaning = meaning_of(word);
+        if (meaning >= 0) add_word_to(&fresh.meaning_words, form("%d", meaning), word);
+    }
+    seed_cache = fresh;
+    return &seed_cache;
+}
+static void visit_exact_word(const SeedCache *cache, const char *word, const char *query, List *found, char *taken) {
+    const List *postings = map_get(&cache->vocabulary, word);
+    if (!postings || meaning_like(query, word) <= 0) return;
+    for (size_t p = 0; p < postings->length; p++) {
+        size_t index = (size_t)postings->at[p] - 1;
+        if (taken[index]) continue;
+        taken[index] = 1;
+        push(found, cache->seeds.at[index]);
+    }
+}
+static void visit_indexed_words(const SeedCache *cache, const Map *index, const char *key, const char *query, List *found, char *taken) {
+    const List *words = map_get(index, key);
+    if (!words) return;
+    for (size_t i = 0; i < words->length; i++) visit_exact_word(cache, words->at[i], query, found, taken);
+}
+static void candidates_for_word(const SeedCache *cache, const char *query, List *found, char *taken) {
+    const char *base = stem(query);
+    visit_exact_word(cache, query, query, found, taken); /* the same word */
+    visit_exact_word(cache, form("%ss", query), query, found, taken); /* a plural */
+    visit_exact_word(cache, base, query, found, taken); /* a word that is its base */
+    visit_indexed_words(cache, &cache->stem_words, base, query, found, taken); /* same base */
+    if (strcmp(base, query)) visit_indexed_words(cache, &cache->stem_words, query, query, found, taken); /* its base is the query */
+    visit_indexed_words(cache, &cache->near_words, query, query, found, taken); /* one letter more */
+    size_t length = strlen(query);
+    for (size_t c = 0; c < length; c++) { /* one letter less, or another letter */
+        if (c && query[c] == query[c - 1]) continue;
+        const char *cut = form("%.*s%s", (int)c, query, query + c + 1);
+        visit_exact_word(cache, cut, query, found, taken);
+        visit_indexed_words(cache, &cache->near_words, cut, query, found, taken);
+    }
+    int meaning = meaning_of(query);
+    if (meaning >= 0) visit_indexed_words(cache, &cache->meaning_words, form("%d", meaning), query, found, taken);
+}
+/* the seeds that share a word with the query, through a phrase, a place, its comment or its index */
+static List candidates_for(const SeedCache *cache, const List *query) {
+    char *taken = take(cache->seeds.length ? cache->seeds.length : 1);
+    List found = {0};
+    for (size_t q = 0; q < query->length; q++) candidates_for_word(cache, query->at[q], &found, taken);
+    return found;
 }
 
 /* A word of the request found in the phrase counts most, and the rarer it is among the phrases, the
  * more; one found in a place (`LIST`) or in what the comment says the word does counts less. */
-static void score(List *hits, const List *query) {
-    List saids = {0};
-    for (size_t i = 0; i < hits->length; i++) {
-        List *said = take(sizeof *said);
-        *said = said_of(((Hit *)hits->at[i])->word, ((Hit *)hits->at[i])->k);
-        push(&saids, said);
-    }
-    int *common = take((query->length + 1) * sizeof *common), *told = take((query->length + 1) * sizeof *told);
-    for (size_t q = 0; q < query->length; q++) common[q] = frequency(hits, query->at[q]), told[q] = said_by(hits, &saids, query->at[q]);
+static void score(List *hits, const List *query, const Map *common, const Map *told) {
     for (size_t i = 0; i < hits->length; i++) {
         Hit *hit = hits->at[i];
-        List places = {0}, words = words_of(hit->phrase, &places);
-        const List *said = saids.at[i];
+        PhraseInfo *info = info_of(hit->word, hit->k);
+        const List *words = &info->words, *places = &info->places, *said = &info->said;
         for (size_t q = 0; q < query->length; q++) {
             const char *wanted = query->at[q];
-            double best = 0, rare = 1 / (1.0 + 0.25 * common[q]);
-            for (size_t w = 0; w < words.length; w++) {
-                double like = meaning_like(wanted, words.at[w]);
+            double best = 0, rare = 1 / (1.0 + 0.25 * told_count(common, wanted));
+            for (size_t w = 0; w < words->length; w++) {
+                double like = meaning_like(wanted, words->at[w]);
                 if (like > best) best = like;
             }
             if (best > 0) { hit->score += best * (0.4 + rare); hit->matched++, hit->covered++, hit->literal = true; continue; }
-            for (size_t p = 0; p < places.length; p++)
-                if (meaning_like(wanted, places.at[p]) >= 0.8) best = 0.3;
+            for (size_t p = 0; p < places->length; p++)
+                if (meaning_like(wanted, places->at[p]) >= 0.8) best = 0.3;
             for (size_t c = 0; !best && c < said->length; c++)
-                if (meaning_like(wanted, said->at[c]) >= 0.8) best = 0.2 + 0.2 / (1.0 + 0.1 * told[q]);
+                if (meaning_like(wanted, said->at[c]) >= 0.8) best = 0.2 + 0.2 / (1.0 + 0.1 * told_count(told, wanted));
+            if (hit->index) {
+                double more = 0;
+                const IndexEntry *entry = hit->index;
+                for (size_t a = 0; a < entry->aliases.length; a++)
+                    if (meaning_like(wanted, entry->aliases.at[a]) >= 0.8) more = 0.5;
+                for (size_t d = 0; !more && d < entry->description.length; d++)
+                    if (meaning_like(wanted, entry->description.at[d]) >= 0.8) more = 0.35;
+                for (size_t e = 0; !more && e < entry->example.length; e++)
+                    if (meaning_like(wanted, entry->example.at[e]) >= 0.8) more = 0.3;
+                if (more > best) best = more;
+            }
             if (best > 0) hit->covered++;
             hit->score += best;
         }
@@ -247,10 +581,15 @@ static const char *file_of(const char *path) {
 
 /* the best hits of the program's own words and the libraries': at most `most`, those that say something */
 static List best(Program *program, const Line *asking, const List *query, bool literal_only, size_t most) {
-    List hits = {0}, keys = {0}, chosen = {0};
-    collect(&hits, &keys, program, true, asking);
-    collect(&hits, &keys, load_all(), false, NULL);
-    score(&hits, query);
+    load_indexes();
+    SeedCache *cache = seeds_for(program, asking);
+    List picked = candidates_for(cache, query), hits = {0}, chosen = {0};
+    for (size_t i = 0; i < picked.length; i++) {
+        Hit *hit = take(sizeof *hit);
+        *hit = *(Hit *)picked.at[i];
+        push(&hits, hit);
+    }
+    score(&hits, query, &cache->common, &cache->told);
     qsort(hits.at, hits.length, sizeof *hits.at, by_score);
     for (size_t i = 0; i < hits.length && chosen.length < most; i++) {
         const Hit *hit = hits.at[i];
@@ -289,7 +628,7 @@ static const char *recent;
 static List *plan_names, *plan_numbers; /* plan_numbers: the names it gave a number: `total is 0` */
 static List *plan_places; /* a plan of a def's body: the places of the def, as it writes them, `WEIGHT` */
 static List *plan_aliases; /* the words a name was made from, then the name: `tip percent`, `percent` */
-typedef struct { const Word *word; size_t k; const Tokens *pattern; bool in_scope, block; /* block: the lines below it are a part of it */ } Shape;
+typedef struct { const Word *word; size_t k; const Tokens *pattern; bool in_scope, block; /* block: the lines below it are a part of it */ unsigned long long mark; } Shape;
 typedef struct Fit {
     double score;
     const Shape *shape;      /* NULL: the words as written */
@@ -310,19 +649,30 @@ typedef struct {
 static bool is_mark(const Token *token) { return token->kind == MARK; }
 /* a mark that only groups or parts: `(`, `,`; `>` and `+` are words of their phrases */
 static bool little_mark(const Token *token) { return is_mark(token) && strchr(",()[]:", token->text[0]); }
+static Map lowered, stemmed;
 static const char *lower(const char *text) {
+    const char *seen = map_get(&lowered, text);
+    if (seen) return seen;
     char *out = copy(text, strlen(text));
     for (char *c = out; *c; c++) *c = (char)tolower((unsigned char)*c);
+    map_put(&lowered, text, out);
     return out;
 }
 /* a word without its ending: rounded, rounds and rounding are round */
 static const char *stem(const char *word) {
+    const char *seen = map_get(&stemmed, word);
+    if (seen) return seen;
     static const char *endings[] = {"ing", "ed", "es", "s", "d"};
     size_t length = strlen(word);
     for (size_t e = 0; e < sizeof endings / sizeof *endings; e++) {
         size_t n = strlen(endings[e]);
-        if (length > n + 2 && !strcmp(word + length - n, endings[e])) return copy(word, length - n);
+        if (length > n + 2 && !strcmp(word + length - n, endings[e])) {
+            const char *out = copy(word, length - n);
+            map_put(&stemmed, word, (void *)out);
+            return out;
+        }
     }
+    map_put(&stemmed, word, (void *)word);
     return word;
 }
 /* the words of a request that ask, and say nothing of the line: `I want to`, `then`, `please` */
@@ -534,20 +884,54 @@ static Fit *best_phrase(Clause *c, int from, int to) {
     }
     return c->best[key] = best;
 }
+/* The shapes to try for a clause: the words of the clause name the shapes that have one of them,
+ * so a plan does not try every phrase of every library at every step. A shape of only little words
+ * is always tried: its little words are all it has to match. */
+typedef struct { Kind kind; const char *text; List shapes; unsigned long long mark; } ShapeToken;
+static struct {
+    Program *program;
+    long version;
+    const Source *source;
+    bool sees_all;
+    const Source *words_of;
+    bool valid;
+    List shapes, little;
+    Map tokens;          /* kind and lower-case text -> ShapeToken */
+    Map exact, near, marks; /* content words -> List of ShapeToken: exact, one-change/stem keys, marks */
+} shape_cache;
+static unsigned long long shape_stamp;
+static bool shapes_for_asking(Program *program, const Line *asking) {
+    return shape_cache.valid && shape_cache.program == program && shape_cache.version == program->version &&
+           shape_cache.source == (asking ? asking->source : NULL) && shape_cache.sees_all == (asking && asking->sees_all) &&
+           shape_cache.words_of == (asking ? asking->words_of : NULL);
+}
+static void index_shape_token(Map *index, const char *key, ShapeToken *one) {
+    List *tokens = map_get(index, key);
+    if (!tokens) {
+        tokens = take(sizeof *tokens);
+        *tokens = (List){0};
+        map_put(index, key, tokens);
+    }
+    for (size_t i = 0; i < tokens->length; i++)
+        if (tokens->at[i] == one) return;
+    push(tokens, one);
+}
 /* the phrases a file can be shown: its own and those it sees, then every library's */
 static List shapes_for(Program *program, const Line *asking) {
-    List shapes = {0}, keys = {0};
+    if (shapes_for_asking(program, asking)) return shape_cache.shapes;
+    List shapes = {0};
+    Map keys = {0};
     for (int pass = 0; pass < 2; pass++) {
-        Program *from = pass ? load_all() : program;
+        Program *from = pass ? all_of() : program;
         for (size_t i = 0; i < from->words.length; i++) {
             const Word *word = from->words.at[i];
-            if (!pass && !sees(asking, word)) continue;
+            if (!pass && asking && !sees(asking, word)) continue;
             for (size_t k = 0; k < word->patterns.length; k++) {
                 const char *key = form("%s %s", key_of(word, k), ((const Line *)word->headers.at[k])->text); /* `A SIGN B` is a line for each sign */
-                if (has(&keys, key)) continue;
-                push(&keys, (void *)key);
+                if (map_get(&keys, key)) continue;
+                map_put(&keys, key, (void *)1);
                 Shape *shape = take(sizeof *shape);
-                *shape = (Shape){word, k, word->patterns.at[k], !pass, false};
+                *shape = (Shape){word, k, word->patterns.at[k], !pass, false, 0};
                 const Tokens *pattern = shape->pattern;
                 int tail = -1; /* a block place that ends the phrase is the lines below: no part of the line fills it */
                 if (pattern->length > 1 && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail) {
@@ -559,7 +943,109 @@ static List shapes_for(Program *program, const Line *asking) {
             }
         }
     }
-    return shapes;
+    List little = {0};
+    Map tokens = {0}, exact = {0}, near = {0}, marks = {0};
+    for (size_t i = 0; i < shapes.length; i++) {
+        Shape *shape = shapes.at[i];
+        bool only_little = true;
+        for (int p = 0; p < shape->pattern->length; p++) {
+            const Token *wanted = &shape->pattern->at[p];
+            int n;
+            if (wanted->kind == STRING || is_slot(wanted->text, &n) || little_mark(wanted) || (!is_mark(wanted) && is_stop(lower(wanted->text)))) continue;
+            only_little = false;
+            const char *text = wanted->kind == WORD ? lower(wanted->text) : wanted->text;
+            bool repeated = false;
+            for (int q = 0; q < p && !repeated; q++) {
+                const Token *before = &shape->pattern->at[q];
+                if (before->kind != wanted->kind) continue;
+                const char *other = before->kind == WORD ? lower(before->text) : before->text;
+                repeated = !strcmp(other, text);
+            }
+            if (repeated) continue;
+            const char *key = form("%d\t%s", (int)wanted->kind, text);
+            ShapeToken *one = map_get(&tokens, key);
+            if (!one) {
+                one = take(sizeof *one);
+                *one = (ShapeToken){wanted->kind, text, {0}, 0};
+                map_put(&tokens, key, one);
+            }
+            push(&one->shapes, shape);
+            if (one->kind == WORD) {
+                index_shape_token(&exact, one->text, one);
+                size_t length = strlen(one->text);
+                for (size_t c = 0; c < length; c++)
+                    index_shape_token(&near, form("%.*s%s", (int)c, one->text, one->text + c + 1), one);
+                const char *base = stem(one->text);
+                if (strcmp(base, one->text)) index_shape_token(&near, base, one);
+            } else index_shape_token(&marks, one->text, one);
+        }
+        if (only_little) push(&little, shape);
+    }
+    shape_cache.program = program, shape_cache.version = program->version, shape_cache.source = asking ? asking->source : NULL;
+    shape_cache.sees_all = asking && asking->sees_all, shape_cache.words_of = asking ? asking->words_of : NULL;
+    shape_cache.valid = true, shape_cache.shapes = shapes, shape_cache.little = little;
+    shape_cache.tokens = tokens, shape_cache.exact = exact, shape_cache.near = near, shape_cache.marks = marks;
+    return shape_cache.shapes;
+}
+/* add the shapes of the content tokens at KEY in INDEX that really can cover ASKED */
+static void shape_in_index(const Map *index, const char *key, const Token *asked, List *found, unsigned long long stamp) {
+    const List *tokens = map_get(index, key);
+    if (!tokens) return;
+    for (size_t i = 0; i < tokens->length; i++) {
+        ShapeToken *one = tokens->at[i];
+        if (one->mark == stamp) continue;
+        one->mark = stamp;
+        Token wanted = {one->kind, one->text, 0, 0};
+        if (token_like(asked, &wanted) <= 0) continue;
+        for (size_t s = 0; s < one->shapes.length; s++) {
+            Shape *shape = one->shapes.at[s];
+            if (shape->mark == stamp) continue;
+            shape->mark = stamp;
+            push(found, shape);
+        }
+    }
+}
+static void shape_word_in_index(const char *word, const Token *asked, List *found, unsigned long long stamp) {
+    shape_in_index(&shape_cache.exact, word, asked, found, stamp);
+    shape_in_index(&shape_cache.near, word, asked, found, stamp);
+    const char *base = stem(word);
+    if (strcmp(base, word)) {
+        shape_in_index(&shape_cache.exact, base, asked, found, stamp);
+        shape_in_index(&shape_cache.near, base, asked, found, stamp);
+    }
+    size_t length = strlen(word);
+    for (size_t c = 0; c < length; c++) {
+        const char *cut = form("%.*s%s", (int)c, word, word + c + 1);
+        shape_in_index(&shape_cache.exact, cut, asked, found, stamp);
+        shape_in_index(&shape_cache.near, cut, asked, found, stamp);
+    }
+}
+/* the shapes that can cover at least one word of TOKENS; all of them when SHAPES is not the cached list */
+static List shape_candidates(const Tokens *tokens, const List *shapes) {
+    if (!shape_cache.valid || shape_cache.shapes.length != shapes->length || shape_cache.shapes.at != shapes->at) return *shapes;
+    unsigned long long stamp = ++shape_stamp;
+    if (!stamp) {
+        for (size_t i = 0; i < shapes->length; i++) ((Shape *)shapes->at[i])->mark = 0;
+        for (size_t slot = 0; slot < shape_cache.tokens.room; slot++) {
+            ShapeToken *one = shape_cache.tokens.values[slot];
+            if (one) one->mark = 0;
+        }
+        stamp = shape_stamp = 1;
+    }
+    List found = {0};
+    for (int t = 0; t < tokens->length; t++) {
+        const Token *asked = &tokens->at[t];
+        if (asked->kind == STRING || asked->kind == NUMBER) continue;
+        if (asked->kind == WORD) shape_word_in_index(lower(asked->text), asked, &found, stamp);
+        else shape_in_index(&shape_cache.marks, asked->text, asked, &found, stamp);
+    }
+    for (size_t s = 0; s < shape_cache.little.length; s++) {
+        Shape *shape = shape_cache.little.at[s];
+        if (shape->mark == stamp) continue;
+        shape->mark = stamp;
+        push(&found, shape);
+    }
+    return found;
 }
 /* the steps of one clause: phrases one after another, the words between them left out, and put in LEFT */
 static List steps_of(Clause *c, double *total, List *left) {
@@ -613,7 +1099,8 @@ static Clause clause_of(const char *text, List shapes, const char *from) {
     Tokens tokens = tokens_of(&line, text);
     if (tokens.length > LONGEST_CLAUSE) tokens.length = LONGEST_CLAUSE; /* the rest is too far to say how it groups */
     size_t cells = (size_t)(tokens.length + 1) * (tokens.length + 1);
-    return (Clause){tokens.at, tokens.length, shapes, take(cells * sizeof(Fit *)), take(cells), from};
+    List candidates = shape_candidates(&tokens, &shapes);
+    return (Clause){tokens.at, tokens.length, candidates, take(cells * sizeof(Fit *)), take(cells), from};
 }
 /* the words a request may say for a phrase's own: `more than` is `>`, `show` is `say` */
 static const char *plainly(const char *clause) {
@@ -737,8 +1224,8 @@ List rewrites_of(Program *program, const Line *line, size_t most) {
     Clause c = clause_of(plain, shapes, line->file);
     if (!c.length) return found;
     List all = {0};
-    for (size_t i = 0; i < shapes.length; i++) {
-        const Shape *shape = shapes.at[i];
+    for (size_t i = 0; i < c.shapes.length; i++) {
+        const Shape *shape = c.shapes.at[i];
         if (!may_fit(&c, shape, 0, c.length)) continue;
         Fit *fit = shape_fit(&c, shape, 0, c.length);
         if (!fit || fit->score < 0.7 || !strcmp(fit->text, line->text)) continue;
@@ -1718,7 +2205,7 @@ void help_commands(void) {
         {"plan [--json] \"PLAN\" [PROGRAM]", "writes a program from what it does, in plain words: start here"},
         {"find [--json] \"WORDS\" [PROGRAM]", "writes one line, and lists the phrases that say or do something like it"},
         {"describe [--json] LINE [PROGRAM]", "says what the def at LINE does, as a comment to write over it"},
-        {"index [--models] [PROGRAM]", "every phrase of every library, a line each, as a page to read; --models: how the language reads first"},
+        {"index [--models|--write] [PROGRAM]", "every phrase of every library, a line each, as a page to read; --models: how the language reads first; --write: write each library's find index"},
         {"read PROGRAM", "how each line is grouped"},
         {"check PROGRAM", "what could be cleaner in the program's own words"},
     };
@@ -1752,6 +2239,101 @@ const char *suggest(Program *program, const Line *line) {
         show_hit(&out, chosen.at[i], line->file, false);
     }
     return out.at;
+}
+
+/* `def-phrase index --write`: write each library package's standard find index from its own words
+ * and comments, keeping the alias lines it had before. `package.txt` names the file. */
+static List prior_aliases(const char *path) {
+    List prior = {0};
+    FILE *file = fopen(path, "r");
+    if (!file) return prior;
+    char *buffer = NULL;
+    size_t room = 0;
+    IndexEntry *entry = NULL;
+    while (getline(&buffer, &room, file) >= 0) {
+        strip_newline(buffer);
+        char *line = buffer;
+        while (*line == ' ' || *line == '\t') line++;
+        if (!strncmp(line, "phrase ", 7)) {
+            entry = take(sizeof *entry);
+            *entry = (IndexEntry){copy(line + 7, strlen(line + 7)), NULL, {0}, {0}, {0}};
+            push(&prior, entry);
+        } else if (entry && !strncmp(line, "alias ", 6)) {
+            index_words_into(&entry->aliases, line + 6);
+        }
+    }
+    free(buffer);
+    fclose(file);
+    return prior;
+}
+typedef struct { const Word *word; size_t k; } PhraseAt;
+void write_indexes(Program *program) {
+    (void)program;
+    Program *all = all_of();
+    List packages = package_list();
+    Map by_package = {0}; /* folder -> List of PhraseAt, in source order */
+    for (size_t w = 0; w < all->words.length; w++) {
+        const Word *word = all->words.at[w];
+        for (size_t k = 0; k < word->patterns.length; k++) {
+            const Line *header = word->headers.at[k];
+            const Package *owner = package_at(header->source->path);
+            List *phrases = map_get(&by_package, owner->folder);
+            if (!phrases) {
+                phrases = take(sizeof *phrases);
+                *phrases = (List){0};
+                map_put(&by_package, owner->folder, phrases);
+            }
+            PhraseAt *one = take(sizeof *one);
+            *one = (PhraseAt){word, k};
+            push(phrases, one);
+        }
+    }
+    for (size_t p = 1; p < packages.length; p++) {
+        const Package *package = packages.at[p];
+        const char *path = form("%s/%s", package->folder, package->index ? package->index : "find.index");
+        List prior = prior_aliases(path);
+        Map aliases = {0}; /* first entry of each phrase, as the linear lookup did */
+        for (size_t i = 0; i < prior.length; i++) {
+            const IndexEntry *entry = prior.at[i];
+            if (!map_get(&aliases, entry->phrase)) map_put(&aliases, entry->phrase, (void *)entry);
+        }
+        Text out = {0};
+        add(&out, "def-phrase index v1\n");
+        size_t written = 0;
+        const List *phrases = map_get(&by_package, package->folder);
+        if (phrases) for (size_t i = 0; i < phrases->length; i++) {
+            const PhraseAt *at = phrases->at[i];
+            const Word *word = at->word;
+            size_t k = at->k;
+            const char *phrase = phrase_text(word, k);
+            List comment = about(word, k);
+            size_t example = comment.length;
+            for (size_t c = 0; c < comment.length; c++)
+                if (!strncmp(comment.at[c], "Example:", 8)) { example = c; break; }
+            Text description = {0}, example_text = {0};
+            for (size_t c = 0; c < example; c++) add(&description, "%s%s", c ? " " : "", (char *)comment.at[c]);
+            for (size_t c = example; c < comment.length; c++) {
+                const char *said = (char *)comment.at[c] + (c == example ? 8 : 0);
+                while (*said == ' ' || *said == '\t') said++;
+                if (*said) add(&example_text, "%s%s", example_text.length ? " " : "", said);
+            }
+            add(&out, "\nphrase %s\n", phrase);
+            if (description.length) add(&out, "description %s\n", description.at);
+            if (example_text.length) add(&out, "example %s\n", example_text.at);
+            const IndexEntry *old = map_get(&aliases, phrase);
+            if (old && old->aliases.length) {
+                add(&out, "alias ");
+                for (size_t a = 0; a < old->aliases.length; a++) add(&out, "%s%s", a ? " " : "", (char *)old->aliases.at[a]);
+                add(&out, "\n");
+            }
+            written++;
+        }
+        FILE *file = fopen(path, "w");
+        if (!file) fail(NULL, "cannot write %s", path);
+        fwrite(out.at, 1, out.length, file);
+        if (fclose(file)) fail(NULL, "cannot write %s", path);
+        printf("wrote %s (%zu phrases)\n", path, written);
+    }
 }
 
 /* `def-phrase index`: every phrase of every library, a line each, grouped by the `use` that brings it */
