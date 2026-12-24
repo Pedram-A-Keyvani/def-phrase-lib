@@ -428,6 +428,15 @@ machine[OUT has its name] copy bytes FROM to TO of TEXT to the end of OUT
         dl_drop(dl_of_text(text));
         if (grown) SET(OUT, dl_of_text(grown));
 
+Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
+is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
+--------------------------------------------------------------------------------------------------
+machine keep bytes FROM to TO of TEXT in LIST
+    given int, int, text kept, list
+        int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
+        dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);
+        dl_drop(dl_of_text(TEXT));
+
 the rest is def-phrase
 ----------------------
 
@@ -490,6 +499,19 @@ def TEXT trimmed
         last is last - n
         n is (space bytes before last of TEXT) if last >= first otherwise 0
     bytes first to last of TEXT
+
+FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they
+meet.
+------------------------------------------------------------------------------------------------
+def[FIRST LAST is changed] trim FIRST to LAST in TEXT
+    n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
+    repeat while n > 0
+        FIRST is FIRST + n
+        n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
+    n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0
+    repeat while n > 0
+        LAST is LAST - n
+        n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0
 
 
 True if the text TEXT starts with START.
@@ -569,11 +591,15 @@ def TEXT split by SEPARATOR
     parts is an empty list
     from is 1
     found is where by is in all from byte 1
-    repeat while found > 0
-        add ((bytes from to (found - 1) of all) trimmed) to parts
+    found is (bytes in all) + 1 if found = 0 otherwise found
+    repeat while from <= (bytes in all) + 1
+        first is from
+        last is found - 1
+        trim first to last in all
+        keep bytes first to last of all in parts
         from is found + size
         found is where by is in all from byte from
-    add ((bytes from to (bytes in all) of all) trimmed) to parts
+        found is (bytes in all) + 1 if found = 0 otherwise found
     parts
 
 The text in capital letters (English letters only).

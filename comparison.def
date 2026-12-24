@@ -100,6 +100,7 @@ Example: [1, "a"] is the same as [1.0, "a"]
          → True
 ------------------------------------------------------------------------------------------------
 def A is the same as B
+    finish with the numbers A and B are equal when both (A is a number) and (B is a number)
     finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
     finish with the texts A and B are equal when both (A is a text) and (B is a text)
     lefts is [A]
