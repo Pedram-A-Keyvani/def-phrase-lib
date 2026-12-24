@@ -11,13 +11,6 @@ use numbers
 use forms
 use kinds
 
-cshared
-    /* where NEEDLE first is in the n bytes at s, or NULL; one byte is looked for with memchr,
-     * which glibc runs 16 or 32 bytes at a time */
-    static inline const char *dl_find(const char *s, size_t n, const char *needle, size_t length) {
-        return length == 1 ? memchr(s, needle[0], n) : memmem(s, n, needle, length);
-    }
-
 The four orders of two numbers (or two texts): one word for each sign.
 ----------------------------------------------------------------------
 machine[for SIGN in [>=, >, <=, <]] A SIGN B
@@ -151,7 +144,7 @@ Example: "hello" contains "ell"
          → True
 ----------------------------------------------------------------------------------------------------------------
 def WHOLE contains PART
-    finish with (position of PART in WHOLE) > 0 when WHOLE is a text
+    finish with (where (PART as a text) is in WHOLE from byte 1) > 0 when WHOLE is a text
     finish with WHOLE has PART when WHOLE is a table
     for each item in WHOLE
         finish with true when item is the same as PART

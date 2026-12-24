@@ -257,18 +257,12 @@ The place where the text PART first is in the text TEXT, or 0 if it is not in it
 Example: position of "lo" in "hello"
          → 4
 ---------------------------------------------------------------------------------
-machine position of PART in TEXT
-    given value, value, gives int
-        dl_text needle = dl_shown(PART), all = dl_shown(TEXT);
-        const char *found = needle->length ? dl_find(all->at, all->length, needle->at, needle->length) : all->at;
-        int64_t place = 0;
-        if (found) {
-            const char *end = all->at + all->length;
-            for (const char *s = all->at; s < end && s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
-            if (found == end) place++;
-        }
-        dl_drop(dl_of_text(needle)), dl_drop(dl_of_text(all));
-        return place;
+def position of PART in TEXT
+    all is TEXT as a text
+    found is where (PART as a text) is in all from byte 1
+    finish with 0 when found = 0
+    finish with (number of letters in all) + 1 when found > bytes in all
+    number of letters in (bytes 1 to found of all)
 
 The number of a letter, as Unicode gives it: the bits of its first byte past those that say how
 many bytes it has, then six bits of each byte after.
@@ -354,6 +348,21 @@ machine bytes FIRST to LAST of TEXT
         dl_text part = FIRST > LAST ? dl_text_part(all, 0, 0) : dl_text_part(all, (size_t)FIRST - 1, (size_t)(LAST - FIRST + 1));
         dl_drop(dl_of_text(all));
         return part;
+
+The byte of TEXT where PART is next, from byte FROM on, or 0 if it is not there. One byte is looked
+for with memchr, which glibc runs 16 or 32 bytes at a time, and more with memmem.
+Example: where "lo" is in "hello" from byte 1
+         → 4
+---------------------------------------------------------------------------------------------------
+machine where PART is in TEXT from byte FROM
+    given text, text, int, gives int
+        if (FROM < 1) FROM = 1;
+        if ((uint64_t)FROM > TEXT->length + 1) return 0;
+        if (!PART->length) return FROM;
+        size_t at = (size_t)FROM - 1;
+        const char *found = PART->length == 1 ? memchr(TEXT->at + at, PART->at[0], TEXT->length - at)
+                                              : memmem(TEXT->at + at, TEXT->length - at, PART->at, PART->length);
+        return found ? (int64_t)(found - TEXT->at) + 1 : 0;
 
 the rest is def-phrase
 ----------------------
@@ -462,50 +471,44 @@ def letters of TEXT
         from is to + 1
     letters
 
-The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase
-has no way to add to a text without copying it.
+The text TEXT with every OLD in it written as NEW: the parts between each OLD, joined with NEW.
+A text without OLD is given as it is.
 Example: "a-b-c" with "-" replaced by "+"
          → "a+b+c"
-----------------------------------------------------------------------------------------
-machine TEXT with OLD replaced by NEW
-    given value, value, value, gives text
-        dl_text all = dl_shown(TEXT), old = dl_shown(OLD), by = dl_shown(NEW);
-        char *data = dl_allocate(NULL, 1, 1);
-        size_t length = 0, room = 1;
-        for (size_t at = 0; at < all->length;) {
-            const char *found = old->length ? dl_find(all->at + at, all->length - at, old->at, old->length) : NULL;
-            size_t to = found ? (size_t)(found - all->at) : all->length;
-            size_t need = length + (to - at) + (found ? by->length : 0);
-            if (need > room) data = dl_allocate(data, room = need * 2, 1);
-            memcpy(data + length, all->at + at, to - at), length += to - at;
-            if (found) memcpy(data + length, by->at, by->length), length += by->length;
-            at = found ? to + old->length : all->length;
-        }
-        dl_text done = dl_text_new(data, length);
-        free(data);
-        dl_drop(dl_of_text(all)), dl_drop(dl_of_text(old)), dl_drop(dl_of_text(by));
-        return done;
+-------------------------------------------------------------------------------------------------
+def TEXT with OLD replaced by NEW
+    all is TEXT as a text
+    old is OLD as a text
+    size is bytes in old
+    found is (where old is in all from byte 1) if size > 0 otherwise 0
+    finish with all when found = 0
+    pieces is an empty list
+    from is 1
+    repeat while found > 0
+        add (bytes from to (found - 1) of all) to pieces
+        from is found + size
+        found is where old is in all from byte from
+    add (bytes from to (bytes in all) of all) to pieces
+    pieces joined with NEW
 
 The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 Example: "visits, time" split by ","
          → ["visits", "time"]
 ----------------------------------------------------------------------------------
-machine TEXT split by SEPARATOR
-    given value, value, gives list
-        dl_text all = dl_shown(TEXT), by = dl_shown(SEPARATOR);
-        if (!by->length) dl_error(where, "a text cannot be split by nothing");
-        dl_list parts = dl_list_new();
-        for (size_t from = 0;;) {
-            const char *next = from <= all->length ? dl_find(all->at + from, all->length - from, by->at, by->length) : NULL;
-            size_t to = next ? (size_t)(next - all->at) : all->length, start = from;
-            while (start < to && (all->at[start] == ' ' || (all->at[start] >= 9 && all->at[start] <= 13))) start++;
-            while (to > start && (all->at[to - 1] == ' ' || (all->at[to - 1] >= 9 && all->at[to - 1] <= 13))) to--;
-            dl_list_add_piece(parts, all, start, to - start);
-            if (!next) break;
-            from = (size_t)(next - all->at) + by->length;
-        }
-        dl_drop(dl_of_text(all)), dl_drop(dl_of_text(by));
-        return parts;
+def TEXT split by SEPARATOR
+    all is TEXT as a text
+    by is SEPARATOR as a text
+    size is bytes in by
+    fail with "a text cannot be split by nothing" when size = 0
+    parts is an empty list
+    from is 1
+    found is where by is in all from byte 1
+    repeat while found > 0
+        add ((bytes from to (found - 1) of all) trimmed) to parts
+        from is found + size
+        found is where by is in all from byte from
+    add ((bytes from to (bytes in all) of all) trimmed) to parts
+    parts
 
 The text in capital letters (English letters only).
 Example: "hi" in upper case

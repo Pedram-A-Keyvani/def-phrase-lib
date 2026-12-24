@@ -14,8 +14,7 @@ on (arithmetic, text and list access, the clock, chance) and for the few words w
 speed matters. A word has one body.
 
 Text is where C stays. def-phrase has no way to add to a text without copying it, so a
-word that builds a text from many pieces (`joined with`, `split by`, `with … replaced by`,
-`as json`) is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
+word that builds a text from many pieces (`joined with`, `as json`) is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
@@ -54,7 +53,10 @@ kernel that knows `stream`.
 
 Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
-  slices and a join cost more than one pass.
+  slices and a join cost more than one pass. Now `with … replaced by`, `split by` and `position
+  of` are def-phrase over one C word, `where … is in … from byte`, which finds a text with memchr
+  or memmem: the `replace` benchmark of def-phrase-sample takes 2.1 times as many instructions,
+  and `text` 2.2 times: each piece is a part, put in a list, then joined.
 - `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
   1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
   text and a new list at each step, where C makes one text.
