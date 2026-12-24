@@ -8,6 +8,12 @@ use statements
 use flags
 use logic
 use numbers
+use forms
+use kinds
+use lists
+use tables
+use text
+use math
 
 cshared
     /* where NEEDLE first is in the n bytes at s, or NULL; one byte is looked for with memchr,
@@ -59,70 +65,81 @@ Example: 25 is at most 20
 def A is at most B
     A <= B
 
+True if A and B are equal numbers: whole numbers and fractions are compared as numbers.
+Example: the numbers 2 and 2.0 are equal
+         → True
+---------------------------------------------------------------------------------------
+machine the numbers A and B are equal
+    given int, int, gives bool
+        return A == B;
+    given float, float, gives bool
+        return A == B;
+    given value, value, gives bool
+        return !dl_compare(A, B, where);
+
+True if the texts A and B have the same letters, one by one.
+Example: the texts "ab" and "ab" are equal
+         → True
+------------------------------------------------------------
+machine the texts A and B are equal
+    given text, text, gives bool
+        return A->length == B->length && !memcmp(A->at, B->at, A->length);
+
+True if VALUE is a number, true or false, or a text that holds a number.
+Example: "42" holds a number
+         → True
+------------------------------------------------------------------------
+def VALUE holds a number
+    finish with false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing)
+    finish with true when not (VALUE is a text)
+    not ((the number (VALUE as a text) holds) is nothing)
+
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
 same texts, items or names and values.
+Example: [1, "a"] is the same as [1.0, "a"]
+         → True
 -------------------------------------------------------------------------------------------
-machine[c dl_same] A is the same as B
-    given value, value, gives bool
-        bool numbers = A.tag != DL_LIST && A.tag != DL_TABLE && A.tag != DL_NOTHING && B.tag != DL_LIST && B.tag != DL_TABLE && B.tag != DL_NOTHING
-            && (A.tag != DL_TEXT || ({ dl_value n = dl_read_number(A.as.text, where); bool is = n.tag == DL_INT || n.tag == DL_FLOAT; dl_drop(n); is; })) && (B.tag != DL_TEXT || ({ dl_value n = dl_read_number(B.as.text, where); bool is = n.tag == DL_INT || n.tag == DL_FLOAT; dl_drop(n); is; }));
-        if (numbers) return !dl_compare(A, B, where);
-        if (A.tag != B.tag) return false;
-        if (A.tag == DL_TEXT) return A.as.text->length == B.as.text->length && !memcmp(A.as.text->at, B.as.text->at, A.as.text->length);
-        if (A.tag == DL_LIST) {
-            if (A.as.list->length != B.as.list->length) return false;
-            for (size_t i = 0; i < A.as.list->length; i++)
-                if (!dl_same(dl_list_at(A.as.list, i), dl_list_at(B.as.list, i), where)) return false;
-            return true;
-        }
-        if (A.tag == DL_TABLE) {
-            if (A.as.table->length != B.as.table->length) return false;
-            for (size_t i = 0; i < A.as.table->length; i++) {
-                const dl_value *found = dl_table_find(B.as.table, A.as.table->keys[i]);
-                if (!found || !dl_same(A.as.table->values[i], *found, where)) return false;
-            }
-            return true;
-        }
-        return true;
+def A is the same as B
+    finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
+    finish with the texts A and B are equal when both (A is a text) and (B is a text)
+    finish with the lists A and B are the same when both (A is a list) and (B is a list)
+    finish with the tables A and B are the same when both (A is a table) and (B is a table)
+    both (A is nothing) and (B is nothing)
+
+True if the lists A and B have the same items in the same places.
+-----------------------------------------------------------------
+def the lists A and B are the same
+    finish with false when not (count of A = count of B)
+    n is 0
+    for each item in A
+        n is n + 1
+        finish with false when not (item is the same as (B # n))
+    true
+
+True if the tables A and B have the same names, with the same values under them.
+---------------------------------------------------------------------------------
+def the tables A and B are the same
+    finish with false when not (count of A = count of B)
+    for each name in names of A
+        finish with false when not (B has name)
+        finish with false when not ((A at name) is the same as (B at name))
+    true
 
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
-machine A = B
-    given int, int, gives bool
-        return A == B;
-    given value, value, gives bool
-        return dl_same(A, B, where);
-
-True if VALUE is LOW, HIGH or anything in between.
-True if VALUE is LOW, HIGH or a number from one to the other.
-Example: 3 is between 1 and 10
-         → True
-Example: 10 is between 1 and 10
-         → True
--------------------------------------------------------------
-def VALUE is between LOW and HIGH
-def VALUE between LOW and HIGH
-    both VALUE >= LOW and VALUE <= HIGH
+def A = B
+    A is the same as B
 
 True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 Example: "hello" contains "ell"
          → True
 ----------------------------------------------------------------------------------------------------------------
-machine WHOLE contains PART
-    given text, value, gives bool
-        dl_text part = dl_shown(PART);
-        bool found = part->length == 0 || (part->length <= WHOLE->length && dl_find(WHOLE->at, WHOLE->length, part->at, part->length));
-        dl_drop(dl_of_text(part));
-        return found;
-    given list, value, gives bool
-        for (size_t i = 0; i < WHOLE->length; i++)
-            if (dl_same(dl_list_at(WHOLE, i), PART, where)) return true;
-        return false;
-    given table, value, gives bool
-        dl_text name = PART.tag == DL_TEXT ? PART.as.text : dl_shown(PART); /* a text is only looked at */
-        bool found = dl_table_find(WHOLE, name) != NULL;
-        if (PART.tag != DL_TEXT) dl_drop(dl_of_text(name));
-        return found;
+def WHOLE contains PART
+    finish with (position of PART in WHOLE) > 0 when WHOLE is a text
+    finish with WHOLE has PART when WHOLE is a table
+    for each item in WHOLE
+        finish with true when item is the same as PART
+    false
 
 How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).
 ----------------------------------------------------------------------------------------------------------
