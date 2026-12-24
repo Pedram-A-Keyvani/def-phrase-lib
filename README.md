@@ -49,7 +49,10 @@ KERNEL.md).
 `words of` gives a stream: `for each word in words of TEXT` takes each word as it is made, with no
 list between, and anything else gets them all as a list. On the `count` benchmark of
 def-phrase-sample that is 12% fewer instructions, 18% less time and 28% less memory. It needs a
-kernel that knows `stream`.
+kernel that knows `stream`. As a def that gives a list, finding each
+space with `space bytes at`, the `count` benchmark took 3.2 times as many instructions as with C,
+`words` 1.6 times and `letter` 1.5 times: C gives equal words one text, so a table finds a word it
+has by its place in memory, where each part a def makes is hashed and compared again.
 
 Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
