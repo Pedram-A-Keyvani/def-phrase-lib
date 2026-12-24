@@ -11,111 +11,73 @@ use kinds
 use lists
 use tables
 use text
+use comparison
+use logic
+use math
+use phrases
+use errors
+use numbers
 
-cshared
-    /* the code of the letter that starts at *s, which then moves past it */
-    static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
-        unsigned c = *(*s)++;
-        if (c < 0x80) return c;
-        int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
-        int64_t code = c & (more ? 0x3F >> more : 0xFF);
-        for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
-        return code;
-    }
-    /* A text made piece by piece is made where it is kept: its pieces go after room for the
-     * text's header, from DL_HEAD on, so it is not copied when it is done. */
-    enum { DL_HEAD = sizeof(struct dl_text_object) };
-    static void dl_put(char **data, size_t *length, size_t *room, const char *more, size_t n) {
-        if (*length + n > *room) *data = dl_allocate(*data, *room = (*length + n) * 2 + 16, 1);
-        memcpy(*data + *length, more, n), *length += n;
-    }
-    static dl_text dl_put_done(char *data, size_t length) {
-        dl_text t = dl_allocate(data, length, 1); /* the room not used is given back */
-        *t = (struct dl_text_object){1, length - DL_HEAD, t->data, NULL};
-        dl_live++;
-        return t;
-    }
-
-cshared
-    /* TEXT as JSON writes it, in quotes, added to the end of a growing text */
-    static void dl_json_put_text(char **data, size_t *length, size_t *room, dl_text text) {
-        char number[24];
-        dl_put(data, length, room, "\"", 1);
-        const unsigned char *s = (const unsigned char *)text->at, *end = s + text->length;
-        /* how each byte is written: 0 as it is, a letter after a backslash, or 1 by its code */
-        static const unsigned char as[256] = {
-            [0 ... 31] = 1, ['"'] = '"', ['\\'] = '\\', ['\n'] = 'n', ['\r'] = 'r', ['\t'] = 't', ['\b'] = 'b', ['\f'] = 'f', [127 ... 255] = 1};
-        while (s < end) {
-            const unsigned char *plain = s;
-            while (s < end && !as[*s]) s++; /* letters written as they are go in one piece */
-            if (s > plain) dl_put(data, length, room, (const char *)plain, (size_t)(s - plain));
-            if (s == end) break;
-            if (as[*s] > 1) { char two[2] = {'\\', (char)as[*s]}; dl_put(data, length, room, two, 2), s++; }
-            else {
-                int64_t code = dl_code_at(&s, end);
-                if (code >= 0x10000) {
-                    code -= 0x10000;
-                    dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x\\u%04x", (unsigned)(0xD800 + (code >> 10)), (unsigned)(0xDC00 + (code & 1023))));
-                } else dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x", (unsigned)code));
-            }
-        }
-        dl_put(data, length, room, "\"", 1);
-    }
-    /* VALUE as JSON, added to the end of a growing text */
-    static void dl_json_put(char **data, size_t *length, size_t *room, dl_value value, const dl_site *where) {
-        switch (value.tag) {
-        case DL_BOOL:
-            if (value.as.i) dl_put(data, length, room, "true", 4); else dl_put(data, length, room, "false", 5);
-            return;
-        case DL_INT: case DL_FLOAT: {
-            dl_text shown = dl_shown(value);
-            dl_put(data, length, room, shown->at, shown->length);
-            dl_drop(dl_of_text(shown));
-            return;
-        }
-        case DL_TEXT:
-            dl_json_put_text(data, length, room, value.as.text);
-            return;
-        case DL_LIST: case DL_RANGE: case DL_STREAM: {
-            dl_put(data, length, room, "[", 1);
-            dl_value item;
-            for (size_t at = 0, size = 0, n = 0; dl_next(value, &at, &size, &item, where); n++) {
-                if (n) dl_put(data, length, room, ", ", 2);
-                dl_json_put(data, length, room, item, where);
-                dl_drop(item);
-            }
-            dl_put(data, length, room, "]", 1);
-            return;
-        }
-        case DL_TABLE: {
-            dl_table table = value.as.table;
-            dl_put(data, length, room, "{", 1);
-            for (size_t i = 0; i < table->length; i++) {
-                if (i) dl_put(data, length, room, ", ", 2);
-                dl_json_put_text(data, length, room, table->keys[i]);
-                dl_put(data, length, room, ": ", 2);
-                dl_json_put(data, length, room, table->values[i], where);
-            }
-            dl_put(data, length, room, "}", 1);
-            return;
-        }
-        default:
-            dl_put(data, length, room, "null", 4);
-        }
-    }
-
-A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
+A text as JSON writes it, in quotes: a quote, a backslash and the bytes below 32 written after a
+backslash or by their code, and letters outside ASCII as \uXXXX, those past 65535 in two halves.
+The bytes written as they are go in one piece.
 Example: json text of "é"
          → "\"\\u00e9\""
----------------------------------------------------------------------
-machine json text of VALUE
-    given value, gives text
-        dl_text shown = dl_shown(VALUE);
-        char *data = NULL;
-        size_t length = DL_HEAD, room = 0;
-        dl_json_put_text(&data, &length, &room, shown);
-        dl_drop(dl_of_text(shown));
-        return dl_put_done(data, length);
+---------------------------------------------------------------------------------------------------
+def json text of VALUE
+    all is VALUE as a text
+    slash is the text of byte 92
+    pieces is [the text of byte 34]
+    last is bytes in all
+    from is 1
+    place is 1
+    repeat while place <= last
+        b is byte place of all
+        if both (both b >= 32 and b < 127) and not (either b = 34 or b = 92)
+            place is place + 1
+        otherwise
+            add (bytes from to (place - 1) of all) to pieces when place > from
+            to is the end of the letter at byte place of all
+            add (the json escape of (bytes place to to of all)) to pieces
+            place is to + 1
+            from is place
+    add (bytes from to last of all) to pieces when last >= from
+    add (the text of byte 34) to pieces
+    pieces joined with an empty text
+
+How the letter LETTER is written in a JSON text: after a backslash, or by its code in four hex
+digits, a letter past 65535 in two halves of 1024.
+Example: the json escape of (letter with code 10)
+         → "\\n"
+---------------------------------------------------------------------------------------------
+def the json escape of LETTER
+    slash is the text of byte 92
+    code is code of LETTER
+    finish with slash "" LETTER when either code = 34 or code = 92
+    finish with slash "n" when code = 10
+    finish with slash "r" when code = 13
+    finish with slash "t" when code = 9
+    finish with slash "b" when code = 8
+    finish with slash "f" when code = 12
+    finish with slash "u" (four hex digits of code) when code < 65536
+    code is code - 65536
+    low is the remainder of code divided by 1024
+    high is (code - low) / 1024
+    (slash "u" (four hex digits of (55296 + high))) "" (slash "u" (four hex digits of (56320 + low)))
+
+CODE in four hex digits, small letters for 10 to 15.
+Example: four hex digits of 233
+         → "00e9"
+----------------------------------------------------
+def four hex digits of CODE
+    digits is "0123456789abcdef"
+    n is CODE
+    out is an empty list
+    repeat 4 times
+        d is the remainder of n divided by 16
+        add (letter (d + 1) of digits) to out
+        n is (n - d) / 16
+    (out # 4) "" ((out # 3) "" ((out # 2) "" (out # 1)))
 
 The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 Example: "<b>" as html
@@ -130,143 +92,175 @@ def TEXT as html
     shown is shown with "'" replaced by "&#x27;"
     shown
 
-VALUE as JSON: a table is an object, a list an array. It is C because it builds one text from
-many pieces.
+VALUE as JSON: a table is an object, a list an array, nothing is null.
 Example: [1, "a"] as json
          → '[1, "a"]'
----------------------------------------------------------------------------------------------
-machine VALUE as json
-    given value, gives text
-        char *data = NULL;
-        size_t length = DL_HEAD, room = 0;
-        dl_json_put(&data, &length, &room, VALUE, where);
-        return dl_put_done(data, length);
+----------------------------------------------------------------------
+def VALUE as json
+    finish with ("true" if VALUE otherwise "false") when VALUE is true or false
+    finish with VALUE as a text when VALUE is a number
+    finish with json text of VALUE when VALUE is a text
+    finish with the json object of VALUE when VALUE is a table
+    finish with "null" when not (VALUE is a list)
+    parts is an empty list
+    for each item in VALUE
+        add (item as json) to parts
+    ("[" (parts joined with ", ")) "]"
 
-cshared
-    #include <errno.h>
-    /* reading JSON: where it is in the text, and the line asking */
-    typedef struct { const char *start, *at, *end; const dl_site *where; } dl_json;
-    static _Noreturn void dl_json_wrong(dl_json *j, const char *what) {
-        dl_error(j->where, "this text is not JSON: %s at letter %zu", what, (size_t)(j->at - j->start) + 1);
-    }
-    static void dl_json_space(dl_json *j) {
-        while (j->at < j->end && (*j->at == ' ' || *j->at == '\t' || *j->at == '\r' || *j->at == '\n')) j->at++;
-    }
-    static bool dl_json_is(dl_json *j, const char *word) {
-        size_t n = strlen(word);
-        if ((size_t)(j->end - j->at) < n || memcmp(j->at, word, n)) return false;
-        j->at += n;
-        return true;
-    }
-    static unsigned dl_json_hex(dl_json *j) {
-        unsigned code = 0;
-        for (int i = 0; i < 4; i++, j->at++) {
-            char c = j->at < j->end ? *j->at : 0;
-            int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
-            if (digit < 0) dl_json_wrong(j, "a \\u needs four hex digits");
-            code = code * 16 + (unsigned)digit;
-        }
-        return code;
-    }
-    /* a text in quotes, its escapes read */
-    static dl_text dl_json_text(dl_json *j) {
-        char *data = NULL, letter[4];
-        size_t length = DL_HEAD, room = 0;
-        j->at++;
-        for (;;) {
-            if (j->at >= j->end) dl_json_wrong(j, "a text with no closing quote");
-            char c = *j->at++;
-            if (c == '"') break;
-            if (c != '\\') { dl_put(&data, &length, &room, &c, 1); continue; }
-            if (j->at >= j->end) dl_json_wrong(j, "a \\ at the end");
-            char e = *j->at++;
-            const char *plain = e == '"' ? "\"" : e == '\\' ? "\\" : e == '/' ? "/" : e == 'b' ? "\b" : e == 'f' ? "\f" : e == 'n' ? "\n" : e == 'r' ? "\r" : e == 't' ? "\t" : NULL;
-            if (plain) { dl_put(&data, &length, &room, plain, 1); continue; }
-            if (e != 'u') dl_json_wrong(j, "an unknown escape");
-            unsigned code = dl_json_hex(j);
-            if (code >= 0xD800 && code < 0xDC00 && dl_json_is(j, "\\u")) { /* a letter beyond the first 65536, in two halves */
-                unsigned low = dl_json_hex(j);
-                if (low < 0xDC00 || low > 0xDFFF) dl_json_wrong(j, "half a letter");
-                code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
-            }
-            size_t n = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
-            if (n == 1) letter[0] = (char)code;
-            else {
-                for (size_t i = n - 1; i > 0; i--) letter[i] = (char)(0x80 | (code & 0x3F)), code >>= 6;
-                letter[0] = (char)((n == 2 ? 0xC0 : n == 3 ? 0xE0 : 0xF0) | code);
-            }
-            dl_put(&data, &length, &room, letter, n);
-        }
-        return dl_put_done(data, length);
-    }
-    static dl_value dl_json_value(dl_json *j, int depth) {
-        if (depth > 1000) dl_json_wrong(j, "lists and tables more than 1000 deep");
-        dl_json_space(j);
-        if (j->at >= j->end) dl_json_wrong(j, "nothing");
-        char c = *j->at;
-        if (c == '"') return dl_of_text(dl_json_text(j));
-        if (c == '[') {
-            dl_list list = dl_list_new();
-            j->at++, dl_json_space(j);
-            if (dl_json_is(j, "]")) return dl_of_list(list);
-            for (;;) {
-                dl_list_add(list, dl_json_value(j, depth + 1));
-                dl_json_space(j);
-                if (dl_json_is(j, "]")) return dl_of_list(list);
-                if (!dl_json_is(j, ",")) dl_json_wrong(j, "a , or ] was expected");
-            }
-        }
-        if (c == '{') {
-            dl_table table = dl_table_new();
-            j->at++, dl_json_space(j);
-            if (dl_json_is(j, "}")) return dl_of_table(table);
-            for (;;) {
-                dl_json_space(j);
-                if (j->at >= j->end || *j->at != '"') dl_json_wrong(j, "a name in quotes was expected");
-                dl_text name = dl_json_text(j);
-                dl_json_space(j);
-                if (!dl_json_is(j, ":")) dl_json_wrong(j, "a : was expected");
-                dl_table_set(table, name, dl_json_value(j, depth + 1));
-                dl_drop(dl_of_text(name));
-                dl_json_space(j);
-                if (dl_json_is(j, "}")) return dl_of_table(table);
-                if (!dl_json_is(j, ",")) dl_json_wrong(j, "a , or } was expected");
-            }
-        }
-        if (dl_json_is(j, "true")) return dl_bool(true);
-        if (dl_json_is(j, "false")) return dl_bool(false);
-        if (dl_json_is(j, "null")) return dl_nothing();
-        const char *from = j->at;
-        bool real = false;
-        while (j->at < j->end && strchr("+-0123456789.eE", *j->at)) real |= strchr(".eE", *j->at++) != NULL;
-        if (j->at == from) dl_json_wrong(j, "a value was expected");
-        char number[64];
-        size_t n = (size_t)(j->at - from);
-        if (n >= sizeof number) dl_json_wrong(j, "a number too long");
-        memcpy(number, from, n), number[n] = 0;
-        char *end;
-        errno = 0;
-        if (!real) {
-            long long whole = strtoll(number, &end, 10);
-            if (*end) dl_json_wrong(j, "a number written wrong");
-            if (errno != ERANGE) return dl_int(whole);
-        }
-        double f = strtod(number, &end);
-        if (*end) dl_json_wrong(j, "a number written wrong");
-        return dl_float(f);
-    }
+The table TABLE as a JSON object: each name in quotes, a colon, and its value.
+Example: the json object of mine
+         → '{"port": 9000}', when mine has port 9000
+-------------------------------------------------------------------------------
+def the json object of TABLE
+    parts is an empty list
+    for each name in names of TABLE
+        add ((json text of name) ": " ((TABLE at name) as json)) to parts
+    ("{" (parts joined with ", ")) "}"
 
 The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
 not JSON is an error that says where.
 Example: "[1, 2.5, [true, null]]" read as json
          → [1, 2.5, [true, null]]
 -------------------------------------------------------------------------------------------------
-machine TEXT read as json
-    given value, gives value
-        dl_text shown = dl_shown(TEXT);
-        dl_json j = {shown->at, shown->at, shown->at + shown->length, where};
-        dl_value value = dl_json_value(&j, 0);
-        dl_json_space(&j);
-        if (j.at < j.end) dl_json_wrong(&j, "more after the value");
-        dl_drop(dl_of_text(shown));
-        return value;
+def TEXT read as json
+    all is TEXT as a text
+    got is the json value at byte 1 of all at depth 0
+    at is the json space from byte (got # 2) of all
+    fail with (the json mistake "more after the value" at byte at) when at <= bytes in all
+    got # 1
+
+The error for a text that is not JSON: what is wrong, and the byte where.
+-------------------------------------------------------------------------
+def the json mistake WHAT at byte AT
+    "this text is not JSON: " WHAT " at letter " AT
+
+Byte AT of TEXT, or 0 past its end.
+-----------------------------------
+def the json byte AT of TEXT
+    (byte AT of TEXT) if AT <= bytes in TEXT otherwise 0
+
+The first byte of TEXT from AT on that is not a space, a tab or a line break, or one past the end.
+--------------------------------------------------------------------------------------------------
+def the json space from byte AT of TEXT
+    at is AT
+    b is the json byte at of TEXT
+    repeat while either b = 32 or either b = 9 or either b = 10 or b = 13
+        at is at + 1
+        b is the json byte at of TEXT
+    at
+
+The JSON value that starts at byte AT of TEXT, or after spaces there, DEPTH lists and tables deep:
+a list of the value and the byte after it.
+--------------------------------------------------------------------------------------------------
+def the json value at byte AT of TEXT at depth DEPTH
+    fail with (the json mistake "lists and tables more than 1000 deep" at byte AT) when DEPTH > 1000
+    at is the json space from byte AT of TEXT
+    fail with (the json mistake "nothing" at byte at) when at > bytes in TEXT
+    b is byte at of TEXT
+    finish with the json text at byte at of TEXT when b = 34
+    finish with the json list at byte at of TEXT at depth DEPTH when b = 91
+    finish with the json table at byte at of TEXT at depth DEPTH when b = 123
+    finish with [true, at + 4] when (bytes at to (at + 3) of TEXT) = "true"
+    finish with [false, at + 5] when (bytes at to (at + 4) of TEXT) = "false"
+    finish with [no value, at + 4] when (bytes at to (at + 3) of TEXT) = "null"
+    to is at
+    repeat while "+-0123456789.eE" contains (the text of byte (the json byte to of TEXT))
+        to is to + 1
+    fail with (the json mistake "a value was expected" at byte at) when to = at
+    digits is bytes at to (to - 1) of TEXT
+    real is either (digits contains ".") or either (digits contains "e") or (digits contains "E")
+    number is the number digits holds
+    number is (the fraction digits holds) if (either real or number is a text) otherwise number
+    fail with (the json mistake "a number written wrong" at byte to) when not (number is a number)
+    [number, to]
+
+The JSON array at byte AT of TEXT, DEPTH deep: a list of the list and the byte after it.
+-----------------------------------------------------------------------------------------
+def the json list at byte AT of TEXT at depth DEPTH
+    items is an empty list
+    at is the json space from byte (AT + 1) of TEXT
+    finish with [items, at + 1] when (the json byte at of TEXT) = 93
+    repeat while true
+        got is the json value at byte at of TEXT at depth (DEPTH + 1)
+        add (got # 1) to items
+        at is the json space from byte (got # 2) of TEXT
+        b is the json byte at of TEXT
+        finish with [items, at + 1] when b = 93
+        fail with (the json mistake "a , or ] was expected" at byte at) when not (b = 44)
+        at is at + 1
+
+The JSON object at byte AT of TEXT, DEPTH deep: a list of the table and the byte after it.
+-----------------------------------------------------------------------------------------
+def the json table at byte AT of TEXT at depth DEPTH
+    table is a new table
+    at is the json space from byte (AT + 1) of TEXT
+    finish with [table, at + 1] when (the json byte at of TEXT) = 125
+    repeat while true
+        at is the json space from byte at of TEXT
+        fail with (the json mistake "a name in quotes was expected" at byte at) when not ((the json byte at of TEXT) = 34)
+        name is the json text at byte at of TEXT
+        at is the json space from byte (name # 2) of TEXT
+        fail with (the json mistake "a : was expected" at byte at) when not ((the json byte at of TEXT) = 58)
+        got is the json value at byte (at + 1) of TEXT at depth (DEPTH + 1)
+        put (got # 1) in table at (name # 1)
+        at is the json space from byte (got # 2) of TEXT
+        b is the json byte at of TEXT
+        finish with [table, at + 1] when b = 125
+        fail with (the json mistake "a , or } was expected" at byte at) when not (b = 44)
+        at is at + 1
+
+The JSON text in quotes at byte AT of TEXT, its escapes read: a list of the text and the byte after
+it. The bytes between escapes go in one piece.
+---------------------------------------------------------------------------------------------------
+def the json text at byte AT of TEXT
+    pieces is an empty list
+    last is bytes in TEXT
+    from is AT + 1
+    at is from
+    repeat while true
+        fail with (the json mistake "a text with no closing quote" at byte at) when at > last
+        b is byte at of TEXT
+        if either b = 34 or b = 92
+            add (bytes from to (at - 1) of TEXT) to pieces when at > from
+            finish with [pieces joined with an empty text, at + 1] when b = 34
+            got is the json escape at byte at of TEXT
+            add (got # 1) to pieces
+            at is got # 2
+            from is at
+        otherwise
+            at is at + 1
+
+The letter a JSON escape at byte AT of TEXT stands for, after its backslash: a list of the letter
+and the byte after the escape.
+-------------------------------------------------------------------------------------------------
+def the json escape at byte AT of TEXT
+    fail with (the json mistake ("a " ((the text of byte 92) " at the end")) at byte (AT + 1)) when AT >= bytes in TEXT
+    e is byte (AT + 1) of TEXT
+    finish with [the text of byte e, AT + 2] when either e = 34 or either e = 92 or e = 47
+    finish with [the text of byte 8, AT + 2] when e = 98
+    finish with [the text of byte 12, AT + 2] when e = 102
+    finish with [the text of byte 10, AT + 2] when e = 110
+    finish with [the text of byte 13, AT + 2] when e = 114
+    finish with [the text of byte 9, AT + 2] when e = 116
+    fail with (the json mistake "an unknown escape" at byte (AT + 2)) when not (e = 117)
+    code is the json hex at byte (AT + 2) of TEXT
+    at is AT + 6
+    halves is both (code is between 55296 and 56319) and ((bytes at to (at + 1) of TEXT) = ((the text of byte 92) "u"))
+    halves?
+        low is the json hex at byte (at + 2) of TEXT
+        fail with (the json mistake "half a letter" at byte (at + 6)) when not (low is between 56320 and 57343)
+        code is 65536 + (code - 55296) * 1024 + (low - 56320)
+        at is at + 6
+    [(the text of byte code) if code < 128 otherwise (letter with code code), at]
+
+The number the four hex digits at byte AT of TEXT write.
+--------------------------------------------------------
+def the json hex at byte AT of TEXT
+    code is 0
+    for each place in numbers from AT to (AT + 3)
+        b is the json byte place of TEXT
+        digit is (b - 48) if (b is between 48 and 57) otherwise ((b - 87) if (b is between 97 and 102) otherwise ((b - 55) if (b is between 65 and 70) otherwise (0 - 1)))
+        fail with (the json mistake ("a " ((the text of byte 92) "u needs four hex digits")) at byte place) when digit < 0
+        code is code * 16 + digit
+    code
+

@@ -68,3 +68,11 @@ machine VALUE is nothing
     answers nothing
     given value, gives bool
         return VALUE.tag == DL_NOTHING;
+
+No value: what a table gives for a name it does not have.
+Example: no value is nothing
+         → True
+----------------------------------------------------------
+machine no value
+    given nothing, gives value
+        return dl_nothing();
