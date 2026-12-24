@@ -20,9 +20,14 @@ text letter by letter or piece by piece (`starts with`, `ends with`, the case wo
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
 and what a space is matches `words of`. So are `length of`, `part of`, `as html`, `remove`,
-`smallest of`, `average of`, `first of` and `last of`, `has`, `over`, `the environment … or else`,
-`random number between`, and all of `use lib/kernel`: `tell the compiler` and `the language as it
+`smallest of`, `average of`, `first of` and `last of`, `over`, `the environment … or else`,
+`rounded to … places`, `random number between` and `a random number up to`, and all of `use lib/kernel`: `tell the compiler` and `the language as it
 is` read and write the compiler's files with the words of `use lib/files`.
+`=`, `is the same as` and `contains` are def-phrase over two C words, `the numbers A and B are
+equal` and `the texts A and B are equal`. `is the same as` compares the items of lists and tables
+from a list of the pairs left, not by calling itself: the compiler makes a word that calls itself
+once for each kind it is given, and every word that uses `=` with it. `has` is C, so `comparison`
+can use `tables`.
 C that other C words share is a word of its own with a C name, like `[c dl_letters] number of
 letters in TEXT`, so it is written once and C calls it by that name.
 

@@ -20,7 +20,7 @@ Example: 22.857 rounded to 1 place
 def NUMBER rounded to PLACES places
 def NUMBER rounded to PLACES place
     places is PLACES read as a number
-    fail with "round to 0 up to 20 places" when not (both (places is a whole number) and (both places >= 0 and places <= 20))
+    fail with "round to 0 up to 20 places" when not (both (places is a whole number) and (places is between 0 and 20))
     scale is 10 to the power of places
     ((NUMBER * scale) rounded) / scale
 
