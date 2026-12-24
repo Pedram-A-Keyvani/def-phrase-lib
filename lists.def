@@ -38,15 +38,13 @@ cshared
         for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
         return n;
     }
-
-How many letters TEXT has: one shorter than 16 bytes is read a byte at a time.
-------------------------------------------------------------------------------
-machine[c dl_letters] number of letters in TEXT
-    given text, gives int
-        if (TEXT->length >= 16) return (int64_t)dl_letters_long(TEXT->at, TEXT->at + TEXT->length);
+    /* how many letters TEXT has: one shorter than 16 bytes is read a byte at a time */
+    static inline int64_t dl_letters(dl_text text) {
+        if (text->length >= 16) return (int64_t)dl_letters_long(text->at, text->at + text->length);
         int64_t n = 0;
-        for (size_t i = 0; i < TEXT->length; i++) n += ((unsigned char)TEXT->at[i] & 0xC0) != 0x80;
+        for (size_t i = 0; i < text->length; i++) n += ((unsigned char)text->at[i] & 0xC0) != 0x80;
         return n;
+    }
 
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
@@ -56,7 +54,7 @@ machine count of ITEMS
     given table, gives int
         return ITEMS->length;
     given text, gives int
-        return dl_letters(ITEMS, where);
+        return dl_letters(ITEMS);
 
 Adds up the numbers in a list.
 Example: sum of [1, 2, 3]

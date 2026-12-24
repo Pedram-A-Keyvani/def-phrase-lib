@@ -14,6 +14,8 @@ use logic
 use math
 use numbers
 use phrases
+use errors
+use kinds
 
 cshared
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
@@ -146,69 +148,96 @@ machine VALUE as text
     given value, gives text
         return dl_shown(VALUE);
 
-what def-phrase cannot do for itself: the letters of a text. A letter is a
-character of UTF-8; places count from 1.
---------------------------------------------------------------------------
+the letters of a text, read from its bytes below. A letter is a character of
+UTF-8; places count from 1.
+-----------------------------------------------------------------------------
 
 How many letters a text has.
 ----------------------------
 def length of TEXT
     number of letters in TEXT
 
-cshared
-    /* the code of the letter that starts at *s, which then moves past it */
-    static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
-        unsigned c = *(*s)++;
-        if (c < 0x80) return c;
-        int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
-        int64_t code = c & (more ? 0x3F >> more : 0xFF);
-        for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
-        return code;
-    }
-
-The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
-----------------------------------------------------------------------------------
-machine[c dl_byte] where in TEXT letter PLACE starts
-    given text, int, gives int
-        size_t place = (size_t)PLACE, i = 0;
-        for (; i < TEXT->length; i++)
-            if (((unsigned char)TEXT->at[i] & 0xC0) != 0x80 && !place--) return (int64_t)i;
-        return (int64_t)TEXT->length;
-
-The text of the letter of plain ASCII with the code CODE, the same one each time: the program holds
+The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds
 it to the end.
--------------------------------------------------------------------------------------------------
-machine[c dl_ascii_letter] the plain letter CODE
+Example: the text of byte 97
+         → "a"
+-----------------------------------------------------------------------------------------------
+machine the text of byte CODE
     given int, gives text
-        static dl_text known[128];
+        static dl_text known[256];
+        if (CODE < 0 || CODE > 255) dl_error(where, "a byte is a number from 0 to 255, not %lld", (long long)CODE);
         unsigned char c = (unsigned char)CODE;
         if (!known[c]) known[c] = dl_fixed((const char *)&c, 1).as.text;
         known[c]->count++;
         return known[c];
 
+True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128
+up to 191.
+Example: byte 2 of "é" continues a letter
+         → True
+-------------------------------------------------------------------------------------------------
+def byte PLACE of TEXT continues a letter
+    b is byte PLACE of TEXT
+    both b >= 128 and b < 192
+
+How many letters TEXT has.
+Example: number of letters in "héllo"
+         → 5
+-------------------------------------
+def number of letters in TEXT
+    count of (TEXT as a text)
+
+The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
+Example: where in "héllo" letter 2 starts
+         → 3
+----------------------------------------------------------------------------------
+def where in TEXT letter PLACE starts
+    all is TEXT as a text
+    left is PLACE
+    place is 1
+    last is bytes in all
+    repeat while place <= last
+        starts is not (byte place of all continues a letter)
+        finish with place - 1 when both starts and left = 0
+        left is left - 1 if starts otherwise left
+        place is place + 1
+    last
+
+The place where the letter that starts at byte FROM of TEXT ends.
+Example: the end of the letter at byte 2 of "héllo"
+         → 3
+------------------------------------------------------------------
+def the end of the letter at byte FROM of TEXT
+    last is bytes in TEXT
+    to is FROM
+    repeat while (byte (to + 1) of TEXT continues a letter) if to < last otherwise false
+        to is to + 1
+    to
+
 PLACE as a place in a text: a whole number, or an error.
+Example: "2" as a place in a text
+         → 2
 --------------------------------------------------------
-machine[c dl_whole] PLACE as a place in a text
-    given value, gives int
-        dl_value n = dl_number(PLACE, where);
-        if (n.tag != DL_INT) dl_error(where, "a place in a text is a whole number");
-        return n.as.i;
+def PLACE as a place in a text
+    finish with PLACE when PLACE is a whole number
+    n is PLACE read as a number
+    fail with "a place in a text is a whole number" when not (n is a whole number)
+    n
 
 The letter at place PLACE of a text.
 Example: letter 2 of "abc"
          → "b"
 ------------------------------------
-machine letter PLACE of TEXT
-    given value, value, gives text
-        dl_text all = dl_shown(TEXT);
-        int64_t n = dl_whole(PLACE, where);
-        size_t from = n < 1 ? all->length : (size_t)dl_byte(all, n - 1, where), to = from + 1;
-        if (from == all->length) dl_error(where, "there is no letter %lld: the text has %lld", (long long)n, (long long)dl_letters(all, where));
-        while (to < all->length && ((unsigned char)all->at[to] & 0xC0) == 0x80) to++;
-        if (from == 0 && to == all->length) return all; /* a text of one letter */
-        dl_text one = to - from == 1 && (unsigned char)all->at[from] < 0x80 ? dl_ascii_letter((unsigned char)all->at[from], where) : dl_text_part(all, from, to - from);
-        dl_drop(dl_of_text(all));
-        return one;
+def letter PLACE of TEXT
+    all is TEXT as a text
+    n is PLACE as a place in a text
+    last is bytes in all
+    from is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1
+    fail with ("there is no letter " n ": the text has " (number of letters in all)) when from > last
+    to is the end of the letter at byte from of all
+    first is byte from of all
+    finish with the text of byte first when both from = to and first < 128
+    bytes from to to of all
 
 The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
 Example: part of "hello" from 2 to 4
@@ -234,43 +263,51 @@ machine position of PART in TEXT
         const char *found = needle->length ? dl_find(all->at, all->length, needle->at, needle->length) : all->at;
         int64_t place = 0;
         if (found) {
-            for (const char *s = all->at; s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
-            if (found == all->at + all->length) place = dl_letters(all, where) + 1;
+            const char *end = all->at + all->length;
+            for (const char *s = all->at; s < end && s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
+            if (found == end) place++;
         }
         dl_drop(dl_of_text(needle)), dl_drop(dl_of_text(all));
         return place;
 
-The number of a letter, as Unicode gives it.
+The number of a letter, as Unicode gives it: the bits of its first byte past those that say how
+many bytes it has, then six bits of each byte after.
 Example: code of "a"
          → 97
---------------------------------------------
-machine code of LETTER
-    given value, gives int
-        dl_text one = dl_shown(LETTER);
-        if (one->length == 1 && (unsigned char)one->at[0] < 0x80) { /* a letter of ASCII */
-            int64_t code = (unsigned char)one->at[0];
-            dl_drop(dl_of_text(one));
-            return code;
-        }
-        if (dl_letters(one, where) != 1) dl_error(where, "only one letter has a code");
-        const unsigned char *s = (const unsigned char *)one->at;
-        int64_t code = dl_code_at(&s, s + one->length);
-        dl_drop(dl_of_text(one));
-        return code;
+-----------------------------------------------------------------------------------------------
+def code of LETTER
+    one is LETTER as a text
+    size is bytes in one
+    first is (byte 1 of one) if size > 0 otherwise 0
+    finish with first when both size = 1 and first < 128
+    fail with "only one letter has a code" when not ((number of letters in one) = 1)
+    code is the remainder of first divided by (32 if first < 224 otherwise (16 if first < 240 otherwise 8))
+    place is 2
+    repeat while place <= size
+        code is code * 64 + the remainder of (byte place of one) divided by 64
+        place is place + 1
+    code
 
-The letter that has the number CODE.
+The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that
+says how many follow, and six bits of CODE in each byte after it.
 Example: letter with code 97
          → "a"
-------------------------------------
-machine letter with code CODE
-    given value, gives text
-        int64_t code = dl_whole(CODE, where);
-        if (code < 1 || code > 0x10FFFF) dl_error(where, "no letter has the code %lld", (long long)code);
-        char out[4];
-        size_t n = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
-        for (size_t i = n - 1; i > 0; i--, code >>= 6) out[i] = (char)(0x80 | (code & 63));
-        out[0] = (char)(n == 1 ? code : (0xF00 >> n & 0xFF) | code); /* 110..., 1110... or 11110... */
-        return dl_text_new(out, n);
+---------------------------------------------------------------------------------------------------
+def letter with code CODE
+    code is CODE as a place in a text
+    fail with ("no letter has the code " code) when either code < 1 or code > 1114111
+    finish with the text of byte code when code < 128
+    low is the remainder of code divided by 64
+    rest is (code - low) / 64
+    after is the text of byte (128 + low)
+    finish with (the text of byte (192 + rest)) "" after when code < 2048
+    low is the remainder of rest divided by 64
+    rest is (rest - low) / 64
+    after is (the text of byte (128 + low)) "" after
+    finish with (the text of byte (224 + rest)) "" after when code < 65536
+    low is the remainder of rest divided by 64
+    rest is (rest - low) / 64
+    (the text of byte (240 + rest)) "" ((the text of byte (128 + low)) "" after)
 
 the bytes of a text, for def-phrase that reads UTF-8 itself. Places count from 1.
 ---------------------------------------------------------------------------------
@@ -414,17 +451,16 @@ The letters of a text, one by one.
 Example: letters of "abc"
          → ["a", "b", "c"]
 ----------------------------------
-machine letters of TEXT
-    given value, gives list
-        dl_text all = dl_shown(TEXT);
-        dl_list letters = dl_list_new();
-        for (size_t at = 0, to; at < all->length; at = to) {
-            to = at + 1;
-            while (to < all->length && ((unsigned char)all->at[to] & 0xC0) == 0x80) to++;
-            dl_list_add_piece(letters, all, at, to - at);
-        }
-        dl_drop(dl_of_text(all));
-        return letters;
+def letters of TEXT
+    all is TEXT as a text
+    letters is an empty list
+    last is bytes in all
+    from is 1
+    repeat while from <= last
+        to is the end of the letter at byte from of all
+        add (bytes from to to of all) to letters
+        from is to + 1
+    letters
 
 The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase
 has no way to add to a text without copying it.

@@ -28,8 +28,13 @@ equal` and `the texts A and B are equal`. `is the same as` compares the items of
 from a list of the pairs left, not by calling itself: the compiler makes a word that calls itself
 once for each kind it is given, and every word that uses `=` with it. `has` is C, so `comparison`
 can use `tables`.
-C that other C words share is a word of its own with a C name, like `[c dl_letters] number of
-letters in TEXT`, so it is written once and C calls it by that name.
+The letters of a text are def-phrase over those bytes: `letter … of`, `letters of`, `code of`,
+`letter with code`, `where in … letter … starts` and `… as a place in a text`, with one more C word,
+`the text of byte`, which gives the same text of one byte each time. `count of` stays C, as the
+count of a list or a table, and counts the letters of a text 8 bytes at a time; `number of letters
+in` is def-phrase over it.
+C that other C words share is a word of its own with a C name, like `[c dl_number] VALUE read as
+a number`, so it is written once and C calls it by that name.
 
 The compiler knows what kinds of item a list can hold, and a version given `list of int` reads
 them as bare numbers. `for each` and `#` have one for whole numbers and one for real numbers,
@@ -53,7 +58,9 @@ Measured, and kept in C (instructions counted with valgrind):
 - `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
   1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
   text and a new list at each step, where C makes one text.
-- `letter … of` over `part of` took 32% more.
+- `letter … of` over `part of` took 32% more. Read from the bytes, with the one-byte texts of
+  `the text of byte`, the `letter` benchmark of def-phrase-sample takes 13.9% fewer instructions
+  than v0.35.0, where in C it took 29.4% fewer.
 - `length of` over `byte … of` took 3 times as many in its loop while each `+` checked for
   overflow. Now `+` and `-` say `answers +` and `answers -`, the compiler writes C's own `+` for a
   count that goes up by one, and GCC runs the loop 16 bytes at a time: 1.24 times as many.
