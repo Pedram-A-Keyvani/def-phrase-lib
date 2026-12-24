@@ -392,14 +392,14 @@ cshared
         dl_live++;
         return t;
     }
-    static inline void dl_put_bytes(char *to, const char *from, size_t size) { /* a few bytes without a call */
+    static inline __attribute__((always_inline)) void dl_put_bytes(char *to, const char *from, size_t size) { /* a few bytes without a call */
         if (size > 16) { memcpy(to, from, size); return; }
         if (size >= 8) { uint64_t a, b; memcpy(&a, from, 8), memcpy(&b, from + size - 8, 8); memcpy(to, &a, 8), memcpy(to + size - 8, &b, 8); }
         else if (size >= 4) { uint32_t a, b; memcpy(&a, from, 4), memcpy(&b, from + size - 4, 4); memcpy(to, &a, 4), memcpy(to + size - 4, &b, 4); }
         else if (size >= 2) { uint16_t a, b; memcpy(&a, from, 2), memcpy(&b, from + size - 2, 2); memcpy(to, &a, 2), memcpy(to + size - 2, &b, 2); }
         else if (size) *to = *from;
     }
-    static inline dl_text dl_grown(dl_value now, const char *piece, size_t size) {
+    static inline __attribute__((always_inline)) dl_text dl_grown(dl_value now, const char *piece, size_t size) {
         dl_text t = now.as.text;
         size_t room;
         if (now.tag == DL_TEXT && t->count == 1 && !t->owner && t->at != t->data && (memcpy(&room, t->data, sizeof room), t->length + size <= room)) {

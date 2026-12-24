@@ -27,39 +27,39 @@ Example: json text of "é"
 def json text of VALUE
     (VALUE as a text) as json
 
-How the letter LETTER is written in a JSON text: after a backslash, or by its code in four hex
-digits, a letter past 65535 in two halves of 1024.
-Example: the json escape of (letter with code 10)
-         → "\\n"
----------------------------------------------------------------------------------------------
-def the json escape of LETTER
-    slash is the text of byte 92
+The letter LETTER as a JSON text writes it, added to the end of the text OUT: after a backslash,
+or by its code in four hex digits, a letter past 65535 in two halves of 1024.
+Example: add the json escape of (letter with code 10) to the end of out
+-------------------------------------------------------------------------------------------------
+def[OUT is changed] add the json escape of LETTER to the end of OUT
     code is code of LETTER
-    finish with slash "" LETTER when either code = 34 or code = 92
-    finish with slash "n" when code = 10
-    finish with slash "r" when code = 13
-    finish with slash "t" when code = 9
-    finish with slash "b" when code = 8
-    finish with slash "f" when code = 12
-    finish with slash "u" (four hex digits of code) when code < 65536
+    add (the text of byte 92) to the end of OUT
+    add LETTER to the end of OUT when either code = 34 or code = 92
+    add "n" to the end of OUT when code = 10
+    add "r" to the end of OUT when code = 13
+    add "t" to the end of OUT when code = 9
+    add "b" to the end of OUT when code = 8
+    add "f" to the end of OUT when code = 12
+    finish when either (either code = 34 or code = 92) or either (either code = 10 or code = 13) or either (either code = 9 or code = 8) or code = 12
+    add "u" to the end of OUT
+    code < 65536?
+        add the four hex digits of code to the end of OUT
+        finish
     code is code - 65536
     low is the remainder of code divided by 1024
-    high is (code - low) / 1024
-    (slash "u" (four hex digits of (55296 + high))) "" (slash "u" (four hex digits of (56320 + low)))
+    add the four hex digits of (55296 + (code - low) / 1024) to the end of OUT
+    add (the text of byte 92) to the end of OUT
+    add "u" to the end of OUT
+    add the four hex digits of (56320 + low) to the end of OUT
 
-CODE in four hex digits, small letters for 10 to 15.
-Example: four hex digits of 233
-         → "00e9"
-----------------------------------------------------
-def four hex digits of CODE
+CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
+Example: add the four hex digits of 233 to the end of out
+--------------------------------------------------------------------------------------
+def[OUT is changed] add the four hex digits of CODE to the end of OUT
     digits is "0123456789abcdef"
-    n is CODE
-    out is an empty list
-    repeat 4 times
-        d is the remainder of n divided by 16
-        add (letter (d + 1) of digits) to out
-        n is (n - d) / 16
-    (out # 4) "" ((out # 3) "" ((out # 2) "" (out # 1)))
+    for each shift in [4096, 256, 16, 1]
+        d is the remainder of ((CODE - the remainder of CODE divided by shift) / shift) divided by 16
+        copy bytes (d + 1) to (d + 1) of digits to the end of OUT
 
 The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 Example: "<b>" as html
@@ -88,7 +88,7 @@ text.
 ---------------------------------------------------------------------------------------------
 def[OUT is changed] add the json of VALUE to the end of OUT
     VALUE is a text?
-        all is VALUE
+        all is VALUE as a text
         add (the text of byte 34) to the end of OUT
         last is bytes in all
         from is 1
@@ -100,7 +100,7 @@ def[OUT is changed] add the json of VALUE to the end of OUT
             otherwise
                 copy bytes from to (place - 1) of all to the end of OUT when place > from
                 to is the end of the letter at byte place of all
-                add (the json escape of (bytes place to to of all)) to the end of OUT
+                add the json escape of (bytes place to to of all) to the end of OUT
                 place is to + 1
                 from is place
         copy bytes from to last of all to the end of OUT when last >= from
@@ -112,7 +112,7 @@ def[OUT is changed] add the json of VALUE to the end of OUT
     VALUE is a table?
         add "{" to the end of OUT
         first is true
-        for each name in names of VALUE
+        for each name in VALUE
             add ", " to the end of OUT when not first
             first is false
             add the json of name to the end of OUT

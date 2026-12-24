@@ -54,8 +54,8 @@ Example: mine over defaults
 ------------------------------------------------------------------------------------------------------
 def TABLE over DEFAULTS
     all is a new table
-    for each name in names of DEFAULTS
+    for each name in DEFAULTS
         put (DEFAULTS at name) in all at name
-    for each name in names of TABLE
+    for each name in TABLE
         put (TABLE at name) in all at name
     all

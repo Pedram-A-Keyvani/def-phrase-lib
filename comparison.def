@@ -118,7 +118,7 @@ def A is the same as B
                 add item to lefts
                 add (right # n) to rights
         left is a table?
-            for each name in names of left
+            for each name in left
                 finish with false when not (right has name)
                 add (left at name) to lefts
                 add (right at name) to rights

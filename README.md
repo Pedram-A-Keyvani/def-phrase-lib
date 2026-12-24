@@ -87,7 +87,9 @@ Measured, and kept in C (instructions counted with valgrind):
   reads JSON between the parts of `in parallel` is in parallel.def. With pieces in a list,
   joined, the `json` benchmark took 8.5 times as many instructions as in C, and with a text
   that grows 4.4 times, each value a text of its own. Written into the caller's text with
-  `[OUT is changed]`, it takes 2.9 times as many. Reading those 19,667 rows back took 5 times as
+  `[OUT is changed]`, it took 2.9 times as many. With an escape written into the same text, not
+  joined from pieces, and the names of a table gone through without a list of them, it takes
+  1.9 times as many. Reading those 19,667 rows back took 5 times as
   many while each value came with the byte after it in a list of two; moving the caller's place
   with `[AT is changed]`, it takes 1.7 times as many.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
