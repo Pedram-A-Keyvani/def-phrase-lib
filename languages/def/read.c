@@ -321,35 +321,36 @@ static bool steps_at(const Word *word, int n) {
 }
 /* what a def gives whose body is one phrase of another word, its places and what is in brackets
  * filling that word's places: what that word gives (`def A ≥ B` over `A >= B`: a truth); else any */
-static Kinds def_gives(const Program *program, const Word *word, int depth) {
-    if (word->does != TREE || !word->line || word->line->below.length != 1 || depth > 4) return ANY;
-    const Line *body = word->line->below.at[0];
-    if (body->below.length) return ANY;
-    Tokens t = tokens_of(body, body->text);
+static Kinds def_gives(const Program *program, const Word *word, int depth);
+/* what tokens FROM..TO of a line of WORD's body give: a number, a text, or one word whose places are
+ * WORD's places or groups in brackets; ANY when it is none of these */
+static Kinds part_gives(const Program *program, const Word *word, const Tokens *t, int from, int to, int depth) {
+    if (to - from == 1 && t->at[from].kind == STRING) return TEXT;
+    if (to - from == 1 && t->at[from].kind == NUMBER) return strpbrk(t->at[from].text, ".eE") ? FLOAT : INT;
     for (size_t w = 0; w < program->words.length; w++) {
         const Word *other = program->words.at[w];
         if (other == word || (other->does != TREE && other->does != CCODE)) continue;
         for (size_t k = 0; k < other->patterns.length; k++) {
             const Tokens *pattern = other->patterns.at[k];
-            int at = 0, n;
+            int at = from, n;
             bool fit = true;
             for (int p = 0; p < pattern->length && fit; p++) {
-                if (at >= t.length) { fit = false; break; }
+                if (at >= to) { fit = false; break; }
                 if (pattern->at[p].kind != STRING && is_slot(pattern->at[p].text, &n)) { /* a place of WORD, or a group in brackets */
-                    if (is(t.at[at], "(")) {
-                        for (int depth_in = 0; at < t.length; at++) {
-                            depth_in += is(t.at[at], "(") - is(t.at[at], ")");
+                    if (is(t->at[at], "(")) {
+                        for (int depth_in = 0; at < to; at++) {
+                            depth_in += is(t->at[at], "(") - is(t->at[at], ")");
                             if (!depth_in) break;
                         }
                         at++;
                     } else {
                         bool place = false;
-                        for (int m = 0; m < word->takes && !place; m++) place = word->names[m] && !strcmp(word->names[m], t.at[at].text);
+                        for (int m = 0; m < word->takes && !place; m++) place = word->names[m] && !strcmp(word->names[m], t->at[at].text);
                         fit = place, at++;
                     }
-                } else fit = t.at[at].kind != STRING && !strcmp(t.at[at].text, pattern->at[p].text), at++;
+                } else fit = t->at[at].kind != STRING && !strcmp(t->at[at].text, pattern->at[p].text), at++;
             }
-            if (!fit || at != t.length) continue;
+            if (!fit || at != to) continue;
             if (other->does == TREE) return def_gives(program, other, depth + 1);
             Kinds out = 0;
             for (size_t v = 0; v < other->versions.length; v++)
@@ -359,6 +360,30 @@ static Kinds def_gives(const Program *program, const Word *word, int depth) {
         }
     }
     return ANY;
+}
+/* what the `finish with VALUE` lines in LINES give, with what they had: `finish with VALUE when QUESTION` too */
+static Kinds finishes_give(const Program *program, const Word *word, const List *lines, Kinds had, int depth) {
+    for (size_t i = 0; i < lines->length && had != ANY; i++) {
+        const Line *line = lines->at[i];
+        Tokens t = tokens_of(line, line->text);
+        if (t.length > 2 && is(t.at[0], "finish") && is(t.at[1], "with")) {
+            int to = 2;
+            for (int in = 0; to < t.length && (in || !is(t.at[to], "when")); to++) in += is(t.at[to], "(") - is(t.at[to], ")");
+            had |= part_gives(program, word, &t, 2, to, depth);
+        }
+        had = finishes_give(program, word, &line->below, had, depth);
+    }
+    return had;
+}
+/* what a def gives: its last line, and each value it finishes with */
+static Kinds def_gives(const Program *program, const Word *word, int depth) {
+    if (word->does != TREE || !word->line || !word->line->below.length || depth > 4) return ANY;
+    const List *lines = &word->line->below;
+    const Line *last = lines->at[lines->length - 1];
+    if (last->below.length) return ANY;
+    Tokens t = tokens_of(last, last->text);
+    Kinds out = part_gives(program, word, &t, 0, t.length, depth);
+    return lines->length == 1 || out == ANY ? out : finishes_give(program, word, lines, out, depth);
 }
 /* def_gives, worked out once for each word of a program: a line tries a word many times */
 static Kinds def_gives_once(const Program *program, const Word *word) {
@@ -1633,8 +1658,8 @@ static void check_mistakes(const Reading *r) {
     const Line *line = r->line;
     for (size_t m = 0; m < r->program->mistakes.length; m++) {
         const Mistake *mistake = r->program->mistakes.at[m];
-        bool reached = line->source == mistake->home;
-        for (size_t u = 0; !reached && u < line->source->uses.length; u++) reached = line->source->uses.at[u] == mistake->home;
+        bool reached = !strcmp(line->source->path, mistake->home->path); /* load_all reads its own copy of each file */
+        for (size_t u = 0; !reached && u < line->source->uses.length; u++) reached = !strcmp(((Source *)line->source->uses.at[u])->path, mistake->home->path);
         int taken[64] = {0};
         if (!reached || mistake->words.length > 64 || !written_as(r, mistake, 0, 0, taken)) continue;
         /* WRITE, with what each name took */

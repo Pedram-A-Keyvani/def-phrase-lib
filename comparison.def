@@ -10,10 +10,6 @@ use logic
 use numbers
 use forms
 use kinds
-use lists
-use tables
-use text
-use math
 
 cshared
     /* where NEEDLE first is in the n bytes at s, or NULL; one byte is looked for with memchr,
@@ -94,41 +90,61 @@ def VALUE holds a number
     finish with true when not (VALUE is a text)
     not ((the number (VALUE as a text) holds) is nothing)
 
+True if A and B are alike on their own, without what is in them: equal numbers, the same text,
+lists or tables of the same count, or both nothing.
+-----------------------------------------------------------------------------------------------
+def the values A and B are alike
+    finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
+    finish with the texts A and B are equal when both (A is a text) and (B is a text)
+    finish with the numbers (count of A) and (count of B) are equal when both (A is a list) and (B is a list)
+    finish with the numbers (count of A) and (count of B) are equal when both (A is a table) and (B is a table)
+    both (A is nothing) and (B is nothing)
+
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
-same texts, items or names and values.
+same texts, items or names and values. The items of lists and tables are compared one pair at a
+time, from a list of the pairs left to compare.
 Example: [1, "a"] is the same as [1.0, "a"]
          → True
--------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------
 def A is the same as B
     finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
     finish with the texts A and B are equal when both (A is a text) and (B is a text)
-    finish with the lists A and B are the same when both (A is a list) and (B is a list)
-    finish with the tables A and B are the same when both (A is a table) and (B is a table)
-    both (A is nothing) and (B is nothing)
-
-True if the lists A and B have the same items in the same places.
------------------------------------------------------------------
-def the lists A and B are the same
-    finish with false when not (count of A = count of B)
-    n is 0
-    for each item in A
-        n is n + 1
-        finish with false when not (item is the same as (B # n))
-    true
-
-True if the tables A and B have the same names, with the same values under them.
----------------------------------------------------------------------------------
-def the tables A and B are the same
-    finish with false when not (count of A = count of B)
-    for each name in names of A
-        finish with false when not (B has name)
-        finish with false when not ((A at name) is the same as (B at name))
+    lefts is [A]
+    rights is [B]
+    repeat while count of lefts > 0
+        left is last of lefts
+        right is last of rights
+        remove item (count of lefts) of lefts
+        remove item (count of rights) of rights
+        finish with false when not (the values left and right are alike)
+        left is a list?
+            n is 0
+            for each item in left
+                n is n + 1
+                add item to lefts
+                add (right # n) to rights
+        left is a table?
+            for each name in names of left
+                finish with false when not (right has name)
+                add (left at name) to lefts
+                add (right at name) to rights
     true
 
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
 def A = B
     A is the same as B
+
+True if VALUE is LOW, HIGH or anything in between.
+True if VALUE is LOW, HIGH or a number from one to the other.
+Example: 3 is between 1 and 10
+         → True
+Example: 10 is between 1 and 10
+         → True
+-------------------------------------------------------------
+def VALUE is between LOW and HIGH
+def VALUE between LOW and HIGH
+    both VALUE >= LOW and VALUE <= HIGH
 
 True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 Example: "hello" contains "ell"
@@ -150,3 +166,8 @@ mistake if A is B
 mistake NAME = VALUE
     write NAME is VALUE
     because `=` asks whether two values are the same; a name is set with `is`
+
+use lists
+use tables
+use text
+use math
