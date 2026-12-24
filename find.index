@@ -23,6 +23,10 @@ phrase the number TEXT holds
 description The number a text holds, read as written, with spaces around it: a whole number or a number with a fraction. A text that holds no number gives nothing, and one too large to hold stays as it is.
 example the number " 42 " holds → 42 Example: the number "2.5e3" holds → 2500 Example: the number "forty" holds → nothing Example: the number "99999999999999999999" holds → "99999999999999999999"
 
+phrase the fraction TEXT holds
+description The number a text holds as a number with a fraction, with spaces around it: one too large for a whole number is read too, as near as a fraction holds it. A text that holds no number gives nothing.
+example the fraction "99999999999999999999" holds → 1e+20
+
 phrase NUMBER whole if it can be
 description NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
 
@@ -34,72 +38,6 @@ description VALUE read as a number, with a fraction: 2 is 2.0.
 
 phrase A compared with B
 description Below 0, 0 or above 0 as A is smaller than, equal to or larger than B, both read as numbers.
-
-phrase A >= B
-description The four orders of two numbers (or two texts): one word for each sign.
-
-phrase A > B
-description The four orders of two numbers (or two texts): one word for each sign.
-
-phrase A <= B
-description The four orders of two numbers (or two texts): one word for each sign.
-
-phrase A < B
-description The four orders of two numbers (or two texts): one word for each sign.
-
-phrase A is more than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
-
-phrase A is bigger than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
-
-phrase A is greater than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
-
-phrase A is larger than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
-
-phrase A is less than B
-description True if A is less than B, said in words.
-example 20 is less than 25 → True
-
-phrase A is smaller than B
-description True if A is less than B, said in words.
-example 20 is less than 25 → True
-
-phrase A is fewer than B
-description True if A is less than B, said in words.
-example 20 is less than 25 → True
-
-phrase A is at least B
-description True if A is B or more, said in words.
-example 25 is at least 25 → True
-
-phrase A is at most B
-description True if A is B or less, said in words.
-example 25 is at most 20 → False
-
-phrase A is the same as B
-description True if A and B are the same: as numbers when both are numbers, else the same kind with the same texts, items or names and values.
-
-phrase A = B
-description True if A and B are equal: as numbers when both are numbers.
-
-phrase VALUE is between LOW and HIGH
-description True if VALUE is LOW, HIGH or anything in between. True if VALUE is LOW, HIGH or a number from one to the other.
-example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
-
-phrase VALUE between LOW and HIGH
-description True if VALUE is LOW, HIGH or anything in between. True if VALUE is LOW, HIGH or a number from one to the other.
-example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
-
-phrase WHOLE contains PART
-description True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
-example "hello" contains "ell" → True
 
 phrase for each ITEM in ITEMS BODY
 description Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range, each text of a stream as it is made, each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
@@ -160,66 +98,95 @@ phrase VALUE is nothing
 description True if VALUE is nothing: what a table gives for a name it does not have.
 example a new table at "missing" is nothing → True
 
-phrase say VALUE
-description Prints a value.
-example say "Hello world!"
+phrase no value
+description No value: what a table gives for a name it does not have.
+example no value is nothing → True
 
-phrase give NAME
-description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
-example ask for weight
+phrase A >= B
+description The four orders of two numbers (or two texts): one word for each sign.
 
-phrase ask for NAME
-description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
-example ask for weight
+phrase A > B
+description The four orders of two numbers (or two texts): one word for each sign.
 
-phrase the environment NAME
-description What the environment variable NAME holds, or nothing when it is not set.
-example port is the environment "PORT"
+phrase A <= B
+description The four orders of two numbers (or two texts): one word for each sign.
 
-phrase the environment NAME or else ELSE
-description What the environment variable NAME holds, or ELSE when it is not set.
-example port is the environment "PORT" or else "8000"
+phrase A < B
+description The four orders of two numbers (or two texts): one word for each sign.
 
-phrase wait COUNT times
-description Waits until the person has pressed enter COUNT times.
-example wait 2 times
+phrase A is more than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
 
-phrase wait COUNT
-description Waits until the person has pressed enter COUNT times.
-example wait 2 times
+phrase A is bigger than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is greater than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is larger than B
+description True if A is more than B, said in words.
+example 30 is more than 25 → True
+
+phrase A is less than B
+description True if A is less than B, said in words.
+example 20 is less than 25 → True
+
+phrase A is smaller than B
+description True if A is less than B, said in words.
+example 20 is less than 25 → True
+
+phrase A is fewer than B
+description True if A is less than B, said in words.
+example 20 is less than 25 → True
+
+phrase A is at least B
+description True if A is B or more, said in words.
+example 25 is at least 25 → True
+
+phrase A is at most B
+description True if A is B or less, said in words.
+example 25 is at most 20 → False
+
+phrase the numbers A and B are equal
+description True if A and B are equal numbers: whole numbers and fractions are compared as numbers.
+example the numbers 2 and 2.0 are equal → True
+
+phrase the texts A and B are equal
+description True if the texts A and B have the same letters, one by one.
+example the texts "ab" and "ab" are equal → True
+
+phrase VALUE holds a number
+description True if VALUE is a number, true or false, or a text that holds a number.
+example "42" holds a number → True
+
+phrase the values A and B are alike
+description True if A and B are alike on their own, without what is in them: equal numbers, the same text, lists or tables of the same count, or both nothing.
+
+phrase A is the same as B
+description True if A and B are the same: as numbers when both are numbers, else the same kind with the same texts, items or names and values. The items of lists and tables are compared one pair at a time, from a list of the pairs left to compare.
+example [1, "a"] is the same as [1.0, "a"] → True
+
+phrase A = B
+description True if A and B are equal: as numbers when both are numbers.
+
+phrase VALUE is between LOW and HIGH
+description True if VALUE is LOW, HIGH or anything in between. True if VALUE is LOW, HIGH or a number from one to the other.
+example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
+
+phrase VALUE between LOW and HIGH
+description True if VALUE is LOW, HIGH or anything in between. True if VALUE is LOW, HIGH or a number from one to the other.
+example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
+
+phrase WHOLE contains PART
+description True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
+example "hello" contains "ell" → True
 
 phrase fail with MESSAGE
 description Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
 example fail with "no " 1 + 1 → error: no 2
-
-phrase text of file PATH
-description Reads the text in the file at PATH.
-example text of file "notes.txt"
-alias open read load open file
-
-phrase lines of file PATH
-description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
-example for each line in lines of file "notes.txt"
-alias open read load open file
-
-phrase put TEXT in file PATH at the end when ADDING
-description Puts TEXT in the file at PATH, making it if it is not there: as a line at its end when ADDING is true, else as the whole of it, and what it held is gone.
-example put "read Dune" in file "log.txt" at the end when true
-
-phrase write TEXT to file PATH
-description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
-example write (books as json) to file "books.json"
-alias save open write file
-
-phrase append TEXT to file PATH
-description Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
-example append "read Dune" to file "log.txt"
-alias add open append file
-
-phrase file PATH exists
-description True if there is a file (or a folder) at PATH.
-example file "no/such/file.txt" exists → False
-alias open check exists
 
 phrase LEFT A1 RIGHT
 description LEFT, the text MIDDLE and RIGHT as one text, a number or any other value written as `say` writes it.
@@ -260,6 +227,10 @@ description A times B.
 phrase A / B
 description A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 
+phrase the remainder of A divided by B
+description The remainder of A divided by B, for whole numbers: it has the sign of A.
+example the remainder of 7 divided by 3 → 1
+
 phrase NUMBER squared
 description NUMBER times itself.
 
@@ -284,9 +255,6 @@ example "8000" as a number → 8000
 
 phrase add ITEM to LIST
 description Adds ITEM to the end of the list LIST.
-
-phrase number of letters in TEXT
-description How many letters TEXT has: one shorter than 16 bytes is read a byte at a time.
 
 phrase count of ITEMS
 description How many items a list has, names a table has, or letters a text has.
@@ -386,14 +354,29 @@ example 42 as a text → "42"
 phrase length of TEXT
 description How many letters a text has.
 
+phrase the text of byte CODE
+description The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds it to the end.
+example the text of byte 97 → "a"
+
+phrase byte PLACE of TEXT continues a letter
+description True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128 up to 191.
+example byte 2 of "é" continues a letter → True
+
+phrase number of letters in TEXT
+description How many letters TEXT has.
+example number of letters in "héllo" → 5
+
 phrase where in TEXT letter PLACE starts
 description The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
+example where in "héllo" letter 2 starts → 3
 
-phrase the plain letter CODE
-description The text of the letter of plain ASCII with the code CODE, the same one each time: the program holds it to the end.
+phrase the end of the letter at byte FROM of TEXT
+description The place where the letter that starts at byte FROM of TEXT ends.
+example the end of the letter at byte 2 of "héllo" → 3
 
 phrase PLACE as a place in a text
 description PLACE as a place in a text: a whole number, or an error.
+example "2" as a place in a text → 2
 
 phrase letter PLACE of TEXT
 description The letter at place PLACE of a text.
@@ -408,11 +391,11 @@ description The place where the text PART first is in the text TEXT, or 0 if it 
 example position of "lo" in "hello" → 4
 
 phrase code of LETTER
-description The number of a letter, as Unicode gives it.
+description The number of a letter, as Unicode gives it: the bits of its first byte past those that say how many bytes it has, then six bits of each byte after.
 example code of "a" → 97
 
 phrase letter with code CODE
-description The letter that has the number CODE.
+description The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that says how many follow, and six bits of CODE in each byte after it.
 example letter with code 97 → "a"
 
 phrase bytes in TEXT
@@ -426,6 +409,18 @@ example byte 1 of "a" → 97
 phrase bytes FIRST to LAST of TEXT
 description The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
 example bytes 2 to 3 of "abcd" → "bc"
+
+phrase where PART is in TEXT from byte FROM
+description The byte of TEXT where PART is next, from byte FROM on, or 0 if it is not there. One byte is looked for with memchr, which glibc runs 16 or 32 bytes at a time, and more with memmem.
+example where "lo" is in "hello" from byte 1 → 4
+
+phrase add PIECE to the end of TEXT
+
+phrase copy bytes FROM to TO of TEXT to the end of OUT
+description Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text, with no text made for them on the way. Bytes past either end of TEXT are left out.
+
+phrase keep bytes FROM to TO of TEXT in LIST
+description Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
 
 phrase space bytes at PLACE of TEXT
 description How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
@@ -445,6 +440,9 @@ phrase TEXT trimmed
 description The text TEXT without the spaces around it. Only the spaces are read, from both ends.
 example "  hi " trimmed → "hi"
 
+phrase trim FIRST to LAST in TEXT
+description FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they meet.
+
 phrase TEXT starts with START
 description True if the text TEXT starts with START.
 example "/admin/users" starts with "/admin/" → True
@@ -462,7 +460,7 @@ description The letters of a text, one by one.
 example letters of "abc" → ["a", "b", "c"]
 
 phrase TEXT with OLD replaced by NEW
-description The text TEXT with every OLD in it written as NEW. A text is built in one go: def-phrase has no way to add to a text without copying it.
+description The text TEXT with every OLD in it written as NEW. A text without OLD is given as it is.
 example "a-b-c" with "-" replaced by "+" → "a+b+c"
 
 phrase TEXT split by SEPARATOR
@@ -477,21 +475,116 @@ phrase TEXT in lower case
 description The text in small letters (English letters only).
 example "HI" in lower case → "hi"
 
+phrase say VALUE
+description Prints a value.
+example say "Hello world!"
+
+phrase give NAME
+description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+example ask for weight
+
+phrase ask for NAME
+description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+example ask for weight
+
+phrase the environment NAME
+description What the environment variable NAME holds, or nothing when it is not set.
+example port is the environment "PORT"
+
+phrase the environment NAME or else ELSE
+description What the environment variable NAME holds, or ELSE when it is not set.
+example port is the environment "PORT" or else "8000"
+
+phrase wait COUNT times
+description Waits until the person has pressed enter COUNT times.
+example wait 2 times
+
+phrase wait COUNT
+description Waits until the person has pressed enter COUNT times.
+example wait 2 times
+
+phrase text of file PATH
+description Reads the text in the file at PATH.
+example text of file "notes.txt"
+alias open read load open file
+
+phrase lines of file PATH
+description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
+example for each line in lines of file "notes.txt"
+alias open read load open file
+
+phrase put TEXT in file PATH at the end when ADDING
+description Puts TEXT in the file at PATH, making it if it is not there: as a line at its end when ADDING is true, else as the whole of it, and what it held is gone.
+example put "read Dune" in file "log.txt" at the end when true
+
+phrase write TEXT to file PATH
+description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
+example write (books as json) to file "books.json"
+alias save open write file
+
+phrase append TEXT to file PATH
+description Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
+example append "read Dune" to file "log.txt"
+alias add open append file
+
+phrase file PATH exists
+description True if there is a file (or a folder) at PATH.
+example file "no/such/file.txt" exists → False
+alias open check exists
+
 phrase json text of VALUE
-description A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
+description A text as JSON writes it, in quotes: a quote, a backslash and the bytes below 32 written after a backslash or by their code, and letters outside ASCII as \uXXXX, those past 65535 in two halves. The bytes written as they are go in one piece.
 example json text of "é" → "\"\\u00e9\""
+
+phrase add the json escape of LETTER to the end of OUT
+description The letter LETTER as a JSON text writes it, added to the end of the text OUT: after a backslash, or by its code in four hex digits, a letter past 65535 in two halves of 1024.
+example add the json escape of (letter with code 10) to the end of out
+
+phrase add the four hex digits of CODE to the end of OUT
+description CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
+example add the four hex digits of 233 to the end of out
 
 phrase TEXT as html
 description The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 example "<b>" as html → "&lt;b&gt;"
 
 phrase VALUE as json
-description VALUE as JSON: a table is an object, a list an array. It is C because it builds one text from many pieces.
+description VALUE as JSON: a table is an object, a list an array, nothing is null.
 example [1, "a"] as json → '[1, "a"]'
+
+phrase add the json of VALUE to the end of OUT
+description VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same text.
 
 phrase TEXT read as json
 description The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is not JSON is an error that says where.
 example "[1, 2.5, [true, null]]" read as json → [1, 2.5, [true, null]]
+
+phrase the json mistake WHAT at byte AT
+description The error for a text that is not JSON: what is wrong, and the byte where.
+
+phrase the json byte AT of TEXT
+description Byte AT of TEXT, or 0 past its end.
+
+phrase move AT past the json space of TEXT
+description AT moved to the first byte of TEXT from AT on that is not a space, a tab or a line break, or one past the end.
+
+phrase the json value at byte AT of TEXT at depth DEPTH
+description The JSON value that starts at byte AT of TEXT, or after spaces there, DEPTH lists and tables deep. AT is moved to the byte after it.
+
+phrase the json list at byte AT of TEXT at depth DEPTH
+description The JSON array at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
+
+phrase the json table at byte AT of TEXT at depth DEPTH
+description The JSON object at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
+
+phrase the json text at byte AT of TEXT
+description The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it. The bytes between escapes go in one piece.
+
+phrase the json escape at byte AT of TEXT
+description The letter a JSON escape at byte AT of TEXT stands for, after its backslash. AT is moved to the byte after the escape.
+
+phrase the json hex at byte AT of TEXT
+description The number the four hex digits at byte AT of TEXT write.
 
 phrase A × B
 description A times B, written as in mathematics.
@@ -660,7 +753,8 @@ phrase random bits
 description 64 random bits, as a whole number: the first are seeded from the system.
 
 phrase a random number up to LAST
-description A whole number from 0 to LAST, each as likely as another; LAST is read as 64 bits without a sign.
+description A whole number from 0 to LAST, each as likely as another: LAST is 0 or more.
+example a random number up to 5 → a whole number from 0 to 5, like 3
 
 phrase random number between LOW and HIGH
 description A random whole number from LOW to HIGH.
