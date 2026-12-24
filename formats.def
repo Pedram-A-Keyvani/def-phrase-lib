@@ -13,6 +13,15 @@ use tables
 use text
 
 cshared
+    /* the code of the letter that starts at *s, which then moves past it */
+    static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
+        unsigned c = *(*s)++;
+        if (c < 0x80) return c;
+        int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+        int64_t code = c & (more ? 0x3F >> more : 0xFF);
+        for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
+        return code;
+    }
     /* A text made piece by piece is made where it is kept: its pieces go after room for the
      * text's header, from DL_HEAD on, so it is not copied when it is done. */
     enum { DL_HEAD = sizeof(struct dl_text_object) };
