@@ -11,14 +11,14 @@ cshared
         dl_text shown[3];
         size_t length = 0;
         for (int i = 0; i < count; i++) length += (shown[i] = dl_shown(parts[i]))->length;
-        char *data = dl_allocate(NULL, length + 1, 1);
+        dl_text all = dl_allocate(NULL, 1, sizeof *all + length);
+        *all = (struct dl_text_object){1, length, all->data, NULL};
+        dl_live++;
         for (size_t i = 0, at = 0; (int)i < count; i++) {
-            memcpy(data + at, shown[i]->at, shown[i]->length);
+            memcpy(all->data + at, shown[i]->at, shown[i]->length);
             at += shown[i]->length;
             dl_drop(dl_of_text(shown[i]));
         }
-        dl_text all = dl_text_new(data, length);
-        free(data);
         return all;
     }
 

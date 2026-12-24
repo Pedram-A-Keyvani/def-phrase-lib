@@ -13,8 +13,11 @@ its loops and choices so). The language `def` itself is here too:
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
 speed matters. A word has one body.
 
-Text is where C stays. def-phrase has no way to add to a text without copying it, so a
-word that builds a text from many pieces (`joined with`) is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
+A text grows where it is with `add PIECE to the end of TEXT`, and `copy bytes FROM to TO of TEXT
+to the end of OUT` adds part of one with no text made for it: while no other name, list, table or
+part has the text, it is not copied, and it has room to grow more. `with … replaced by`, the JSON
+words and the case words build their texts so. `joined with` is still C: in def-phrase, before
+texts grew, it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
@@ -58,8 +61,10 @@ Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
   slices and a join cost more than one pass. Now `with … replaced by`, `split by` and `position
   of` are def-phrase over one C word, `where … is in … from byte`, which finds a text with memchr
-  or memmem: the `replace` benchmark of def-phrase-sample takes 2.1 times as many instructions,
-  and `text` 2.2 times: each piece is a part, put in a list, then joined.
+  or memmem: the `replace` benchmark of def-phrase-sample took 2.1 times as many instructions,
+  and `text` 2.2 times: each piece was a part, put in a list, then joined. With a text that
+  grows, `replace` takes 1.4 times as many, and `text` 1.8 times: most of what is left is
+  `split by`, which gives a list.
 - `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
   1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
   text and a new list at each step, where C makes one text.
@@ -74,10 +79,11 @@ Measured, and kept in C (instructions counted with valgrind):
 - `as json` in def-phrase took 2.1 times as many on the same benchmark: every row became
   about ten texts before they were joined.
 - Now `as json`, `json text of` and `read as json` are def-phrase, and the C that writes and
-  reads JSON between the parts of `in parallel` is in parallel.def. The `json` benchmark takes
-  8.5 times as many instructions as in C: a row of one word is about 7,500 instructions, where C
-  wrote it in about 700 into one text that grows. Reading those 19,667 rows back takes 5.5
-  times as many: each value is given with the byte after it in a list of two.
+  reads JSON between the parts of `in parallel` is in parallel.def. With pieces in a list,
+  joined, the `json` benchmark took 8.5 times as many instructions as in C. With a text that
+  grows it takes 4.4 times as many: each value is a text of its own, then added to the one it
+  is in, where C wrote all of them into one text. Reading those 19,667 rows back takes 5 times
+  as many: each value is given with the byte after it in a list of two.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 

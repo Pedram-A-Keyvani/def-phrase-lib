@@ -26,8 +26,7 @@ Example: json text of "é"
 ---------------------------------------------------------------------------------------------------
 def json text of VALUE
     all is VALUE as a text
-    slash is the text of byte 92
-    pieces is [the text of byte 34]
+    out is the text of byte 34
     last is bytes in all
     from is 1
     place is 1
@@ -36,14 +35,14 @@ def json text of VALUE
         if both (both b >= 32 and b < 127) and not (either b = 34 or b = 92)
             place is place + 1
         otherwise
-            add (bytes from to (place - 1) of all) to pieces when place > from
+            copy bytes from to (place - 1) of all to the end of out when place > from
             to is the end of the letter at byte place of all
-            add (the json escape of (bytes place to to of all)) to pieces
+            add (the json escape of (bytes place to to of all)) to the end of out
             place is to + 1
             from is place
-    add (bytes from to last of all) to pieces when last >= from
-    add (the text of byte 34) to pieces
-    pieces joined with an empty text
+    copy bytes from to last of all to the end of out when last >= from
+    add (the text of byte 34) to the end of out
+    out
 
 How the letter LETTER is written in a JSON text: after a backslash, or by its code in four hex
 digits, a letter past 65535 in two halves of 1024.
@@ -102,20 +101,26 @@ def VALUE as json
     finish with json text of VALUE when VALUE is a text
     finish with the json object of VALUE when VALUE is a table
     finish with "null" when not (VALUE is a list)
-    parts is an empty list
+    out is "["
     for each item in VALUE
-        add (item as json) to parts
-    ("[" (parts joined with ", ")) "]"
+        add ", " to the end of out when (bytes in out) > 1
+        add (item as json) to the end of out
+    add "]" to the end of out
+    out
 
 The table TABLE as a JSON object: each name in quotes, a colon, and its value.
 Example: the json object of mine
          → '{"port": 9000}', when mine has port 9000
 -------------------------------------------------------------------------------
 def the json object of TABLE
-    parts is an empty list
+    out is "{"
     for each name in names of TABLE
-        add ((json text of name) ": " ((TABLE at name) as json)) to parts
-    ("{" (parts joined with ", ")) "}"
+        add ", " to the end of out when (bytes in out) > 1
+        add (json text of name) to the end of out
+        add ": " to the end of out
+        add ((TABLE at name) as json) to the end of out
+    add "}" to the end of out
+    out
 
 The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
 not JSON is an error that says where.
@@ -213,7 +218,7 @@ The JSON text in quotes at byte AT of TEXT, its escapes read: a list of the text
 it. The bytes between escapes go in one piece.
 ---------------------------------------------------------------------------------------------------
 def the json text at byte AT of TEXT
-    pieces is an empty list
+    out is an empty text
     last is bytes in TEXT
     from is AT + 1
     at is from
@@ -221,10 +226,10 @@ def the json text at byte AT of TEXT
         fail with (the json mistake "a text with no closing quote" at byte at) when at > last
         b is byte at of TEXT
         if either b = 34 or b = 92
-            add (bytes from to (at - 1) of TEXT) to pieces when at > from
-            finish with [pieces joined with an empty text, at + 1] when b = 34
+            copy bytes from to (at - 1) of TEXT to the end of out when at > from
+            finish with [out, at + 1] when b = 34
             got is the json escape at byte at of TEXT
-            add (got # 1) to pieces
+            add (got # 1) to the end of out
             at is got # 2
             from is at
         otherwise

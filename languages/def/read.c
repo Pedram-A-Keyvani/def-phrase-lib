@@ -1164,7 +1164,15 @@ static void names(Program *program, List *lines, Scope *scope) {
                     for (int p = 0; p < q; p++) plain &= !is_slot(pattern->at[p].text, &n);
                     for (int p = 0; plain && same && p < q; p++) same = is(tokens.at[p], pattern->at[p].text);
                     if (plain && !same) continue; /* the words before it start the line */
-                    int t = plain ? q : 1, last = plain ? q : tokens.length - 1;
+                    int seen = 0; /* else they are in the line, in order: `add "b" to the end of out` */
+                    for (int p = 0; !plain && p < q && seen >= 0; p++) {
+                        if (is_slot(pattern->at[p].text, &n)) { seen += !p; continue; }
+                        if (!p && !is(tokens.at[0], pattern->at[0].text)) seen = -1;
+                        while (seen >= 0 && seen < tokens.length && !is(tokens.at[seen], pattern->at[p].text)) seen++;
+                        seen = seen < tokens.length ? seen + 1 : -1;
+                    }
+                    if (seen < 0) continue;
+                    int t = plain ? q : seen > 1 ? seen : 1, last = plain ? q : tokens.length - 1;
                     const char *name = NULL;
                     for (; t <= last && !name; t++) {
                         if (t && tokens.at[t - 1].at + tokens.at[t - 1].length == tokens.at[t].at) continue; /* only the start of a spelling */

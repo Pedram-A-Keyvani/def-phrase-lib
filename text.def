@@ -364,6 +364,61 @@ machine where PART is in TEXT from byte FROM
                                               : memmem(TEXT->at + at, TEXT->length - at, PART->at, PART->length);
         return found ? (int64_t)(found - TEXT->at) + 1 : 0;
 
+PIECE added to the end of the text TEXT, a number or any other value written as `say` writes it.
+The text grows where it is, with room to grow more, when TEXT is the only name that has it.
+-------------------------------------------------------------------------------------------------
+cshared
+    /* PIECE at the end of the text *NOW: where it is when only *NOW has it and it grows, else in a
+     * new text that grows, given back for the name to have */
+    static inline dl_text dl_grown(dl_value now, const char *piece, size_t size) {
+        dl_text t = now.tag == DL_TEXT ? now.as.text : NULL;
+        if (t && t->count == 1 && !t->owner && t->at != t->data) {
+            size_t length = t->length + size;
+            if (length > dl_room_of(t->length)) t->at = dl_allocate((char *)t->at, dl_room_of(length), 1);
+            memcpy((char *)t->at + t->length, piece, size);
+            t->length = length, t->hash = 0;
+            return NULL;
+        }
+        dl_text old = dl_shown(now);
+        size_t length = old->length + size;
+        char *letters = dl_allocate(NULL, dl_room_of(length), 1);
+        memcpy(letters, old->at, old->length);
+        memcpy(letters + old->length, piece, size);
+        dl_drop(dl_of_text(old));
+        t = dl_allocate(NULL, 1, sizeof *t);
+        *t = (struct dl_text_object){1, length, letters, NULL};
+        dl_live++;
+        return t;
+    }
+
+machine[TEXT has its name] add PIECE to the end of TEXT
+    given text, value
+        dl_text grown = dl_grown(TEXT, PIECE->at, PIECE->length);
+        if (grown) SET(TEXT, dl_of_text(grown));
+    given value, value
+        dl_text piece = dl_shown(PIECE);
+        dl_text grown = dl_grown(TEXT, piece->at, piece->length);
+        dl_drop(dl_of_text(piece));
+        if (grown) SET(TEXT, dl_of_text(grown));
+
+Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text,
+with no text made for them on the way. Bytes past either end of TEXT are left out.
+---------------------------------------------------------------------------------------------------
+machine[OUT has its name] copy bytes FROM to TO of TEXT to the end of OUT
+    given int, int, text, value
+        int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
+        dl_text grown = dl_grown(OUT, TEXT->at + from - 1, to >= from ? (size_t)(to - from + 1) : 0);
+        if (grown) SET(OUT, dl_of_text(grown));
+    given value, value, value, value
+        dl_text text = dl_shown(TEXT);
+        dl_value first = dl_number(FROM, where), last = dl_number(TO, where);
+        int64_t from = first.tag == DL_INT ? first.as.i : (int64_t)first.as.f, to = last.tag == DL_INT ? last.as.i : (int64_t)last.as.f;
+        if (from < 1) from = 1;
+        if (to > (int64_t)text->length) to = (int64_t)text->length;
+        dl_text grown = dl_grown(OUT, text->at + from - 1, to >= from ? (size_t)(to - from + 1) : 0);
+        dl_drop(dl_of_text(text));
+        if (grown) SET(OUT, dl_of_text(grown));
+
 the rest is def-phrase
 ----------------------
 
@@ -471,25 +526,27 @@ def letters of TEXT
         from is to + 1
     letters
 
-The text TEXT with every OLD in it written as NEW: the parts between each OLD, joined with NEW.
+The text TEXT with every OLD in it written as NEW.
 A text without OLD is given as it is.
 Example: "a-b-c" with "-" replaced by "+"
          → "a+b+c"
--------------------------------------------------------------------------------------------------
+--------------------------------------------------
 def TEXT with OLD replaced by NEW
     all is TEXT as a text
     old is OLD as a text
     size is bytes in old
     found is (where old is in all from byte 1) if size > 0 otherwise 0
     finish with all when found = 0
-    pieces is an empty list
+    new is NEW as a text
+    out is an empty text
     from is 1
     repeat while found > 0
-        add (bytes from to (found - 1) of all) to pieces
+        copy bytes from to (found - 1) of all to the end of out
+        add new to the end of out
         from is found + size
         found is where old is in all from byte from
-    add (bytes from to (bytes in all) of all) to pieces
-    pieces joined with NEW
+    copy bytes from to (bytes in all) of all to the end of out
+    out
 
 The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 Example: "visits, time" split by ","
@@ -515,19 +572,19 @@ Example: "hi" in upper case
          → "HI"
 ---------------------------------------------------
 def TEXT in upper case
-    done is an empty list
+    done is an empty text
     for each c in letters of TEXT
         n is code of c
-        add (letter with code (n - 32 if both n >= 97 and n <= 122 otherwise n)) to done
-    done joined with an empty text
+        add (letter with code (n - 32 if both n >= 97 and n <= 122 otherwise n)) to the end of done
+    done
 
 The text in small letters (English letters only).
 Example: "HI" in lower case
          → "hi"
 -------------------------------------------------
 def TEXT in lower case
-    done is an empty list
+    done is an empty text
     for each c in letters of TEXT
         n is code of c
-        add (letter with code (n + 32 if both n >= 65 and n <= 90 otherwise n)) to done
-    done joined with an empty text
+        add (letter with code (n + 32 if both n >= 65 and n <= 90 otherwise n)) to the end of done
+    done
