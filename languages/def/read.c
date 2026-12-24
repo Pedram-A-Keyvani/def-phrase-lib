@@ -1658,8 +1658,8 @@ static void check_mistakes(const Reading *r) {
     const Line *line = r->line;
     for (size_t m = 0; m < r->program->mistakes.length; m++) {
         const Mistake *mistake = r->program->mistakes.at[m];
-        bool reached = !strcmp(line->source->path, mistake->home->path); /* load_all reads its own copy of each file */
-        for (size_t u = 0; !reached && u < line->source->uses.length; u++) reached = !strcmp(((Source *)line->source->uses.at[u])->path, mistake->home->path);
+        bool reached = line->source == mistake->home;
+        for (size_t u = 0; !reached && u < line->source->uses.length; u++) reached = line->source->uses.at[u] == mistake->home;
         int taken[64] = {0};
         if (!reached || mistake->words.length > 64 || !written_as(r, mistake, 0, 0, taken)) continue;
         /* WRITE, with what each name took */

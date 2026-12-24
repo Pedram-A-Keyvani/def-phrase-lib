@@ -20,7 +20,7 @@ text letter by letter or piece by piece (`starts with`, `ends with`, the case wo
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
 and what a space is matches `words of`. So are `length of`, `part of`, `as html`, `remove`,
-`smallest of`, `average of`, `first of` and `last of`, `over`, `the environment … or else`,
+`sum of`, `largest of`, `smallest of`, `average of`, `first of` and `last of`, `over`, `the environment … or else`,
 `rounded to … places`, `random number between` and `a random number up to`, and all of `use lib/kernel`: `tell the compiler` and `the language as it
 is` read and write the compiler's files with the words of `use lib/files`.
 `=`, `is the same as` and `contains` are def-phrase over two C words, `the numbers A and B are
@@ -32,9 +32,8 @@ C that other C words share is a word of its own with a C name, like `[c dl_lette
 letters in TEXT`, so it is written once and C calls it by that name.
 
 The compiler knows what kinds of item a list can hold, and a version given `list of int` reads
-them as bare numbers. `for each`, `#`, `sum of` and `largest of` have one for whole numbers, and
-`for each` and `#` one for real numbers too, before the version for any list: a loop over a
-list of whole numbers reads plain C numbers. A word whose C is the same for any list, like
+them as bare numbers. `for each` and `#` have one for whole numbers and one for real numbers,
+before the version for any list: a loop over a list of whole numbers reads plain C numbers. A word whose C is the same for any list, like
 `count of`, needs none. A C word puts in a list it is given only the values it keeps, so the
 compiler can tell what goes in.
 
@@ -51,6 +50,9 @@ kernel that knows `stream`.
 Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
   slices and a join cost more than one pass.
+- `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
+  1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
+  text and a new list at each step, where C makes one text.
 - `letter … of` over `part of` took 32% more.
 - `length of` over `byte … of` took 3 times as many in its loop while each `+` checked for
   overflow. Now `+` and `-` say `answers +` and `answers -`, the compiler writes C's own `+` for a

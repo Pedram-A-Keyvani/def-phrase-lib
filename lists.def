@@ -62,45 +62,20 @@ Adds up the numbers in a list.
 Example: sum of [1, 2, 3]
          → 6
 ------------------------------
-machine sum of NUMBERS
-    given list of int, gives int
-        int64_t total = 0;
-        for (size_t i = 0; i < NUMBERS->length; i++)
-            if (dl_overflows(add, total, NUMBERS->items.same[i].i, total)) dl_error(where, "the result does not fit in 64 bits");
-        return total;
-    given list, gives int or float
-        if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
-            int64_t total = 0;
-            for (size_t i = 0; i < NUMBERS->length; i++)
-                if (dl_overflows(add, total, NUMBERS->items.same[i].i, total)) dl_error(where, "the result does not fit in 64 bits");
-            return dl_int(total);
-        }
-        dl_value total = dl_int(0);
-        for (size_t i = 0; i < NUMBERS->length; i++) total = dl_arithmetic(total, dl_list_at(NUMBERS, i), '+', where);
-        return total;
+def sum of NUMBERS
+    total is 0
+    for each n in NUMBERS
+        total is total + n
+    total
 
 The largest number in a list.
 -----------------------------
-machine largest of NUMBERS
-    given list of int, gives int
-        if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
-        int64_t most = NUMBERS->items.same[0].i;
-        for (size_t i = 1; i < NUMBERS->length; i++)
-            if (NUMBERS->items.same[i].i > most) most = NUMBERS->items.same[i].i;
-        return most;
-    given list, gives int or float
-        if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
-        if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
-            int64_t most = NUMBERS->items.same[0].i;
-            for (size_t i = 1; i < NUMBERS->length; i++)
-                if (NUMBERS->items.same[i].i > most) most = NUMBERS->items.same[i].i;
-            return dl_int(most);
-        }
-        size_t best = 0;
-        for (size_t i = 1; i < NUMBERS->length; i++)
-            if (dl_compare(dl_list_at(NUMBERS, i), dl_list_at(NUMBERS, best), where) > 0) best = i;
-        return dl_number(dl_list_at(NUMBERS, best), where);
-
+def largest of NUMBERS
+    fail with "an empty list has no largest number" when (count of NUMBERS) = 0
+    best is NUMBERS # 1
+    for each n in NUMBERS
+        best is n if n > best otherwise best
+    best
 
 The item at position PLACE of LIST, counting from 1.
 Example: [10, 20] # 2
