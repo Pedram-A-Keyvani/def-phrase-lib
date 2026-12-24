@@ -373,27 +373,37 @@ cshared
     __attribute__((noinline)) static dl_text dl_grown_more(dl_value now, const char *piece, size_t size) {
         dl_text t = now.tag == DL_TEXT ? now.as.text : NULL;
         if (t && t->count == 1 && !t->owner && t->at != t->data) {
-            size_t length = t->length + size;
-            t->at = dl_allocate((char *)t->at, dl_room_of(length), 1);
+            size_t length = t->length + size, room = dl_room_of(length);
+            t->at = dl_allocate((char *)t->at, room, 1);
+            memcpy(t->data, &room, sizeof room);
             memcpy((char *)t->at + t->length, piece, size);
             t->length = length, t->hash = 0;
             return NULL;
         }
         dl_text old = dl_shown(now);
-        size_t length = old->length + size;
-        char *letters = dl_allocate(NULL, dl_room_of(length), 1);
+        size_t length = old->length + size, room = dl_room_of(length);
+        char *letters = dl_allocate(NULL, room, 1);
         memcpy(letters, old->at, old->length);
         memcpy(letters + old->length, piece, size);
         dl_drop(dl_of_text(old));
-        t = dl_allocate(NULL, 1, sizeof *t);
+        t = dl_allocate(NULL, 1, sizeof *t + sizeof room);
         *t = (struct dl_text_object){1, length, letters, NULL};
+        memcpy(t->data, &room, sizeof room);
         dl_live++;
         return t;
     }
+    static inline void dl_put_bytes(char *to, const char *from, size_t size) { /* a few bytes without a call */
+        if (size > 16) { memcpy(to, from, size); return; }
+        if (size >= 8) { uint64_t a, b; memcpy(&a, from, 8), memcpy(&b, from + size - 8, 8); memcpy(to, &a, 8), memcpy(to + size - 8, &b, 8); }
+        else if (size >= 4) { uint32_t a, b; memcpy(&a, from, 4), memcpy(&b, from + size - 4, 4); memcpy(to, &a, 4), memcpy(to + size - 4, &b, 4); }
+        else if (size >= 2) { uint16_t a, b; memcpy(&a, from, 2), memcpy(&b, from + size - 2, 2); memcpy(to, &a, 2), memcpy(to + size - 2, &b, 2); }
+        else if (size) *to = *from;
+    }
     static inline dl_text dl_grown(dl_value now, const char *piece, size_t size) {
         dl_text t = now.as.text;
-        if (now.tag == DL_TEXT && t->count == 1 && !t->owner && t->at != t->data && t->length + size <= dl_room_of(t->length)) {
-            memcpy((char *)t->at + t->length, piece, size);
+        size_t room;
+        if (now.tag == DL_TEXT && t->count == 1 && !t->owner && t->at != t->data && (memcpy(&room, t->data, sizeof room), t->length + size <= room)) {
+            dl_put_bytes((char *)t->at + t->length, piece, size);
             t->length += size, t->hash = 0;
             return NULL;
         }

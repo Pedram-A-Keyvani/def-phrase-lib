@@ -65,8 +65,10 @@ Measured, and kept in C (instructions counted with valgrind):
   of` are def-phrase over one C word, `where … is in … from byte`, which finds a text with memchr
   or memmem: the `replace` benchmark of def-phrase-sample took 2.1 times as many instructions,
   and `text` 2.2 times: each piece was a part, put in a list, then joined. With a text that
-  grows, `replace` takes 1.4 times as many. `split by` keeps each part as where it is in the
-  text, with `keep bytes … of … in`, and `text` takes 1.4 times as many.
+  grows, `replace` took 1.4 times as many. `split by` keeps each part as where it is in the
+  text, with `keep bytes … of … in`, and `text` took 1.4 times as many. A text that grows keeps
+  its room with it, and up to 16 bytes are added without a call to memcpy: `replace` takes 1.23
+  times as many, and `text` 1.26 times.
 - `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
   1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
   text and a new list at each step, where C makes one text.
@@ -85,7 +87,7 @@ Measured, and kept in C (instructions counted with valgrind):
   reads JSON between the parts of `in parallel` is in parallel.def. With pieces in a list,
   joined, the `json` benchmark took 8.5 times as many instructions as in C, and with a text
   that grows 4.4 times, each value a text of its own. Written into the caller's text with
-  `[OUT is changed]`, it takes 3 times as many. Reading those 19,667 rows back took 5 times as
+  `[OUT is changed]`, it takes 2.9 times as many. Reading those 19,667 rows back took 5 times as
   many while each value came with the byte after it in a list of two; moving the caller's place
   with `[AT is changed]`, it takes 1.7 times as many.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
