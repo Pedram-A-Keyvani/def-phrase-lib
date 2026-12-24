@@ -370,11 +370,11 @@ The text grows where it is, with room to grow more, when TEXT is the only name t
 cshared
     /* PIECE at the end of the text *NOW: where it is when only *NOW has it and it grows, else in a
      * new text that grows, given back for the name to have */
-    static inline dl_text dl_grown(dl_value now, const char *piece, size_t size) {
+    __attribute__((noinline)) static dl_text dl_grown_more(dl_value now, const char *piece, size_t size) {
         dl_text t = now.tag == DL_TEXT ? now.as.text : NULL;
         if (t && t->count == 1 && !t->owner && t->at != t->data) {
             size_t length = t->length + size;
-            if (length > dl_room_of(t->length)) t->at = dl_allocate((char *)t->at, dl_room_of(length), 1);
+            t->at = dl_allocate((char *)t->at, dl_room_of(length), 1);
             memcpy((char *)t->at + t->length, piece, size);
             t->length = length, t->hash = 0;
             return NULL;
@@ -389,6 +389,15 @@ cshared
         *t = (struct dl_text_object){1, length, letters, NULL};
         dl_live++;
         return t;
+    }
+    static inline dl_text dl_grown(dl_value now, const char *piece, size_t size) {
+        dl_text t = now.as.text;
+        if (now.tag == DL_TEXT && t->count == 1 && !t->owner && t->at != t->data && t->length + size <= dl_room_of(t->length)) {
+            memcpy((char *)t->at + t->length, piece, size);
+            t->length += size, t->hash = 0;
+            return NULL;
+        }
+        return dl_grown_more(now, piece, size);
     }
 
 machine[TEXT has its name] add PIECE to the end of TEXT

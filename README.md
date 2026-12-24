@@ -16,7 +16,9 @@ speed matters. A word has one body.
 A text grows where it is with `add PIECE to the end of TEXT`, and `copy bytes FROM to TO of TEXT
 to the end of OUT` adds part of one with no text made for it: while no other name, list, table or
 part has the text, it is not copied, and it has room to grow more. `with … replaced by`, the JSON
-words and the case words build their texts so. `joined with` is still C: in def-phrase, before
+words and the case words build their texts so. A def with `[OUT is changed]` (`use flags`) is given
+the name itself, so `add the json of VALUE to the end of OUT` writes a list in a list into the
+same text, and the JSON reader moves the caller's place in the text with `[AT is changed]`. `joined with` is still C: in def-phrase, before
 texts grew, it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
@@ -80,10 +82,11 @@ Measured, and kept in C (instructions counted with valgrind):
   about ten texts before they were joined.
 - Now `as json`, `json text of` and `read as json` are def-phrase, and the C that writes and
   reads JSON between the parts of `in parallel` is in parallel.def. With pieces in a list,
-  joined, the `json` benchmark took 8.5 times as many instructions as in C. With a text that
-  grows it takes 4.4 times as many: each value is a text of its own, then added to the one it
-  is in, where C wrote all of them into one text. Reading those 19,667 rows back takes 5 times
-  as many: each value is given with the byte after it in a list of two.
+  joined, the `json` benchmark took 8.5 times as many instructions as in C, and with a text
+  that grows 4.4 times, each value a text of its own. Written into the caller's text with
+  `[OUT is changed]`, it takes 3.2 times as many. Reading those 19,667 rows back took 5 times as
+  many while each value came with the byte after it in a list of two; moving the caller's place
+  with `[AT is changed]`, it takes 1.7 times as many.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 

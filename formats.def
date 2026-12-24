@@ -25,24 +25,7 @@ Example: json text of "é"
          → "\"\\u00e9\""
 ---------------------------------------------------------------------------------------------------
 def json text of VALUE
-    all is VALUE as a text
-    out is the text of byte 34
-    last is bytes in all
-    from is 1
-    place is 1
-    repeat while place <= last
-        b is byte place of all
-        if both (both b >= 32 and b < 127) and not (either b = 34 or b = 92)
-            place is place + 1
-        otherwise
-            copy bytes from to (place - 1) of all to the end of out when place > from
-            to is the end of the letter at byte place of all
-            add (the json escape of (bytes place to to of all)) to the end of out
-            place is to + 1
-            from is place
-    copy bytes from to last of all to the end of out when last >= from
-    add (the text of byte 34) to the end of out
-    out
+    (VALUE as a text) as json
 
 How the letter LETTER is written in a JSON text: after a backslash, or by its code in four hex
 digits, a letter past 65535 in two halves of 1024.
@@ -96,31 +79,55 @@ Example: [1, "a"] as json
          → '[1, "a"]'
 ----------------------------------------------------------------------
 def VALUE as json
-    finish with ("true" if VALUE otherwise "false") when VALUE is true or false
-    finish with VALUE as a text when VALUE is a number
-    finish with json text of VALUE when VALUE is a text
-    finish with the json object of VALUE when VALUE is a table
-    finish with "null" when not (VALUE is a list)
-    out is "["
-    for each item in VALUE
-        add ", " to the end of out when (bytes in out) > 1
-        add (item as json) to the end of out
-    add "]" to the end of out
+    out is an empty text
+    add the json of VALUE to the end of out
     out
 
-The table TABLE as a JSON object: each name in quotes, a colon, and its value.
-Example: the json object of mine
-         → '{"port": 9000}', when mine has port 9000
--------------------------------------------------------------------------------
-def the json object of TABLE
-    out is "{"
-    for each name in names of TABLE
-        add ", " to the end of out when (bytes in out) > 1
-        add (json text of name) to the end of out
-        add ": " to the end of out
-        add ((TABLE at name) as json) to the end of out
-    add "}" to the end of out
-    out
+VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same
+text.
+---------------------------------------------------------------------------------------------
+def[OUT is changed] add the json of VALUE to the end of OUT
+    VALUE is a text?
+        all is VALUE
+        add (the text of byte 34) to the end of OUT
+        last is bytes in all
+        from is 1
+        place is 1
+        repeat while place <= last
+            b is byte place of all
+            if both (both b >= 32 and b < 127) and not (either b = 34 or b = 92)
+                place is place + 1
+            otherwise
+                copy bytes from to (place - 1) of all to the end of OUT when place > from
+                to is the end of the letter at byte place of all
+                add (the json escape of (bytes place to to of all)) to the end of OUT
+                place is to + 1
+                from is place
+        copy bytes from to last of all to the end of OUT when last >= from
+        add (the text of byte 34) to the end of OUT
+    VALUE is true or false?
+        add ("true" if VALUE otherwise "false") to the end of OUT
+    VALUE is a number?
+        add VALUE to the end of OUT
+    VALUE is a table?
+        add "{" to the end of OUT
+        first is true
+        for each name in names of VALUE
+            add ", " to the end of OUT when not first
+            first is false
+            add the json of name to the end of OUT
+            add ": " to the end of OUT
+            add the json of (VALUE at name) to the end of OUT
+        add "}" to the end of OUT
+    VALUE is a list?
+        add "[" to the end of OUT
+        first is true
+        for each item in VALUE
+            add ", " to the end of OUT when not first
+            first is false
+            add the json of item to the end of OUT
+        add "]" to the end of OUT
+    add "null" to the end of OUT when not (either (VALUE is a text) or either (VALUE is true or false) or either (VALUE is a number) or either (VALUE is a table) or (VALUE is a list))
 
 The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
 not JSON is an error that says where.
@@ -129,10 +136,11 @@ Example: "[1, 2.5, [true, null]]" read as json
 -------------------------------------------------------------------------------------------------
 def TEXT read as json
     all is TEXT as a text
-    got is the json value at byte 1 of all at depth 0
-    at is the json space from byte (got # 2) of all
+    at is 1
+    value is the json value at byte at of all at depth 0
+    move at past the json space of all
     fail with (the json mistake "more after the value" at byte at) when at <= bytes in all
-    got # 1
+    value
 
 The error for a text that is not JSON: what is wrong, and the byte where.
 -------------------------------------------------------------------------
@@ -144,119 +152,132 @@ Byte AT of TEXT, or 0 past its end.
 def the json byte AT of TEXT
     (byte AT of TEXT) if AT <= bytes in TEXT otherwise 0
 
-The first byte of TEXT from AT on that is not a space, a tab or a line break, or one past the end.
---------------------------------------------------------------------------------------------------
-def the json space from byte AT of TEXT
-    at is AT
-    b is the json byte at of TEXT
+AT moved to the first byte of TEXT from AT on that is not a space, a tab or a line break, or one
+past the end.
+------------------------------------------------------------------------------------------------
+def[AT is changed] move AT past the json space of TEXT
+    b is the json byte AT of TEXT
     repeat while either b = 32 or either b = 9 or either b = 10 or b = 13
-        at is at + 1
-        b is the json byte at of TEXT
-    at
+        AT is AT + 1
+        b is the json byte AT of TEXT
 
-The JSON value that starts at byte AT of TEXT, or after spaces there, DEPTH lists and tables deep:
-a list of the value and the byte after it.
+The JSON value that starts at byte AT of TEXT, or after spaces there, DEPTH lists and tables deep.
+AT is moved to the byte after it.
 --------------------------------------------------------------------------------------------------
-def the json value at byte AT of TEXT at depth DEPTH
+def[AT is changed] the json value at byte AT of TEXT at depth DEPTH
     fail with (the json mistake "lists and tables more than 1000 deep" at byte AT) when DEPTH > 1000
-    at is the json space from byte AT of TEXT
-    fail with (the json mistake "nothing" at byte at) when at > bytes in TEXT
-    b is byte at of TEXT
-    finish with the json text at byte at of TEXT when b = 34
-    finish with the json list at byte at of TEXT at depth DEPTH when b = 91
-    finish with the json table at byte at of TEXT at depth DEPTH when b = 123
-    finish with [true, at + 4] when (bytes at to (at + 3) of TEXT) = "true"
-    finish with [false, at + 5] when (bytes at to (at + 4) of TEXT) = "false"
-    finish with [no value, at + 4] when (bytes at to (at + 3) of TEXT) = "null"
-    to is at
+    move AT past the json space of TEXT
+    fail with (the json mistake "nothing" at byte AT) when AT > bytes in TEXT
+    b is byte AT of TEXT
+    finish with the json text at byte AT of TEXT when b = 34
+    finish with the json list at byte AT of TEXT at depth DEPTH when b = 91
+    finish with the json table at byte AT of TEXT at depth DEPTH when b = 123
+    word is bytes AT to (AT + 4) of TEXT
+    (bytes 1 to 4 of word) = "true"?
+        AT is AT + 4
+        finish with true
+    word = "false"?
+        AT is AT + 5
+        finish with false
+    (bytes 1 to 4 of word) = "null"?
+        AT is AT + 4
+        finish with no value
+    to is AT
     repeat while "+-0123456789.eE" contains (the text of byte (the json byte to of TEXT))
         to is to + 1
-    fail with (the json mistake "a value was expected" at byte at) when to = at
-    digits is bytes at to (to - 1) of TEXT
+    fail with (the json mistake "a value was expected" at byte AT) when to = AT
+    digits is bytes AT to (to - 1) of TEXT
     real is either (digits contains ".") or either (digits contains "e") or (digits contains "E")
     number is the number digits holds
     number is (the fraction digits holds) if (either real or number is a text) otherwise number
     fail with (the json mistake "a number written wrong" at byte to) when not (number is a number)
-    [number, to]
+    AT is to
+    number
 
-The JSON array at byte AT of TEXT, DEPTH deep: a list of the list and the byte after it.
------------------------------------------------------------------------------------------
-def the json list at byte AT of TEXT at depth DEPTH
+The JSON array at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
+---------------------------------------------------------------------------------
+def[AT is changed] the json list at byte AT of TEXT at depth DEPTH
     items is an empty list
-    at is the json space from byte (AT + 1) of TEXT
-    finish with [items, at + 1] when (the json byte at of TEXT) = 93
+    AT is AT + 1
+    move AT past the json space of TEXT
+    (the json byte AT of TEXT) = 93?
+        AT is AT + 1
+        finish with items
     repeat while true
-        got is the json value at byte at of TEXT at depth (DEPTH + 1)
-        add (got # 1) to items
-        at is the json space from byte (got # 2) of TEXT
-        b is the json byte at of TEXT
-        finish with [items, at + 1] when b = 93
-        fail with (the json mistake "a , or ] was expected" at byte at) when not (b = 44)
-        at is at + 1
+        add (the json value at byte AT of TEXT at depth (DEPTH + 1)) to items
+        move AT past the json space of TEXT
+        b is the json byte AT of TEXT
+        AT is AT + 1
+        finish with items when b = 93
+        fail with (the json mistake "a , or ] was expected" at byte (AT - 1)) when not (b = 44)
 
-The JSON object at byte AT of TEXT, DEPTH deep: a list of the table and the byte after it.
------------------------------------------------------------------------------------------
-def the json table at byte AT of TEXT at depth DEPTH
+The JSON object at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
+----------------------------------------------------------------------------------
+def[AT is changed] the json table at byte AT of TEXT at depth DEPTH
     table is a new table
-    at is the json space from byte (AT + 1) of TEXT
-    finish with [table, at + 1] when (the json byte at of TEXT) = 125
+    AT is AT + 1
+    move AT past the json space of TEXT
+    (the json byte AT of TEXT) = 125?
+        AT is AT + 1
+        finish with table
     repeat while true
-        at is the json space from byte at of TEXT
-        fail with (the json mistake "a name in quotes was expected" at byte at) when not ((the json byte at of TEXT) = 34)
-        name is the json text at byte at of TEXT
-        at is the json space from byte (name # 2) of TEXT
-        fail with (the json mistake "a : was expected" at byte at) when not ((the json byte at of TEXT) = 58)
-        got is the json value at byte (at + 1) of TEXT at depth (DEPTH + 1)
-        put (got # 1) in table at (name # 1)
-        at is the json space from byte (got # 2) of TEXT
-        b is the json byte at of TEXT
-        finish with [table, at + 1] when b = 125
-        fail with (the json mistake "a , or } was expected" at byte at) when not (b = 44)
-        at is at + 1
+        move AT past the json space of TEXT
+        fail with (the json mistake "a name in quotes was expected" at byte AT) when not ((the json byte AT of TEXT) = 34)
+        name is the json text at byte AT of TEXT
+        move AT past the json space of TEXT
+        fail with (the json mistake "a : was expected" at byte AT) when not ((the json byte AT of TEXT) = 58)
+        AT is AT + 1
+        put (the json value at byte AT of TEXT at depth (DEPTH + 1)) in table at name
+        move AT past the json space of TEXT
+        b is the json byte AT of TEXT
+        AT is AT + 1
+        finish with table when b = 125
+        fail with (the json mistake "a , or } was expected" at byte (AT - 1)) when not (b = 44)
 
-The JSON text in quotes at byte AT of TEXT, its escapes read: a list of the text and the byte after
-it. The bytes between escapes go in one piece.
----------------------------------------------------------------------------------------------------
-def the json text at byte AT of TEXT
+The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it.
+The bytes between escapes go in one piece.
+-----------------------------------------------------------------------------------------------
+def[AT is changed] the json text at byte AT of TEXT
     out is an empty text
     last is bytes in TEXT
-    from is AT + 1
-    at is from
+    AT is AT + 1
+    from is AT
     repeat while true
-        fail with (the json mistake "a text with no closing quote" at byte at) when at > last
-        b is byte at of TEXT
+        fail with (the json mistake "a text with no closing quote" at byte AT) when AT > last
+        b is byte AT of TEXT
         if either b = 34 or b = 92
-            copy bytes from to (at - 1) of TEXT to the end of out when at > from
-            finish with [out, at + 1] when b = 34
-            got is the json escape at byte at of TEXT
-            add (got # 1) to the end of out
-            at is got # 2
-            from is at
+            copy bytes from to (AT - 1) of TEXT to the end of out when AT > from
+            b = 34?
+                AT is AT + 1
+                finish with out
+            add (the json escape at byte AT of TEXT) to the end of out
+            from is AT
         otherwise
-            at is at + 1
+            AT is AT + 1
 
-The letter a JSON escape at byte AT of TEXT stands for, after its backslash: a list of the letter
-and the byte after the escape.
--------------------------------------------------------------------------------------------------
-def the json escape at byte AT of TEXT
+The letter a JSON escape at byte AT of TEXT stands for, after its backslash. AT is moved to the
+byte after the escape.
+-----------------------------------------------------------------------------------------------
+def[AT is changed] the json escape at byte AT of TEXT
     fail with (the json mistake ("a " ((the text of byte 92) " at the end")) at byte (AT + 1)) when AT >= bytes in TEXT
     e is byte (AT + 1) of TEXT
-    finish with [the text of byte e, AT + 2] when either e = 34 or either e = 92 or e = 47
-    finish with [the text of byte 8, AT + 2] when e = 98
-    finish with [the text of byte 12, AT + 2] when e = 102
-    finish with [the text of byte 10, AT + 2] when e = 110
-    finish with [the text of byte 13, AT + 2] when e = 114
-    finish with [the text of byte 9, AT + 2] when e = 116
-    fail with (the json mistake "an unknown escape" at byte (AT + 2)) when not (e = 117)
-    code is the json hex at byte (AT + 2) of TEXT
-    at is AT + 6
-    halves is both (code is between 55296 and 56319) and ((bytes at to (at + 1) of TEXT) = ((the text of byte 92) "u"))
+    AT is AT + 2
+    finish with the text of byte e when either e = 34 or either e = 92 or e = 47
+    finish with the text of byte 8 when e = 98
+    finish with the text of byte 12 when e = 102
+    finish with the text of byte 10 when e = 110
+    finish with the text of byte 13 when e = 114
+    finish with the text of byte 9 when e = 116
+    fail with (the json mistake "an unknown escape" at byte AT) when not (e = 117)
+    code is the json hex at byte AT of TEXT
+    AT is AT + 4
+    halves is both (code is between 55296 and 56319) and ((bytes AT to (AT + 1) of TEXT) = ((the text of byte 92) "u"))
     halves?
-        low is the json hex at byte (at + 2) of TEXT
-        fail with (the json mistake "half a letter" at byte (at + 6)) when not (low is between 56320 and 57343)
+        low is the json hex at byte (AT + 2) of TEXT
+        fail with (the json mistake "half a letter" at byte (AT + 6)) when not (low is between 56320 and 57343)
         code is 65536 + (code - 55296) * 1024 + (low - 56320)
-        at is at + 6
-    [(the text of byte code) if code < 128 otherwise (letter with code code), at]
+        AT is AT + 6
+    (the text of byte code) if code < 128 otherwise (letter with code code)
 
 The number the four hex digits at byte AT of TEXT write.
 --------------------------------------------------------

@@ -1,0 +1,11 @@
+The flag `[NAMES is changed]`: a def's place is the name it is given, which its lines set.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+==========================================================================================
+
+`[ITEM is changed]` after `def`: the place ITEM is the name given to it, not a copy of its value,
+and when the lines set ITEM, they set that name. `def[ITEM is changed] ITEM exceeds STEP` with
+`ITEM is ITEM + STEP` makes `x exceeds 3` add 3 to `x`. It is given a name, never a value.
+-------------------------------------------------------------------------------------------------
+flag NAMES is changed
+    hook define WORD
+        add "NAMES" to WORD["is changed"]
