@@ -161,7 +161,7 @@ Example: remove "milk" from list
 ------------------------------------------------------------
 def remove ITEM from LIST
     n is 1
-    repeat while (not (LIST # n = ITEM)) if n <= count of LIST otherwise false
+    repeat while (not ((LIST # n) = ITEM)) if n <= count of LIST otherwise false
         n is n + 1
     fail with ITEM " is not in the list" when n > count of LIST
     remove item n of LIST

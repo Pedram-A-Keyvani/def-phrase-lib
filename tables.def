@@ -5,7 +5,6 @@ reading it, its names, and one table over another.
 use languages/def
 use languages/machine
 use flags
-use comparison
 use forms
 
 A table with no names in it yet.
@@ -33,8 +32,12 @@ machine TABLE at KEY
 
 True if the table TABLE has the name KEY.
 -----------------------------------------
-def TABLE has KEY
-    TABLE contains KEY
+machine TABLE has KEY
+    given table, value, gives bool
+        dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
+        bool found = dl_table_find(TABLE, name) != NULL;
+        if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
+        return found;
 
 The names of a table, in the order they were put in.
 ----------------------------------------------------
