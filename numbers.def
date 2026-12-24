@@ -40,6 +40,25 @@ machine[c dl_read_number] the number TEXT holds
         free(copy);
         return found;
 
+The number a text holds as a number with a fraction, with spaces around it: one too large for a
+whole number is read too, as near as a fraction holds it. A text that holds no number gives nothing.
+Example: the fraction "99999999999999999999" holds
+         → 1e+20
+----------------------------------------------------------------------------------------------------
+machine the fraction TEXT holds
+    given text, gives value
+        size_t from = 0, to = TEXT->length;
+        while (from < to && strchr(" \t\r\n", TEXT->at[from])) from++;
+        while (to > from && strchr(" \t\r\n", TEXT->at[to - 1])) to--;
+        for (size_t i = from; i < to; i++)
+            if (!memchr("0123456789+-.eE", TEXT->at[i], 15)) return dl_nothing();
+        char *copy = strndup(TEXT->at + from, to - from), *end;
+        if (!copy) dl_error(NULL, "out of memory");
+        double f = strtod(copy, &end);
+        dl_value found = *end || end == copy ? dl_nothing() : dl_float(f);
+        free(copy);
+        return found;
+
 NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
 --------------------------------------------------------------------------------
 machine[c dl_tidy] NUMBER whole if it can be

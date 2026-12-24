@@ -14,7 +14,7 @@ on (arithmetic, text and list access, the clock, chance) and for the few words w
 speed matters. A word has one body.
 
 Text is where C stays. def-phrase has no way to add to a text without copying it, so a
-word that builds a text from many pieces (`joined with`, `as json`) is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
+word that builds a text from many pieces (`joined with`) is C: in def-phrase it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
 def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the bytes of a text
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
@@ -73,6 +73,11 @@ Measured, and kept in C (instructions counted with valgrind):
   def-phrase-sample: each letter became an item of a list, then a text again.
 - `as json` in def-phrase took 2.1 times as many on the same benchmark: every row became
   about ten texts before they were joined.
+- Now `as json`, `json text of` and `read as json` are def-phrase, and the C that writes and
+  reads JSON between the parts of `in parallel` is in parallel.def. The `json` benchmark takes
+  8.5 times as many instructions as in C: a row of one word is about 7,500 instructions, where C
+  wrote it in about 700 into one text that grows. Reading those 19,667 rows back takes 5.5
+  times as many: each value is given with the byte after it in a list of two.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 
