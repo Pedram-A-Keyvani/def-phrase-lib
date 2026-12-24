@@ -67,8 +67,8 @@ Measured, and kept in C (instructions counted with valgrind):
   and `text` 2.2 times: each piece was a part, put in a list, then joined. With a text that
   grows, `replace` took 1.4 times as many. `split by` keeps each part as where it is in the
   text, with `keep bytes … of … in`, and `text` took 1.4 times as many. A text that grows keeps
-  its room with it, and up to 16 bytes are added without a call to memcpy: `replace` takes 1.23
-  times as many, and `text` 1.26 times.
+  its room with it, and up to 16 bytes are added without a call to memcpy: `replace` takes 1.20
+  times as many, and `text` 1.25 times.
 - `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
   1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
   text and a new list at each step, where C makes one text.
