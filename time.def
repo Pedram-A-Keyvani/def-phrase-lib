@@ -28,6 +28,7 @@ The current time, like 14:05.
 Example: the time
          → "14:05", the time now (not checked)
 ----------------------------------------------
+def the time
 def time
     the time now as "%H:%M"
 

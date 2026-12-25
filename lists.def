@@ -58,7 +58,9 @@ cshared
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
 machine count of ITEMS
+machine the count of ITEMS
 machine size of ITEMS
+machine the size of ITEMS
     given list, gives int
         return ITEMS->length;
     given table, gives int
@@ -79,6 +81,7 @@ Example: sum of [1, 2, 3]
          → 6
 ------------------------------
 def sum of NUMBERS
+def the sum of NUMBERS
     total is 0
     for each n in NUMBERS
         total is total + n
@@ -87,6 +90,7 @@ def sum of NUMBERS
 The largest number in a list.
 -----------------------------
 def largest of NUMBERS
+def the largest of NUMBERS
 def biggest of NUMBERS
 def highest of NUMBERS
 def maximum of NUMBERS
@@ -120,6 +124,7 @@ Example: average of [2, 4, 9]
          → 5
 -------------------------------------
 def average of NUMBERS
+def the average of NUMBERS
 def mean of NUMBERS
     sum of NUMBERS / count of NUMBERS
 
@@ -128,6 +133,7 @@ Example: first of [3, 9, 2]
          → 3
 ---------------------------
 def first of LIST
+def the first item of LIST
     LIST # 1
 
 The last item of a list.
@@ -135,6 +141,7 @@ Example: last of [3, 9, 2]
          → 2
 --------------------------
 def last of LIST
+def the last item of LIST
     LIST # count of LIST
 
 Removes the item at place PLACE of the list LIST.
@@ -161,16 +168,6 @@ def drop ITEM from LIST
     fail with ITEM " is not in the list" when place = 0
     remove item place of LIST
 
-The place of the first item of LIST that is the same as ITEM, or 0 if none is.
-Example: the place of "eggs" in ["milk", "eggs"]
-         → 2
-------------------------------------------------------------------------------
-def the place of ITEM in LIST
-    finish with 0 when LIST is empty
-    for each place in numbers from 1 to count of LIST
-        finish with place when LIST # place = ITEM
-    0
-
 Removes the last item of the list LIST.
 Example: remove the last item of list
          → list is ["milk"], when it was ["milk", "eggs"]
@@ -183,6 +180,7 @@ Example: smallest of [3, 9, 2]
          → 2
 ------------------------------
 def smallest of NUMBERS
+def the smallest of NUMBERS
 def lowest of NUMBERS
 def minimum of NUMBERS
     best is NUMBERS # 1
@@ -214,3 +212,5 @@ machine ITEMS joined with BETWEEN
         free(data), free(shown);
         dl_drop(dl_of_text(between));
         return all;
+
+use text

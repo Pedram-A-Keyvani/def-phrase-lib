@@ -13,7 +13,14 @@ its loops and choices so). The language `def` itself is here too:
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
 speed matters. A word has one body. When the same word is naturally said another way, that way is
 another `def` (or `machine`) line directly over the same body, with the same places in capitals;
-each line is a phrase of its own that a program may write and `find` lists.
+each line is a phrase of its own that a program may write and `find` lists. A word that names a
+value is also said with its article, as a journal says it: `the sum of NUMBERS`, `the length of
+TEXT`, `the first item of LIST`, under the shorter way. One word says one thing: `the place of
+PART in WHOLE` finds an item in a list and a part in a text.
+
+A step that only the library's own words take, like `the hex digit of byte B` of the JSON writer or
+`A compared with B` of the numbers, is `[own]` (`use flags`): only the library's files see it,
+so a program cannot write it and `find` does not list it.
 
 A text grows where it is with `add PIECE to the end of TEXT`, and `copy bytes FROM to TO of TEXT
 to the end of OUT` adds part of one with no text made for it: while no other name, list, table or
@@ -47,7 +54,7 @@ needs a few lines is a word of its own with a name that says it. `a tab`, `a lin
 quotation mark` name the letters a text in quotes cannot hold; a backslash is `"\"`, as a text
 in quotes has no escapes. `cut at` gives the parts of a text as they are and `put together` joins
 texts with nothing between them, so the kernel's records are read back with `cut at "\\"` and
-three `replaced by`. Lists have `the place of … in` and `remove the last item of`, and the case
+three `replaced by`. Lists have `remove the last item of`, and the case
 words `the capital of` and `the small letter of` one letter. Where a step costs instructions it
 is not written so: `for each … in numbers from … to …`, in a word called for each letter, took
 57% more on the `letter` benchmark, as the range is made at each call, so `where in … letter …

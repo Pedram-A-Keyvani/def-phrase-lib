@@ -1806,7 +1806,8 @@ static void check_words(const Reading *r) {
         for (size_t w = 0; w < program->words.length; w++) {
             const Word *word = program->words.at[w];
             if (!sees(line, word)) continue;
-            for (size_t k = 0; k < word->patterns.length; k++) {
+            bool named = false; /* one phrase of a word is named, not each of its other ways to say it */
+            for (size_t k = 0; k < word->patterns.length && !named; k++) {
                 const Tokens *pattern = word->patterns.at[k];
                 for (int p = 0, n; p < pattern->length; p++) {
                     if (is_slot(pattern->at[p].text, &n) || !isalpha((unsigned char)*pattern->at[p].text)) continue;
@@ -1816,6 +1817,7 @@ static void check_words(const Reading *r) {
                     close = pattern->at[p].text;
                     const char *said = phrase_text(word, k);
                     if (listed < 3 && (!phrases.length || !strstr(phrases.at, said))) add(&phrases, "%s`%s`", listed++ ? ", " : "", said);
+                    named = true;
                     break;
                 }
             }
@@ -1826,6 +1828,7 @@ static void check_words(const Reading *r) {
             for (size_t w = 0; w < all->words.length; w++) {
                 const Word *word = all->words.at[w];
                 if (!has_word(word, token.text) || !word->line || !word->line->source) continue;
+                if (word->own && package_of(word->line->source->path) != package_of(line->file)) continue; /* a step of another package's words */
                 const char *name = use_name(line->file, word->line->source->path), *more = more_uses(line->file, line->number, form("`use %s`", name));
                 FAIL_AT(line, token, "%s is not set before this line, and no word this file uses has it: set it on a line before "
                         "(`%s is ...`), or for `%s`, `use %s`%s%s", token.text, token.text, shown(word), name, *more ? "; the file also needs " : "", more);

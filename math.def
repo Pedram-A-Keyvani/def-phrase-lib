@@ -50,7 +50,7 @@ stay exact, and a result too big for 64 bits stops with an error.
 Example: 7 and 2 worked out with the sign 47
          → 3.5
 -----------------------------------------------------------------------------------------------
-machine[c dl_arithmetic] A and B worked out with the sign CODE
+machine[c dl_arithmetic, own] A and B worked out with the sign CODE
     given value, value, int, gives int or float
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
@@ -117,6 +117,7 @@ Example: square root of 25
          → 5
 ---------------------------------------------------------------
 machine square root of NUMBER
+machine the square root of NUMBER
     given value, gives int or float
         double f = dl_real(NUMBER, where);
         if (f < 0) dl_error(where, "a number below 0 has no square root");

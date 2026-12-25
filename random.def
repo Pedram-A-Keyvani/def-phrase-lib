@@ -22,7 +22,7 @@ cshared
 
 64 random bits, as a whole number: the first are seeded from the system.
 ------------------------------------------------------------------------
-machine[c dl_chance] random bits
+machine[c dl_chance, own] random bits
     given nothing, gives int
         if (!dl_chance_state) {
             if (getentropy(&dl_chance_state, sizeof dl_chance_state)) dl_chance_state = (uint64_t)time(NULL) * 2654435761u;
@@ -67,6 +67,7 @@ Example: random number between 1 and 6
          → a whole number from 1 to 6, like 4
 ---------------------------------------------
 def random number between LOW and HIGH
+def a random number between LOW and HIGH
     low is LOW read as a number
     high is HIGH read as a number
     fail with "a random number is chosen between whole numbers" when not (both (low is a whole number) and (high is a whole number))
@@ -78,4 +79,5 @@ Example: random item of ["rock", "paper", "scissors"]
          → one of them, like "paper"
 -----------------------------------------------------
 def random item of LIST
+def a random item of LIST
     LIST # random number between 1 and count of LIST

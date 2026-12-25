@@ -53,6 +53,7 @@ machine TABLE has KEY
 The names of a table, in the order they were put in.
 ----------------------------------------------------
 machine names of TABLE
+machine the names of TABLE
     given table, gives list
         dl_list names = dl_list_new();
         for (size_t i = 0; i < TABLE->length; i++)
@@ -60,9 +61,10 @@ machine names of TABLE
         return names;
 
 The table TABLE, with the values of the table DEFAULTS where TABLE has none.
-Example: mine over defaults
+Example: mine filled in from defaults
          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
 ------------------------------------------------------------------------------------------------------
+def TABLE filled in from DEFAULTS
 def TABLE over DEFAULTS
     all is a new table
     for each name in DEFAULTS

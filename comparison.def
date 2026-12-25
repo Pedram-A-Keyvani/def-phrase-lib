@@ -58,7 +58,7 @@ True if A and B are equal numbers: whole numbers and fractions are compared as n
 Example: the numbers 2 and 2.0 are equal
          → True
 ---------------------------------------------------------------------------------------
-machine the numbers A and B are equal
+machine[own] the numbers A and B are equal
     given int, int, gives bool
         return A == B;
     given float, float, gives bool
@@ -70,7 +70,7 @@ True if the texts A and B have the same letters, one by one.
 Example: the texts "ab" and "ab" are equal
          → True
 ------------------------------------------------------------
-machine the texts A and B are equal
+machine[own] the texts A and B are equal
     given text, text, gives bool
         return A->length == B->length && !memcmp(A->at, B->at, A->length);
 
@@ -78,7 +78,7 @@ True if VALUE is a number, true or false, or a text that holds a number.
 Example: "42" holds a number
          → True
 ------------------------------------------------------------------------
-def VALUE holds a number
+def[own] VALUE holds a number
     finish with false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing)
     finish with true when not (VALUE is a text)
     not ((the number (VALUE as a text) holds) is nothing)
@@ -86,7 +86,7 @@ def VALUE holds a number
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
 -----------------------------------------------------------------------------------------------
-def the values A and B are alike
+def[own] the values A and B are alike
     finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
     finish with the texts A and B are equal when both (A is a text) and (B is a text)
     finish with the numbers (count of A) and (count of B) are equal when both (A is a list) and (B is a list)
@@ -106,8 +106,8 @@ def A is the same as B
     lefts is [A]
     rights is [B]
     repeat while count of lefts > 0
-        left is last of lefts
-        right is last of rights
+        left is the last item of lefts
+        right is the last item of rights
         remove the last item of lefts
         remove the last item of rights
         finish with false when not (the values left and right are alike)

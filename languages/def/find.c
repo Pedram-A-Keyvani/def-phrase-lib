@@ -197,6 +197,10 @@ static const Package *package_at(const char *path) {
     if (package) map_put(&path_packages, copy(path, strlen(path)), (void *)package);
     return package;
 }
+/* a word only its own package sees (`[own]`), and the line, when there is one, is in another package */
+static bool kept_from(const Line *asking, const Word *word) {
+    return word->own && (!asking || !asking->source || package_at(asking->source->path) != package_at(word->line->source->path));
+}
 /* the index entry of a phrase of a package, when it has one */
 static const IndexEntry *index_for(const char *phrase, const Package *package) {
     return map_get(&index_by_phrase, phrase_key(package, phrase));
@@ -229,6 +233,7 @@ static void define_phrases(void) {
     Program *all = all_of();
     for (size_t w = 0; w < all->words.length; w++) {
         const Word *word = all->words.at[w];
+        if (word->own) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const Package *package = package_at(header->source->path);
@@ -424,7 +429,7 @@ static SeedCache *seeds_for(Program *program, const Line *asking) {
         Program *from = pass ? all_of() : program;
         for (size_t i = 0; i < from->words.length; i++) {
             const Word *word = from->words.at[i];
-            if (!pass && asking && !sees(asking, word)) continue;
+            if ((!pass && asking && !sees(asking, word)) || (pass && kept_from(asking, word))) continue;
             for (size_t k = 0; k < word->patterns.length; k++) {
                 PhraseInfo *info = info_of(word, k);
                 if (map_get(&keys, info->key)) continue;
@@ -900,7 +905,7 @@ static List shapes_for(Program *program, const Line *asking) {
         Program *from = pass ? all_of() : program;
         for (size_t i = 0; i < from->words.length; i++) {
             const Word *word = from->words.at[i];
-            if (!pass && asking && !sees(asking, word)) continue;
+            if ((!pass && asking && !sees(asking, word)) || (pass && kept_from(asking, word))) continue;
             for (size_t k = 0; k < word->patterns.length; k++) {
                 const char *key = form("%s %s", key_of(word, k), ((const Line *)word->headers.at[k])->text); /* `A SIGN B` is a line for each sign */
                 if (map_get(&keys, key)) continue;
@@ -1620,6 +1625,37 @@ static List commas_of(const char *sentence) {
     }
     return parts;
 }
+/* PARTS of a sentence that name values one after another, all of what the last says it is of, with
+ * the verb of the first: `say the sum`, `the count`, `and the largest of them` are `say the sum of
+ * them`, `say the count of them`, `say the largest of them`. Else PARTS as they are. */
+static List shared_of(List said) {
+    List parts = {0}; /* `the average and the smallest of them` is two parts too */
+    for (size_t i = 0; i < said.length; i++) {
+        const char *part = said.at[i], *and;
+        while (!strchr(part, '"') && (and = strcasestr(part, " and the ")))
+            push(&parts, (void *)copy(part, and - part)), part = and + 5;
+        push(&parts, (void *)part);
+    }
+    if (parts.length < 2 || !strncasecmp(parts.at[0], "if ", 3) || !strncasecmp(parts.at[0], "otherwise", 9)) return said;
+    const char *last = parts.at[parts.length - 1], *of = NULL;
+    if (!strncasecmp(last, "and ", 4)) last += 4;
+    for (const char *t = last; (t = strcasestr(t, " of ")); t++) of = t;
+    const char *first = parts.at[0], *the = strcasestr(first, " the ");
+    if (!of || !the || strcasestr(first, " of ")) return said;
+    List out = {0};
+    const char *verb = copy(first, the - first), *what = of + 1;
+    for (size_t i = 0; i < parts.length; i++) {
+        const char *part = i ? parts.at[i] : the + 1;
+        if (!strncasecmp(part, "and ", 4)) part += 4;
+        if (i + 1 == parts.length) part = copy(part, of - last);
+        if (strncasecmp(part, "the ", 4) || strcasestr(part, " of ") || strchr(part, '"')) return said; /* each names a value: `the count` */
+        int words = 0;
+        for (const char *w = part; *w; w++) words += *w == ' ';
+        if (words > 2) return said;
+        push(&out, (void *)form("%s %s %s", verb, part, what));
+    }
+    return out;
+}
 static void indent_into(List *lines, const List *more, int by) {
     for (size_t i = 0; i < more->length; i++) {
         Fit *in = take(sizeof *in);
@@ -1821,13 +1857,13 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
         planned->found = false, planned->said = "this says how the values are: it stays a comment";
         return planned;
     }
-    const char *written = sentence;
+    const char *written = named_as(sentence, *name); /* as written, with `it` and `them` as what the plan named last */
     const char *values = given_values(sentence), *thing;
     if (values) sentence = form("ask for %s", values);
     const char *as = works_out(sentence, &thing) ? strcasestr(thing, " as ") : NULL;
     if (as) sentence = form("%.*s is %s", (int)(as - thing), thing, as + 4); /* `calculate the bmi as ...` */
     const char *from = asking->source ? asking->source->path : program->top->path, *s = sentence;
-    List parts = commas_of(sentence);
+    List parts = shared_of(commas_of(sentence));
     int under = 0;
     if (!strncasecmp(s, "if ", 3) && parts.length > 1) {
         List question = part_lines(plainly((char *)parts.at[0] + 3), shapes, from, name, planned);
@@ -2249,6 +2285,7 @@ void write_indexes(Program *program) {
     Map by_package = {0}; /* folder -> List of PhraseAt, in source order */
     for (size_t w = 0; w < all->words.length; w++) {
         const Word *word = all->words.at[w];
+        if (word->own) continue; /* a step of its package's words: no program finds it */
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const Package *owner = package_at(header->source->path);
@@ -2339,6 +2376,7 @@ void index_words(Program *program, bool for_models) {
     add(&out, "# Phrases\n\nEvery phrase the libraries give, by the `use` line that brings it. A place in capitals\n(`ITEM`) takes a value; `e.g.` shows a phrase at work and what it gives.\n");
     for (size_t i = 0; i < all->words.length; i++) {
         const Word *word = all->words.at[i];
+        if (word->own && package_at(word->line->source->path) != package_at(from)) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const char *use = form("use %s", use_name(from, header->source->path));

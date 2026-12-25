@@ -27,17 +27,11 @@ phrase the fraction TEXT holds
 description The number a text holds as a number with a fraction, with spaces around it: one too large for a whole number is read too, as near as a fraction holds it. A text that holds no number gives nothing.
 example the fraction "99999999999999999999" holds → 1e+20
 
-phrase NUMBER whole if it can be
-description NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
-
 phrase VALUE read as a number
 description VALUE as a number: a number as it is, true and false as 1 and 0, and a text read as a number. A text that does not hold a number is an error.
 
 phrase VALUE read as a number with a fraction
 description VALUE read as a number, with a fraction: 2 is 2.0.
-
-phrase A compared with B
-description Below 0, 0 or above 0 as A is smaller than, equal to or larger than B, both read as numbers.
 
 phrase for each ITEM in ITEMS BODY
 description Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range, each text of a stream as it is made, each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
@@ -150,21 +144,6 @@ phrase A is at most B
 description True if A is B or less, said in words.
 example 25 is at most 20 → False
 
-phrase the numbers A and B are equal
-description True if A and B are equal numbers: whole numbers and fractions are compared as numbers.
-example the numbers 2 and 2.0 are equal → True
-
-phrase the texts A and B are equal
-description True if the texts A and B have the same letters, one by one.
-example the texts "ab" and "ab" are equal → True
-
-phrase VALUE holds a number
-description True if VALUE is a number, true or false, or a text that holds a number.
-example "42" holds a number → True
-
-phrase the values A and B are alike
-description True if A and B are alike on their own, without what is in them: equal numbers, the same text, lists or tables of the same count, or both nothing.
-
 phrase A is the same as B
 description True if A and B are the same: as numbers when both are numbers, else the same kind with the same texts, items or names and values. The items of lists and tables are compared one pair at a time, from a list of the pairs left to compare.
 example [1, "a"] is the same as [1.0, "a"] → True
@@ -211,10 +190,6 @@ phrase NUMBER rounded
 phrase numbers from FIRST to LAST
 description The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 
-phrase A and B worked out with the sign CODE
-description A and B worked out with the sign whose letter code is CODE: `+`, `-`, `*` or `/`. Whole numbers stay exact, and a result too big for 64 bits stops with an error.
-example 7 and 2 worked out with the sign 47 → 3.5
-
 phrase A + B
 description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
 
@@ -235,6 +210,10 @@ phrase NUMBER squared
 description NUMBER times itself.
 
 phrase square root of NUMBER
+description The number that, times itself, is NUMBER: NUMBER is 0 or more.
+example square root of 25 → 5
+
+phrase the square root of NUMBER
 description The number that, times itself, is NUMBER: NUMBER is 0 or more.
 example square root of 25 → 5
 
@@ -271,7 +250,13 @@ description Adds ITEM to the end of the list LIST.
 phrase count of ITEMS
 description How many items a list has, names a table has, or letters a text has.
 
+phrase the count of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
 phrase size of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase the size of ITEMS
 description How many items a list has, names a table has, or letters a text has.
 
 phrase VALUE is empty
@@ -286,7 +271,14 @@ phrase sum of NUMBERS
 description Adds up the numbers in a list.
 example sum of [1, 2, 3] → 6
 
+phrase the sum of NUMBERS
+description Adds up the numbers in a list.
+example sum of [1, 2, 3] → 6
+
 phrase largest of NUMBERS
+description The largest number in a list.
+
+phrase the largest of NUMBERS
 description The largest number in a list.
 
 phrase biggest of NUMBERS
@@ -310,6 +302,10 @@ phrase average of NUMBERS
 description The average of the numbers in a list.
 example average of [2, 4, 9] → 5
 
+phrase the average of NUMBERS
+description The average of the numbers in a list.
+example average of [2, 4, 9] → 5
+
 phrase mean of NUMBERS
 description The average of the numbers in a list.
 example average of [2, 4, 9] → 5
@@ -318,7 +314,15 @@ phrase first of LIST
 description The first item of a list.
 example first of [3, 9, 2] → 3
 
+phrase the first item of LIST
+description The first item of a list.
+example first of [3, 9, 2] → 3
+
 phrase last of LIST
+description The last item of a list.
+example last of [3, 9, 2] → 2
+
+phrase the last item of LIST
 description The last item of a list.
 example last of [3, 9, 2] → 2
 
@@ -337,15 +341,15 @@ phrase drop ITEM from LIST
 description Removes ITEM from the list LIST; an error if it isn't there.
 example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
 
-phrase the place of ITEM in LIST
-description The place of the first item of LIST that is the same as ITEM, or 0 if none is.
-example the place of "eggs" in ["milk", "eggs"] → 2
-
 phrase remove the last item of LIST
 description Removes the last item of the list LIST.
 example remove the last item of list → list is ["milk"], when it was ["milk", "eggs"]
 
 phrase smallest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase the smallest of NUMBERS
 description The smallest number in a list.
 example smallest of [3, 9, 2] → 2
 
@@ -360,6 +364,202 @@ example smallest of [3, 9, 2] → 2
 phrase ITEMS joined with BETWEEN
 description The items of a list as one text, with BETWEEN between them, built in one go.
 example ["milk", "eggs"] joined with ", " → "milk, eggs"
+
+phrase an empty text
+description A text with no letters in it, as "" is.
+example an empty text → ""
+
+phrase an empty string
+description A text with no letters in it, as "" is.
+example an empty text → ""
+
+phrase words of TEXT
+description The words of a text, split at spaces.
+
+phrase the words of TEXT
+description The words of a text, split at spaces.
+
+phrase VALUE as a text
+description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
+example 42 as a text → "42"
+
+phrase VALUE as text
+description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
+example 42 as a text → "42"
+
+phrase the text of byte CODE
+description The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds it to the end.
+example the text of byte 97 → "a"
+
+phrase a tab
+description A tab: the letter that moves on to the next column.
+
+phrase a line break
+description A line break: the letter that ends a line.
+
+phrase a quotation mark
+description A quotation mark: the letter `"`, which a text in quotes cannot hold.
+
+phrase number of letters in TEXT
+description How many letters TEXT has.
+example number of letters in "héllo" → 5
+
+phrase the number of letters in TEXT
+description How many letters TEXT has.
+example number of letters in "héllo" → 5
+
+phrase length of TEXT
+description How many letters TEXT has.
+example number of letters in "héllo" → 5
+
+phrase the length of TEXT
+description How many letters TEXT has.
+example number of letters in "héllo" → 5
+
+phrase where in TEXT letter PLACE starts
+description The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
+example where in "héllo" letter 2 starts → 3
+
+phrase the end of the letter at byte FROM of TEXT
+description The place where the letter that starts at byte FROM of TEXT ends.
+example the end of the letter at byte 2 of "héllo" → 3
+
+phrase PLACE as a place in a text
+description PLACE as a place in a text: a whole number, or an error.
+example "2" as a place in a text → 2
+
+phrase letter PLACE of TEXT
+description The letter at place PLACE of a text.
+example letter 2 of "abc" → "b"
+
+phrase part of TEXT from FIRST to LAST
+description The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
+example part of "hello" from 2 to 4 → "ell"
+
+phrase the part of TEXT from FIRST to LAST
+description The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
+example part of "hello" from 2 to 4 → "ell"
+
+phrase position of PART in WHOLE
+description The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the letter where the text PART first starts. 0 if it is not in it.
+example the place of "lo" in "hello" → 4 Example: the place of "eggs" in ["milk", "eggs"] → 2
+
+phrase the position of PART in WHOLE
+description The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the letter where the text PART first starts. 0 if it is not in it.
+example the place of "lo" in "hello" → 4 Example: the place of "eggs" in ["milk", "eggs"] → 2
+
+phrase the place of PART in WHOLE
+description The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the letter where the text PART first starts. 0 if it is not in it.
+example the place of "lo" in "hello" → 4 Example: the place of "eggs" in ["milk", "eggs"] → 2
+
+phrase code of LETTER
+description The number of a letter, as Unicode gives it: the bits of its first byte past those that say how many bytes it has, then six bits of each byte after.
+example code of "a" → 97
+
+phrase the code of LETTER
+description The number of a letter, as Unicode gives it: the bits of its first byte past those that say how many bytes it has, then six bits of each byte after.
+example code of "a" → 97
+
+phrase letter with code CODE
+description The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that says how many follow, and six bits of CODE in each byte after it.
+example letter with code 97 → "a"
+
+phrase the letter with code CODE
+description The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that says how many follow, and six bits of CODE in each byte after it.
+example letter with code 97 → "a"
+
+phrase bytes in TEXT
+description How many bytes a text has.
+example bytes in "é" → 2
+
+phrase byte PLACE of TEXT
+description The byte at place PLACE of a text, a number from 0 to 255.
+example byte 1 of "a" → 97
+
+phrase bytes FIRST to LAST of TEXT
+description The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
+example bytes 2 to 3 of "abcd" → "bc"
+
+phrase where PART is in TEXT from byte FROM
+description The byte of TEXT where PART is next, from byte FROM on, or 0 if it is not there. One byte is looked for with memchr, which glibc runs 16 or 32 bytes at a time, and more with memmem.
+example where "lo" is in "hello" from byte 1 → 4
+
+phrase add PIECE to the end of TEXT
+
+phrase copy bytes FROM to TO of TEXT to the end of OUT
+description Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text, with no text made for them on the way. Bytes past either end of TEXT are left out.
+
+phrase space bytes at PLACE of TEXT
+description How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
+example space bytes at 2 of "a b" → 1
+
+phrase LETTER is blank
+description True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
+example " " is blank → True
+
+phrase TEXT trimmed
+description The text TEXT without the spaces around it. Only the spaces are read, from both ends.
+example "  hi " trimmed → "hi"
+
+phrase TEXT starts with START
+description True if the text TEXT starts with START.
+example "/admin/users" starts with "/admin/" → True
+
+phrase TEXT ends with ENDING
+description True if the text TEXT ends with ENDING.
+example "/admin/" ends with "/" → True
+
+phrase TEXT without ENDING at the end
+description The text TEXT without ENDING at its end, as often as it is there.
+example "/admin//" without "/" at the end → "/admin"
+
+phrase letters of TEXT
+description The letters of a text, one by one.
+example letters of "abc" → ["a", "b", "c"]
+
+phrase the letters of TEXT
+description The letters of a text, one by one.
+example letters of "abc" → ["a", "b", "c"]
+
+phrase TEXT with OLD replaced by NEW
+description The text TEXT with every OLD in it written as NEW. A text without OLD is given as it is.
+example "a-b-c" with "-" replaced by "+" → "a+b+c"
+
+phrase TEXT split by SEPARATOR
+description The parts of the text TEXT between each SEPARATOR, without the spaces around them.
+example "visits, time" split by "," → ["visits", "time"]
+
+phrase TEXT cut at SEPARATOR
+description The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
+example "visits, time" cut at "," → ["visits", " time"]
+
+phrase ITEMS put together
+description The items of a list as one text, one right after another.
+example ["milk", "eggs"] put together → "milkeggs"
+
+phrase TEXT in upper case
+description The text in capital letters (English letters only).
+example "hi" in upper case → "HI"
+
+phrase TEXT in uppercase
+description The text in capital letters (English letters only).
+example "hi" in upper case → "HI"
+
+phrase the capital of LETTER
+description The capital of an English small letter, from a to z; any other letter as it is.
+example the capital of "a" → "A"
+
+phrase TEXT in lower case
+description The text in small letters (English letters only).
+example "HI" in lower case → "hi"
+
+phrase TEXT in lowercase
+description The text in small letters (English letters only).
+example "HI" in lower case → "hi"
+
+phrase the small letter of LETTER
+description The small letter of an English capital, from A to Z; any other letter as it is.
+example the small letter of "A" → "a"
 
 phrase an empty table
 description A table with no names in it yet, as a new table is.
@@ -395,196 +595,16 @@ description True if the table TABLE has the name KEY.
 phrase names of TABLE
 description The names of a table, in the order they were put in.
 
+phrase the names of TABLE
+description The names of a table, in the order they were put in.
+
+phrase TABLE filled in from DEFAULTS
+description The table TABLE, with the values of the table DEFAULTS where TABLE has none.
+example mine filled in from defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
+
 phrase TABLE over DEFAULTS
 description The table TABLE, with the values of the table DEFAULTS where TABLE has none.
-example mine over defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
-
-phrase an empty text
-description A text with no letters in it, as "" is.
-example an empty text → ""
-
-phrase an empty string
-description A text with no letters in it, as "" is.
-example an empty text → ""
-
-phrase words of TEXT
-description The words of a text, split at spaces.
-
-phrase VALUE as a text
-description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
-example 42 as a text → "42"
-
-phrase VALUE as text
-description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
-example 42 as a text → "42"
-
-phrase length of TEXT
-description How many letters a text has.
-
-phrase the text of byte CODE
-description The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds it to the end.
-example the text of byte 97 → "a"
-
-phrase a tab
-description A tab: the letter that moves on to the next column.
-
-phrase a line break
-description A line break: the letter that ends a line.
-
-phrase a quotation mark
-description A quotation mark: the letter `"`, which a text in quotes cannot hold.
-
-phrase byte PLACE of TEXT continues a letter
-description True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128 up to 191.
-example byte 2 of "é" continues a letter → True
-
-phrase byte PLACE of TEXT starts a letter
-description True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
-example byte 2 of "é" starts a letter → False
-
-phrase number of letters in TEXT
-description How many letters TEXT has.
-example number of letters in "héllo" → 5
-
-phrase where in TEXT letter PLACE starts
-description The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
-example where in "héllo" letter 2 starts → 3
-
-phrase the end of the letter at byte FROM of TEXT
-description The place where the letter that starts at byte FROM of TEXT ends.
-example the end of the letter at byte 2 of "héllo" → 3
-
-phrase PLACE as a place in a text
-description PLACE as a place in a text: a whole number, or an error.
-example "2" as a place in a text → 2
-
-phrase letter PLACE of TEXT
-description The letter at place PLACE of a text.
-example letter 2 of "abc" → "b"
-
-phrase part of TEXT from FIRST to LAST
-description The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
-example part of "hello" from 2 to 4 → "ell"
-
-phrase position of PART in TEXT
-description The place where the text PART first is in the text TEXT, or 0 if it is not in it.
-example position of "lo" in "hello" → 4
-
-phrase code of LETTER
-description The number of a letter, as Unicode gives it: the bits of its first byte past those that say how many bytes it has, then six bits of each byte after.
-example code of "a" → 97
-
-phrase letter with code CODE
-description The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that says how many follow, and six bits of CODE in each byte after it.
-example letter with code 97 → "a"
-
-phrase bytes in TEXT
-description How many bytes a text has.
-example bytes in "é" → 2
-
-phrase byte PLACE of TEXT
-description The byte at place PLACE of a text, a number from 0 to 255.
-example byte 1 of "a" → 97
-
-phrase bytes FIRST to LAST of TEXT
-description The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
-example bytes 2 to 3 of "abcd" → "bc"
-
-phrase where PART is in TEXT from byte FROM
-description The byte of TEXT where PART is next, from byte FROM on, or 0 if it is not there. One byte is looked for with memchr, which glibc runs 16 or 32 bytes at a time, and more with memmem.
-example where "lo" is in "hello" from byte 1 → 4
-
-phrase add PIECE to the end of TEXT
-
-phrase copy bytes FROM to TO of TEXT to the end of OUT
-description Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text, with no text made for them on the way. Bytes past either end of TEXT are left out.
-
-phrase keep bytes FROM to TO of TEXT in LIST
-description Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
-
-phrase space bytes at PLACE of TEXT
-description How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
-example space bytes at 2 of "a b" → 1
-
-phrase wide space bytes at PLACE of TEXT
-description How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
-
-phrase space bytes before PLACE of TEXT
-description How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
-
-phrase LETTER is blank
-description True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
-example " " is blank → True
-
-phrase TEXT trimmed
-description The text TEXT without the spaces around it. Only the spaces are read, from both ends.
-example "  hi " trimmed → "hi"
-
-phrase trim FIRST to LAST in TEXT
-description FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they meet.
-
-phrase TEXT starts with START
-description True if the text TEXT starts with START.
-example "/admin/users" starts with "/admin/" → True
-
-phrase TEXT ends with ENDING
-description True if the text TEXT ends with ENDING.
-example "/admin/" ends with "/" → True
-
-phrase TEXT without ENDING at the end
-description The text TEXT without ENDING at its end, as often as it is there.
-example "/admin//" without "/" at the end → "/admin"
-
-phrase letters of TEXT
-description The letters of a text, one by one.
-example letters of "abc" → ["a", "b", "c"]
-
-phrase TEXT with OLD replaced by NEW
-description The text TEXT with every OLD in it written as NEW. A text without OLD is given as it is.
-example "a-b-c" with "-" replaced by "+" → "a+b+c"
-
-phrase TEXT split by SEPARATOR
-description The parts of the text TEXT between each SEPARATOR, without the spaces around them.
-example "visits, time" split by "," → ["visits", "time"]
-
-phrase where PART or the end is in TEXT from byte FROM
-description The byte of TEXT where PART is, from byte FROM on, or the byte just past the end of TEXT when it is not there.
-example where "," or the end is in "a,b" from byte 3 → 4
-
-phrase keep the trimmed bytes FROM to TO of TEXT in LIST
-description Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
-
-phrase TEXT cut at SEPARATOR
-description The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
-example "visits, time" cut at "," → ["visits", " time"]
-
-phrase ITEMS put together
-description The items of a list as one text, one right after another.
-example ["milk", "eggs"] put together → "milkeggs"
-
-phrase TEXT in upper case
-description The text in capital letters (English letters only).
-example "hi" in upper case → "HI"
-
-phrase TEXT in uppercase
-description The text in capital letters (English letters only).
-example "hi" in upper case → "HI"
-
-phrase the capital of LETTER
-description The capital of an English small letter, from a to z; any other letter as it is.
-example the capital of "a" → "A"
-
-phrase TEXT in lower case
-description The text in small letters (English letters only).
-example "HI" in lower case → "hi"
-
-phrase TEXT in lowercase
-description The text in small letters (English letters only).
-example "HI" in lower case → "hi"
-
-phrase the small letter of LETTER
-description The small letter of an English capital, from A to Z; any other letter as it is.
-example the small letter of "A" → "a"
+example mine filled in from defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
 
 phrase say VALUE
 description Prints a value.
@@ -610,23 +630,35 @@ phrase the environment NAME or else ELSE
 description What the environment variable NAME holds, or ELSE when it is not set.
 example port is the environment "PORT" or else "8000"
 
+phrase wait until enter is pressed COUNT times
+description Waits until the person has pressed enter COUNT times.
+example wait until enter is pressed 2 times
+
 phrase wait COUNT times
 description Waits until the person has pressed enter COUNT times.
-example wait 2 times
+example wait until enter is pressed 2 times
 
 phrase wait COUNT
 description Waits until the person has pressed enter COUNT times.
-example wait 2 times
+example wait until enter is pressed 2 times
 
 phrase text of file PATH
 description Reads the text in the file at PATH.
 example text of file "notes.txt"
 alias open read load open file
 
+phrase the text of file PATH
+description Reads the text in the file at PATH.
+example text of file "notes.txt"
+
 phrase lines of file PATH
 description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
 example for each line in lines of file "notes.txt"
 alias open read load open file
+
+phrase the lines of file PATH
+description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
+example for each line in lines of file "notes.txt"
 
 phrase write TEXT to file PATH
 description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
@@ -651,18 +683,6 @@ phrase json text of VALUE
 description A text as JSON writes it, in quotes: a quote, a backslash and the bytes below 32 written after a backslash or by their code, and letters outside ASCII as \uXXXX, those past 65535 in two halves. The bytes written as they are go in one piece.
 example json text of "é" → "\"\\u00e9\""
 
-phrase add the json escape of LETTER to the end of OUT
-description The letter LETTER as a JSON text writes it, added to the end of the text OUT: after a backslash, or by its code in four hex digits, a letter past 65535 in two halves of 1024.
-example add the json escape of a line break to the end of out
-
-phrase the short json escape of CODE
-description The letter a JSON text writes after a backslash for the letter with code CODE, when one letter says it: the letter itself for a quotation mark or a backslash, and n, r, t, b or f for a line break, a carriage return, a tab, a backspace or a form feed. Any other gives an empty text: its code is written in four hex digits after a backslash and u.
-example the short json escape of 10 → "n"
-
-phrase add the four hex digits of CODE to the end of OUT
-description CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
-example add the four hex digits of 233 to the end of out
-
 phrase TEXT as html
 description The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 example "<b>" as html → "&lt;b&gt;"
@@ -671,47 +691,9 @@ phrase VALUE as json
 description VALUE as JSON: a table is an object, a list an array, nothing is null.
 example [1, "a"] as json → '[1, "a"]'
 
-phrase add the json of VALUE to the end of OUT
-description VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same text.
-
-phrase byte PLACE of TEXT is written as it is in json
-description True if a JSON text writes byte PLACE of TEXT as it is: a letter of ASCII that shows, other than a quotation mark and a backslash.
-example byte 1 of "a" is written as it is in json → True
-
 phrase TEXT read as json
 description The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is not JSON is an error that says where.
 example "[1, 2.5, [true, null]]" read as json → [1, 2.5, [true, null]]
-
-phrase the json mistake WHAT at byte AT
-description The error for a text that is not JSON: what is wrong, and the byte where.
-
-phrase the json byte AT of TEXT
-description Byte AT of TEXT, or 0 past its end.
-
-phrase move AT past the json space of TEXT
-description AT moved to the first byte of TEXT from AT on that is not a space, a tab or a line break, or one past the end.
-
-phrase the json value at byte AT of TEXT at depth DEPTH
-description The JSON value that starts at byte AT of TEXT, or after spaces there, DEPTH lists and tables deep. AT is moved to the byte after it.
-
-phrase the json list at byte AT of TEXT at depth DEPTH
-description The JSON array at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
-
-phrase the json table at byte AT of TEXT at depth DEPTH
-description The JSON object at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
-
-phrase the json text at byte AT of TEXT
-description The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it. The bytes between escapes go in one piece.
-
-phrase the json escape at byte AT of TEXT
-description The letter a JSON escape at byte AT of TEXT stands for, after its backslash. AT is moved to the byte after the escape.
-
-phrase the json hex at byte AT of TEXT
-description The number the four hex digits at byte AT of TEXT write.
-
-phrase the hex digit of byte B
-description What the hex digit with the byte B is worth: 0 to 15, or -1 if B is not one.
-example the hex digit of byte 98 → 11
 
 phrase A × B
 description A times B, written as in mathematics.
@@ -751,35 +733,11 @@ description The records the compiler gave, as one text: an empty text when it ga
 phrase VALUE from a record
 description VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 
-phrase the record AT of RECORDS
-description The value of the record at place AT of RECORDS, with what is inside it.
-
-phrase INSIDE filled from record AT of RECORDS
-description INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS. At place 0 there is none: those at depth 0 go in.
-
-phrase the depth of record AT of RECORDS
-description How deep the record at place AT of RECORDS is: -1 where there is none, as at place 0 and past the last one.
-
-phrase the name of record AT of RECORDS
-description The name of the record at place AT of RECORDS, as it was before the record wrote it.
-
 phrase the language as it is
 description `self` as the compiler has it.
 
 phrase VALUE for a record
 description VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
-
-phrase the record kind of VALUE
-description The kind of VALUE as a record writes it: b, i, f, s, t, l, or n for nothing.
-
-phrase the record text of VALUE
-description VALUE as a record writes it after its kind: a truth as 1 or 0, a text with \\, \\t and \\n.
-
-phrase keep the record of VALUE named NAME at DEPTH in LINES
-description Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
-
-phrase write RECORDS for the compiler
-description Writes RECORDS for the compiler to read, when a hook runs the program.
 
 phrase tell the compiler STATE
 description Gives `self` back to the compiler, which takes what changed.
@@ -879,9 +837,6 @@ phrase COUNT billion
 
 phrase COUNT billion REST
 
-phrase random bits
-description 64 random bits, as a whole number: the first are seeded from the system.
-
 phrase the largest whole number
 description The largest whole number there is: 9223372036854775807, 63 bits.
 example the largest whole number → 9223372036854775807
@@ -897,7 +852,15 @@ phrase random number between LOW and HIGH
 description A random whole number from LOW to HIGH.
 example random number between 1 and 6 → a whole number from 1 to 6, like 4
 
+phrase a random number between LOW and HIGH
+description A random whole number from LOW to HIGH.
+example random number between 1 and 6 → a whole number from 1 to 6, like 4
+
 phrase random item of LIST
+description A random item of a list.
+example random item of ["rock", "paper", "scissors"] → one of them, like "paper"
+
+phrase a random item of LIST
 description A random item of a list.
 example random item of ["rock", "paper", "scissors"] → one of them, like "paper"
 
@@ -912,6 +875,10 @@ example find request in requests in parallel where request is answered
 phrase the time now as FORMAT
 description The time now where the program runs, written as FORMAT says, as C's strftime writes it: `%H:%M` is like 14:05.
 example the time now as "%H:%M" → "14:05", the time now (not checked)
+
+phrase the time
+description The current time, like 14:05.
+example the time → "14:05", the time now (not checked)
 
 phrase time
 description The current time, like 14:05.

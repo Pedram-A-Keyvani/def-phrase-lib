@@ -61,7 +61,7 @@ machine the fraction TEXT holds
 
 NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
 --------------------------------------------------------------------------------
-machine[c dl_tidy] NUMBER whole if it can be
+machine[c dl_tidy, own] NUMBER whole if it can be
     given float, gives int or float
         if (!isfinite(NUMBER) || NUMBER != trunc(NUMBER)) return dl_float(NUMBER);
         if (!(NUMBER >= -0x1p63 && NUMBER < 0x1p63)) dl_error(where, "the result does not fit in 64 bits");
@@ -91,7 +91,7 @@ machine[c dl_real] VALUE read as a number with a fraction
 
 Below 0, 0 or above 0 as A is smaller than, equal to or larger than B, both read as numbers.
 --------------------------------------------------------------------------------------------
-machine[c dl_compare] A compared with B
+machine[c dl_compare, own] A compared with B
     given value, value, gives int
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         long double p = x.tag == DL_INT ? (long double)x.as.i : (long double)x.as.f;

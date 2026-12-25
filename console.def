@@ -60,8 +60,9 @@ def the environment NAME or else ELSE
     found
 
 Waits until the person has pressed enter COUNT times.
-Example: wait 2 times
+Example: wait until enter is pressed 2 times
 -----------------------------------------------------
+machine wait until enter is pressed COUNT times
 machine wait COUNT times
 machine wait COUNT
     given value

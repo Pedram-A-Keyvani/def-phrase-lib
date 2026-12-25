@@ -143,6 +143,7 @@ cshared
 The words of a text, split at spaces.
 -------------------------------------
 machine words of TEXT
+machine the words of TEXT
     given value, gives stream
         return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
 
@@ -158,11 +159,6 @@ machine VALUE as text
 the letters of a text, read from its bytes below. A letter is a character of
 UTF-8; places count from 1.
 -----------------------------------------------------------------------------
-
-How many letters a text has.
-----------------------------
-def length of TEXT
-    number of letters in TEXT
 
 The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds
 it to the end.
@@ -198,14 +194,14 @@ up to 191.
 Example: byte 2 of "é" continues a letter
          → True
 -------------------------------------------------------------------------------------------------
-def byte PLACE of TEXT continues a letter
+def[own] byte PLACE of TEXT continues a letter
     (byte PLACE of TEXT) is between 128 and 191
 
 True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
 Example: byte 2 of "é" starts a letter
          → False
 -------------------------------------------------------------------------------
-def byte PLACE of TEXT starts a letter
+def[own] byte PLACE of TEXT starts a letter
     not (byte PLACE of TEXT continues a letter)
 
 How many letters TEXT has.
@@ -213,6 +209,9 @@ Example: number of letters in "héllo"
          → 5
 -------------------------------------
 def number of letters in TEXT
+def the number of letters in TEXT
+def length of TEXT
+def the length of TEXT
     count of (TEXT as a text)
 
 The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
@@ -272,6 +271,7 @@ Example: part of "hello" from 2 to 4
          → "ell"
 ------------------------------------------------------------------------------------------------------------
 def part of TEXT from FIRST to LAST
+def the part of TEXT from FIRST to LAST
     all is TEXT as a text
     from is FIRST as a place in a text
     to is LAST as a place in a text
@@ -281,12 +281,22 @@ def part of TEXT from FIRST to LAST
     finish with an empty text when from > to
     bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts) of all
 
-The place where the text PART first is in the text TEXT, or 0 if it is not in it.
-Example: position of "lo" in "hello"
+The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the
+letter where the text PART first starts. 0 if it is not in it.
+Example: the place of "lo" in "hello"
          → 4
----------------------------------------------------------------------------------
-def position of PART in TEXT
-    all is TEXT as a text
+Example: the place of "eggs" in ["milk", "eggs"]
+         → 2
+----------------------------------------------------------------------------------------------
+def position of PART in WHOLE
+def the position of PART in WHOLE
+def the place of PART in WHOLE
+    WHOLE is a list?
+        finish with 0 when WHOLE is empty
+        for each place in numbers from 1 to count of WHOLE
+            finish with place when WHOLE # place = PART
+        finish with 0
+    all is WHOLE as a text
     found is where (PART as a text) is in all from byte 1
     finish with 0 when found = 0
     finish with (number of letters in all) + 1 when found > bytes in all
@@ -298,6 +308,7 @@ Example: code of "a"
          → 97
 -----------------------------------------------------------------------------------------------
 def code of LETTER
+def the code of LETTER
     one is LETTER as a text
     size is bytes in one
     first is (byte 1 of one) if size > 0 otherwise 0
@@ -316,6 +327,7 @@ Example: letter with code 97
          → "a"
 ---------------------------------------------------------------------------------------------------
 def letter with code CODE
+def the letter with code CODE
     code is CODE as a place in a text
     fail with ("no letter has the code " code) when either code < 1 or code > 1114111
     finish with the text of byte code when code < 128
@@ -469,7 +481,7 @@ machine[OUT has its name] copy bytes FROM to TO of TEXT to the end of OUT
 Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
 --------------------------------------------------------------------------------------------------
-machine keep bytes FROM to TO of TEXT in LIST
+machine[own] keep bytes FROM to TO of TEXT in LIST
     given int, int, text kept, list
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -493,7 +505,7 @@ def space bytes at PLACE of TEXT
 How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
 ------------------------------------------------------------------------------------------------
-def wide space bytes at PLACE of TEXT
+def[own] wide space bytes at PLACE of TEXT
     left is (bytes in TEXT) - PLACE
     a is byte PLACE of TEXT
     b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
@@ -505,7 +517,7 @@ def wide space bytes at PLACE of TEXT
 
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 ---------------------------------------------------------------------------------------------
-def space bytes before PLACE of TEXT
+def[own] space bytes before PLACE of TEXT
     finish with space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128
     finish with 1 when (space bytes at PLACE of TEXT) = 1
     finish with 2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false
@@ -541,7 +553,7 @@ def TEXT trimmed
 FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they
 meet.
 ------------------------------------------------------------------------------------------------
-def[FIRST LAST is changed] trim FIRST to LAST in TEXT
+def[FIRST LAST is changed, own] trim FIRST to LAST in TEXT
     n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
     repeat while n > 0
         FIRST is FIRST + n
@@ -585,6 +597,7 @@ Example: letters of "abc"
          → ["a", "b", "c"]
 ----------------------------------
 def letters of TEXT
+def the letters of TEXT
     all is TEXT as a text
     letters is an empty list
     last is bytes in all
@@ -640,13 +653,13 @@ is not there.
 Example: where "," or the end is in "a,b" from byte 3
          → 4
 ------------------------------------------------------------------------------------------------
-def where PART or the end is in TEXT from byte FROM
+def[own] where PART or the end is in TEXT from byte FROM
     found is where PART is in TEXT from byte FROM
     (bytes in TEXT) + 1 if found = 0 otherwise found
 
 Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
 ------------------------------------------------------------------------------------
-def keep the trimmed bytes FROM to TO of TEXT in LIST
+def[own] keep the trimmed bytes FROM to TO of TEXT in LIST
     first is FROM
     last is TO
     trim first to last in TEXT

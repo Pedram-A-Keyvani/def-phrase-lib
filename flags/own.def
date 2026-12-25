@@ -1,0 +1,11 @@
+The flag `[own]`: a word that only the files of its own package see.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+===================================================================
+
+`[own]` after a language: only the files of the word's own package see it. It is a step of the
+package's other words, so a program that uses the package does not see it, and `find` does not
+show it.
+-----------------------------------------------------------------------------------------------
+flag own
+    hook define WORD
+        WORD["own"] is true
