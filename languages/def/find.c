@@ -343,39 +343,15 @@ static PhraseInfo *info_of(const Word *word, size_t k) {
     return info;
 }
 
-/* Words that mean the same in a request: a request says `biggest` for `largest`, `delete` for `remove` */
-static const char *const meanings[][8] = {
-    {"largest", "biggest", "greatest", "highest", "maximum", "max"}, {"smallest", "lowest", "least", "minimum", "min"},
-    {"remove", "delete", "drop", "erase"}, {"upper", "uppercase", "capital", "capitals"}, {"lower", "lowercase"},
-    {"text", "string"}, {"letter", "character", "char"}, {"join", "combine", "concatenate", "concat", "glue"},
-    {"split", "separate"}, {"write", "save", "store"}, {"read", "load"}, {"contains", "includes", "include"},
-    {"count", "size", "length"}, {"average", "mean"}, {"sum", "total"}, {"table", "dictionary", "dict", "map"},
-    {"list", "array"}, {"whole", "integer", "int"}, {"trimmed", "trim", "strip"}, {"replaced", "replace", "substitute"},
-    {"random", "randomly"}, {"ask", "input", "prompt"}, {"say", "show", "print", "display", "output"},
-};
 static const char *stem(const char *word);
-static Map meaning_cache;
-/* which line of `meanings` a word is on, or -1 */
-static int meaning_of(const char *word) {
-    void *seen = map_get(&meaning_cache, word);
-    if (seen) return (int)(intptr_t)seen - 2;
-    const char *stemmed = stem(word);
-    int found = -1;
-    for (size_t m = 0; m < sizeof meanings / sizeof *meanings && found < 0; m++)
-        for (size_t i = 0; i < 8 && meanings[m][i]; i++)
-            if (!strcmp(word, meanings[m][i]) || !strcmp(stemmed, meanings[m][i])) { found = (int)m; break; }
-    map_put(&meaning_cache, word, (void *)(intptr_t)(found + 2));
-    return found;
-}
 /* how well a word of a request is a word a phrase or its comment says: as `likeness`, and 0.8 for the
- * same word with another ending (`rounding`, `rounded`) or another word for it */
-static double meaning_like(const char *query, const char *word) {
+ * same word with another ending (`rounding`, `rounded`) */
+static double alike_word(const char *query, const char *word) {
     double like = likeness(query, word);
     if (like >= 0.8) return like;
     const char *sq = stem(query), *sw = stem(word);
     if ((strlen(sq) >= 3 || strlen(sw) >= 3) && (!strcmp(sq, sw) || !strcmp(sq, word) || !strcmp(query, sw))) return 0.8;
-    int m = meaning_of(query);
-    return m >= 0 && m == meaning_of(word) ? 0.8 : like;
+    return like;
 }
 
 /* how many phrases, and how many comments, have the word: the rarity counts for every query */
@@ -420,7 +396,7 @@ typedef struct {
     bool valid;
     List seeds;      /* of Hit: the phrases before a query scores them */
     Map vocabulary;  /* word -> List of seed indexes (index + 1) */
-    Map near_words, stem_words, meaning_words; /* signatures -> List of vocabulary words */
+    Map near_words, stem_words; /* signatures -> List of vocabulary words */
     Map common, told; /* word -> how many phrases, how many comments say it */
 } SeedCache;
 static SeedCache seed_cache;
@@ -483,15 +459,13 @@ static SeedCache *seeds_for(Program *program, const Line *asking) {
         }
         const char *base = stem(word);
         add_word_to(&fresh.stem_words, base, word);
-        int meaning = meaning_of(word);
-        if (meaning >= 0) add_word_to(&fresh.meaning_words, form("%d", meaning), word);
     }
     seed_cache = fresh;
     return &seed_cache;
 }
 static void visit_exact_word(const SeedCache *cache, const char *word, const char *query, List *found, char *taken) {
     const List *postings = map_get(&cache->vocabulary, word);
-    if (!postings || meaning_like(query, word) <= 0) return;
+    if (!postings || alike_word(query, word) <= 0) return;
     for (size_t p = 0; p < postings->length; p++) {
         size_t index = (size_t)postings->at[p] - 1;
         if (taken[index]) continue;
@@ -519,8 +493,6 @@ static void candidates_for_word(const SeedCache *cache, const char *query, List 
         visit_exact_word(cache, cut, query, found, taken);
         visit_indexed_words(cache, &cache->near_words, cut, query, found, taken);
     }
-    int meaning = meaning_of(query);
-    if (meaning >= 0) visit_indexed_words(cache, &cache->meaning_words, form("%d", meaning), query, found, taken);
 }
 /* the seeds that share a word with the query, through a phrase, a place, its comment or its index */
 static List candidates_for(const SeedCache *cache, const List *query) {
@@ -541,23 +513,23 @@ static void score(List *hits, const List *query, const Map *common, const Map *t
             const char *wanted = query->at[q];
             double best = 0, rare = 1 / (1.0 + 0.25 * told_count(common, wanted));
             for (size_t w = 0; w < words->length; w++) {
-                double like = meaning_like(wanted, words->at[w]);
+                double like = alike_word(wanted, words->at[w]);
                 if (like > best) best = like;
             }
             if (best > 0) { hit->score += best * (0.4 + rare); hit->matched++, hit->covered++, hit->literal = true; continue; }
             for (size_t p = 0; p < places->length; p++)
-                if (meaning_like(wanted, places->at[p]) >= 0.8) best = 0.3;
+                if (alike_word(wanted, places->at[p]) >= 0.8) best = 0.3;
             for (size_t c = 0; !best && c < said->length; c++)
-                if (meaning_like(wanted, said->at[c]) >= 0.8) best = 0.2 + 0.2 / (1.0 + 0.1 * told_count(told, wanted));
+                if (alike_word(wanted, said->at[c]) >= 0.8) best = 0.2 + 0.2 / (1.0 + 0.1 * told_count(told, wanted));
             if (hit->index) {
                 double more = 0;
                 const IndexEntry *entry = hit->index;
                 for (size_t a = 0; a < entry->aliases.length; a++)
-                    if (meaning_like(wanted, entry->aliases.at[a]) >= 0.8) more = 0.5;
+                    if (alike_word(wanted, entry->aliases.at[a]) >= 0.8) more = 0.5;
                 for (size_t d = 0; !more && d < entry->description.length; d++)
-                    if (meaning_like(wanted, entry->description.at[d]) >= 0.8) more = 0.35;
+                    if (alike_word(wanted, entry->description.at[d]) >= 0.8) more = 0.35;
                 for (size_t e = 0; !more && e < entry->example.length; e++)
-                    if (meaning_like(wanted, entry->example.at[e]) >= 0.8) more = 0.3;
+                    if (alike_word(wanted, entry->example.at[e]) >= 0.8) more = 0.3;
                 if (more > best) best = more;
             }
             if (best > 0) hit->covered++;
@@ -783,6 +755,9 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
                     if (blank->score + after > here->score) *here = (Step){blank->score + after, t, blank, false};
                 }
                 for (int end = t + 1; end <= to; end++) {
+                    /* a little word between the phrase's words is passed, not swallowed into the place:
+                     * `number in a list` says a place is `number`, then `in ...` fits the words after */
+                    if (end < to && stop_token(&c->tokens[end - 1]) && strcasecmp(c->tokens[end - 1].text, "it")) continue;
                     double rest = table[(p + 1) * width + (end - from)].score;
                     if (rest <= NONE) continue;
                     Fit *fill = place_fit(c, t, end);
@@ -1588,7 +1563,7 @@ static List part_lines(const char *part, List shapes, const char *from, const ch
             for (size_t i = 0; i < lines.length && !told; i++) {
                 const Fit *fit = lines.at[i];
                 List said = fit->shape ? said_of(fit->shape->word, fit->shape->k) : (List){0};
-                for (size_t c = 0; c < said.length && !told; c++) told = meaning_like(lower(left.at[w]), said.at[c]) >= 0.8;
+                for (size_t c = 0; c < said.length && !told; c++) told = alike_word(lower(left.at[w]), said.at[c]) >= 0.8;
             }
             if (!told) push(&still, left.at[w]);
         }

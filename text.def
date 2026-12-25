@@ -13,7 +13,14 @@ use lists
 use logic
 use math
 use numbers
-use phrases
+
+A text with no letters in it, as "" is.
+Example: an empty text
+         → ""
+---------------------------------------
+def an empty text
+def an empty string
+    ""
 
 cshared
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
@@ -476,6 +483,7 @@ Example: "hi" in upper case
          → "HI"
 ---------------------------------------------------
 def TEXT in upper case
+def TEXT in uppercase
     done is an empty list
     for each c in letters of TEXT
         n is code of c
@@ -487,6 +495,7 @@ Example: "HI" in lower case
          → "hi"
 -------------------------------------------------
 def TEXT in lower case
+def TEXT in lowercase
     done is an empty list
     for each c in letters of TEXT
         n is code of c

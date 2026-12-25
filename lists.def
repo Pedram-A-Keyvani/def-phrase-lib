@@ -1,6 +1,6 @@
-Lists: adding and removing items, an item by its place, the first and the last, and their count,
-sum, average, largest and smallest.
-================================================================================================
+Lists: an empty list, adding and removing items, an item by its place, the first and the last, and
+their count, sum, average, largest and smallest.
+====================================================================================================
 
 use languages/def
 use languages/machine
@@ -13,6 +13,15 @@ use joined
 use logic
 use math
 use numbers
+
+A list with no items in it yet, as [] is.
+Example: an empty list
+         → []
+-----------------------------------------
+def an empty list
+def an empty array
+def an empty collection
+    []
 
 Adds ITEM to the end of the list LIST.
 --------------------------------------
@@ -51,12 +60,21 @@ machine[c dl_letters] number of letters in TEXT
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
 machine count of ITEMS
+machine size of ITEMS
     given list, gives int
         return ITEMS->length;
     given table, gives int
         return ITEMS->length;
     given text, gives int
         return dl_letters(ITEMS, where);
+
+True if VALUE has nothing in it: an empty text, list or table.
+Example: [] is empty
+         → True
+--------------------------------------------------------------
+def VALUE is empty
+def VALUE empty
+    count of VALUE = 0
 
 Adds up the numbers in a list.
 Example: sum of [1, 2, 3]
@@ -82,6 +100,9 @@ machine sum of NUMBERS
 The largest number in a list.
 -----------------------------
 machine largest of NUMBERS
+machine biggest of NUMBERS
+machine highest of NUMBERS
+machine maximum of NUMBERS
     given list of int, gives int
         if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
         int64_t most = NUMBERS->items.same[0].i;
@@ -126,6 +147,7 @@ Example: average of [2, 4, 9]
          → 5
 -------------------------------------
 def average of NUMBERS
+def mean of NUMBERS
     sum of NUMBERS / count of NUMBERS
 
 The first item of a list.
@@ -160,6 +182,8 @@ Example: remove "milk" from list
          → list is ["eggs"], when it was ["milk", "eggs"]
 ------------------------------------------------------------
 def remove ITEM from LIST
+def delete ITEM from LIST
+def drop ITEM from LIST
     n is 1
     repeat while (not (LIST # n = ITEM)) if n <= count of LIST otherwise false
         n is n + 1
@@ -171,6 +195,8 @@ Example: smallest of [3, 9, 2]
          → 2
 ------------------------------
 def smallest of NUMBERS
+def lowest of NUMBERS
+def minimum of NUMBERS
     best is NUMBERS # 1
     for each n in NUMBERS
         best is n if n < best otherwise best

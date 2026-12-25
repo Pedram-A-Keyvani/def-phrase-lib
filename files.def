@@ -87,6 +87,7 @@ Writes TEXT as the whole of the file at PATH, making it if it is not there: what
 Example: write (books as json) to file "books.json"
 -------------------------------------------------------------------------------------------------
 def write TEXT to file PATH
+def save TEXT to file PATH
     put TEXT in file PATH at the end when false
 
 Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
