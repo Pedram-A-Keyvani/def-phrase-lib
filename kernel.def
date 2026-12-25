@@ -32,25 +32,13 @@ def the records of the compiler
 VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 --------------------------------------------------------------------------------------
 def VALUE from a record
-    slash is letter with code 92
-    finish with VALUE when not (VALUE contains slash)
-    letters is an empty list
-    after is false
-    for each c in letters of VALUE
-        plain is not after
-        after is both plain and c = slash
-        both plain and (not after) ?
-            add c to letters
-        not plain ?
-            add (the letter written slash c) to letters
-    letters joined with an empty text
-
-The letter that a backslash and LETTER write: \t a tab, \n a line break, any other LETTER itself.
--------------------------------------------------------------------------------------------------
-def the letter written slash LETTER
-    finish with letter with code 9 when LETTER = "t"
-    finish with letter with code 10 when LETTER = "n"
-    LETTER
+    finish with VALUE when not (VALUE contains "\")
+    pieces is an empty list
+    for each piece in VALUE cut at "\\"
+        piece is piece with "\t" replaced by a tab
+        piece is piece with "\n" replaced by a line break
+        add (piece with "\" replaced by an empty text) to pieces
+    pieces joined with "\"
 
 The value of the record at place AT of RECORDS, with what is inside it.
 -----------------------------------------------------------------------
@@ -70,37 +58,47 @@ At place 0 there is none: those at depth 0 go in.
 ---------------------------------------------------------------------------------------
 def INSIDE filled from record AT of RECORDS
     all is INSIDE
-    depth is (((RECORDS # AT) # 1) as a number) if AT > 0 otherwise (0 - 1)
+    depth is the depth of record AT of RECORDS
     next is AT + 1
-    repeat while ((((RECORDS # next) # 1) as a number) > depth) if next <= count of RECORDS otherwise false
-        record is RECORDS # next
-        ((record # 1) as a number) = depth + 1 ?
-            all is a list ?
+    repeat while the depth of record next of RECORDS > depth
+        the depth of record next of RECORDS = depth + 1?
+            all is a list?
                 add (the record next of RECORDS) to all
-            all is a table ?
-                put (the record next of RECORDS) in all at ((record # 2) from a record)
+            all is a table?
+                put (the record next of RECORDS) in all at the name of record next of RECORDS
         next is next + 1
     all
+
+How deep the record at place AT of RECORDS is: -1 where there is none, as at place 0 and past
+the last one.
+---------------------------------------------------------------------------------------------
+def the depth of record AT of RECORDS
+    finish with -1 when either AT < 1 or AT > count of RECORDS
+    ((RECORDS # AT) # 1) as a number
+
+The name of the record at place AT of RECORDS, as it was before the record wrote it.
+------------------------------------------------------------------------------------
+def the name of record AT of RECORDS
+    ((RECORDS # AT) # 2) from a record
 
 `self` as the compiler has it.
 ------------------------------
 def the language as it is
     found is an empty list
-    for each line in (the records of the compiler) split by (letter with code 10)
-        fields is line split by (letter with code 9)
-        count of fields = 3 ?
+    for each line in (the records of the compiler) split by a line break
+        fields is line split by a tab
+        count of fields = 3?
             add an empty text to fields
-        count of fields = 4 ?
+        count of fields = 4?
             add fields to found
     (an empty table) filled from record 0 of found
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 ----------------------------------------------------------------------------------
 def VALUE for a record
-    slash is letter with code 92
-    shown is (VALUE as a text) with slash replaced by (slash "" slash)
-    shown is shown with (letter with code 9) replaced by (slash "t")
-    shown with (letter with code 10) replaced by (slash "n")
+    shown is (VALUE as a text) with "\" replaced by "\\"
+    shown is shown with a tab replaced by "\t"
+    shown with a line break replaced by "\n"
 
 The kind of VALUE as a record writes it: b, i, f, s, t, l, or n for nothing.
 ----------------------------------------------------------------------------
@@ -123,11 +121,12 @@ def the record text of VALUE
 Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
 -------------------------------------------------------------------------------------------
 def keep the record of VALUE named NAME at DEPTH in LINES
-    add (([DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE] joined with (letter with code 9)) "" (letter with code 10)) to LINES
-    VALUE is a table ?
+    record is [DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE] joined with a tab
+    add [record, a line break] put together to LINES
+    VALUE is a table?
         for each name in names of VALUE
             keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES
-    VALUE is a list ?
+    VALUE is a list?
         for each item in VALUE
             keep the record of item named an empty text at (DEPTH + 1) in LINES
 
@@ -144,4 +143,4 @@ def tell the compiler STATE
     lines is an empty list
     for each name in names of STATE
         keep the record of (STATE at name) named name at 0 in lines
-    write (lines joined with an empty text) for the compiler
+    write (lines put together) for the compiler

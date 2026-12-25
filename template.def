@@ -19,9 +19,9 @@ language template
     hook define WORD
         WORD["reads"] is "def"
     hook body WORD
-        quote is letter with code 34
-        said is WORD["text"] with quote replaced by ([quote, " (letter with code 34) ", quote] joined with an empty text)
-        said is said with (letter with code 10) replaced by ([quote, " (letter with code 10) ", quote] joined with an empty text)
+        quote is a quotation mark
+        said is WORD["text"] with quote replaced by ([quote, " (a quotation mark) ", quote] put together)
+        said is said with a line break replaced by ([quote, " (a line break) ", quote] put together)
         for each place in WORD["places"]
-            said is said with place replaced by ([quote, " ", place, " ", quote] joined with an empty text)
-        add ([quote, said, quote] joined with an empty text) to WORD["lines"]
+            said is said with place replaced by ([quote, " ", place, " ", quote] put together)
+        add ([quote, said, quote] put together) to WORD["lines"]

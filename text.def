@@ -178,14 +178,35 @@ machine the text of byte CODE
         known[c]->count++;
         return known[c];
 
+A tab: the letter that moves on to the next column.
+---------------------------------------------------
+def a tab
+    the text of byte 9
+
+A line break: the letter that ends a line.
+------------------------------------------
+def a line break
+    the text of byte 10
+
+A quotation mark: the letter `"`, which a text in quotes cannot hold.
+---------------------------------------------------------------------
+def a quotation mark
+    the text of byte 34
+
 True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128
 up to 191.
 Example: byte 2 of "é" continues a letter
          → True
 -------------------------------------------------------------------------------------------------
 def byte PLACE of TEXT continues a letter
-    b is byte PLACE of TEXT
-    both b >= 128 and b < 192
+    (byte PLACE of TEXT) is between 128 and 191
+
+True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
+Example: byte 2 of "é" starts a letter
+         → False
+-------------------------------------------------------------------------------
+def byte PLACE of TEXT starts a letter
+    not (byte PLACE of TEXT continues a letter)
 
 How many letters TEXT has.
 Example: number of letters in "héllo"
@@ -201,12 +222,12 @@ Example: where in "héllo" letter 2 starts
 def where in TEXT letter PLACE starts
     all is TEXT as a text
     left is PLACE
-    place is 1
     last is bytes in all
+    place is 1
     repeat while place <= last
-        starts is not (byte place of all continues a letter)
+        starts is byte place of all starts a letter
         finish with place - 1 when both starts and left = 0
-        left is left - 1 if starts otherwise left
+        left is left - 1 when starts
         place is place + 1
     last
 
@@ -607,17 +628,54 @@ def TEXT split by SEPARATOR
     fail with "a text cannot be split by nothing" when size = 0
     parts is an empty list
     from is 1
-    found is where by is in all from byte 1
-    found is (bytes in all) + 1 if found = 0 otherwise found
-    repeat while from <= (bytes in all) + 1
-        first is from
-        last is found - 1
-        trim first to last in all
-        keep bytes first to last of all in parts
-        from is found + size
-        found is where by is in all from byte from
-        found is (bytes in all) + 1 if found = 0 otherwise found
+    end is (bytes in all) + 1
+    repeat while from <= end
+        next is where by or the end is in all from byte from
+        keep the trimmed bytes from to (next - 1) of all in parts
+        from is next + size
     parts
+
+The byte of TEXT where PART is, from byte FROM on, or the byte just past the end of TEXT when it
+is not there.
+Example: where "," or the end is in "a,b" from byte 3
+         → 4
+------------------------------------------------------------------------------------------------
+def where PART or the end is in TEXT from byte FROM
+    found is where PART is in TEXT from byte FROM
+    (bytes in TEXT) + 1 if found = 0 otherwise found
+
+Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
+------------------------------------------------------------------------------------
+def keep the trimmed bytes FROM to TO of TEXT in LIST
+    first is FROM
+    last is TO
+    trim first to last in TEXT
+    keep bytes first to last of TEXT in LIST
+
+The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
+Example: "visits, time" cut at ","
+         → ["visits", " time"]
+--------------------------------------------------------------------------------------------
+def TEXT cut at SEPARATOR
+    all is TEXT as a text
+    by is SEPARATOR as a text
+    size is bytes in by
+    fail with "a text cannot be cut at nothing" when size = 0
+    parts is an empty list
+    from is 1
+    end is (bytes in all) + 1
+    repeat while from <= end
+        next is where by or the end is in all from byte from
+        keep bytes from to (next - 1) of all in parts
+        from is next + size
+    parts
+
+The items of a list as one text, one right after another.
+Example: ["milk", "eggs"] put together
+         → "milkeggs"
+---------------------------------------------------------
+def ITEMS put together
+    ITEMS joined with an empty text
 
 The text in capital letters (English letters only).
 Example: "hi" in upper case
@@ -626,10 +684,18 @@ Example: "hi" in upper case
 def TEXT in upper case
 def TEXT in uppercase
     done is an empty text
-    for each c in letters of TEXT
-        n is code of c
-        add (letter with code (n - 32 if both n >= 97 and n <= 122 otherwise n)) to the end of done
+    for each letter in letters of TEXT
+        add the capital of letter to the end of done
     done
+
+The capital of an English small letter, from a to z; any other letter as it is.
+Example: the capital of "a"
+         → "A"
+-------------------------------------------------------------------------------
+def the capital of LETTER
+    code is code of LETTER
+    finish with LETTER when not (code is between 97 and 122)
+    letter with code (code - 32)
 
 The text in small letters (English letters only).
 Example: "HI" in lower case
@@ -638,7 +704,15 @@ Example: "HI" in lower case
 def TEXT in lower case
 def TEXT in lowercase
     done is an empty text
-    for each c in letters of TEXT
-        n is code of c
-        add (letter with code (n + 32 if both n >= 65 and n <= 90 otherwise n)) to the end of done
+    for each letter in letters of TEXT
+        add the small letter of letter to the end of done
     done
+
+The small letter of an English capital, from A to Z; any other letter as it is.
+Example: the small letter of "A"
+         → "a"
+-------------------------------------------------------------------------------
+def the small letter of LETTER
+    code is code of LETTER
+    finish with LETTER when not (code is between 65 and 90)
+    letter with code (code + 32)

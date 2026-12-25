@@ -93,7 +93,7 @@ def maximum of NUMBERS
     fail with "an empty list has no largest number" when (count of NUMBERS) = 0
     best is NUMBERS # 1
     for each n in NUMBERS
-        best is n if n > best otherwise best
+        best is n when n > best
     best
 
 The item at position PLACE of LIST, counting from 1.
@@ -157,11 +157,26 @@ Example: remove "milk" from list
 def remove ITEM from LIST
 def delete ITEM from LIST
 def drop ITEM from LIST
-    n is 1
-    repeat while (not (LIST # n = ITEM)) if n <= count of LIST otherwise false
-        n is n + 1
-    fail with ITEM " is not in the list" when n > count of LIST
-    remove item n of LIST
+    place is the place of ITEM in LIST
+    fail with ITEM " is not in the list" when place = 0
+    remove item place of LIST
+
+The place of the first item of LIST that is the same as ITEM, or 0 if none is.
+Example: the place of "eggs" in ["milk", "eggs"]
+         → 2
+------------------------------------------------------------------------------
+def the place of ITEM in LIST
+    finish with 0 when LIST is empty
+    for each place in numbers from 1 to count of LIST
+        finish with place when LIST # place = ITEM
+    0
+
+Removes the last item of the list LIST.
+Example: remove the last item of list
+         → list is ["milk"], when it was ["milk", "eggs"]
+---------------------------------------------------------
+def remove the last item of LIST
+    remove item (count of LIST) of LIST
 
 The smallest number in a list.
 Example: smallest of [3, 9, 2]
@@ -172,14 +187,13 @@ def lowest of NUMBERS
 def minimum of NUMBERS
     best is NUMBERS # 1
     for each n in NUMBERS
-        best is n if n < best otherwise best
+        best is n when n < best
     best
 
-The items of a list as one text, with BETWEEN between them. A text is built in one go:
-def-phrase has no way to add to a text without copying it.
+The items of a list as one text, with BETWEEN between them, built in one go.
 Example: ["milk", "eggs"] joined with ", "
          → "milk, eggs"
---------------------------------------------------------------------------------------
+----------------------------------------------------------------------------
 machine ITEMS joined with BETWEEN
     given list, value, gives text
         dl_text between = dl_shown(BETWEEN);

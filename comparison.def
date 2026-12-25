@@ -108,15 +108,14 @@ def A is the same as B
     repeat while count of lefts > 0
         left is last of lefts
         right is last of rights
-        remove item (count of lefts) of lefts
-        remove item (count of rights) of rights
+        remove the last item of lefts
+        remove the last item of rights
         finish with false when not (the values left and right are alike)
         left is a list?
-            n is 0
             for each item in left
-                n is n + 1
                 add item to lefts
-                add (right # n) to rights
+            for each item in right
+                add item to rights
         left is a table?
             for each name in left
                 finish with false when not (right has name)

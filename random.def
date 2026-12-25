@@ -32,22 +32,35 @@ machine[c dl_chance] random bits
         x ^= x << 13, x ^= x >> 7, x ^= x << 17;
         return (int64_t)(dl_chance_state = x);
 
-A whole number from 0 to LAST, each as likely as another: LAST is 0 or more.
+The largest whole number there is: 9223372036854775807, 63 bits.
+Example: the largest whole number
+         → 9223372036854775807
+----------------------------------------------------------------
+def the largest whole number
+    9223372036854775807
+
+A whole number from 0 to the largest whole number, each as likely as another: random bits without
+the one that makes them less than 0.
+-------------------------------------------------------------------------------------------------
+def a random whole number
+    bits is random bits
+    (bits + the largest whole number) + 1 if bits < 0 otherwise bits
+
+A whole number from 0 to LAST, each as likely as another: LAST is 0 or more. It is what is left
+of a random whole number divided by LAST + 1; one in the last run of LAST + 1, which is cut short,
+is drawn again, as it would make the small numbers more likely.
 Example: a random number up to 5
          → a whole number from 0 to 5, like 3
-----------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
 def a random number up to LAST
     last is LAST read as a number
     fail with "a random number is chosen up to a whole number from 0" when not (both (last is a whole number) and last >= 0)
-    most is 9223372036854775807
+    finish with a random whole number when last = the largest whole number
     many is last + 1
-    x is 0
-    whole is false
-    repeat while not whole
-        x is random bits
-        x is (x + most) + 1 if x < 0 otherwise x
-        whole is x - (the remainder of x divided by many) <= most - last if last < most otherwise true
-    x if last = most otherwise the remainder of x divided by many
+    repeat while true
+        drawn is a random whole number
+        left is the remainder of drawn divided by many
+        finish with left when drawn - left <= the largest whole number - last
 
 A random whole number from LOW to HIGH.
 Example: random number between 1 and 6

@@ -28,18 +28,15 @@ def json text of VALUE
 
 The letter LETTER as a JSON text writes it, added to the end of the text OUT: after a backslash,
 or by its code in four hex digits, a letter past 65535 in two halves of 1024.
-Example: add the json escape of (letter with code 10) to the end of out
--------------------------------------------------------------------------------------------------
+Example: add the json escape of a line break to the end of out
+------------------------------------------------------------------------------------------------
 def[OUT is changed] add the json escape of LETTER to the end of OUT
     code is code of LETTER
-    add (the text of byte 92) to the end of OUT
-    add LETTER to the end of OUT when either code = 34 or code = 92
-    add "n" to the end of OUT when code = 10
-    add "r" to the end of OUT when code = 13
-    add "t" to the end of OUT when code = 9
-    add "b" to the end of OUT when code = 8
-    add "f" to the end of OUT when code = 12
-    finish when either (either code = 34 or code = 92) or either (either code = 10 or code = 13) or either (either code = 9 or code = 8) or code = 12
+    short is the short json escape of code
+    add "\" to the end of OUT
+    bytes in short > 0?
+        add short to the end of OUT
+        finish
     add "u" to the end of OUT
     code < 65536?
         add the four hex digits of code to the end of OUT
@@ -47,9 +44,25 @@ def[OUT is changed] add the json escape of LETTER to the end of OUT
     code is code - 65536
     low is the remainder of code divided by 1024
     add the four hex digits of (55296 + (code - low) / 1024) to the end of OUT
-    add (the text of byte 92) to the end of OUT
-    add "u" to the end of OUT
+    add "\u" to the end of OUT
     add the four hex digits of (56320 + low) to the end of OUT
+
+The letter a JSON text writes after a backslash for the letter with code CODE, when one letter
+says it: the letter itself for a quotation mark or a backslash, and n, r, t, b or f for a line
+break, a carriage return, a tab, a backspace or a form feed. Any other gives an empty text: its
+code is written in four hex digits after a backslash and u.
+Example: the short json escape of 10
+         → "n"
+-----------------------------------------------------------------------------------------------
+def the short json escape of CODE
+    finish with a quotation mark when CODE = 34
+    finish with "\" when CODE = 92
+    finish with "n" when CODE = 10
+    finish with "r" when CODE = 13
+    finish with "t" when CODE = 9
+    finish with "b" when CODE = 8
+    finish with "f" when CODE = 12
+    an empty text
 
 CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
 Example: add the four hex digits of 233 to the end of out
@@ -69,7 +82,7 @@ def TEXT as html
     shown is shown with "&" replaced by "&amp;"
     shown is shown with "<" replaced by "&lt;"
     shown is shown with ">" replaced by "&gt;"
-    shown is shown with (letter with code 34) replaced by "&quot;"
+    shown is shown with a quotation mark replaced by "&quot;"
     shown is shown with "'" replaced by "&#x27;"
     shown
 
@@ -88,13 +101,12 @@ text.
 def[OUT is changed] add the json of VALUE to the end of OUT
     VALUE is a text?
         all is VALUE as a text
-        add (the text of byte 34) to the end of OUT
+        add a quotation mark to the end of OUT
         last is bytes in all
         from is 1
         place is 1
         repeat while place <= last
-            b is byte place of all
-            if both (both b >= 32 and b < 127) and not (either b = 34 or b = 92)
+            if byte place of all is written as it is in json
                 place is place + 1
             otherwise
                 copy bytes from to (place - 1) of all to the end of OUT when place > from
@@ -103,11 +115,14 @@ def[OUT is changed] add the json of VALUE to the end of OUT
                 place is to + 1
                 from is place
         copy bytes from to last of all to the end of OUT when last >= from
-        add (the text of byte 34) to the end of OUT
+        add a quotation mark to the end of OUT
+        finish
     VALUE is true or false?
         add ("true" if VALUE otherwise "false") to the end of OUT
+        finish
     VALUE is a number?
         add VALUE to the end of OUT
+        finish
     VALUE is a table?
         add "{" to the end of OUT
         first is true
@@ -118,6 +133,7 @@ def[OUT is changed] add the json of VALUE to the end of OUT
             add ": " to the end of OUT
             add the json of (VALUE at name) to the end of OUT
         add "}" to the end of OUT
+        finish
     VALUE is a list?
         add "[" to the end of OUT
         first is true
@@ -126,7 +142,17 @@ def[OUT is changed] add the json of VALUE to the end of OUT
             first is false
             add the json of item to the end of OUT
         add "]" to the end of OUT
-    add "null" to the end of OUT when not (either (VALUE is a text) or either (VALUE is true or false) or either (VALUE is a number) or either (VALUE is a table) or (VALUE is a list))
+        finish
+    add "null" to the end of OUT
+
+True if a JSON text writes byte PLACE of TEXT as it is: a letter of ASCII that shows, other than a
+quotation mark and a backslash.
+Example: byte 1 of "a" is written as it is in json
+         → True
+--------------------------------------------------------------------------------------------------
+def byte PLACE of TEXT is written as it is in json
+    b is byte PLACE of TEXT
+    both (b is between 32 and 126) and not (either b = 34 or b = 92)
 
 The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is
 not JSON is an error that says where.
@@ -186,9 +212,9 @@ def[AT is changed] the json value at byte AT of TEXT at depth DEPTH
         to is to + 1
     fail with (the json mistake "a value was expected" at byte AT) when to = AT
     digits is bytes AT to (to - 1) of TEXT
-    real is either (digits contains ".") or either (digits contains "e") or (digits contains "E")
+    fraction is either (digits contains ".") or either (digits contains "e") or (digits contains "E")
     number is the number digits holds
-    number is (the fraction digits holds) if (either real or number is a text) otherwise number
+    number is the fraction digits holds when either fraction or (number is a text)
     fail with (the json mistake "a number written wrong" at byte to) when not (number is a number)
     AT is to
     number
@@ -258,19 +284,19 @@ The letter a JSON escape at byte AT of TEXT stands for, after its backslash. AT 
 byte after the escape.
 -----------------------------------------------------------------------------------------------
 def[AT is changed] the json escape at byte AT of TEXT
-    fail with (the json mistake ("a " ((the text of byte 92) " at the end")) at byte (AT + 1)) when AT >= bytes in TEXT
+    fail with (the json mistake ("a " "\ at the end") at byte (AT + 1)) when AT >= bytes in TEXT
     e is byte (AT + 1) of TEXT
     AT is AT + 2
     finish with the text of byte e when either e = 34 or either e = 92 or e = 47
     finish with the text of byte 8 when e = 98
     finish with the text of byte 12 when e = 102
-    finish with the text of byte 10 when e = 110
+    finish with a line break when e = 110
     finish with the text of byte 13 when e = 114
-    finish with the text of byte 9 when e = 116
+    finish with a tab when e = 116
     fail with (the json mistake "an unknown escape" at byte AT) when not (e = 117)
     code is the json hex at byte AT of TEXT
     AT is AT + 4
-    halves is both (code is between 55296 and 56319) and ((bytes AT to (AT + 1) of TEXT) = ((the text of byte 92) "u"))
+    halves is both (code is between 55296 and 56319) and ((bytes AT to (AT + 1) of TEXT) = "\u")
     halves?
         low is the json hex at byte (AT + 2) of TEXT
         fail with (the json mistake "half a letter" at byte (AT + 6)) when not (low is between 56320 and 57343)
@@ -284,8 +310,18 @@ def the json hex at byte AT of TEXT
     code is 0
     for each place in numbers from AT to (AT + 3)
         b is the json byte place of TEXT
-        digit is (b - 48) if (b is between 48 and 57) otherwise ((b - 87) if (b is between 97 and 102) otherwise ((b - 55) if (b is between 65 and 70) otherwise (0 - 1)))
-        fail with (the json mistake ("a " ((the text of byte 92) "u needs four hex digits")) at byte place) when digit < 0
+        digit is the hex digit of byte b
+        fail with (the json mistake ("a " "\u needs four hex digits") at byte place) when digit < 0
         code is code * 16 + digit
     code
+
+What the hex digit with the byte B is worth: 0 to 15, or -1 if B is not one.
+Example: the hex digit of byte 98
+         → 11
+----------------------------------------------------------------------------
+def the hex digit of byte B
+    finish with B - 48 when B is between 48 and 57
+    finish with B - 87 when B is between 97 and 102
+    finish with B - 55 when B is between 65 and 70
+    -1
 

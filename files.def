@@ -27,6 +27,17 @@ cshared
         if (!file) dl_error(where, "cannot %s the file %s: %s", *mode == 'r' ? "read" : "write", path, strerror(errno));
         return file;
     }
+    /* TEXT put in the file at PATH: as a line at its end when ADDING, else as the whole of it */
+    static void dl_file_put(dl_value text, dl_value path, bool adding, const dl_site *where) {
+        char *name = dl_path_of(path);
+        dl_text shown = dl_shown(text);
+        FILE *file = dl_open(name, adding ? "ab" : "wb", where);
+        bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (adding && fputc('\n', file) == EOF);
+        failed |= fclose(file) != 0;
+        dl_drop(dl_of_text(shown));
+        if (failed) dl_error(where, "cannot write the file %s: %s", name, strerror(errno));
+        free(name);
+    }
 
 Reads the text in the file at PATH.
 Example: text of file "notes.txt"
@@ -67,34 +78,20 @@ machine lines of file PATH
         dl_drop(dl_of_text(all));
         return lines;
 
-Puts TEXT in the file at PATH, making it if it is not there: as a line at its end when ADDING is
-true, else as the whole of it, and what it held is gone.
-Example: put "read Dune" in file "log.txt" at the end when true
--------------------------------------------------------------------------------------------------
-machine[c dl_file_write] put TEXT in file PATH at the end when ADDING
-    given value, value, value
-        bool adding = dl_truth(ADDING);
-        char *name = dl_path_of(PATH);
-        dl_text shown = dl_shown(TEXT);
-        FILE *file = dl_open(name, adding ? "ab" : "wb", where);
-        bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (adding && fputc('\n', file) == EOF);
-        failed |= fclose(file) != 0;
-        dl_drop(dl_of_text(shown));
-        if (failed) dl_error(where, "cannot write the file %s: %s", name, strerror(errno));
-        free(name);
-
 Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 Example: write (books as json) to file "books.json"
 -------------------------------------------------------------------------------------------------
-def write TEXT to file PATH
-def save TEXT to file PATH
-    put TEXT in file PATH at the end when false
+machine write TEXT to file PATH
+machine save TEXT to file PATH
+    given value, value
+        dl_file_put(TEXT, PATH, false, where);
 
 Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
 Example: append "read Dune" to file "log.txt"
 ---------------------------------------------------------------------------------
-def append TEXT to file PATH
-    put TEXT in file PATH at the end when true
+machine append TEXT to file PATH
+    given value, value
+        dl_file_put(TEXT, PATH, true, where);
 
 True if there is a file (or a folder) at PATH.
 Example: file "no/such/file.txt" exists

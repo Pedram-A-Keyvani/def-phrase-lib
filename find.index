@@ -337,6 +337,14 @@ phrase drop ITEM from LIST
 description Removes ITEM from the list LIST; an error if it isn't there.
 example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
 
+phrase the place of ITEM in LIST
+description The place of the first item of LIST that is the same as ITEM, or 0 if none is.
+example the place of "eggs" in ["milk", "eggs"] → 2
+
+phrase remove the last item of LIST
+description Removes the last item of the list LIST.
+example remove the last item of list → list is ["milk"], when it was ["milk", "eggs"]
+
 phrase smallest of NUMBERS
 description The smallest number in a list.
 example smallest of [3, 9, 2] → 2
@@ -350,7 +358,7 @@ description The smallest number in a list.
 example smallest of [3, 9, 2] → 2
 
 phrase ITEMS joined with BETWEEN
-description The items of a list as one text, with BETWEEN between them. A text is built in one go: def-phrase has no way to add to a text without copying it.
+description The items of a list as one text, with BETWEEN between them, built in one go.
 example ["milk", "eggs"] joined with ", " → "milk, eggs"
 
 phrase an empty table
@@ -417,9 +425,22 @@ phrase the text of byte CODE
 description The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds it to the end.
 example the text of byte 97 → "a"
 
+phrase a tab
+description A tab: the letter that moves on to the next column.
+
+phrase a line break
+description A line break: the letter that ends a line.
+
+phrase a quotation mark
+description A quotation mark: the letter `"`, which a text in quotes cannot hold.
+
 phrase byte PLACE of TEXT continues a letter
 description True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128 up to 191.
 example byte 2 of "é" continues a letter → True
+
+phrase byte PLACE of TEXT starts a letter
+description True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
+example byte 2 of "é" starts a letter → False
 
 phrase number of letters in TEXT
 description How many letters TEXT has.
@@ -526,6 +547,21 @@ phrase TEXT split by SEPARATOR
 description The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 example "visits, time" split by "," → ["visits", "time"]
 
+phrase where PART or the end is in TEXT from byte FROM
+description The byte of TEXT where PART is, from byte FROM on, or the byte just past the end of TEXT when it is not there.
+example where "," or the end is in "a,b" from byte 3 → 4
+
+phrase keep the trimmed bytes FROM to TO of TEXT in LIST
+description Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
+
+phrase TEXT cut at SEPARATOR
+description The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
+example "visits, time" cut at "," → ["visits", " time"]
+
+phrase ITEMS put together
+description The items of a list as one text, one right after another.
+example ["milk", "eggs"] put together → "milkeggs"
+
 phrase TEXT in upper case
 description The text in capital letters (English letters only).
 example "hi" in upper case → "HI"
@@ -534,6 +570,10 @@ phrase TEXT in uppercase
 description The text in capital letters (English letters only).
 example "hi" in upper case → "HI"
 
+phrase the capital of LETTER
+description The capital of an English small letter, from a to z; any other letter as it is.
+example the capital of "a" → "A"
+
 phrase TEXT in lower case
 description The text in small letters (English letters only).
 example "HI" in lower case → "hi"
@@ -541,6 +581,10 @@ example "HI" in lower case → "hi"
 phrase TEXT in lowercase
 description The text in small letters (English letters only).
 example "HI" in lower case → "hi"
+
+phrase the small letter of LETTER
+description The small letter of an English capital, from A to Z; any other letter as it is.
+example the small letter of "A" → "a"
 
 phrase say VALUE
 description Prints a value.
@@ -584,10 +628,6 @@ description Reads the file at PATH: its lines, without their line ends, and none
 example for each line in lines of file "notes.txt"
 alias open read load open file
 
-phrase put TEXT in file PATH at the end when ADDING
-description Puts TEXT in the file at PATH, making it if it is not there: as a line at its end when ADDING is true, else as the whole of it, and what it held is gone.
-example put "read Dune" in file "log.txt" at the end when true
-
 phrase write TEXT to file PATH
 description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 example write (books as json) to file "books.json"
@@ -613,7 +653,11 @@ example json text of "é" → "\"\\u00e9\""
 
 phrase add the json escape of LETTER to the end of OUT
 description The letter LETTER as a JSON text writes it, added to the end of the text OUT: after a backslash, or by its code in four hex digits, a letter past 65535 in two halves of 1024.
-example add the json escape of (letter with code 10) to the end of out
+example add the json escape of a line break to the end of out
+
+phrase the short json escape of CODE
+description The letter a JSON text writes after a backslash for the letter with code CODE, when one letter says it: the letter itself for a quotation mark or a backslash, and n, r, t, b or f for a line break, a carriage return, a tab, a backspace or a form feed. Any other gives an empty text: its code is written in four hex digits after a backslash and u.
+example the short json escape of 10 → "n"
 
 phrase add the four hex digits of CODE to the end of OUT
 description CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
@@ -629,6 +673,10 @@ example [1, "a"] as json → '[1, "a"]'
 
 phrase add the json of VALUE to the end of OUT
 description VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same text.
+
+phrase byte PLACE of TEXT is written as it is in json
+description True if a JSON text writes byte PLACE of TEXT as it is: a letter of ASCII that shows, other than a quotation mark and a backslash.
+example byte 1 of "a" is written as it is in json → True
 
 phrase TEXT read as json
 description The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is not JSON is an error that says where.
@@ -660,6 +708,10 @@ description The letter a JSON escape at byte AT of TEXT stands for, after its ba
 
 phrase the json hex at byte AT of TEXT
 description The number the four hex digits at byte AT of TEXT write.
+
+phrase the hex digit of byte B
+description What the hex digit with the byte B is worth: 0 to 15, or -1 if B is not one.
+example the hex digit of byte 98 → 11
 
 phrase A × B
 description A times B, written as in mathematics.
@@ -699,14 +751,17 @@ description The records the compiler gave, as one text: an empty text when it ga
 phrase VALUE from a record
 description VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 
-phrase the letter written slash LETTER
-description The letter that a backslash and LETTER write: \t a tab, \n a line break, any other LETTER itself.
-
 phrase the record AT of RECORDS
 description The value of the record at place AT of RECORDS, with what is inside it.
 
 phrase INSIDE filled from record AT of RECORDS
 description INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS. At place 0 there is none: those at depth 0 go in.
+
+phrase the depth of record AT of RECORDS
+description How deep the record at place AT of RECORDS is: -1 where there is none, as at place 0 and past the last one.
+
+phrase the name of record AT of RECORDS
+description The name of the record at place AT of RECORDS, as it was before the record wrote it.
 
 phrase the language as it is
 description `self` as the compiler has it.
@@ -827,8 +882,15 @@ phrase COUNT billion REST
 phrase random bits
 description 64 random bits, as a whole number: the first are seeded from the system.
 
+phrase the largest whole number
+description The largest whole number there is: 9223372036854775807, 63 bits.
+example the largest whole number → 9223372036854775807
+
+phrase a random whole number
+description A whole number from 0 to the largest whole number, each as likely as another: random bits without the one that makes them less than 0.
+
 phrase a random number up to LAST
-description A whole number from 0 to LAST, each as likely as another: LAST is 0 or more.
+description A whole number from 0 to LAST, each as likely as another: LAST is 0 or more. It is what is left of a random whole number divided by LAST + 1; one in the last run of LAST + 1, which is cut short, is drawn again, as it would make the small numbers more likely.
 example a random number up to 5 → a whole number from 0 to 5, like 3
 
 phrase random number between LOW and HIGH

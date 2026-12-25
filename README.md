@@ -42,6 +42,18 @@ in` is def-phrase over it.
 C that other C words share is a word of its own with a C name, like `[c dl_number] VALUE read as
 a number`, so it is written once and C calls it by that name.
 
+A def reads as what it does, step by step, not as how its letters or items move: a step that
+needs a few lines is a word of its own with a name that says it. `a tab`, `a line break` and `a
+quotation mark` name the letters a text in quotes cannot hold; a backslash is `"\"`, as a text
+in quotes has no escapes. `cut at` gives the parts of a text as they are and `put together` joins
+texts with nothing between them, so the kernel's records are read back with `cut at "\\"` and
+three `replaced by`. Lists have `the place of … in` and `remove the last item of`, and the case
+words `the capital of` and `the small letter of` one letter. Where a step costs instructions it
+is not written so: `for each … in numbers from … to …`, in a word called for each letter, took
+57% more on the `letter` benchmark, as the range is made at each call, so `where in … letter …
+starts` counts with a name of its own; and the JSON escape tells a short escape by its bytes, as
+comparing it with a text took 6% more on `json`.
+
 The compiler knows what kinds of item a list can hold, and a version given `list of int` reads
 them as bare numbers. `for each` and `#` have one for whole numbers and one for real numbers,
 before the version for any list: a loop over a list of whole numbers reads plain C numbers. A word whose C is the same for any list, like
@@ -70,7 +82,7 @@ Measured, and kept in C (instructions counted with valgrind):
   grows, `replace` took 1.4 times as many. `split by` keeps each part as where it is in the
   text, with `keep bytes … of … in`, and `text` took 1.4 times as many. A text that grows keeps
   its room with it, and up to 16 bytes are added without a call to memcpy: `replace` takes 1.20
-  times as many, and `text` 1.25 times.
+  times as many, and `text` 1.23 times.
 - `joined with` as a def, each item after a BETWEEN and then the texts joined two by two, took
   1.9 times as many for 20,000 numbers and 2.8 times as many for `in upper case` of 130 KB: a new
   text and a new list at each step, where C makes one text.
