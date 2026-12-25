@@ -1,0 +1,56 @@
+# Tags a release of main: Actions > Release > Run workflow, with the version.
+# The compiler and the library are tested together, each as its main is, before the tag is made.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to tag, like v0.45.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: The version is new, and the branch is main
+        env:
+          VERSION: ${{ inputs.version }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run this on main"; exit 1; }
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::write a version like v0.45.0"; exit 1; }
+          found=$(git ls-remote --tags "$REPOSITORY" "refs/tags/$VERSION")
+          [ -z "$found" ] || { echo "::error::$VERSION is tagged already"; exit 1; }
+      - uses: actions/checkout@v5
+        with:
+          path: def-phrase-lib
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/def-phrase
+          ref: main
+          path: def-phrase
+          persist-credentials: false
+      # a checkout writes files in any order, and an index older than a .def file is refused
+      - run: touch def-phrase-lib/find.index
+      - run: make -C def-phrase check
+
+  tag:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tag the commit that was tested
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git tag "$VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/$VERSION"
