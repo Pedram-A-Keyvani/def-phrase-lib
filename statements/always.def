@@ -27,3 +27,9 @@ statement always
         *global = (Global){name, self->line->source, 0, program->globals.length, false, self->line};
         push(&program->globals, global);
         push(&program->main, first);
+
+How it is written wrong: in a word, or under another line, it would be set each time those lines run.
+-----------------------------------------------------------------------------------------------------
+mistake NAME is always VALUE
+    write NAME is VALUE
+    because `is always` fixes a name for the whole file, so its line goes under no other; here, leave out `always`
