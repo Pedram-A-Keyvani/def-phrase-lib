@@ -1,0 +1,29 @@
+The statement `NAME is always VALUE`: a name whose value never changes.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+=======================================================================
+
+`buy-in is always 100` names a number, a text or a truth once and for all: a line that sets
+`buy-in` again, anywhere, is an error. As with a `shared` name, the words of this file read it, and
+another file takes it with `use buy-in from FILE`. It is not for a list or a table, as what is in
+one can change. It is written at the level of the program, not in a word.
+---------------------------------------------------------------------------------------------------
+statement always
+    words NAME is always VALUE
+    hook line
+        const char *text = self->line->text, *separator = strstr(text, " is always ");
+        if (!separator || strcspn(text, " \t") != (size_t)(separator - text)) { self->declined = true; return; } /* a name is one word */
+        const char *name = copy(text, separator - text);
+        Program *program = self->program;
+        for (size_t i = 0; i < program->globals.length; i++) {
+            Global *global = program->globals.at[i];
+            if (global->home == self->line->source && !strcmp(global->name, name))
+                fail(self->line, global->fixed ? "`%s` is always something else already, at line %d" : "`%s` is shared already", name, global->fixed ? global->fixed->number : 0);
+        }
+        /* the line without `always` is read with the program's own lines: it sets the name first */
+        Line *first = take(sizeof *first);
+        *first = *self->line;
+        first->text = form("%s is %s", name, separator + strlen(" is always "));
+        Global *global = take(sizeof *global);
+        *global = (Global){name, self->line->source, 0, program->globals.length, false, self->line};
+        push(&program->globals, global);
+        push(&program->main, first);
