@@ -33,3 +33,11 @@ How it is written wrong: in a word, or under another line, it would be set each 
 mistake NAME is always VALUE
     write NAME is VALUE
     because `is always` fixes a name for the whole file, so its line goes under no other; here, leave out `always`
+
+mistake NAME is always VALUE
+    write limit is always 17
+    because `is always` fixes a name for the whole file, so its line goes under no other, and the name is one word
+
+mistake NAME is always
+    write limit is always 17
+    because `is always` needs a value after it

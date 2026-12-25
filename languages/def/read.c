@@ -1661,8 +1661,9 @@ static bool written_as(const Reading *r, const Mistake *mistake, int p, int t, i
            written_as(r, mistake, p + 1, t + 1, taken);
 }
 /* a line written as a library says its words are often written wrong (`mistake`): what is meant,
- * when that reads */
-static void check_mistakes(const Reading *r) {
+ * when that reads. One whose `write` has no place of it is an example, not this line: those are said
+ * when no other is, whatever the line's places hold (EXAMPLES) */
+static void check_written(const Reading *r, bool examples) {
     const Line *line = r->line;
     for (size_t m = 0; m < r->program->mistakes.length; m++) {
         const Mistake *mistake = r->program->mistakes.at[m];
@@ -1676,25 +1677,29 @@ static void check_mistakes(const Reading *r) {
         Text out = {0};
         add(&out, "%s", "");
         int done = 0;
+        bool example = true;
         for (int t = 0; t < write.length; t++) {
             int p = write.at[t].kind == WORD ? place_of(mistake, write.at[t].text) : -1;
             if (p < 0) continue;
+            example = false;
             int from = 0;
             for (int q = 0; q < p; q++) from = place_of(mistake, mistake->words.at[q].text) == q ? taken[q] : from + 1;
             add(&out, "%.*s%s", write.at[t].at - done, mistake->write + done, tokens_text(r, from, taken[p]));
             done = write.at[t].at + write.at[t].length;
         }
         add(&out, "%s", mistake->write + done);
-        if (!reading_of(r->program, r->scope, line, out.at, line->below.length > 0)) continue;
+        if (examples != example) continue;
+        if (!example && !reading_of(r->program, r->scope, line, out.at, line->below.length > 0)) continue;
         Token first = r->tokens.at[0]; /* the first of its own words */
         for (int p = 0, t = 0; p < mistake->words.length; p++) {
             if (place_of(mistake, mistake->words.at[p].text) == p) { t = taken[p]; continue; }
             first = r->tokens.at[t];
             break;
         }
-        FAIL_AT(line, first, "%s: `%s`", mistake->because, out.at);
+        FAIL_AT(line, first, example ? "%s, as in `%s`" : "%s: `%s`", mistake->because, out.at);
     }
 }
+static void check_mistakes(const Reading *r) { check_written(r, false), check_written(r, true); }
 
 /* a word that takes lines under it, without them: `repeat 3 times` */
 static void check_block(const Reading *r) {

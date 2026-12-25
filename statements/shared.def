@@ -42,3 +42,17 @@ statement shared NAME
         *first = *self->line;
         first->text = self->line->text + start;
         push(&program->main, first);
+
+How it is written wrong: in a word, or under another line, it would be set each time those lines run.
+-----------------------------------------------------------------------------------------------------
+mistake shared NAME is VALUE
+    write NAME is VALUE
+    because `shared` makes a name for the whole file, so its line goes under no other; here, leave out `shared`
+
+mistake shared NAME is VALUE
+    write shared total is 0
+    because `shared` makes a name for the whole file, so its line goes under no other, and the name is one word
+
+mistake shared NAME
+    write shared total is 0
+    because `shared` gives the name its first value, after `is`
