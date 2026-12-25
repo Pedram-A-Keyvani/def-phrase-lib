@@ -150,7 +150,7 @@ static const char *looked_up(Reading *r, const Word *word, Node **arguments, con
         push(&lines, say);
         List reads = {0};
         push(&reads, asked);
-        const char *view = self_view(r->line, &reads, r->line->source, word->line->source);
+        const char *view = self_view(r->program, r->line, &reads, r->line->source, word->line->source);
         const char *said = compile_time(r->program, r->line, lines, form("%s%s", r->program->state, view));
         size_t length = strlen(said);
         while (length && said[length - 1] == '\n') length--;
