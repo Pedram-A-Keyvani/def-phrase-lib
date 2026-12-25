@@ -17,8 +17,10 @@ line is:
 def-phrase index v1
 ```
 
-After that, blank lines and lines starting with `#` are ignored. An entry starts with
-`phrase PHRASE`; its other lines follow, in any order:
+After that, blank lines and lines starting with `#` are ignored. Every phrase a package defines
+gets an entry, including each other `def`/`machine` header stacked over the same body when a word
+has another natural way to say it. An entry starts with `phrase PHRASE`; its other lines follow, in
+any order:
 
 | Line | Says |
 |---|---|

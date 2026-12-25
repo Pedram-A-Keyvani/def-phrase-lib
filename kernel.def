@@ -17,7 +17,6 @@ use kinds
 use lists
 use logic
 use math
-use phrases
 use text
 
 How `self` travels between the compiler and the lines that run while compiling.

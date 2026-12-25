@@ -253,17 +253,49 @@ phrase VALUE as a number
 description A text that holds a number, as the number. A text that does not is an error.
 example "8000" as a number → 8000
 
+phrase an empty list
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
+phrase an empty array
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
+phrase an empty collection
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
 phrase add ITEM to LIST
 description Adds ITEM to the end of the list LIST.
 
 phrase count of ITEMS
 description How many items a list has, names a table has, or letters a text has.
 
+phrase size of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase VALUE is empty
+description True if VALUE has nothing in it: an empty text, list or table.
+example [] is empty → True
+
+phrase VALUE empty
+description True if VALUE has nothing in it: an empty text, list or table.
+example [] is empty → True
+
 phrase sum of NUMBERS
 description Adds up the numbers in a list.
 example sum of [1, 2, 3] → 6
 
 phrase largest of NUMBERS
+description The largest number in a list.
+
+phrase biggest of NUMBERS
+description The largest number in a list.
+
+phrase highest of NUMBERS
+description The largest number in a list.
+
+phrase maximum of NUMBERS
 description The largest number in a list.
 
 phrase LIST # PLACE
@@ -275,6 +307,10 @@ description The item at position PLACE of LIST, counting from 1.
 example [10, 20] # 2 → 20
 
 phrase average of NUMBERS
+description The average of the numbers in a list.
+example average of [2, 4, 9] → 5
+
+phrase mean of NUMBERS
 description The average of the numbers in a list.
 example average of [2, 4, 9] → 5
 
@@ -293,7 +329,23 @@ phrase remove ITEM from LIST
 description Removes ITEM from the list LIST; an error if it isn't there.
 example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
 
+phrase delete ITEM from LIST
+description Removes ITEM from the list LIST; an error if it isn't there.
+example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
+
+phrase drop ITEM from LIST
+description Removes ITEM from the list LIST; an error if it isn't there.
+example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
+
 phrase smallest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase lowest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase minimum of NUMBERS
 description The smallest number in a list.
 example smallest of [3, 9, 2] → 2
 
@@ -301,7 +353,26 @@ phrase ITEMS joined with BETWEEN
 description The items of a list as one text, with BETWEEN between them. A text is built in one go: def-phrase has no way to add to a text without copying it.
 example ["milk", "eggs"] joined with ", " → "milk, eggs"
 
+phrase an empty table
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase an empty object
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase an empty map
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase an empty dictionary
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
 phrase a new table
+description A table with no names in it yet.
+
+phrase a new object
 description A table with no names in it yet.
 
 phrase put VALUE in TABLE at KEY
@@ -320,25 +391,13 @@ phrase TABLE over DEFAULTS
 description The table TABLE, with the values of the table DEFAULTS where TABLE has none.
 example mine over defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
 
-phrase an empty list
-description A list with no items in it yet, as [] is.
-example an empty list → []
-
 phrase an empty text
 description A text with no letters in it, as "" is.
 example an empty text → ""
 
-phrase an empty table
-description A table with no names in it yet, as a new table is.
-example an empty table → {}
-
-phrase VALUE is empty
-description True if VALUE has nothing in it: an empty text, list or table.
-example [] is empty → True
-
-phrase VALUE empty
-description True if VALUE has nothing in it: an empty text, list or table.
-example [] is empty → True
+phrase an empty string
+description A text with no letters in it, as "" is.
+example an empty text → ""
 
 phrase words of TEXT
 description The words of a text, split at spaces.
@@ -471,11 +530,23 @@ phrase TEXT in upper case
 description The text in capital letters (English letters only).
 example "hi" in upper case → "HI"
 
+phrase TEXT in uppercase
+description The text in capital letters (English letters only).
+example "hi" in upper case → "HI"
+
 phrase TEXT in lower case
 description The text in small letters (English letters only).
 example "HI" in lower case → "hi"
 
+phrase TEXT in lowercase
+description The text in small letters (English letters only).
+example "HI" in lower case → "hi"
+
 phrase say VALUE
+description Prints a value.
+example say "Hello world!"
+
+phrase show VALUE
 description Prints a value.
 example say "Hello world!"
 
@@ -521,6 +592,10 @@ phrase write TEXT to file PATH
 description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 example write (books as json) to file "books.json"
 alias save open write file
+
+phrase save TEXT to file PATH
+description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
+example write (books as json) to file "books.json"
 
 phrase append TEXT to file PATH
 description Adds TEXT as a line at the end of the file at PATH, making it if it is not there.

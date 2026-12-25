@@ -10,7 +10,6 @@ use text
 use lists
 use joined
 use tables
-use phrases
 
 A word whose body is text: what it gives is the text as written, with the name of each place
 written as its value. While compiling, the body becomes one line of def-phrase that joins the

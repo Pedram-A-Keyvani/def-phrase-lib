@@ -78,6 +78,23 @@ When no phrase works out what the program needs, write a new word for it, over t
 - A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
   after `def`: a word in capitals that is not a place, like `BMI`, is written `def[literal BMI] BMI of
   WEIGHT and HEIGHT` (`use lib/flags`). Every place is used in the body.
+- A word may have more than one phrase, all sharing one body. Another natural way to say the same
+  word is a `def` line of its own directly over the body, with the same places in capitals and no
+  blank line between the lines; the comment is over the first. Each line is a phrase of its own: a
+  program may write any of them, and `find` lists each. Use only a real synonym that means exactly
+  what the word gives, not a merely similar word. A `machine` with a C body takes another `machine`
+  line the same way; `def` and `machine` lines never share a body, and only the first line has flags.
+
+```
+A list with no items in it yet, as [] is.
+Example: an empty list
+         → []
+-----------------------------------------
+def an empty list
+def an empty array
+def an empty collection
+    []
+```
 - Put a word between two places: `distance from A to B`, not `distance A B`.
 - Over it, a comment: one sentence saying what it gives, with the units of its values; then `Example:`
   with values in its places, and under it `         → ` and the value it gives; then a line of `---`

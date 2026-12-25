@@ -11,7 +11,9 @@ its loops and choices so). The language `def` itself is here too:
 
 **A word is written in def-phrase unless it cannot be.** C is for what def-phrase is built
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
-speed matters. A word has one body.
+speed matters. A word has one body. When the same word is naturally said another way, that way is
+another `def` (or `machine`) line directly over the same body, with the same places in capitals;
+each line is a phrase of its own that a program may write and `find` lists.
 
 A text grows where it is with `add PIECE to the end of TEXT`, and `copy bytes FROM to TO of TEXT
 to the end of OUT` adds part of one with no text made for it: while no other name, list, table or
@@ -105,11 +107,11 @@ Measured, and kept in C (instructions counted with valgrind):
 | `files` | what a program keeps between runs: text of, lines of, write, append, exists |
 | `errors` | stopping with an error |
 | `joined` | joining |
-| `logic`, `comparison`, `phrases` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty; and `an empty list`, `an empty text`, `an empty table` |
-| `tables` | put, at, has |
+| `logic`, `comparison` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty |
+| `tables` | put, at, has, an empty table (an empty object, map or dictionary) |
 | `numbers`, `math` | numbers, arithmetic, rounding, counting through |
 | `formulas` | formulas as in mathematics: `× ÷ ² ³ √ ≤ ≥ ≠`, `√((x₂ - x₁)² + (y₂ - y₁)²)` |
-| `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
+| `text`, `lists` | words of, length of, split by, case, an empty text (or string); add, remove, sum, largest, average, an empty list (or array or collection), count, size, is empty |
 | `random`, `time` | chance and the clock |
 | `parallel` | `for each … in parallel` and `find … in parallel where`: the items of a list in parts, each part in a process of its own, what they say in the order of the list |
 | `kinds`, `formats`, `number-words` | what kind a value is; html, and json both ways (`as json`, `read as json`); numbers in words |

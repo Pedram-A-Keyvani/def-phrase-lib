@@ -7,9 +7,20 @@ use languages/machine
 use flags
 use forms
 
+A table with no names in it yet, as a new table is.
+Example: an empty table
+         → {}
+---------------------------------------------------
+def an empty table
+def an empty object
+def an empty map
+def an empty dictionary
+    a new table
+
 A table with no names in it yet.
 --------------------------------
 machine a new table
+machine a new object
     given nothing, gives table
         return dl_table_new();
 

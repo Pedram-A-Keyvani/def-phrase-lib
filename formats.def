@@ -14,7 +14,6 @@ use text
 use comparison
 use logic
 use math
-use phrases
 use errors
 use numbers
 
