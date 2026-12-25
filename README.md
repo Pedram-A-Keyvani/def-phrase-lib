@@ -134,7 +134,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | `random`, `time` | chance and the clock |
 | `parallel` | `for each … in parallel` and `find … in parallel where`: the items of a list in parts, each part in a process of its own, what they say in the order of the list |
 | `kinds`, `formats`, `number-words` | what kind a value is; html, and json both ways (`as json`, `read as json`); numbers in words |
-| `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME` |
+| `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME`. It tells the kernel which lines start and end what runs while compiling, so it needs a kernel that knows `LINE["runs first"]` and `LINE["runs last"]` |
 
 A word says nothing about how it groups: the compiler reads a line by what each word takes and
 gives, and by the shape of its words (see def-phrase's README). Where the kinds cannot tell, a word

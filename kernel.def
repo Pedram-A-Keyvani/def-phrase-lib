@@ -145,3 +145,19 @@ def tell the compiler STATE
     for each name in names of STATE
         keep the record of (STATE at name) named name at 0 in lines
     write (lines put together) for the compiler
+
+How lines that run while compiling start and end: the compiler puts the lines under these two
+around them, in each file with `use lib/kernel`, with SELF as that file's name for the kernel.
+-----------------------------------------------------------------------------------------------
+statement before lines run while compiling with SELF
+    hook line LINE
+        LINE["runs first"] is "SELF"
+statement after lines run while compiling with SELF
+    hook line LINE
+        LINE["runs last"] is "SELF"
+
+before lines run while compiling with SELF
+    SELF is the language as it is
+
+after lines run while compiling with SELF
+    tell the compiler SELF
