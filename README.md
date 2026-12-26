@@ -1,10 +1,10 @@
 # def-phrase-lib
 
-**Code like a story.** These are the words to tell it with.
+**Code like a story.** These are the words to tell it with. Each is judged by the [manifesto](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/MANIFESTO.md).
 
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.37.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare
+(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.51.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `cshared`, `[NAME has its name]`, ...), one file each,
 with its hooks; the kernel knows only `resources` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
@@ -122,7 +122,8 @@ Measured, and kept in C (instructions counted with valgrind):
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (the kernel's [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md) says how entries work); `NAME is always VALUE` of `statements/` needs a kernel whose shared names can be `fixed`; `languages/def` needs one that has `tried` |
 | `languages/def/` | def-phrase's reader, and `def-phrase read`, `check`, `find`, `plan`, `describe` and `index` ([READING.md](READING.md) says how it reads; [INDEX.md](languages/def/INDEX.md) says the standard find index) |
-| `forms` | `is`, `if ... otherwise`, `for each`, `repeat`, `repeat while`, `when`, `finish with` |
+| `forms` | `is`, rules (`VALUE when QUESTION.`, `otherwise VALUE.`), `if ... otherwise`, `for each`, `each ... in`, `repeat`, `until it`, `finish with` |
+| `things` | `a size has width and height`: a thing, how one is made, and its parts |
 | `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-phrase while compiling |
 | `console` | say, ask for (give), wait |
 | `files` | what a program keeps between runs: text of, lines of, write, append, exists |

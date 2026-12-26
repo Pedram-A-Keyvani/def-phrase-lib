@@ -256,9 +256,13 @@ mistake while QUESTION
     write repeat while QUESTION
     because a loop that runs while a question is true starts with `repeat`
 
-mistake VALUE when QUESTION
-    write finish with VALUE when QUESTION
-    because a word gives a value and ends with `finish with`
+mistake until it is VALUE
+    write until it equals VALUE
+    because `is` sets a name; whether two values are the same is `equals`, or `=`
+
+mistake until QUESTION
+    write repeat until QUESTION
+    because `until` alone does the line before it again, and says so with `it`; the lines under a loop are repeated by `repeat until`
 
 resources
     languages/def

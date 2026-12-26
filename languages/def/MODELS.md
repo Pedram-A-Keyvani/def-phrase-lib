@@ -83,7 +83,7 @@ from how it is used.
 | `bool` | true or false: what a question gives | `true`, `false`, `A > B` |
 | `text` | letters | `"Ann"` |
 | `list` | items in order, counted from 1 | `[3, 9, 2]`; the second item of a list xs is `xs # 2` (resource `lib/lists`) |
-| `table` | values under names, the parts of one thing | made by a word of its own, below; a part `SIZE["width"]` (resource `lib/tables`) |
+| `table` | values under names, the parts of one thing | `a size with width 3 and height 2`, once `a size has width and height` says so (resource `lib/things`); a part `the width of SIZE` |
 | `range` | whole numbers from one to another | `numbers from 1 to 10`, gone through with `for each` |
 | `nothing` | no value: what a word that only does something gives, like `say` | |
 | `value` | any of these | |
@@ -99,7 +99,20 @@ When no phrase works out what the program needs, write a new word for it, over t
 
 - `def PHRASE` and its body indented four spaces under it. Its places are words in CAPITALS; in the
   body they are what the word was given, and lower-case names are the body's own.
-- The value of the body's last line is what the word gives. `finish with VALUE` gives VALUE at once.
+- The value of the body's last line is what the word gives. A word that chooses is told as rules,
+  `VALUE when QUESTION.` and at the end `otherwise VALUE.`: the full stop ends the word there. Without it
+  the next line is read too.
+
+```
+What a person of AGE is called.
+Example: age group of 15
+         → "teenager"
+-------------------------------
+def age group of AGE
+    "child" when AGE < 13.
+    "teenager" when AGE < 20.
+    otherwise "adult".
+```
 - A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
   after `def`: a word in capitals that is not a place, like `BMI`, is written `def[literal BMI] BMI of
   WEIGHT and HEIGHT` (resource `lib/flags`). Every place is used in the body.
@@ -128,35 +141,23 @@ def an empty collection
   anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
   listed phrase first: `square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
   are in `lib/math`.
-- A value of several parts is a table (resource `lib/tables`), made by a word of its own, a line for each
-  part; a place named after that word, with a number or a subscript if there are more (`SIZE`,
-  `SIZE1`, `SIZE₂`), is what it makes, and its parts are taken as `SIZE1["width"]`. The compiler
-  checks they are the parts the word puts in:
+- A thing of several parts is said in one line, `a THING has PART and PART` (resource `lib/things`). It gives
+  `a size with width W and height H`, which makes one, and `the width of SIZE` for each part, which also
+  sets it: `the width of size is 4`, `the width of size goes up by 1`. The parts are joined with `and`, and
+  a value of more than one word goes in brackets:
 
 ```
-A size of W meters across and H meters high.
-Example: size of 3 by 2
-         → {"width": 3, "height": 2}
---------------------------------------------
-def size of W by H
-    size is a new table
-    size["width"] is W
-    size["height"] is H
-    size
+The size of a floor, in meters.
+-------------------------------
+a size has width and height
 
-The floor area of SIZE, in square meters.
-Example: area of (size of 3 by 2)
+The area of SIZE, in square meters.
+Example: area of (a size with width 3 and height 2)
          → 6
------------------------------------------
+---------------------------------------------------
 def area of SIZE
-    SIZE["width"] * SIZE["height"]
+    the width of SIZE * the height of SIZE
 ```
-
-- A word can be a part of a table, so that the part reads in words: the flag `[PART is its name]`
-  (resource `lib/flags`) makes the value of PART the name written there, as a text. With `def[PART is its
-  name] PART of TABLE` and the body `TABLE[PART]`, `width of size` is `size["width"]`, and `width of size
-  is 3` sets it, as `size["width"] is 3` does, in a word's body too. Parts of parts read the same
-  way: `width of floor of house` is `house["floor"]["width"]`.
 - A word can name what it gives: the flag `[NAME has its name]` (resource `lib/flags`) makes NAME the
   name of a variable, which gets what the word gives. With `def[NAME has its name] keep VALUE as
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
@@ -171,9 +172,14 @@ def area of SIZE
 | `QUESTION?` | the lines indented under it run when it holds: `total > 21?` |
 | `if QUESTION`, lines, `otherwise`, lines | the lines under `if` when it holds, else those under `otherwise` |
 | `VALUE if QUESTION otherwise OTHER` | one of two values |
-| `STEP when QUESTION` | runs one step when the question holds |
+| `VALUE when QUESTION.` | a rule: when it holds, the word gives VALUE and ends there; a step is said the same way, `say "none" when N = 0.` |
+| `otherwise VALUE.` | the last of some rules |
+| `STEP when QUESTION` | with no full stop, the next line is read all the same |
 | `for each ITEM in ITEMS` | the lines indented under it, for each item |
-| `repeat COUNT times`, `repeat while QUESTION` | the lines indented under it, again and again |
+| `repeat COUNT times`, `repeat while QUESTION`, `repeat until QUESTION` | the lines indented under it, again and again |
+| `until it QUESTION` | does the line before it again, until what that line names is so; lines indented under it run in between |
+| `SAID of each ITEM in ITEMS` | a list of what is said of each: `the price of each item in basket`; `each item in basket that is cheap` keeps some |
+| `NAME goes up by AMOUNT` | a number changes; `goes down by` too (resource `lib/math`) |
 | `it did not work?` | the lines indented under it run when the line before it could not be done; `the reason` says why |
 | `give up because MESSAGE` | stops, and says the message, unless a line asks `it did not work?` |
 
@@ -251,9 +257,8 @@ Request: let me type numbers until i type 0, then tell me how many there were, t
 ```def
 numbers is []
 ask for number
-repeat while number is more than 0
+until it equals zero
     add number to numbers
-    ask for number
 say "You gave " (count of numbers) " numbers."
 say "Their average is " average of numbers
 say "The largest is " largest of numbers
@@ -263,6 +268,59 @@ resources
     lib/console
     lib/forms
     lib/lists
+    lib/comparison
+    lib/number-words
+    lib/joined
+```
+
+Request: i have a basket with tea for 3 and jam for 5, tell me what is over 4 and what it all costs
+
+```def
+an item has name and price
+
+True if ITEM costs more than PRICE.
+Example: (an item with name "jam" and price 5) is over 4
+         → True
+--------------------------------------------------------
+def ITEM is over PRICE
+    the price of ITEM > PRICE
+
+basket is [an item with name "tea" and price 3, an item with name "jam" and price 5]
+for each item in basket that is over 4
+    say the name of item " costs " the price of item
+say "Together: " the sum of the price of each item in basket
+
+resources
+    lib/languages/def
+    lib/things
+    lib/console
+    lib/forms
+    lib/lists
+    lib/comparison
+    lib/joined
+```
+
+Request: ask me for my age and tell me if i am a child, a teenager or an adult
+
+```def
+What a person of AGE is called.
+Example: age group of 15
+         → "teenager"
+-------------------------------
+def age group of AGE
+    "child" when AGE < 13.
+    "teenager" when AGE < 20.
+    otherwise "adult".
+
+ask for age
+until it is between 0 and 130
+    say "An age is a number from 0 to 130."
+say "You are: " age group of age
+
+resources
+    lib/languages/def
+    lib/console
+    lib/forms
     lib/comparison
     lib/joined
 ```

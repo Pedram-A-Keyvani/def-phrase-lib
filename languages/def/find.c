@@ -907,7 +907,7 @@ static List shapes_for(Program *program, const Line *asking) {
         Program *from = pass ? all_of() : program;
         for (size_t i = 0; i < from->words.length; i++) {
             const Word *word = from->words.at[i];
-            if ((!pass && asking && !sees(asking, word)) || (pass && kept_from(asking, word))) continue;
+            if ((!pass && asking && !sees(asking, word)) || (pass && kept_from(asking, word)) || reads_each(word) || repeats_before(word)) continue; /* `until it ...` has until_line */
             for (size_t k = 0; k < word->patterns.length; k++) {
                 const char *key = form("%s %s", key_of(word, k), ((const Line *)word->headers.at[k])->text); /* `A SIGN B` is a line for each sign */
                 if (map_get(&keys, key)) continue;
@@ -1181,6 +1181,22 @@ static Fit *indented(const Fit *fit) {
 }
 /* the lines to write for a text, one list of steps for each clause; `if it > 10, say "big"` is a question
  * with its lines under it */
+/* CLAUSE, `until it equals zero` and what comes after a comma, as a line and the lines under it; none when it is not so */
+static List until_lines(const char *clause, List shapes, const char *from) {
+    List out = {0};
+    if (strncasecmp(clause, "until it ", 9)) return out;
+    const char *comma = strchr(clause, ','), *end = comma ? comma : clause + strlen(clause);
+    List question = clause_steps(copy(clause + 6, end - clause - 6), shapes, from, NULL, NULL);
+    if (question.length != 1) return out;
+    Fit *again = take(sizeof *again);
+    *again = *(Fit *)question.at[0];
+    if (strncmp(again->text, "it ", 3)) return out;
+    again->text = form("until %s", again->text);
+    push(&out, again);
+    List then = comma ? clause_steps(comma + 1, shapes, from, NULL, NULL) : (List){0};
+    for (size_t t = 0; t < then.length; t++) push(&out, indented(then.at[t]));
+    return out;
+}
 static List lines_for(Program *program, const Line *asking, const char *text) {
     List shapes = shapes_for(program, asking), out = {0}, clauses = clauses_of(text);
     const char *from = asking->source ? asking->source->path : program->top->path;
@@ -1188,6 +1204,9 @@ static List lines_for(Program *program, const Line *asking, const char *text) {
         const char *clause = plainly(reordered(clauses.at[i])), *s = clause;
         while (isspace((unsigned char)*s)) s++;
         const char *comma = strchr(s, ',');
+        List until = until_lines(s, shapes, from);
+        for (size_t t = 0; t < until.length; t++) push(&out, until.at[t]);
+        if (until.length) continue;
         if (!strncasecmp(s, "if ", 3) && comma) {
             List question = clause_steps(copy(s + 3, comma - s - 3), shapes, from, NULL, NULL), then = clause_steps(comma + 1, shapes, from, NULL, NULL);
             if (question.length == 1 && then.length) {
@@ -1345,7 +1364,19 @@ static List phrases_for(Program *program, const Line *asking, List query, size_t
     }
     return chosen;
 }
+/* TEXT, with `until it ...` as a sentence of its own; `until it is 0` asks whether two values are the same: `until it equals 0` */
+static const char *as_equals(const char *text) {
+    for (const char *until = strstr(text, " until it "), *before = until; until; until = NULL) { /* a line of its own: `ask for a number. until it ...` */
+        while (before > text && before[-1] == ' ') before--;
+        if (before > text && !strchr(".,;:", before[-1])) text = form("%.*s. %s", (int)(before - text), text, until + 1);
+    }
+    const char *at = strstr(text, "until it is ");
+    const char *value = at ? at + strlen("until it is ") : "";
+    if (!*value || (!isdigit((unsigned char)*value) && !strchr("\"-", *value) && strncmp(value, "zero", 4))) return text;
+    return form("%.*suntil it equals %s", (int)(at - text), text, value);
+}
 void find_words(Program *program, const char *text, bool json) {
+    text = as_equals(text);
     List all = words_of(text, NULL);
     if (!all.length) fail(NULL, "find needs words to look for: def-phrase find \"add to a list\"");
     Line asking = {0};
@@ -1868,7 +1899,11 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
     const char *from = asking->source ? asking->source->path : program->top->path, *s = sentence;
     List parts = shared_of(commas_of(sentence));
     int under = 0;
-    if (!strncasecmp(s, "if ", 3) && parts.length > 1) {
+    List until = until_lines(plainly(s), shapes, from);
+    if (until.length) {
+        push(&planned->lines, until.at[0]);
+        under = 1, parts.at++, parts.length--;
+    } else if (!strncasecmp(s, "if ", 3) && parts.length > 1) {
         List question = part_lines(plainly((char *)parts.at[0] + 3), shapes, from, name, planned);
         const Shape *asking_if = shape_named(shapes, "if ");
         if (question.length == 1 && asking_if) {
@@ -2173,6 +2208,7 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
     return out.at ? out.at : "";
 }
 void plan_words(Program *program, const char *text, bool json) {
+    text = as_equals(text);
     if (!words_of(text, NULL).length) fail(NULL, "plan needs a plan to write: def-phrase plan \"ask for a number. say it times 2\"");
     Line asking = {0};
     asking.source = program->top;

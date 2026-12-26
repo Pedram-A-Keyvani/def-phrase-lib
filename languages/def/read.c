@@ -615,7 +615,14 @@ static bool reads_each(const Word *word) {
 /* a phrase of WORD as a line says it: `it did not work?`, without the place that is the line before */
 static const char *said_phrase(const Word *word, size_t k) {
     const char *phrase = phrase_text(word, k);
-    return asks_before(word) ? form("%s?", strchr(phrase, ' ') + 1) : phrase;
+    if (asks_before(word)) return form("%s?", strchr(phrase, ' ') + 1);
+    if (repeats_before(word)) { /* `STEP until QUESTION BODY`: `until it QUESTION BODY` */
+        const char *said = strchr(phrase, ' ') + 1, *question = strrchr(said, ' ');
+        while (question > said && question[-1] != ' ') question--;
+        return form("%.*sit %s", (int)(question - said), said, question);
+    }
+    const char *of = reads_each(word) ? strstr(phrase, " of each ") : NULL; /* `MADE each ITEM in ITEMS` */
+    return of ? form("%.*s%s", (int)(of - phrase), phrase, of + 3) : phrase;
 }
 /* two things have a part of the same name, `the odds of RESULT` and `the odds of HORSE`: one word reads both */
 static bool same_shape(const Word *a, const Word *b);
@@ -1316,7 +1323,7 @@ static void names(Program *program, List *lines, Scope *scope) {
                     int seen = 0; /* else they are in the line, in order: `add "b" to the end of out` */
                     for (int p = 0; !plain && p < q && seen >= 0; p++) {
                         if (is_slot(pattern->at[p].text, &n)) { seen += !p; continue; }
-                        if (!p && !is(tokens.at[0], pattern->at[0].text)) seen = -1;
+                        if (!p && !is(tokens.at[0], pattern->at[0].text)) { seen = -1; break; }
                         while (seen >= 0 && seen < tokens.length && !is(tokens.at[seen], pattern->at[p].text)) seen++;
                         seen = seen < tokens.length ? seen + 1 : -1;
                     }

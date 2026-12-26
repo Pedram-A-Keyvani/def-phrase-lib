@@ -89,7 +89,7 @@ int check_program(Program *program) {
         if (((Word *)program->words.at[i])->used_while_compiling) uses[i]++;
     for (size_t i = 0; i < program->words.length; i++) {
         const Word *word = program->words.at[i];
-        if ((word->does != TREE && word->does != CCODE) || !own(word->line)) continue;
+        if ((word->does != TREE && word->does != CCODE) || !own(word->line) || word->line->words_of) continue; /* what a line of the program made, `a size has width and height`, is not said by hand */
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const Tokens *pattern = word->patterns.at[k];

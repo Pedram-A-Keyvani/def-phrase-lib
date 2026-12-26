@@ -51,12 +51,12 @@ Example: a random number up to 5
 def a random number up to LAST
     last is LAST read as a number
     give up because "a random number is chosen up to a whole number from 0" when not (both (last is a whole number) and last >= 0)
-    finish with a random whole number when last = the largest whole number
+    a random whole number when last = the largest whole number.
     many is last + 1
     repeat while true
         drawn is a random whole number
         left is the remainder of drawn divided by many
-        finish with left when drawn - left <= the largest whole number - last
+        left when drawn - left <= the largest whole number - last.
 
 A random whole number from LOW to HIGH.
 Example: random number between 1 and 6

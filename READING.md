@@ -63,7 +63,7 @@ library can add another such question the same way, with the kernel's `TRY` (see
 [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md)). No line says it with the step in it: `say 1 / 0 it did not work?` does not read.
 
 The line before still belongs to the word it is in: what it gives is what the word gives, when it is the
-last line that has a value, and `finish with` in it ends the word. When it did not work, the lines under
+last line that has a value; a rule, `VALUE when QUESTION.`, or `finish with` ends the word. When it did not work, the lines under
 the question can give the value instead:
 
 ```
@@ -253,7 +253,8 @@ compiling is built by the same compiler, run, and kept in the cache folder.
 
 [forms.def](forms.def) has the words where only part of a line runs, lines run again, a name is
 set, or a word ends: `NAME is VALUE`, `VALUE if QUESTION otherwise OTHER`, `for each ITEM in ITEMS`,
-`repeat COUNT times`, `repeat while QUESTION`, `if QUESTION ... otherwise ...`, `STEP when QUESTION`,
+`repeat COUNT times`, `repeat while QUESTION`, `STEP until QUESTION`, `if QUESTION ... otherwise ...`,
+`RULE when QUESTION`, `RULE when QUESTION.`, `otherwise RULE.`, `MADE of each ITEM in ITEMS`,
 `finish with VALUE` and `finish`. They are `machine` words with flags, not part of the kernel:
 `[indented BODY]` takes the lines indented under the line, `[later QUESTION]` works QUESTION out where
 the word's C uses it, `[decides QUESTION]` writes only the side that runs when the answer is known
@@ -271,17 +272,41 @@ otherwise
 
 with `THEN` the lines under the first line, and `ELSE` the lines under `otherwise`.
 
-`finish with VALUE` ends the word it is in, which gives VALUE. With `STEP when QUESTION`, a word can
-be written as the cases it finishes on, in order, like a journal of the job, with what is done
-when none fits on the last line:
+### Rules
+
+A word that chooses is written as the rules it goes by, in order, like a page of a journal, and the last says
+what is so when none above it held:
 
 ```
 def the address in ASKED
-    finish with turned away with "431 Request Header Fields Too Large" saying "The request is too long." when ASKED was cut off
-    finish with hung up when ASKED never ended
-    finish with turned away with "405 Method Not Allowed" saying "Only GET is answered." when not ((the method of ASKED) = "GET")
-    the address of ASKED
+    turned away with "431 Request Header Fields Too Large" saying "The request is too long." when ASKED was cut off.
+    hung up when ASKED never ended.
+    turned away with "405 Method Not Allowed" saying "Only GET is answered." when not ((the method of ASKED) = "GET").
+    otherwise the address of ASKED.
 ```
 
-It is C's `if (...) { result = ...; goto end; }`, with what the loops it is in hold let go first.
-VALUE is worked out only when the question is true.
+The full stop is a word of its own: `RULE when QUESTION.` ends the word when QUESTION holds, and `RULE when QUESTION`
+goes on to the next line, so that several may hold, and the value said last is what the word gives. RULE is a value or
+a step. It is C's `if (...) { result = ...; goto end; }`, with what the loops it is in hold let go first, and
+RULE is worked out only when the question is true. `otherwise` under a rule with no full stop is refused: that
+rule would be unsaid by it. `finish with VALUE` ends a word anywhere else, as under a question.
+
+### `until it`
+
+`until it equals zero` does the line before it again until that is so of what the line names; the lines under it
+run in between. It always says `it`, so the line shows that it reaches back. `repeat until QUESTION` repeats
+only the lines under it.
+
+### `each`
+
+`the price of each item in basket` is a list of what `the price of ITEM` gives for each. `each` goes
+as far out as the phrases around it take one thing: `the sum of NUMBERS` takes a list, so
+`the sum of the price of each item in basket` is one number. Where it could stop in two places, the line is
+refused, and says so. `each item in basket that is cheap` keeps the items it is true of, and
+`for each item in basket that is cheap` does the lines under it for those.
+
+### Things
+
+`a size has width and height` (`lib/things`) writes `def a size with width WIDTH and height HEIGHT`, and `def the width
+of SIZE` and `def the height of SIZE`. The reader sets a part where it is named, `the width of size is 3`, and hands it to
+a word that changes a name, `the width of size goes up by 1`. A thing is a table, so `lib/tables`' words read it too.

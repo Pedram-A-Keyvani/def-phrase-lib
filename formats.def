@@ -39,14 +39,14 @@ Example: the short json escape of 10
          → "n"
 -----------------------------------------------------------------------------------------------
 def[own] the short json escape of CODE
-    finish with a quotation mark when CODE = 34
-    finish with "\" when CODE = 92
-    finish with "n" when CODE = 10
-    finish with "r" when CODE = 13
-    finish with "t" when CODE = 9
-    finish with "b" when CODE = 8
-    finish with "f" when CODE = 12
-    an empty text
+    a quotation mark when CODE = 34.
+    "\" when CODE = 92.
+    "n" when CODE = 10.
+    "r" when CODE = 13.
+    "t" when CODE = 9.
+    "b" when CODE = 8.
+    "f" when CODE = 12.
+    otherwise an empty text.
 
 CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
 Example: add the four hex digits of 233 to the end of out
@@ -178,9 +178,9 @@ def[AT is changed, own] the json value at byte AT of TEXT at depth DEPTH
     move AT past the json space of TEXT
     give up because (the json mistake "nothing" at byte AT) when AT > bytes in TEXT
     b is byte AT of TEXT
-    finish with the json text at byte AT of TEXT when b = 34
-    finish with the json list at byte AT of TEXT at depth DEPTH when b = 91
-    finish with the json table at byte AT of TEXT at depth DEPTH when b = 123
+    the json text at byte AT of TEXT when b = 34.
+    the json list at byte AT of TEXT at depth DEPTH when b = 91.
+    the json table at byte AT of TEXT at depth DEPTH when b = 123.
     word is bytes AT to (AT + 4) of TEXT
     (bytes 1 to 4 of word) = "true"?
         AT is AT + 4
@@ -217,7 +217,7 @@ def[AT is changed, own] the json list at byte AT of TEXT at depth DEPTH
         move AT past the json space of TEXT
         b is the json byte AT of TEXT
         AT is AT + 1
-        finish with items when b = 93
+        items when b = 93.
         give up because (the json mistake "a , or ] was expected" at byte (AT - 1)) when not (b = 44)
 
 The JSON object at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
@@ -240,7 +240,7 @@ def[AT is changed, own] the json table at byte AT of TEXT at depth DEPTH
         move AT past the json space of TEXT
         b is the json byte AT of TEXT
         AT is AT + 1
-        finish with table when b = 125
+        table when b = 125.
         give up because (the json mistake "a , or } was expected" at byte (AT - 1)) when not (b = 44)
 
 The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it.
@@ -271,12 +271,12 @@ def[AT is changed, own] the json escape at byte AT of TEXT
     give up because (the json mistake ("a " "\ at the end") at byte (AT + 1)) when AT >= bytes in TEXT
     e is byte (AT + 1) of TEXT
     AT is AT + 2
-    finish with the text of byte e when either e = 34 or either e = 92 or e = 47
-    finish with the text of byte 8 when e = 98
-    finish with the text of byte 12 when e = 102
-    finish with a line break when e = 110
-    finish with the text of byte 13 when e = 114
-    finish with a tab when e = 116
+    the text of byte e when either e = 34 or either e = 92 or e = 47.
+    the text of byte 8 when e = 98.
+    the text of byte 12 when e = 102.
+    a line break when e = 110.
+    the text of byte 13 when e = 114.
+    a tab when e = 116.
     give up because (the json mistake "an unknown escape" at byte AT) when not (e = 117)
     code is the json hex at byte AT of TEXT
     AT is AT + 4
@@ -304,10 +304,10 @@ Example: the hex digit of byte 98
          → 11
 ----------------------------------------------------------------------------
 def[own] the hex digit of byte B
-    finish with B - 48 when B is between 48 and 57
-    finish with B - 87 when B is between 97 and 102
-    finish with B - 55 when B is between 65 and 70
-    -1
+    B - 48 when B is between 48 and 57.
+    B - 87 when B is between 97 and 102.
+    B - 55 when B is between 65 and 70.
+    otherwise -1.
 
 resources
     languages/def

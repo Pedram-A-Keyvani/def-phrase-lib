@@ -70,19 +70,19 @@ Example: "42" holds a number
          → True
 ------------------------------------------------------------------------
 def[own] VALUE holds a number
-    finish with false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing)
-    finish with true when not (VALUE is a text)
-    not ((the number (VALUE as a text) holds) is nothing)
+    false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing).
+    true when not (VALUE is a text).
+    otherwise not ((the number (VALUE as a text) holds) is nothing).
 
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
 -----------------------------------------------------------------------------------------------
 def[own] the values A and B are alike
-    finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
-    finish with the texts A and B are equal when both (A is a text) and (B is a text)
-    finish with the numbers (count of A) and (count of B) are equal when both (A is a list) and (B is a list)
-    finish with the numbers (count of A) and (count of B) are equal when both (A is a table) and (B is a table)
-    both (A is nothing) and (B is nothing)
+    the numbers A and B are equal when both (A holds a number) and (B holds a number).
+    the texts A and B are equal when both (A is a text) and (B is a text).
+    the numbers (count of A) and (count of B) are equal when both (A is a list) and (B is a list).
+    the numbers (count of A) and (count of B) are equal when both (A is a table) and (B is a table).
+    otherwise both (A is nothing) and (B is nothing).
 
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
 same texts, items or names and values. The items of lists and tables are compared one pair at a
@@ -91,9 +91,9 @@ Example: [1, "a"] is the same as [1.0, "a"]
          → True
 ------------------------------------------------------------------------------------------------
 def A is the same as B
-    finish with the numbers A and B are equal when both (A is a number) and (B is a number)
-    finish with the numbers A and B are equal when both (A holds a number) and (B holds a number)
-    finish with the texts A and B are equal when both (A is a text) and (B is a text)
+    the numbers A and B are equal when both (A is a number) and (B is a number).
+    the numbers A and B are equal when both (A holds a number) and (B holds a number).
+    the texts A and B are equal when both (A is a text) and (B is a text).
     lefts is [A]
     rights is [B]
     repeat while count of lefts > 0
@@ -101,7 +101,7 @@ def A is the same as B
         right is the last item of rights
         remove the last item of lefts
         remove the last item of rights
-        finish with false when not (the values left and right are alike)
+        false when not (the values left and right are alike).
         left is a list?
             for each item in left
                 add item to lefts
@@ -109,7 +109,7 @@ def A is the same as B
                 add item to rights
         left is a table?
             for each name in left
-                finish with false when not (right has name)
+                false when not (right has name).
                 add (left at name) to lefts
                 add (right at name) to rights
     true
@@ -136,10 +136,10 @@ Example: "hello" contains "ell"
          → True
 ----------------------------------------------------------------------------------------------------------------
 def WHOLE contains PART
-    finish with (where (PART as a text) is in WHOLE from byte 1) > 0 when WHOLE is a text
-    finish with WHOLE has PART when WHOLE is a table
+    (where (PART as a text) is in WHOLE from byte 1) > 0 when WHOLE is a text.
+    WHOLE has PART when WHOLE is a table.
     for each item in WHOLE
-        finish with true when item is the same as PART
+        true when item is the same as PART.
     false
 
 How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).

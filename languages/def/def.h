@@ -16,6 +16,8 @@ typedef struct { Tokens words; const char *const *names; Prefers prefers; const 
 /* read.c: lines of def-phrase, made a tree */
 static List read_body(Program *program, List *lines, Scope *scope);
 static bool asks_before(const Word *word); /* a question about the line before it: `it did not work?` */
+static bool repeats_before(const Word *word); /* the line before it, done again: `until it ...` */
+static bool reads_each(const Word *word); /* a list of one for each: `MADE each ITEM in ITEMS` */
 static const char *said_phrase(const Word *word, size_t k); /* a phrase of it, as a line says it */
 /* show.c: `def-phrase read`, and how a line was grouped, said with an error */
 static void show_reading(Program *program);
