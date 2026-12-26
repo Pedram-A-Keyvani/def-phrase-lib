@@ -2084,6 +2084,7 @@ static List statements(Program *program, List *lines, Scope *scope) {
 }
 
 List read_body(Program *program, List *lines, Scope *scope) {
+    reading_remembers();
     names(program, lines, scope);
     Choice *around = preferred; /* a body is read with its own choices, not those of a line that made it */
     preferred = NULL;
