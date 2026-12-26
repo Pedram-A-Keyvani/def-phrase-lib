@@ -20,9 +20,7 @@ machine[c dl_now] the time now as FORMAT
         if (FORMAT->length >= sizeof format) dl_error(where, "a format for the time is shorter than 64 letters");
         memcpy(format, FORMAT->at, FORMAT->length), format[FORMAT->length] = 0;
         time_t now = time(NULL);
-        struct tm local;
-        localtime_r(&now, &local);
-        return dl_text_new(shown, strftime(shown, sizeof shown, format, &local));
+        return dl_text_new(shown, strftime(shown, sizeof shown, format, localtime(&now)));
 
 The current time, like 14:05.
 Example: the time

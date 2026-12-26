@@ -789,9 +789,9 @@ static bool same_shape(const Word *a, const Word *b) {
 /* what this file calls a file it uses: as `use` names it */
 static const char *library_of_source(const Line *line, const Source *source) {
     if (package_of(source->path) != package_of(line->file)) return use_name(line->file, source->path);
-    const char *file = source->path, *whole = realpath(source->path, NULL), *here = realpath(line->file, NULL);
-    const char *slash = here ? strrchr(here, '/') : NULL;
-    if (whole && slash && !strncmp(whole, here, slash - here + 1)) file = whole + (slash - here + 1); /* by its place from this file */
+    const char *file = source->path, *here = line->source ? line->source->path : "";
+    const char *slash = strrchr(here, '/');
+    if (slash && !strncmp(file, here, slash - here + 1)) file += slash - here + 1; /* by its place from this file */
     if (!strncmp(file, "./", 2)) file += 2;
     size_t length = strlen(file);
     return length > 4 && !strcmp(file + length - 4, ".def") ? copy(file, length - 4) : file;

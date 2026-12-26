@@ -8,6 +8,27 @@ use flags
 use forms
 use kinds
 use numbers
+use statements
+
+cshared
+    #include <stdio.h>
+    /* the next line typed, its length in *LENGTH; free it */
+    static char *dl_typed(size_t *length, const dl_site *where) {
+        size_t room = 128;
+        char *line = dl_allocate(NULL, room, 1);
+        for (*length = 0;; line = dl_allocate(line, room *= 2, 1)) {
+            /* fgets ends what it read with a 0, and what is read may hold one: the room is filled with
+             * line ends first, so the first line end there is the one read when a 0 comes after it */
+            char *at = line + *length, *end = line + room;
+            memset(at, '\n', (size_t)(end - at));
+            if (!fgets(at, (int)(end - at), stdin)) break;
+            char *stop = memchr(at, '\n', (size_t)(end - at));
+            if (stop) return *length = (size_t)(stop - line) - (stop + 1 == end || stop[1]), line; /* or the end of all there is */
+            *length = room - 1;
+        }
+        if (!*length) dl_error(where, "the input ended");
+        return line;
+    }
 
 Prints a value.
 Example: say "Hello world!"
@@ -25,11 +46,8 @@ machine ask for NAME
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);
-        char *line = NULL;
-        size_t room = 0;
-        ssize_t got = getline(&line, &room, stdin);
-        if (got < 0) dl_error(where, "the input ended");
-        size_t from = 0, to = got;
+        size_t from = 0, to;
+        char *line = dl_typed(&to, where);
         while (from < to && strchr(" \t\r\n", line[from])) from++;
         while (to > from && strchr(" \t\r\n", line[to - 1])) to--;
         dl_text text = dl_text_new(line + from, to - from);
@@ -45,8 +63,7 @@ Example: port is the environment "PORT"
 ------------------------------------------------------------------------
 machine the environment NAME
     given text, gives value
-        char *key = strndup(NAME->at, NAME->length);
-        if (!key) dl_error(NULL, "out of memory");
+        char *key = dl_c_text(NAME->at, NAME->length);
         const char *found = getenv(key);
         free(key);
         return found ? dl_of_text(dl_text_new(found, strlen(found))) : dl_nothing();
@@ -69,11 +86,8 @@ machine wait COUNT
         dl_value n = dl_number(COUNT, where);
         if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");
         for (int64_t i = 0; i < n.as.i; i++) {
-            char *line = NULL;
-            size_t room = 0;
-            ssize_t got = getline(&line, &room, stdin);
-            free(line);
-            if (got < 0) dl_error(where, "the input ended");
+            size_t length;
+            free(dl_typed(&length, where));
         }
 
 How a line is written wrong, by someone used to another language (see `mistake` in the compiler's

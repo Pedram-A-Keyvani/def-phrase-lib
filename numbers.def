@@ -8,6 +8,12 @@ use flags
 cshared
     #include <errno.h>
     #include <math.h>
+    /* LENGTH bytes from FROM as a C string, for the C library; free it */
+    static char *dl_c_text(const char *from, size_t length) {
+        char *made = dl_allocate(NULL, length + 1, 1);
+        memcpy(made, from, length), made[length] = 0;
+        return made;
+    }
 
 The number a text holds, read as written, with spaces around it: a whole number or a number with
 a fraction. A text that holds no number gives nothing, and one too large to hold stays as it is.
@@ -29,8 +35,7 @@ machine[c dl_read_number] the number TEXT holds
         bool real = false;
         for (size_t i = from; i < to; i++)
             if (!memchr("0123456789+-.eE", TEXT->at[i], 15)) return dl_nothing(); else real |= TEXT->at[i] == '.' || TEXT->at[i] > '9';
-        char *copy = strndup(TEXT->at + from, to - from), *end;
-        if (!copy) dl_error(NULL, "out of memory");
+        char *copy = dl_c_text(TEXT->at + from, to - from), *end;
         errno = 0;
         double f = real ? strtod(copy, &end) : 0;
         int64_t i = real ? 0 : strtoll(copy, &end, 10);
@@ -52,8 +57,7 @@ machine the fraction TEXT holds
         while (to > from && strchr(" \t\r\n", TEXT->at[to - 1])) to--;
         for (size_t i = from; i < to; i++)
             if (!memchr("0123456789+-.eE", TEXT->at[i], 15)) return dl_nothing();
-        char *copy = strndup(TEXT->at + from, to - from), *end;
-        if (!copy) dl_error(NULL, "out of memory");
+        char *copy = dl_c_text(TEXT->at + from, to - from), *end;
         double f = strtod(copy, &end);
         dl_value found = *end || end == copy ? dl_nothing() : dl_float(f);
         free(copy);

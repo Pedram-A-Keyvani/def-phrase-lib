@@ -1,6 +1,7 @@
 Work in parallel: the items of a list in parts, each part in a process of its own, one for each
 core of the computer. What the lines say comes out in the order of the list, as if the items
-were gone through one after another.
+were gone through one after another. On Windows they are: no process can be copied there, so all
+the items are done in the program itself, and what else the lines change stays changed.
 ================================================================================================
 
 use languages/def
@@ -212,9 +213,11 @@ cshared
     }
 
 cshared
+    #ifndef _WIN32
     #include <poll.h>
     #include <signal.h>
     #include <sys/wait.h>
+    #endif
     #include <unistd.h>
     /* A part is a child process with three pipes: what it says, its errors, and what it sends
      * back. One that ends the word it is in is stopped (see dl_part_left). */
@@ -222,6 +225,20 @@ cshared
     typedef struct { pid_t pid; int fd[3]; dl_bytes got[3]; size_t from, to; int status; bool ended, stopped; } dl_part;
     typedef struct { dl_part *parts; int count, me, sends; size_t from, to; } dl_parallel;
 
+    #ifdef _WIN32 /* no process can be copied there: all the items are one part, in the program itself */
+    static dl_parallel dl_parallel_start(size_t items, const dl_site *where) {
+        dl_parallel p = {.count = 1, .me = 0, .to = items};
+        p.parts = dl_allocate(NULL, 1, sizeof *p.parts);
+        *p.parts = (dl_part){.to = items};
+        return p;
+    }
+    static void dl_part_write(dl_parallel *p, const char *data, size_t length) {
+        dl_bytes *sent = &p->parts->got[2];
+        dl_put(&sent->data, &sent->length, &sent->room, data, length);
+    }
+    static void dl_part_done(int *in_part) { *in_part = 0; }
+    static int dl_parallel_wait(dl_parallel *p, bool finding) { return finding && p->parts->got[2].length ? 0 : -1; }
+    #else
     static dl_parallel dl_parallel_start(size_t items, const dl_site *where) {
         long cores = sysconf(_SC_NPROCESSORS_ONLN);
         dl_parallel p = {.count = (int)(items < (size_t)(cores > 0 ? cores : 1) ? items : (size_t)(cores > 0 ? cores : 1)), .me = -1};
@@ -250,45 +267,18 @@ cshared
         return p;
     }
 
-    static void dl_part_write(int fd, const char *data, size_t length) {
+    static void dl_part_write(dl_parallel *p, const char *data, size_t length) {
         while (length) {
-            ssize_t n = write(fd, data, length);
+            ssize_t n = write(p->sends, data, length);
             if (n < 0 && errno == EINTR) continue;
             if (n <= 0) _exit(1);
             data += n, length -= (size_t)n;
         }
     }
 
-    /* the item at AT is now VALUE: sent to the program as a line, the place and the value as JSON */
-    static void dl_part_send(dl_parallel *p, size_t at, dl_value value, const dl_site *where) {
-        char *data = NULL, place[24];
-        size_t length = 0, room = 0;
-        dl_put(&data, &length, &room, place, (size_t)snprintf(place, sizeof place, "%zu\t", at));
-        dl_json_put(&data, &length, &room, value, where);
-        dl_put(&data, &length, &room, "\n", 1);
-        dl_part_write(p->sends, data, length);
-        free(data);
-    }
-
-    static _Noreturn void dl_part_done(void) {
+    static _Noreturn void dl_part_done(int *in_part) {
         if (fflush(stdout) || fflush(stderr)) _exit(1);
         _exit(0);
-    }
-
-    /* what a part found: the place of the item, and the part ends */
-    static _Noreturn void dl_part_found(dl_parallel *p, size_t at) {
-        char place[24];
-        dl_part_write(p->sends, place, (size_t)snprintf(place, sizeof place, "%zu\n", at));
-        dl_part_done();
-    }
-
-    /* the C compiler runs this when a part's lines leave them without ending the part, as
-     * `finish` does: the rest of the program is not the part's to run */
-    static void dl_part_left(int *in_part) {
-        if (!*in_part) return;
-        fputs("a part in parallel cannot finish the word it is in\n", stderr);
-        fflush(stdout), fflush(stderr);
-        _exit(1);
     }
 
     static bool dl_part_failed(const dl_part *part) { return !WIFEXITED(part->status) || WEXITSTATUS(part->status); }
@@ -345,6 +335,34 @@ cshared
         return found;
     }
 
+    #endif
+
+    /* the item at AT is now VALUE: sent to the program as a line, the place and the value as JSON */
+    static void dl_part_send(dl_parallel *p, size_t at, dl_value value, const dl_site *where) {
+        char *data = NULL, place[24];
+        size_t length = 0, room = 0;
+        dl_put(&data, &length, &room, place, (size_t)snprintf(place, sizeof place, "%zu\t", at));
+        dl_json_put(&data, &length, &room, value, where);
+        dl_put(&data, &length, &room, "\n", 1);
+        dl_part_write(p, data, length);
+        free(data);
+    }
+
+    /* what a part found: the place of the item, which ends the part */
+    static void dl_part_found(dl_parallel *p, size_t at) {
+        char place[24];
+        dl_part_write(p, place, (size_t)snprintf(place, sizeof place, "%zu\n", at));
+    }
+
+    /* the C compiler runs this when a part's lines leave them without ending the part, as
+     * `finish` does: the rest of the program is not the part's to run */
+    static void dl_part_left(int *in_part) {
+        if (!*in_part) return;
+        fputs("a part in parallel cannot finish the word it is in\n", stderr);
+        fflush(stdout), fflush(stderr);
+        _exit(1);
+    }
+
     static void dl_parallel_free(dl_parallel *p) {
         for (int k = 0; k < p->count; k++)
             for (int i = 0; i < 3; i++) free(p->parts[k].got[i].data);
@@ -396,7 +414,7 @@ machine[indented BODY, ITEM has its name] for each ITEM in ITEMS in parallel BOD
                     BODY
                     if (SETS(ITEM)) dl_part_send(&parallel, at, ITEM, where);
                 }
-                dl_part_done();
+                dl_part_done(&in_part);
             }
             dl_parallel_wait(&parallel, false);
             dl_parallel_put_back(&parallel, ITEMS, where);
@@ -417,9 +435,9 @@ machine[later QUESTION, ITEM has its name] find ITEM in ITEMS in parallel where 
                 for (size_t at = parallel.from; at < parallel.to; at++) {
                     dl_value item = dl_list_get(ITEMS, at);
                     SET(ITEM, item);
-                    if (QUESTION) dl_part_found(&parallel, at);
+                    if (QUESTION) { dl_part_found(&parallel, at); break; }
                 }
-                dl_part_done();
+                dl_part_done(&in_part);
             }
             int64_t found = dl_parallel_found(&parallel, dl_parallel_wait(&parallel, true));
             dl_value item = found < 0 ? dl_nothing() : dl_list_get(ITEMS, (size_t)found);

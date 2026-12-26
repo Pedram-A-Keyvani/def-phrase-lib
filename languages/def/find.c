@@ -67,6 +67,12 @@ static void map_put(Map *map, const char *key, void *value) {
     map->keys[at] = key, map->values[at] = value, map->length++;
 }
 
+/* where PART is in TEXT, large and small letters alike; NULL when it is not */
+static char *find_letters(const char *text, const char *part) {
+    size_t length = strlen(part);
+    for (; *text; text++) if (!strncasecmp(text, part, length)) return (char *)text;
+    return NULL;
+}
 static bool is_letter(unsigned char c) { return c == '_' || c >= 0x80 || isalnum(c); }
 
 /* the words of a text, in lower case; a word in capitals is a place of a phrase, and is kept apart in `places` */
@@ -122,21 +128,22 @@ static double likeness(const char *query, const char *word) {
 typedef struct { const char *path; List lines; } Cached;
 static List cached;
 static Map cached_about, cached_said;
+/* the next line of a text, without what ends it, and *AT past it; NULL after the last */
+static char *line_at(const char **at) {
+    const char *line = *at;
+    if (!*line) return NULL;
+    size_t length = strcspn(line, "\n");
+    *at += length + (line[length] == '\n');
+    while (length && line[length - 1] == '\r') length--;
+    return copy(line, length);
+}
 static const List *file_lines(const char *path) {
     for (size_t i = 0; i < cached.length; i++)
         if (!strcmp(((Cached *)cached.at[i])->path, path)) return &((Cached *)cached.at[i])->lines;
     Cached *file = take(sizeof *file);
     file->path = path;
-    FILE *in = fopen(path, "rb");
-    char *buffer = NULL;
-    size_t room = 0;
-    ssize_t got;
-    while (in && (got = getline(&buffer, &room, in)) >= 0) {
-        while (got && strchr("\r\n", buffer[got - 1])) got--;
-        push(&file->lines, copy(buffer, got));
-    }
-    if (in) fclose(in);
-    free(buffer);
+    const char *text = contents(path);
+    for (char *line; (line = line_at(&text));) push(&file->lines, line);
     push(&cached, file);
     return &file->lines;
 }
@@ -185,7 +192,7 @@ static void strip_newline(char *text) {
     size_t n = strlen(text);
     while (n && (text[n - 1] == '\n' || text[n - 1] == '\r' || text[n - 1] == ' ' || text[n - 1] == '\t')) text[--n] = 0;
 }
-static Map index_by_phrase, defined_phrases, path_packages, real_paths;
+static Map index_by_phrase, defined_phrases, path_packages;
 static const char *phrase_key(const Package *package, const char *phrase) {
     return form("%s\t%s", package ? package->folder : "", phrase);
 }
@@ -252,17 +259,13 @@ static void load_indexes(void) {
     for (size_t p = 1; p < packages.length; p++) {
         const Package *package = packages.at[p];
         const char *path = form("%s/%s", package->folder, package->index ? package->index : "find.index");
-        FILE *file = fopen(path, "r");
-        if (!file) fail(NULL, "`%s` has no find index: run `def-phrase index --write PROGRAM` to write %s", package->path, path);
         struct stat index_stat;
-        if (!stat(path, &index_stat) && newest_def(package->folder) > index_stat.st_mtime + 1)
+        if (stat(path, &index_stat)) fail(NULL, "`%s` has no find index: run `def-phrase index --write PROGRAM` to write %s", package->path, path);
+        if (newest_def(package->folder) > index_stat.st_mtime + 1)
             fail(NULL, "%s is older than a .def file of `%s`: run `def-phrase index --write PROGRAM` to write it again", path, package->path);
-        char *buffer = NULL;
-        size_t room = 0;
-        if (getline(&buffer, &room, file) < 0) {
-            fclose(file);
-            fail(NULL, "%s: a find index starts with `def-phrase index v1`", path);
-        }
+        const char *text = contents(path);
+        char *buffer = line_at(&text);
+        if (!buffer) fail(NULL, "%s: a find index starts with `def-phrase index v1`", path);
         strip_newline(buffer);
         char *first = buffer;
         while (*first == ' ' || *first == '\t') first++;
@@ -270,8 +273,7 @@ static void load_indexes(void) {
         IndexEntry *entry = NULL;
         int number = 1;
         size_t before = index_entries.length;
-        ssize_t got;
-        while ((got = getline(&buffer, &room, file)) >= 0) {
+        while ((buffer = line_at(&text))) {
             number++;
             strip_newline(buffer);
             char *line = buffer;
@@ -291,8 +293,6 @@ static void load_indexes(void) {
             else if (!strncmp(line, "alias ", 6)) index_words_into(&entry->aliases, line + 6);
             else fail(NULL, "%s, line %d: a find index line is `phrase WORDS`, `description WORDS`, `example WORDS` or `alias WORDS`", path, number);
         }
-        fclose(file);
-        free(buffer);
         for (size_t e = before; e < index_entries.length; e++) {
             const IndexEntry *one = index_entries.at[e];
             if (map_get(&defined_phrases, phrase_key(package, one->phrase))) continue;
@@ -301,17 +301,9 @@ static void load_indexes(void) {
     }
 }
 
-static const char *real(const char *path) {
-    const char *seen = map_get(&real_paths, path);
-    if (seen) return seen;
-    char *whole = realpath(path, NULL);
-    const char *made = whole ? whole : path;
-    map_put(&real_paths, copy(path, strlen(path)), (void *)made);
-    return made;
-}
 static const char *key_of(const Word *word, size_t k) {
     const Line *header = word->headers.at[k];
-    return form("%s:%d", real(header->source->path), header->number);
+    return form("%s:%d", header->source->path, header->number);
 }
 static bool has(const List *keys, const char *key) {
     for (size_t i = 0; i < keys->length; i++)
@@ -1119,12 +1111,12 @@ static const char *reordered(const char *clause) {
     static const char *making[] = {"make ", "create "}, *calling[] = {" called ", " named "};
     for (size_t m = 0; m < 2; m++) /* `make a new table called stock` is `stock is a new table` */
         for (size_t k = 0; !strncasecmp(s, making[m], strlen(making[m])) && k < 2; k++) {
-            const char *called = strcasestr(s, calling[k]);
+            const char *called = find_letters(s, calling[k]);
             if (called) return form("%s is %.*s", called + strlen(calling[k]), (int)(called - s - strlen(making[m])), s + strlen(making[m]));
         }
     for (size_t i = 0; i < sizeof said / sizeof *said; i++) {
         if (strncasecmp(s, said[i][0], strlen(said[i][0]))) continue;
-        const char *name = s + strlen(said[i][0]), *to = strcasestr(name, said[i][1]);
+        const char *name = s + strlen(said[i][0]), *to = find_letters(name, said[i][1]);
         if (!to) continue;
         if (!strncasecmp(name, "the ", 4)) name += 4;
         return form("%.*s is %s", (int)(to - name), name, to + strlen(said[i][1]));
@@ -1134,7 +1126,7 @@ static const char *reordered(const char *clause) {
 /* whether TEXT has WORD as a whole word, in any case */
 static bool has_word_in(const char *text, const char *word) {
     size_t n = strlen(word);
-    for (const char *s = text; (s = strcasestr(s, word)); s++)
+    for (const char *s = text; (s = find_letters(s, word)); s++)
         if ((s == text || !isalnum((unsigned char)s[-1])) && !isalnum((unsigned char)s[n])) return true;
     return false;
 }
@@ -1291,7 +1283,7 @@ static void json_uses(Text *out, const List *uses) {
  * its examples and the kinds its versions take and give */
 static void json_hit(Text *out, const Hit *hit, const char *from) {
     add(out, "{\"phrase\": "), json_text(out, hit->phrase);
-    add(out, ", \"file\": "), json_text(out, real(hit->path));
+    add(out, ", \"file\": "), json_text(out, hit->path);
     add(out, ", \"line\": %d, \"use\": ", hit->number);
     if (hit->in_scope) add(out, "null");
     else json_text(out, form("use %s", use_name(from, hit->path)));
@@ -1526,7 +1518,7 @@ static const char *added(const char *text) {
     const char *s = text + strspn(text, " ");
     if (strncasecmp(s, "add ", 4)) return text;
     const char *to = NULL;
-    for (const char *t = s; (t = strcasestr(t, " to ")); t++) to = t; /* the last `to` */
+    for (const char *t = s; (t = find_letters(t, " to ")); t++) to = t; /* the last `to` */
     if (!to) return text;
     const char *name = to + 4;
     if (!strncasecmp(name, "the ", 4)) name += 4;
@@ -1540,7 +1532,7 @@ static List part_lines(const char *part, List shapes, const char *from, const ch
     recent = *name && !has_word_in(text, *name) ? *name : NULL;
     List left = {0}, lines = clause_steps(text, shapes, from, &total, &left);
     /* `say the largest and the average`: the phrase said first goes with each value after `and` */
-    const char *and = strcasestr(text, " and ");
+    const char *and = find_letters(text, " and ");
     if (and && strncasecmp(and + 5, "then ", 5)) {
         double first_total, then_total;
         const char *before = copy(text, and - text);
@@ -1632,23 +1624,23 @@ static List shared_of(List said) {
     List parts = {0}; /* `the average and the smallest of them` is two parts too */
     for (size_t i = 0; i < said.length; i++) {
         const char *part = said.at[i], *and;
-        while (!strchr(part, '"') && (and = strcasestr(part, " and the ")))
+        while (!strchr(part, '"') && (and = find_letters(part, " and the ")))
             push(&parts, (void *)copy(part, and - part)), part = and + 5;
         push(&parts, (void *)part);
     }
     if (parts.length < 2 || !strncasecmp(parts.at[0], "if ", 3) || !strncasecmp(parts.at[0], "otherwise", 9)) return said;
     const char *last = parts.at[parts.length - 1], *of = NULL;
     if (!strncasecmp(last, "and ", 4)) last += 4;
-    for (const char *t = last; (t = strcasestr(t, " of ")); t++) of = t;
-    const char *first = parts.at[0], *the = strcasestr(first, " the ");
-    if (!of || !the || strcasestr(first, " of ")) return said;
+    for (const char *t = last; (t = find_letters(t, " of ")); t++) of = t;
+    const char *first = parts.at[0], *the = find_letters(first, " the ");
+    if (!of || !the || find_letters(first, " of ")) return said;
     List out = {0};
     const char *verb = copy(first, the - first), *what = of + 1;
     for (size_t i = 0; i < parts.length; i++) {
         const char *part = i ? parts.at[i] : the + 1;
         if (!strncasecmp(part, "and ", 4)) part += 4;
         if (i + 1 == parts.length) part = copy(part, of - last);
-        if (strncasecmp(part, "the ", 4) || strcasestr(part, " of ") || strchr(part, '"')) return said; /* each names a value: `the count` */
+        if (strncasecmp(part, "the ", 4) || find_letters(part, " of ") || strchr(part, '"')) return said; /* each names a value: `the count` */
         int words = 0;
         for (const char *w = part; *w; w++) words += *w == ' ';
         if (words > 2) return said;
@@ -1757,7 +1749,7 @@ static const char *given_values(const char *clause) {
         if (!opens(rest, firsts[f])) continue;
         const char *one = rest + strlen(firsts[f]);
         for (size_t s = 0; s < sizeof seconds / sizeof *seconds; s++) {
-            const char *other = strcasestr(one, seconds[s]);
+            const char *other = find_letters(one, seconds[s]);
             if (other) return form("%.*s and %s", (int)(other - one), one, other + strlen(seconds[s]));
         }
     }
@@ -1800,7 +1792,7 @@ static void new_word(Planned *planned, const char *step) {
         const char *tail = NULL;
         size_t head = strlen(thing);
         for (size_t f = 0; f < sizeof froms / sizeof *froms; f++) {
-            const char *at = strcasestr(thing, froms[f]);
+            const char *at = find_letters(thing, froms[f]);
             if (at && (size_t)(at - thing) < head) head = at - thing, tail = at + strlen(froms[f]);
         }
         List named = words_of(copy(thing, head), NULL), places = {0};
@@ -1860,7 +1852,7 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
     const char *written = named_as(sentence, *name); /* as written, with `it` and `them` as what the plan named last */
     const char *values = given_values(sentence), *thing;
     if (values) sentence = form("ask for %s", values);
-    const char *as = works_out(sentence, &thing) ? strcasestr(thing, " as ") : NULL;
+    const char *as = works_out(sentence, &thing) ? find_letters(thing, " as ") : NULL;
     if (as) sentence = form("%.*s is %s", (int)(as - thing), thing, as + 4); /* `calculate the bmi as ...` */
     const char *from = asking->source ? asking->source->path : program->top->path, *s = sentence;
     List parts = shared_of(commas_of(sentence));
@@ -2256,12 +2248,9 @@ const char *suggest(Program *program, const Line *line) {
  * and comments, keeping the alias lines it had before. `package.txt` names the file. */
 static List prior_aliases(const char *path) {
     List prior = {0};
-    FILE *file = fopen(path, "r");
-    if (!file) return prior;
-    char *buffer = NULL;
-    size_t room = 0;
+    const char *text = contents(path);
     IndexEntry *entry = NULL;
-    while (getline(&buffer, &room, file) >= 0) {
+    for (char *buffer; (buffer = line_at(&text));) {
         strip_newline(buffer);
         char *line = buffer;
         while (*line == ' ' || *line == '\t') line++;
@@ -2273,8 +2262,6 @@ static List prior_aliases(const char *path) {
             index_words_into(&entry->aliases, line + 6);
         }
     }
-    free(buffer);
-    fclose(file);
     return prior;
 }
 typedef struct { const Word *word; size_t k; } PhraseAt;
@@ -2340,7 +2327,7 @@ void write_indexes(Program *program) {
             }
             written++;
         }
-        FILE *file = fopen(path, "w");
+        FILE *file = fopen(path, "wb");
         if (!file) fail(NULL, "cannot write %s", path);
         fwrite(out.at, 1, out.length, file);
         if (fclose(file)) fail(NULL, "cannot write %s", path);
@@ -2351,12 +2338,8 @@ void write_indexes(Program *program) {
 /* `def-phrase index`: every phrase of every library, a line each, grouped by the `use` that brings it */
 /* the file at PATH, and an empty line, added to OUT: nothing when there is none */
 static void page_into(Text *out, const char *path) {
-    FILE *page = fopen(path, "r");
-    if (!page) return;
-    char chunk[4096];
-    for (size_t n; (n = fread(chunk, 1, sizeof chunk, page));) add(out, "%.*s", (int)n, chunk);
-    fclose(page);
-    add(out, "\n");
+    const char *page = contents(path);
+    if (*page) add(out, "%s\n", page);
 }
 /* every phrase of every library, a line each, as a page to read. For a model, the kernel's page (KERNEL.md)
  * and the page that says how the language reads (MODELS.md, beside this file) come first, and each phrase

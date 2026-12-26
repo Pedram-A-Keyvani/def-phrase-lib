@@ -389,6 +389,18 @@ machine bytes FIRST to LAST of TEXT
         dl_drop(dl_of_text(all));
         return part;
 
+cshared
+    #ifdef _WIN32 /* the one system without it */
+    static void *memmem(const void *in, size_t length, const void *part, size_t part_length) {
+        const char *at = in, *last = at + length - part_length;
+        while (part_length <= length && at <= last && (at = memchr(at, *(const char *)part, (size_t)(last - at) + 1))) {
+            if (!memcmp(at, part, part_length)) return (void *)at;
+            at++;
+        }
+        return NULL;
+    }
+    #endif
+
 The byte of TEXT where PART is next, from byte FROM on, or 0 if it is not there. One byte is looked
 for with memchr, which glibc runs 16 or 32 bytes at a time, and more with memmem.
 Example: where "lo" is in "hello" from byte 1
