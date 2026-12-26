@@ -1,20 +1,6 @@
 Chance: a random whole number between two, and a random item of a list.
 =======================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use lists
-use numbers
-use forms
-use logic
-use kinds
-use math
-use comparison
-use joined
-use errors
-
 cshared
     #include <time.h>
     #include <unistd.h>
@@ -91,3 +77,18 @@ Example: random item of ["rock", "paper", "scissors"]
 def random item of LIST
 def a random item of LIST
     LIST # random number between 1 and count of LIST
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    lists
+    numbers
+    forms
+    logic
+    kinds
+    math
+    comparison
+    joined
+    errors

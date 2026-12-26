@@ -2,15 +2,6 @@ Comparing values: `=`, `<`, `>` and the others, whether a value is between two, 
 text, list or table contains something.
 =============================================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use logic
-use numbers
-use forms
-use kinds
-
 The four orders of two numbers (or two texts): one word for each sign.
 ----------------------------------------------------------------------
 machine[for SIGN in [>=, >, <=, <]] A SIGN B
@@ -160,7 +151,16 @@ mistake NAME = VALUE
     write NAME is VALUE
     because `=` asks whether two values are the same; a name is set with `is`
 
-use lists
-use tables
-use text
-use math
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    logic
+    numbers
+    forms
+    kinds
+    lists
+    tables
+    text
+    math

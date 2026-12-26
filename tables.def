@@ -2,11 +2,6 @@ Tables hold values under names, in the order the names were put in: putting a va
 reading it, its names, and one table over another.
 ==============================================================================================
 
-use languages/def
-use languages/machine
-use flags
-use forms
-
 A table with no names in it yet, as a new table is.
 Example: an empty table
          → {}
@@ -72,3 +67,9 @@ def TABLE over DEFAULTS
     for each name in TABLE
         put (TABLE at name) in all at name
     all
+
+resources
+    languages/def
+    languages/machine
+    flags
+    forms

@@ -30,7 +30,7 @@ static Node *node(What what, const char *text, int length) {
     n->at = take(length * sizeof *n->at);
     return n;
 }
-/* the shared name the line's file declared, or took with `use NAME from FILE` */
+/* the shared name the line's file declared, or took with the resource `NAME from FILE` */
 static Global *shared_as(Program *program, const Line *line, const char *name) {
     for (size_t i = 0; i < program->globals.length; i++) {
         Global *global = program->globals.at[i];
@@ -786,7 +786,7 @@ static bool same_shape(const Word *a, const Word *b) {
 
 /* ---- choosing between words written alike */
 
-/* what this file calls a file it uses: as `use` names it */
+/* what this file calls a file it uses: as its resources name it */
 static const char *library_of_source(const Line *line, const Source *source) {
     if (package_of(source->path) != package_of(line->file)) return use_name(line->file, source->path);
     const char *file = source->path, *here = line->source ? line->source->path : "";
@@ -1034,7 +1034,7 @@ static const char *kinds_in_words(const char *kinds) {
     }
     return out.at;
 }
-/* the library a word is in, as this line's file would `use` it */
+/* the library a word is in, as this line's file would name it under `resources` */
 static const char *library_of(const Line *line, const Word *word) { return library_of_source(line, word->line->source); }
 /* where a word is, what its writer says of it, and what it does: its versions, or its first lines */
 static void tell_word(Text *out, const Line *line, const Word *word, bool mine) {
@@ -1106,7 +1106,7 @@ static _Noreturn void two_alike(const Line *line, const Word *a, const Word *b, 
                 any = true;
                 break;
             }
-        if (needs) add(&out, "\n  (these need `use %s`)", needs);
+        if (needs) add(&out, "\n  (these need the resource `%s`)", needs);
         if (any && !mine) add(&out, "\n  (or the same with %s)", first);
         else if (any) add(&out, "\n  (to take yours: the same with %s)", first);
         if (!any && !mine) add(&out, "\n  - use only one of %s and %s in this file", first, second);
@@ -1274,14 +1274,14 @@ static Reading read_whole(Program *program, Scope *scope, Line *line, Statement 
     } else if (!(statement->node = put_under(&r, to)) && !(statement->node = put_through(&r, to))) statement->node = expression(&r, 0, to);
     return r;
 }
-/* adds `use X` for each file whose words the reading takes and the line's file does not use */
+/* adds `the resource X` for each file whose words the reading takes and the line's file does not use */
 static void missing(const Line *line, const Node *node, Text *needed) {
     if (!node) return;
     const char *path = node->word ? node->word->line->source->path : NULL;
     bool used = path && !strcmp(path, line->source->path);
     for (size_t i = 0; path && i < line->source->uses.length; i++) used |= !strcmp(((Source *)line->source->uses.at[i])->path, path);
     if (path && !used) {
-        const char *use = form("`use %s`", use_name(line->file, path));
+        const char *use = form("the resource `%s`", use_name(line->file, path));
         if (!needed->length || !strstr(needed->at, use)) add(needed, "%s%s", needed->length ? " and " : "", use);
     }
     for (int i = 0; i < node->length; i++) missing(line, node->at[i], needed);
@@ -1524,7 +1524,7 @@ const char *formula_of(Program *program, const char *text, const char **use) {
     *cut = 0;
     bool used = !cut[1] || !strcmp(program->top->path, cut + 1);
     for (size_t i = 0; i < program->top->uses.length; i++) used |= !strcmp(((Source *)program->top->uses.at[i])->path, cut + 1);
-    *use = used ? NULL : form("use %s", use_name(program->top->path, cut + 1));
+    *use = used ? NULL : use_name(program->top->path, cut + 1);
     return said;
 }
 
@@ -1535,18 +1535,18 @@ static int words_in(const char *text) {
     return words;
 }
 /* the line as the phrases would say it, each tried here first: a line that reads, or one that would
- * after a `use` */
+ * with another resource */
 static const char *rewritten(Program *program, const Scope *scope, const Line *line) {
     List rewrites = rewrites_of(program, line, 6);
     Text out = {0};
     int shown = 0;
-    bool unsure = false; /* a line that needs a `use` cannot be tried here: only the best of those is shown */
+    bool unsure = false; /* a line that needs a resource cannot be tried here: only the best of those is shown */
     for (size_t i = 0; i < rewrites.length && shown < 3; i++) {
         const Rewrite *rewrite = rewrites.at[i];
         if (*rewrite->uses ? unsure : !reading_of(program, scope, line, rewrite->text, line->below.length > 0)) continue;
         unsure |= *rewrite->uses != 0;
         if (!shown++) add(&out, "    did you mean:\n");
-        add(&out, "      %s%s%s\n", rewrite->text, *rewrite->uses ? "    after " : "", rewrite->uses);
+        add(&out, "      %s%s%s\n", rewrite->text, *rewrite->uses ? "    with the " : "", rewrite->uses);
     }
     return out.at ? out.at : "";
 }
@@ -1802,19 +1802,19 @@ static void check_words(const Reading *r) {
                 const Word *word = all->words.at[w];
                 if (!has_word(word, token.text) || !word->line || !word->line->source) continue;
                 if (word->own && package_of(word->line->source->path) != package_of(line->file)) continue; /* a step of another package's words */
-                const char *name = use_name(line->file, word->line->source->path), *more = more_uses(line->file, line->number, form("`use %s`", name));
+                const char *name = use_name(line->file, word->line->source->path), *more = more_uses(line->file, line->number, form("the resource `%s`", name));
                 FAIL_AT(line, token, "%s is not set before this line, and no word this file uses has it: set it on a line before "
-                        "(`%s is ...`), or for `%s`, `use %s`%s%s", token.text, token.text, shown(word), name, *more ? "; the file also needs " : "", more);
+                        "(`%s is ...`), or for `%s`, the resource `%s`%s%s", token.text, token.text, shown(word), name, *more ? "; the file also needs " : "", more);
             }
         }
         if (close) FAIL_AT(line, token, "no word here has `%s`: did you mean %s%s?", token.text, listed > 1 ? "one of " : "", phrases.at);
         if (t > 1 && is(r->tokens.at[t - 1], ".")) /* `point.x`, of another language */
-            FAIL_AT(line, token, "a part is not taken with `.`: a part of a table is `%s[\"%s\"]` (`use lib/tables`). A table of parts is "
+            FAIL_AT(line, token, "a part is not taken with `.`: a part of a table is `%s[\"%s\"]` (the resource `lib/tables`). A table of parts is "
                     "made by a word of its own (`point is a new table`, `point[\"%s\"] is X`, `point`), and a place named after it, like "
                     "`POINT1`, is what it makes; or keep each part as a name of its own (`x1`, `y1`)", r->tokens.at[t - 2].text, token.text, token.text);
         if (t + 1 < r->tokens.length && is(r->tokens.at[t + 1], ":")) /* `{x: 1}`, of another language */
             FAIL_AT(line, token, "no value here is written `{%s: ...}`: a table of parts is made by a word of its own, a line for each part "
-                    "(`point is a new table`, `point[\"%s\"] is X`, `point`, with `use lib/tables`); or keep each part as a name of its own (`x1`, `y1`)",
+                    "(`point is a new table`, `point[\"%s\"] is X`, `point`, with the resource `lib/tables`); or keep each part as a name of its own (`x1`, `y1`)",
                     token.text, token.text);
         bool called = t + 1 < r->tokens.length && !strcmp(r->tokens.at[t + 1].text, "("); /* `sqrt(x)`, of another language */
         if (called)
@@ -1861,8 +1861,8 @@ static void check_entries(const Reading *r) {
         bool used = !strcmp(line->source->path, entry->home->path); /* load_all reads its own copy of each file */
         for (size_t u = 0; !used && u < line->source->uses.length; u++) used = !strcmp(((Source *)line->source->uses.at[u])->path, entry->home->path);
         if (used) continue;
-        const char *name = use_name(line->file, entry->home->path), *more = more_uses(line->file, line->number, form("`use %s`", name));
-        FAIL_AT(line, r->tokens.at[0], "`%s` is a %s of %s, which this file does not use: `use %s`%s%s", entry->starts, entry->kind,
+        const char *name = use_name(line->file, entry->home->path), *more = more_uses(line->file, line->number, form("the resource `%s`", name));
+        FAIL_AT(line, r->tokens.at[0], "`%s` is a %s of %s, which this file does not use: it needs the resource `%s`%s%s", entry->starts, entry->kind,
                 name, name, *more ? "; the file also needs " : "", more);
     }
 }
@@ -2036,13 +2036,13 @@ static List statements(Program *program, List *lines, Scope *scope) {
                     for (size_t u = 0; u < line->source->uses.length; u++) {
                         if (line->source->uses.at[u] != global->home) continue;
                         const char *file = strrchr(global->home->path, '/') + 1;
-                        fail(line, "cannot read this line without `use %s from %.*s`", global->name, (int)(strlen(file) - 4), file);
+                        fail(line, "cannot read this line without the resource `%s from %.*s`", global->name, (int)(strlen(file) - 4), file);
                     }
                 }
             bool meant = reaching(line->text, "self") || reaching(line->text, "kernel");
             for (size_t u = 0; u < line->source->uses.length; u++) meant |= reaching(line->text, ((Source *)line->source->uses.at[u])->kernel) != NULL;
             if (!line->source->kernel && meant)
-                fail(line, "to reach the kernel, write `use kernel as NAME` first");
+                fail(line, "to reach the kernel, write `kernel as NAME` under `resources`");
         }
         int to = r.tokens.length - statement->question;
         if (!statement->node && !statement->question && line->below.length && expression(&r, 0, to)) {

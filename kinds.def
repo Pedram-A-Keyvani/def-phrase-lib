@@ -2,10 +2,6 @@ What kind a value is: a whole number, a number, true or false, a text, a list, a
 nothing. A text with a number in it is still a text.
 ==========================================================================================
 
-use languages/def
-use languages/machine
-use flags
-
 True if VALUE is a whole number.
 Example: 8000 is a whole number
          → True
@@ -76,3 +72,8 @@ Example: no value is nothing
 machine no value
     given nothing, gives value
         return dl_nothing();
+
+resources
+    languages/def
+    languages/machine
+    flags

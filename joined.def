@@ -1,11 +1,6 @@
 Text and values next to each other join into one text: `"x = " x`.
 ==================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-
 cshared
     static dl_text dl_joined(int count, const dl_value *parts) {
         dl_text shown[3];
@@ -41,3 +36,9 @@ VALUE and then the text TEXT, as one text.
 machine VALUE "TEXT"
     given value, text, gives text
         return dl_joined(2, (dl_value[]){VALUE, dl_of_text(TEXT)});
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags

@@ -1,7 +1,7 @@
 # Writing def-phrase
 
 def-phrase is a language whose words are phrases of plain English. It is not in your training data.
-The page before this one, the kernel's, says how every language of def-phrase reads: `use`, the words
+The page before this one, the kernel's, says how every language of def-phrase reads: `resources`, the words
 that declare entries, the facts of a word, and how a word becomes C. This page says how a program is
 written in the language `def`. Read both, then write only with the phrases listed under **Phrases**,
 exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language
@@ -14,12 +14,6 @@ reads: there are no semicolons, braces, `let`, `set`, `x = ...`, `print(...)`, `
 How heavy a person is for their height.
 =======================================
 
-use lib/languages/def
-use lib/console
-use lib/math
-use lib/forms
-use lib/joined
-
 The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
 Example: body mass index of 70 and 1.75
          → 22.857142857142858
@@ -31,15 +25,22 @@ ask for height
 ask for weight
 bmi is body mass index of weight and height
 say "Your BMI is: " bmi
+
+resources
+    lib/languages/def
+    lib/console
+    lib/math
+    lib/forms
+    lib/joined
 ```
 
-- A file starts with its `use` lines, `use lib/languages/def` first. A phrase needs the `use` line it
-  is listed under.
+- A file ends with `resources`, the files it uses, a name on each line under it, `lib/languages/def`
+  first. A phrase needs the resource it is listed under.
 - `ask for NAME` asks the user for a value and names it; a number typed is a number. A thing of
   several numbers, like a point, is asked for a number at a time: `ask for x1`, `ask for y1`. `say VALUE`
-  writes a line. `"TEXT" VALUE` is one text, so `say "Your BMI is: " bmi` needs `use lib/joined` and a
+  writes a line. `"TEXT" VALUE` is one text, so `say "Your BMI is: " bmi` needs the resource `lib/joined` and a
   space at the end of the text.
-- `NAME is VALUE` (`use lib/forms`) names a value, and names it again later. A name is its
+- `NAME is VALUE` (resource `lib/forms`) names a value, and names it again later. A name is its
   exact non-whitespace spelling and may include punctuation, as in `a+b`, `a/b`, or `a!~;b`.
   `a+b` is one name, never addition; write `a + b` for addition.
 - The program's lines run from the top. A line says one thing.
@@ -57,8 +58,8 @@ from how it is used.
 | `float` | a number with a point; dividing whole numbers gives one (`7 / 2` is 3.5) | `2.5` |
 | `bool` | true or false: what a question gives | `true`, `false`, `A > B` |
 | `text` | letters | `"Ann"` |
-| `list` | items in order, counted from 1 | `[3, 9, 2]`; the second item of a list xs is `xs # 2` (`use lib/lists`) |
-| `table` | values under names, the parts of one thing | made by a word of its own, below; a part `SIZE["width"]` (`use lib/tables`) |
+| `list` | items in order, counted from 1 | `[3, 9, 2]`; the second item of a list xs is `xs # 2` (resource `lib/lists`) |
+| `table` | values under names, the parts of one thing | made by a word of its own, below; a part `SIZE["width"]` (resource `lib/tables`) |
 | `range` | whole numbers from one to another | `numbers from 1 to 10`, gone through with `for each` |
 | `nothing` | no value: what a word that only does something gives, like `say` | |
 | `value` | any of these | |
@@ -77,7 +78,7 @@ When no phrase works out what the program needs, write a new word for it, over t
 - The value of the body's last line is what the word gives. `finish with VALUE` gives VALUE at once.
 - A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
   after `def`: a word in capitals that is not a place, like `BMI`, is written `def[literal BMI] BMI of
-  WEIGHT and HEIGHT` (`use lib/flags`). Every place is used in the body.
+  WEIGHT and HEIGHT` (resource `lib/flags`). Every place is used in the body.
 - A word may have more than one phrase, all sharing one body. Another natural way to say the same
   word is a `def` line of its own directly over the body, with the same places in capitals and no
   blank line between the lines; the comment is over the first. Each line is a phrase of its own: a
@@ -102,8 +103,8 @@ def an empty collection
 - A word can use other new words, and a body can use questions and loops, so a new word can work out
   anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
   listed phrase first: `square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
-  are in `use lib/math`.
-- A value of several parts is a table (`use lib/tables`), made by a word of its own, a line for each
+  are in `lib/math`.
+- A value of several parts is a table (resource `lib/tables`), made by a word of its own, a line for each
   part; a place named after that word, with a number or a subscript if there are more (`SIZE`,
   `SIZE1`, `SIZE₂`), is what it makes, and its parts are taken as `SIZE1["width"]`. The compiler
   checks they are the parts the word puts in:
@@ -128,16 +129,16 @@ def area of SIZE
 ```
 
 - A word can be a part of a table, so that the part reads in words: the flag `[PART is its name]`
-  (`use lib/flags`) makes the value of PART the name written there, as a text. With `def[PART is its
+  (resource `lib/flags`) makes the value of PART the name written there, as a text. With `def[PART is its
   name] PART of TABLE` and the body `TABLE[PART]`, `width of size` is `size["width"]`, and `width of size
   is 3` sets it, as `size["width"] is 3` does, in a word's body too. Parts of parts read the same
   way: `width of floor of house` is `house["floor"]["width"]`.
-- A word can name what it gives: the flag `[NAME has its name]` (`use lib/flags`) makes NAME the
+- A word can name what it gives: the flag `[NAME has its name]` (resource `lib/flags`) makes NAME the
   name of a variable, which gets what the word gives. With `def[NAME has its name] keep VALUE as
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
-- A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (`use lib/formulas`, and `use
-  lib/math` for `+ -`), and names and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
+- A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (resource `lib/formulas`, and
+  `lib/math` for `+ -`), and names and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
 
 ## Lines that hold lines
 
@@ -200,12 +201,6 @@ what is asked for, what is worked out, and what is said.
 Request: i give my height and my weight, and i want to know my BMI
 
 ```def
-use lib/languages/def
-use lib/console
-use lib/math
-use lib/forms
-use lib/joined
-
 The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
 Example: body mass index of 70 and 1.75
          → 22.857142857142858
@@ -217,18 +212,18 @@ ask for height
 ask for weight
 bmi is body mass index of weight and height
 say "Your BMI is: " bmi
+
+resources
+    lib/languages/def
+    lib/console
+    lib/math
+    lib/forms
+    lib/joined
 ```
 
 Request: let me type numbers until i type 0, then tell me how many there were, their average and the largest
 
 ```def
-use lib/languages/def
-use lib/console
-use lib/forms
-use lib/lists
-use lib/comparison
-use lib/joined
-
 numbers is []
 ask for number
 repeat while number is more than 0
@@ -237,4 +232,12 @@ repeat while number is more than 0
 say "You gave " (count of numbers) " numbers."
 say "Their average is " average of numbers
 say "The largest is " largest of numbers
+
+resources
+    lib/languages/def
+    lib/console
+    lib/forms
+    lib/lists
+    lib/comparison
+    lib/joined
 ```

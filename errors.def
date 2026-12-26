@@ -1,10 +1,6 @@
 Stopping the program with a message: `fail with`.
 =================================================
 
-use languages/def
-use languages/machine
-use flags
-
 Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
 Example: fail with "no " 1 + 1
          → error: no 2
@@ -15,3 +11,8 @@ machine fail with MESSAGE
         char message[400];
         snprintf(message, sizeof message, "%.*s", (int)(shown->length < 390 ? shown->length : 390), shown->at);
         dl_error(where, "%s", message);
+
+resources
+    languages/def
+    languages/machine
+    flags

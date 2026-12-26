@@ -3,10 +3,6 @@ for a name. The compiler does these itself, because only part of the line may ru
 set.
 =================================================================================================
 
-use languages/def
-use languages/machine
-use flags
-
 Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range,
 each text of a stream as it is made, each letter of a text, each name of a table, each item of a
 list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
@@ -149,3 +145,8 @@ mistake while QUESTION
 mistake VALUE when QUESTION
     write finish with VALUE when QUESTION
     because a word gives a value and ends with `finish with`
+
+resources
+    languages/def
+    languages/machine
+    flags

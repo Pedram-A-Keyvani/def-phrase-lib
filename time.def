@@ -1,11 +1,6 @@
 The clock: the time now and today's date.
 =========================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-
 cshared
     #include <time.h>
 
@@ -36,3 +31,9 @@ Example: today
 ---------------------------------------------------
 def today
     the time now as "%Y-%m-%d"
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags

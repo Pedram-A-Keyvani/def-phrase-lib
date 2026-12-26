@@ -14,14 +14,14 @@ tabs in one of them and spaces in the next is an error that names both lines.
 
 ## What a file can see
 
-A file's lines are read with the words it defines and the words of the files it `use`s, **not**
+A file's lines are read with the words it defines and the words of its `resources`, the files it uses, **not**
 with what those use in turn. If `shapes.def` uses `lib/math`, a program that uses `shapes` gets its
-words, and still has to `use lib/math` before writing `2 * 3`. A library's lines are likewise read
+words, and still has to name `lib/math` among its own resources to write `2 * 3`. A library's lines are likewise read
 with its own words, whatever the program loads. A line that wants a word from elsewhere says
-which: ``cannot read this line without `use lib/math` ``.
+which: ``cannot read this line without the resource `lib/math` ``.
 
-The same goes for the words a file is *written* with: a file that defines words says
-`use lib/languages/def` (and `lib/languages/machine` for `machine`), and `lib/statements` or `lib/flags` for `cshared` or `[inside ...]`.
+The same goes for the words a file is *written* with: a file that defines words names
+`lib/languages/def` (and `lib/languages/machine` for `machine`), and `lib/statements` or `lib/flags` for `cshared` or `[inside ...]`.
 
 ## How a line is grouped
 
@@ -62,12 +62,12 @@ line is read, whatever the library:
 total is 1
 say totl + 1         totl is not set here: did you mean total?
 say lenght of "a"    no word here has `lenght`: did you mean `length of TEXT`?
-say count + 1        ... set it on a line before (`count is ...`), or for `count of ITEMS`, `use lib/lists`
+say count + 1        ... set it on a line before (`count is ...`), or for `count of ITEMS`, the resource `lib/lists`
 repeat 3 times       `repeat COUNT times` runs the lines under it: indent them below this line
 x is 1 y is 2        this line is two steps, `x is 1` and `y is 2`: put each on a line of its own
 say 1 +              `+` needs something after it: `A + B`
 say (1 + 2           a `(` without its `)`
-def double A0        `def` is a language of lib/languages/def, which this file does not use: `use lib/languages/def`
+def double A0        `def` is a language of lib/languages/def, which this file does not use: it needs the resource `lib/languages/def`
 ```
 
 It also names an argument written in small letters (`def twice x`), a question without its `?`,
@@ -96,14 +96,15 @@ chooses, as statements whose facts the compiler acts on (see [KERNEL.md](https:/
 def-phrase-lib's `statements` say:
 
 ```
-use lib/languages/def
-use lib/statements
-
 say (2 + 5 from lib/math)     the words in the brackets take lib/math's
 from lib/vectors:             the lines under it take lib/vectors'
     say A + B
 prefer lib/math, lib/vectors  the lines after it at its indent take lib/math's, else lib/vectors'
 say C + D
+
+resources
+    lib/languages/def
+    lib/statements
 ```
 
 `from lib/vectors` without the colon says the same. The nearest choice comes first: the brackets, then the lines a choice is over, and a `prefer`
@@ -130,14 +131,14 @@ Each finding is `FILE:LINE: what`, and the exit status is 1 when there is one. M
 word should cost the app nothing: def words are compiled for the kinds they are given, and C words
 are `static inline` (with `+` written as a def-phrase word, the benchmarks stayed within 2%).
 
-## What `use` finds
+## What a resource finds
 
-`use NAME` brings in the file `NAME.def`, or all the files of the folder `NAME`, beside the file
+`NAME`, on a line under `resources`, brings in the file `NAME.def`, or all the files of the folder `NAME`, beside the file
 that says it or at the top of its package. The top
-of an app is the nearest folder with a `package.txt`, so a file in `components/` can `use server`.
+of an app is the nearest folder with a `package.txt`, so a file in `components/` can name `server`.
 
-`use PACKAGE/NAME` brings in a library of a package that the file's own package needs. PACKAGE is
-the name its `needs ... as NAME` line gives: `use lib/math`. `use PACKAGE` alone brings in every
+`PACKAGE/NAME` brings in a library of a package that the file's own package needs. PACKAGE is
+the name its `needs ... as NAME` line gives: `lib/math`. `PACKAGE` alone brings in every
 file at its top. A file in a package may use only the packages in that package's own `package.txt`.
 
 - A folder gives all of its `.def` files (not the file its package starts in, which is a program).
@@ -174,14 +175,14 @@ the line that uses it.
 ## Lines that run while compiling
 
 A file that asks for the kernel gets the language as a table while compiling, under the name it
-chooses: `use lib/kernel` calls it `kernel`, `use lib/kernel as self` calls it `self`, as the examples here
+chooses: the resource `lib/kernel` calls it `kernel`, `lib/kernel as self` calls it `self`, as the examples here
 do. A line that starts with that name and `[` runs then.
 
-There is no name without `use kernel`, and each file's name is its own: a library keeps working
+There is no name without that resource, and each file's name is its own: a library keeps working
 under its name, and does not hand it to the files that use it.
 
 **Your own keys reach one step, like words.** A file sees what it wrote, and what the files it
-`use`s wrote themselves, not what those borrowed. A word that runs while compiling also sees the
+uses wrote themselves, not what those borrowed. A word that runs while compiling also sees the
 `self` of the line that uses it, and that wins: you can add to a library's values, or replace them,
 for your own lines only. If two used files set one value differently, reading it is an error;
 setting it in your file chooses.
@@ -198,7 +199,7 @@ makes one, and the files that use it. The library whose word it is reads its own
 | anything else | yours: any key | kept from one run to the next |
 
 The program's own lines are read after every definition, so a change to a word reaches lines
-written above it too. A word with a place that **is its name** (`[UNIT is its name]`, `use lib/flags`) and speaks of `self` is looked up
+written above it too. A word with a place that **is its name** (`[UNIT is its name]`, resource `lib/flags`) and speaks of `self` is looked up
 while compiling, so the app holds only the value:
 
 ```

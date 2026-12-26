@@ -4,12 +4,6 @@ were gone through one after another. On Windows they are: no process can be copi
 the items are done in the program itself, and what else the lines change stays changed.
 ================================================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use random
-
 cshared
     /* the code of the letter that starts at *s, which then moves past it */
     static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
@@ -443,3 +437,10 @@ machine[later QUESTION, ITEM has its name] find ITEM in ITEMS in parallel where 
             dl_value item = found < 0 ? dl_nothing() : dl_list_get(ITEMS, (size_t)found);
             SET(ITEM, item);
         }
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    random

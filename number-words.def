@@ -1,10 +1,6 @@
 Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
 ====================================================================================
 
-use languages/def
-use flags
-use math
-
 def zero
     0
 def one
@@ -104,3 +100,8 @@ def COUNT billion
     COUNT * 1000000000
 def COUNT billion REST
     COUNT * 1000000000 + REST
+
+resources
+    languages/def
+    flags
+    math

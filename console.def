@@ -2,14 +2,6 @@ Talking with the person who runs the program: `say`, `give` and `ask for`, the e
 program runs in, and waiting.
 ==============================================================================================
 
-use languages/def
-use languages/machine
-use flags
-use forms
-use kinds
-use numbers
-use statements
-
 cshared
     #include <stdio.h>
     /* the next line typed, its length in *LENGTH; free it */
@@ -103,3 +95,12 @@ KERNEL.md).
 mistake print VALUE
     write say VALUE
     because a value is shown with `say`
+
+resources
+    languages/def
+    languages/machine
+    flags
+    forms
+    kinds
+    numbers
+    statements

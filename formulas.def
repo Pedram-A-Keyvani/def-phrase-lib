@@ -2,14 +2,6 @@ Formulas written as in mathematics: `× ÷` join as `* /` do, `² ³` and `√` 
 them, and `≤ ≥ ≠` compare: `√((x₂ - x₁)² + (y₂ - y₁)²)`. Names and places take subscripts: `x₂`.
 =================================================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use logic
-use comparison
-use math
-
 A times B, written as in mathematics.
 Example: 2 × 3
          → 6
@@ -65,3 +57,12 @@ Example: 3 ≠ 4
 -------------------------------------------------------------------------------------------
 def A ≠ B
     not (A = B)
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    logic
+    comparison
+    math

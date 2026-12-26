@@ -3,12 +3,6 @@ program runs in unless it starts with `/`. A file that cannot be read or written
 names it and says why.
 =================================================================================================
 
-use logic
-use languages/def
-use languages/machine
-use statements
-use flags
-
 cshared
     #include <errno.h>
     #include <stdio.h>
@@ -106,3 +100,10 @@ machine file PATH exists
         bool there = stat(name, &seen) == 0;
         free(name);
         return there;
+
+resources
+    logic
+    languages/def
+    languages/machine
+    statements
+    flags

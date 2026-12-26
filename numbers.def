@@ -1,10 +1,6 @@
 The words about numbers that the C of other words calls, and C they share.
 ==========================================================================
 
-use languages/machine
-use statements
-use flags
-
 cshared
     #include <errno.h>
     #include <math.h>
@@ -101,3 +97,8 @@ machine[c dl_compare, own] A compared with B
         long double p = x.tag == DL_INT ? (long double)x.as.i : (long double)x.as.f;
         long double q = y.tag == DL_INT ? (long double)y.as.i : (long double)y.as.f;
         return (p > q) - (p < q);
+
+resources
+    languages/machine
+    statements
+    flags

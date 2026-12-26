@@ -1,22 +1,6 @@
 Values written for others to read: as JSON and as HTML, and JSON read back as values.
 =====================================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use forms
-use joined
-use kinds
-use lists
-use tables
-use text
-use comparison
-use logic
-use math
-use errors
-use numbers
-
 A text as JSON writes it, in quotes: a quote, a backslash and the bytes below 32 written after a
 backslash or by their code, and letters outside ASCII as \uXXXX, those past 65535 in two halves.
 The bytes written as they are go in one piece.
@@ -325,3 +309,19 @@ def[own] the hex digit of byte B
     finish with B - 55 when B is between 65 and 70
     -1
 
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    forms
+    joined
+    kinds
+    lists
+    tables
+    text
+    comparison
+    logic
+    math
+    errors
+    numbers

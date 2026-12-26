@@ -4,7 +4,7 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 
 `buy-in is always 100` names a number, a text or a truth once and for all: a line that sets
 `buy-in` again, anywhere, is an error. As with a `shared` name, the words of this file read it, and
-another file takes it with `use buy-in from FILE`. It is not for a list or a table, as what is in
+another file takes it with the resource `buy-in from FILE`. It is not for a list or a table, as what is in
 one can change. It is written at the level of the program, not in a word.
 ---------------------------------------------------------------------------------------------------
 statement always

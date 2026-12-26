@@ -2,20 +2,6 @@ Texts: their words, letters and bytes, a part of one, where a part is, trimming,
 replacing, and upper and lower case.
 ==============================================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use comparison
-use forms
-use joined
-use lists
-use logic
-use math
-use numbers
-use errors
-use kinds
-
 A text with no letters in it, as "" is.
 Example: an empty text
          → ""
@@ -575,7 +561,6 @@ def[FIRST LAST is changed, own] trim FIRST to LAST in TEXT
         LAST is LAST - n
         n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0
 
-
 True if the text TEXT starts with START.
 Example: "/admin/users" starts with "/admin/"
          → True
@@ -592,7 +577,6 @@ def TEXT ends with ENDING
     n is length of ENDING
     finish with false when n > size
     position of ENDING in (part of TEXT from (size - n + 1) to size) = 1
-
 
 The text TEXT without ENDING at its end, as often as it is there.
 Example: "/admin//" without "/" at the end
@@ -741,3 +725,18 @@ def the small letter of LETTER
     code is code of LETTER
     finish with LETTER when not (code is between 65 and 90)
     letter with code (code + 32)
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    comparison
+    forms
+    joined
+    lists
+    logic
+    math
+    numbers
+    errors
+    kinds

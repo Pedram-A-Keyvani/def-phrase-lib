@@ -570,7 +570,7 @@ static List best(Program *program, const Line *asking, const List *query, bool l
 }
 
 static void show_hit(Text *out, const Hit *hit, const char *from, bool details) {
-    const char *home = hit->in_scope ? "" : form("  use %s", use_name(from, hit->path));
+    const char *home = hit->in_scope ? "" : form("  resource %s", use_name(from, hit->path));
     add(out, "%-40s %s:%d%s\n", hit->phrase, file_of(hit->path), hit->number, home);
     if (!details) return;
     List comment = about(hit->word, hit->k);
@@ -614,7 +614,7 @@ typedef struct {
     List shapes;             /* of Shape */
     Fit **best;              /* [from * (length + 1) + to]: the best phrase for the words from..to, or NULL */
     char *done;
-    const char *from;        /* the asking file, for `use` names */
+    const char *from;        /* the asking file, for the names of resources */
 } Clause;
 
 static bool is_mark(const Token *token) { return token->kind == MARK; }
@@ -677,6 +677,12 @@ static void add_use(List *uses, const char *use) {
     for (size_t i = 0; i < uses->length; i++)
         if (!strcmp(uses->at[i], use)) return;
     push(uses, (void *)use);
+}
+/* `resource lib/math`, `resources lib/math, lib/lists`; "" when there are none */
+static const char *uses_said(const List *uses) {
+    Text out = {0};
+    for (size_t u = 0; u < uses->length; u++) add(&out, "%s%s", u ? ", " : uses->length > 1 ? "resources " : "resource ", (char *)uses->at[u]);
+    return out.length ? out.at : "";
 }
 /* the words from..to as they are written, without the little words in front: `the list` is `list` */
 static Fit *as_written(Clause *c, int from, int to) {
@@ -781,7 +787,7 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
     /* the line it gives, and that some word of its own was written */
     Fit *fit = take(sizeof *fit);
     fit->shape = shape, fit->score = table[0].score;
-    if (!shape->in_scope) add_use(&fit->uses, form("use %s", use_name(c->from, shape->word->line->source->path)));
+    if (!shape->in_scope) add_use(&fit->uses, use_name(c->from, shape->word->line->source->path));
     Text out = {0};
     bool said = false, little = true, left_out = false; /* `NAME is VALUE` has only little words: all must be written */
     bool places = false, slip = false; /* a phrase with no places is a word of its own: `eight` is no slip of `height` */
@@ -1228,9 +1234,7 @@ List rewrites_of(Program *program, const Line *line, size_t most) {
         for (size_t i = 0; i < found.length; i++) again |= !strcmp(((Rewrite *)found.at[i])->text, fit->text);
         if (again) continue;
         Rewrite *rewrite = take(sizeof *rewrite);
-        Text uses = {0};
-        for (size_t u = 0; u < fit->uses.length; u++) add(&uses, "%s%s", u ? ", " : "", (char *)fit->uses.at[u]);
-        *rewrite = (Rewrite){fit->text, uses.length ? uses.at : ""};
+        *rewrite = (Rewrite){fit->text, uses_said(&fit->uses)};
         push(&found, rewrite);
     }
     return found;
@@ -1281,14 +1285,14 @@ static void json_uses(Text *out, const List *uses) {
     for (size_t u = 0; u < uses->length; u++) add(out, "%s", u ? ", " : ""), json_text(out, uses->at[u]);
     add(out, "]");
 }
-/* a phrase as a JSON object: where it is, the `use` it needs (null when the file has it), what it does,
+/* a phrase as a JSON object: where it is, the resource it needs (null when the file has it), what it does,
  * its examples and the kinds its versions take and give */
 static void json_hit(Text *out, const Hit *hit, const char *from) {
     add(out, "{\"phrase\": "), json_text(out, hit->phrase);
     add(out, ", \"file\": "), json_text(out, hit->path);
     add(out, ", \"line\": %d, \"use\": ", hit->number);
     if (hit->in_scope) add(out, "null");
-    else json_text(out, form("use %s", use_name(from, hit->path)));
+    else json_text(out, use_name(from, hit->path));
     List comment = about(hit->word, hit->k);
     Text what = {0};
     size_t c = 0;
@@ -1394,9 +1398,7 @@ void find_words(Program *program, const char *text, bool json) {
         add(&out, "write:\n");
         for (size_t i = 0; i < lines.length; i++) {
             const Fit *fit = lines.at[i];
-            Text uses = {0};
-            for (size_t u = 0; u < fit->uses.length; u++) add(&uses, "%s%s", u ? ", " : "", (char *)fit->uses.at[u]);
-            add(&out, "    %-40s %s\n", fit->text, uses.length ? uses.at : "");
+            add(&out, "    %-40s %s\n", fit->text, uses_said(&fit->uses));
         }
     }
     for (size_t f = 0; f < found.length; f++) {
@@ -1426,7 +1428,7 @@ typedef struct {
     Fit *asked, *asked_if; /* a question it starts with: `QUESTION?`, and `if QUESTION` when an `otherwise` follows */
     const char *said;   /* for a step no phrase says: what the comment says under it */
     const char *define, *line_for; /* and a new word that would say it, `the bmi of HEIGHT and WEIGHT`, with its line */
-    List line_uses;     /* of char: the `use` lines its def and its line need: `NAME is` for `bmi is ...`, flags for `[literal BMI]` */
+    List line_uses;     /* of char: the resources its def and its line need: `NAME is` for `bmi is ...`, flags for `[literal BMI]` */
     const char *literal; /* the words in capitals its new word has, which are no places: `BMI` */
     const char *describe; /* what the new word's body says until it is written: `describe how you want to calculate BMI` */
 } Planned;
@@ -1869,7 +1871,7 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
             *asked_if = *(Fit *)question.at[0];
             asked_if->text = form("if %s", asked_if->text), asked_if->uses = (List){0};
             for (size_t u = 0; u < asked->uses.length; u++) add_use(&asked_if->uses, asked->uses.at[u]);
-            if (!asking_if->in_scope) add_use(&asked_if->uses, form("use %s", use_name(from, asking_if->word->line->source->path)));
+            if (!asking_if->in_scope) add_use(&asked_if->uses, use_name(from, asking_if->word->line->source->path));
             push(&planned->lines, asked);
             planned->asked = asked, planned->asked_if = asked_if;
         } else planned->found = false;
@@ -1900,7 +1902,7 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
             named->named = of ? pattern->at[0].text : "result", named->named_from = NULL;
             named->text = form("%s is %s", named->named, named->text);
             const Shape *naming = shape_named(shapes, "NAME is ");
-            if (naming && !naming->in_scope) add_use(&named->uses, form("use %s", use_name(from, naming->word->line->source->path)));
+            if (naming && !naming->in_scope) add_use(&named->uses, use_name(from, naming->word->line->source->path));
             lines.at[0] = named, *name = named->named;
             add_use(plan_names, lower(named->named));
         }
@@ -1933,14 +1935,14 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
     new_word(planned, named_as(sentence, *name));
     const Shape *naming = shape_named(shapes, "NAME is ");
     if (planned->line_for && strstr(planned->line_for, " is ") && naming && !naming->in_scope)
-        add_use(&planned->line_uses, form("use %s", use_name(from, naming->word->line->source->path)));
+        add_use(&planned->line_uses, use_name(from, naming->word->line->source->path));
     if (planned->define) { /* its def is written at once, its body saying what to describe */
         int verb = (int)strcspn(planned->step, " ");
         const char *object = planned->step + verb + (planned->step[verb] == ' ');
         if (!strncasecmp(object, "the ", 4)) object += 4; /* `calculate BMI`, as its word names it */
         planned->describe = form("describe how you want to %c%.*s%s%s", tolower((unsigned char)*planned->step), verb - 1, planned->step + 1, *object ? " " : "", object);
         const char *home = naming ? naming->word->line->source->path : NULL, *slash = home ? strrchr(home, '/') : NULL;
-        if (planned->literal && slash) add_use(&planned->line_uses, form("use %s", use_name(from, form("%.*s/flags/literal.def", (int)(slash - home), home))));
+        if (planned->literal && slash) add_use(&planned->line_uses, use_name(from, form("%.*s/flags/literal.def", (int)(slash - home), home)));
     }
     bool working = works_out(sentence, &thing);
     size_t head = working ? strcspn(thing, "") : 0;
@@ -2075,8 +2077,8 @@ static List plan_of(Program *program, const Line *asking, const char *text) {
                 const Tokens *pattern = ((const Shape *)shapes.at[s])->pattern;
                 if (pattern->length == 2 && pattern->at[0].kind == STRING && pattern->at[1].kind == WORD && is_slot(pattern->at[1].text, NULL)) joining = shapes.at[s];
             }
-            if (saying && !saying->in_scope) add_use(&line->uses, form("use %s", use_name(from, saying->word->line->source->path)));
-            if (joining && !joining->in_scope) add_use(&line->uses, form("use %s", use_name(from, joining->word->line->source->path)));
+            if (saying && !saying->in_scope) add_use(&line->uses, use_name(from, saying->word->line->source->path));
+            if (joining && !joining->in_scope) add_use(&line->uses, use_name(from, joining->word->line->source->path));
             push(&say->lines, line);
             steps.at[i + 1] = say;
         }
@@ -2096,7 +2098,7 @@ static List plan_of(Program *program, const Line *asking, const char *text) {
     }
     return steps;
 }
-/* the `use` lines the steps need, each once, in the order they are first needed */
+/* the resources the steps need, each once, in the order they are first needed */
 static List plan_uses(const List *steps) {
     List uses = {0};
     for (size_t i = 0; i < steps->length; i++) {
@@ -2109,7 +2111,7 @@ static List plan_uses(const List *steps) {
     }
     return uses;
 }
-/* the draft: the `use` lines, then the lines of each step, which say what they do; a step no phrase
+/* the draft: the lines of each step, which say what they do, then the resources they need; a step no phrase
  * says, as a comment with the closest phrases, which is what is left to write */
 /* how many letters TEXT has, not bytes */
 static size_t letters_in(const char *text) {
@@ -2119,8 +2121,6 @@ static size_t letters_in(const char *text) {
 }
 static const char *draft_of(const List *steps, const List *uses, const char *from) {
     Text out = {0};
-    for (size_t u = 0; u < uses->length; u++) add(&out, "%s\n", (char *)uses->at[u]);
-    if (uses->length) add(&out, "\n");
     for (size_t i = 0; i < steps->length; i++) { /* the new words first, their bodies saying what to describe */
         const Planned *step = steps->at[i];
         if (!step->define || !step->describe) continue;
@@ -2149,7 +2149,7 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
         }
         for (size_t p = 0; p < step->phrases.length; p++) {
             const Hit *hit = step->phrases.at[p];
-            push(&said, (void *)(hit->in_scope ? form("    %s", hit->phrase) : form("    %-32s use %s", hit->phrase, use_name(from, hit->path))));
+            push(&said, (void *)(hit->in_scope ? form("    %s", hit->phrase) : form("    %-32s resource %s", hit->phrase, use_name(from, hit->path))));
         }
         size_t widest = 3;
         if (out.length && strcmp(out.at + out.length - 1, "\n") == 0 && (out.length < 2 || out.at[out.length - 2] != '\n')) add(&out, "\n");
@@ -2162,6 +2162,7 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
         add(&out, "\n\n");
     }
     if (out.length > 1 && !strcmp(out.at + out.length - 2, "\n\n")) out.at[--out.length] = 0;
+    for (size_t u = 0; u < uses->length; u++) add(&out, "%s    %s\n", u ? "" : out.length ? "\nresources\n" : "resources\n", (char *)uses->at[u]);
     return out.at ? out.at : "";
 }
 void plan_words(Program *program, const char *text, bool json) {
@@ -2337,7 +2338,7 @@ void write_indexes(Program *program) {
     }
 }
 
-/* `def-phrase index`: every phrase of every library, a line each, grouped by the `use` that brings it */
+/* `def-phrase index`: every phrase of every library, a line each, grouped by the resource that brings it */
 /* the file at PATH, and an empty line, added to OUT: nothing when there is none */
 static void page_into(Text *out, const char *path) {
     const char *page = contents(path);
@@ -2358,13 +2359,13 @@ void index_words(Program *program, bool for_models) {
         page_into(&out, form("%.*s/def/MODELS.md", slash ? (int)(slash - path) : 1, slash ? path : "."));
         break;
     }
-    add(&out, "# Phrases\n\nEvery phrase the libraries give, by the `use` line that brings it. A place in capitals\n(`ITEM`) takes a value; `e.g.` shows a phrase at work and what it gives.\n");
+    add(&out, "# Phrases\n\nEvery phrase the libraries give, by the resource that brings it. A place in capitals\n(`ITEM`) takes a value; `e.g.` shows a phrase at work and what it gives.\n");
     for (size_t i = 0; i < all->words.length; i++) {
         const Word *word = all->words.at[i];
         if (word->own && package_at(word->line->source->path) != package_at(from)) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
-            const char *use = form("use %s", use_name(from, header->source->path));
+            const char *use = use_name(from, header->source->path);
             if (!group || strcmp(group, use)) add(&out, "\n## `%s`\n\n", use);
             group = use;
             List comment = about(word, k);

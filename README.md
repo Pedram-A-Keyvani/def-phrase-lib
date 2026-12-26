@@ -2,9 +2,9 @@
 
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.37.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `statements/` and `flags/` declare
+(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.37.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `cshared`, `[NAME has its name]`, ...), one file each,
-with its hooks; the kernel knows only `use` and the five words that declare them, and C bodies, with the
+with its hooks; the kernel knows only `resources` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
 its loops and choices so). The language `def` itself is here too:
 `languages/def/` is its reader, the C of `language def`'s hooks. Everything else is here.
@@ -19,13 +19,13 @@ TEXT`, `the first item of LIST`, under the shorter way. One word says one thing:
 PART in WHOLE` finds an item in a list and a part in a text.
 
 A step that only the library's own words take, like `the hex digit of byte B` of the JSON writer or
-`A compared with B` of the numbers, is `[own]` (`use flags`): only the library's files see it,
+`A compared with B` of the numbers, is `[own]` (resource `flags`): only the library's files see it,
 so a program cannot write it and `find` does not list it.
 
 A text grows where it is with `add PIECE to the end of TEXT`, and `copy bytes FROM to TO of TEXT
 to the end of OUT` adds part of one with no text made for it: while no other name, list, table or
 part has the text, it is not copied, and it has room to grow more. `with … replaced by`, the JSON
-words and the case words build their texts so. A def with `[OUT is changed]` (`use flags`) is given
+words and the case words build their texts so. A def with `[OUT is changed]` (resource `flags`) is given
 the name itself, so `add the json of VALUE to the end of OUT` writes a list in a list into the
 same text, and the JSON reader moves the caller's place in the text with `[AT is changed]`. `joined with` is still C: in def-phrase, before
 texts grew, it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
@@ -34,8 +34,8 @@ def-phrase. `trimmed` and `is blank` are def-phrase over three C words for the b
 (`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
 and what a space is matches `words of`. So are `length of`, `part of`, `as html`, `remove`,
 `sum of`, `largest of`, `smallest of`, `average of`, `first of` and `last of`, `over`, `the environment … or else`,
-`rounded to … places`, `random number between` and `a random number up to`, and all of `use lib/kernel`: `tell the compiler` and `the language as it
-is` read and write the compiler's files with the words of `use lib/files`.
+`rounded to … places`, `random number between` and `a random number up to`, and all of `lib/kernel`: `tell the compiler` and `the language as it
+is` read and write the compiler's files with the words of `lib/files`.
 `=`, `is the same as` and `contains` are def-phrase over two C words, `the numbers A and B are
 equal` and `the texts A and B are equal`. `is the same as` compares the items of lists and tables
 from a list of the pairs left, not by calling itself: the compiler makes a word that calls itself
@@ -134,8 +134,8 @@ Measured, and kept in C (instructions counted with valgrind):
 | `random`, `time` | chance and the clock |
 | `parallel` | `for each … in parallel` and `find … in parallel where`: the items of a list in parts, each part in a process of its own, what they say in the order of the list |
 | `kinds`, `formats`, `number-words` | what kind a value is; html, and json both ways (`as json`, `read as json`); numbers in words |
-| `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME`. It tells the kernel which lines start and end what runs while compiling, so it needs a kernel that knows `LINE["runs first"]` and `LINE["runs last"]` |
+| `kernel` | what the kernel's tables are exchanged through: the resource `lib/kernel`, or `lib/kernel as NAME`. It tells the kernel which lines start and end what runs while compiling, so it needs a kernel that knows `LINE["runs first"]` and `LINE["runs last"]` |
 
 A word says nothing about how it groups: the compiler reads a line by what each word takes and
 gives, and by the shape of its words (see def-phrase's README). Where the kinds cannot tell, a word
-says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file `use`s only what its own bodies and C need. Tests are in `def-phrase/tests`.
+says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file names under `resources` only what its own bodies and C need. Tests are in `def-phrase/tests`.

@@ -31,7 +31,7 @@ any order:
 
 The kernel reads the index of every library package in the app's dependency graph and uses its
 words to rank phrases for `find`, `plan`, the editor's suggestions and AI skills. Each result
-still names the phrase, where it is defined and the `use` line it needs, and a code line is
+still names the phrase, where it is defined and the resource it needs, and a code line is
 suggested only when the phrases can write one. A missing, stale or mismatched index is reported
 with the command that writes or fixes it.
 

@@ -1,10 +1,6 @@
 True and false, and the questions that join or turn them: `either`, `both` and `not`.
 =====================================================================================
 
-use languages/def
-use languages/machine
-use flags
-
 True if QUESTION is true, or OTHER is, or both are.
 Example: either 1 > 2 or 3 > 2
          → True
@@ -45,3 +41,8 @@ The answer no.
 machine false
     given nothing, gives bool
         return false;
+
+resources
+    languages/def
+    languages/machine
+    flags

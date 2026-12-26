@@ -2,17 +2,6 @@ Numbers: `+ - * /`, squared, square roots and powers, half and percent, rounding
 numbers, and a text read as a number.
 ===================================================================================================
 
-use languages/def
-use languages/machine
-use statements
-use flags
-use numbers
-use forms
-use logic
-use kinds
-use comparison
-use errors
-
 NUMBER rounded to PLACES decimal places.
 Example: 22.857 rounded to 1 place
          → 22.9
@@ -39,7 +28,6 @@ machine numbers from FIRST to LAST
         dl_value first = dl_number(FIRST, where), last = dl_number(LAST, where);
         if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "only whole numbers can be counted through");
         return dl_range(first.as.i, last.as.i);
-
 
 cshared
     /* whether A OP B does not fit in 64 bits, with RESULT set to A OP B: OP is add, sub or mul */
@@ -164,3 +152,15 @@ Example: "8000" as a number
 ----------------------------------------------------------------------------
 def VALUE as a number
     VALUE read as a number
+
+resources
+    languages/def
+    languages/machine
+    statements
+    flags
+    numbers
+    forms
+    logic
+    kinds
+    comparison
+    errors

@@ -3,8 +3,6 @@ errors that know it are the C in languages/def/.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 ==============================================================================================
 
-use statements
-
 def-phrase's reader, its commands and the errors that know it (languages/def/).
 -------------------------------------------------------------------------------
 c for hooks
@@ -44,3 +42,6 @@ language def
         else if (!strcmp(self->args[0], "describe") && self->args[1] && self->args[2]) describe_def(self->program, self->args[2], true);
         else if (!strcmp(self->args[0], "describe")) fail(NULL, "write `def-phrase describe [--json] LINE [PROGRAM]`");
         else self->declined = true;
+
+resources
+    statements

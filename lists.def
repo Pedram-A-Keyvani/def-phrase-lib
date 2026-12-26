@@ -2,18 +2,6 @@ Lists: an empty list, adding and removing items, an item by its place, the first
 their count, sum, average, largest and smallest.
 ====================================================================================================
 
-use languages/def
-use languages/machine
-use flags
-use statements
-use comparison
-use errors
-use forms
-use joined
-use logic
-use math
-use numbers
-
 A list with no items in it yet, as [] is.
 Example: an empty list
          → []
@@ -118,7 +106,6 @@ machine LIST No. PLACE
         if (n.as.i < 1 || (uint64_t)n.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, LIST->length);
         return dl_list_get(LIST, (size_t)n.as.i - 1);
 
-
 The average of the numbers in a list.
 Example: average of [2, 4, 9]
          → 5
@@ -213,4 +200,16 @@ machine ITEMS joined with BETWEEN
         dl_drop(dl_of_text(between));
         return all;
 
-use text
+resources
+    languages/def
+    languages/machine
+    flags
+    statements
+    comparison
+    errors
+    forms
+    joined
+    logic
+    math
+    numbers
+    text
