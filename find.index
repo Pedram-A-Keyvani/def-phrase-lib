@@ -9,7 +9,7 @@ description True if QUESTION and OTHER are both true.
 example both 1 < 2 and 3 > 2 → True
 
 phrase not QUESTION
-description True if QUESTION is false, and false if it is true.
+description True if QUESTION is false, and false if it is true. It is said inside the question too, as `NAME is not known` and `TEXT does not contain PART`: the brackets say what a word of the question becomes.
 example not 1 > 2 → True
 
 phrase true

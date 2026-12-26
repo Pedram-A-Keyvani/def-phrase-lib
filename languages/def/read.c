@@ -21,6 +21,7 @@ typedef struct Reading {
     Choice *choice; /* what the line's place chose */
     Chosen chosen[MOST_CHOSEN];
     int chosen_count;
+    List withins; bool looked; /* of Within: how words are said inside a question, once looked for */
 } Reading;
 static Choice *preferred; /* the choice for the lines being read now */
 
@@ -387,7 +388,7 @@ static void check_facts(const Program *program) {
         const Word *word = program->words.at[w];
         for (size_t i = 0; i < word->facts.length; i++) {
             const FactKept *fact = word->facts.at[i];
-            if (strcmp(fact->name, "follows rules")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
+            if (strcmp(fact->name, "follows rules") && strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
         }
     }
 }
@@ -684,65 +685,87 @@ static bool said_before(const Reading *r, size_t number) {
         if (is_part(words->at[i]) && sees(r->line, words->at[i]) && same_shape(words->at[i], words->at[number])) return true;
     return false;
 }
-/* whether SAID is VERB as it is said of one: contain, contains; try, tries; have, has */
-static bool said_of_one(const char *verb, const char *said) {
-    size_t length = strlen(verb);
-    if (!strcmp(verb, "have")) return !strcmp(said, "has");
-    if (strncmp(verb, said, length)) return length > 1 && verb[length - 1] == 'y' && !strncmp(verb, said, length - 1) && !strcmp(said + length - 1, "ies");
-    return !strcmp(said + length, "s") || !strcmp(said + length, "es");
-}
-/* where PATTERN is denied: the `is` of `A is known`, or the `contains` of `TEXT contains PART`; else -1 */
-static int denied_at(const Tokens *pattern) {
-    int n;
-    for (int p = 1; p < pattern->length; p++) {
-        const Token *token = &pattern->at[p], *before = token - 1;
-        if (token->kind != WORD || is_slot(token->text, &n)) continue;
-        if (!strcmp(token->text, "is") || !strcmp(token->text, "are")) return p;
-        if (before->kind != STRING && is_slot(before->text, &n) && token->text[strlen(token->text) - 1] == 's') return p;
+/* A word of one question may say how it is said inside that question, `not` in `A is not known`: facts `within`,
+ * each `SAID → OTHER` (the flag of that name). SAID is a word of the question's phrase, and OTHER the words a line
+ * has in its place. Capitals in SAID stand for the rest of a word right after a place: with `VERBs → does not VERB`,
+ * `TEXT contains PART` is said `TEXT does not contain PART`. */
+#define ARROW " → "
+typedef struct { Word *word; const char *said; Tokens other; } Within;
+/* whether the line has each word of OTHER that is no part of a place: most lines say nothing so */
+static size_t capitals(const char *text);
+static bool may_say(const Reading *r, const Within *within) {
+    size_t place = capitals(within->said);
+    for (int o = 0; o < within->other.length; o++) {
+        const char *text = within->other.at[o].text;
+        if (place && capitals(text) == place && !strncmp(text, within->said, place)) continue;
+        bool has = false;
+        for (int t = 0; t < r->tokens.length && !has; t++) has = is(r->tokens.at[t], text);
+        if (!has) return false;
     }
-    return -1;
+    return true;
 }
-/* A question is denied in its own words: `A is not known` for `A is known`, `TEXT does not contain PART` for
- * `TEXT contains PART`. The phrase of it that tokens[from..to) would say, or NULL when they say none. */
-static const Tokens *denied(const Reading *r, const Tokens *pattern, int from, int to) {
-    int at = denied_at(pattern);
-    if (at < 0) return NULL;
-    const char *verb = pattern->at[at].text;
-    bool be = !strcmp(verb, "is") || !strcmp(verb, "are");
-    if (be && at + 1 < pattern->length && !strcmp(pattern->at[at + 1].text, "not")) return NULL;
-    for (int t = from + 1; t + 1 < to; t++) {
-        if (!is(r->tokens.at[t + 1], "not") || !is(r->tokens.at[t], be ? verb : "does")) continue;
-        if (!be && (t + 2 >= to || r->tokens.at[t + 2].kind != WORD || !said_of_one(r->tokens.at[t + 2].text, verb))) continue;
-        Tokens *made = take(sizeof *made);
-        int more = be ? 1 : 2;
-        made->at = take((pattern->length + more) * sizeof(Token)), made->length = pattern->length + more;
-        for (int p = 0; p < at; p++) made->at[p] = pattern->at[p];
-        for (int k = 0; k <= more; k++) made->at[at + k] = r->tokens.at[t + k];
-        for (int p = at + 1; p < pattern->length; p++) made->at[p + more] = pattern->at[p];
-        return made;
-    }
-    return NULL;
-}
-/* the word `not QUESTION` that the line sees, or NULL */
-static Word *not_word(const Reading *r) {
-    int n;
+/* those the line sees, and may say */
+static List withins(const Reading *r) {
+    List found = {0};
     for (size_t i = 0; i < r->program->words.length; i++) {
         Word *word = r->program->words.at[i];
-        const Tokens *p = word->patterns.length ? word->patterns.at[0] : NULL;
-        if (p && p->length == 2 && !strcmp(p->at[0].text, "not") && is_slot(p->at[1].text, &n) && sees(r->line, word)) return word;
+        if (!word->facts.length || word->takes != 1 || !sees(r->line, word)) continue;
+        for (size_t f = 0; f < word->facts.length; f++) {
+            const FactKept *fact = word->facts.at[f];
+            const char *arrow = strcmp(fact->name, "within") ? NULL : strstr(fact->value, ARROW);
+            if (!arrow) continue;
+            Within *within = take(sizeof *within);
+            *within = (Within){word, copy(fact->value, arrow - fact->value), tokens_of(fact->line, arrow + strlen(ARROW))};
+            if (may_say(r, within)) push(&found, within);
+        }
     }
-    return NULL;
+    return found;
 }
-/* whether tokens[from..to) deny something, `is not`, `are not` or `does not`, and what `not` is there */
-static Word *denies(const Reading *r, int from, int to) {
-    for (int t = from + 1; t + 1 < to; t++)
-        if (is(r->tokens.at[t + 1], "not") && (is(r->tokens.at[t], "is") || is(r->tokens.at[t], "are") || is(r->tokens.at[t], "does"))) return not_word(r);
+/* the letters of TEXT that are its place, the capitals it starts with; 0 when it has none */
+static size_t capitals(const char *text) {
+    size_t length = 0;
+    while (isupper((unsigned char)text[length])) length++;
+    return length;
+}
+/* The phrase PATTERN of a question with OTHER for SAID, as tokens[from..to) have it, or NULL when they do not. */
+static const Tokens *said_within(const Reading *r, const Within *within, const Tokens *pattern, int from, int to) {
+    const Tokens *other = &within->other;
+    size_t place = capitals(within->said);
+    const char *ending = within->said + place;
+    int n;
+    for (int p = 1; p < pattern->length; p++) {
+        const Token *token = &pattern->at[p];
+        if (token->kind != WORD || is_slot(token->text, &n)) continue;
+        size_t stem = strlen(token->text), end = strlen(ending);
+        if (place ? token[-1].kind == STRING || !is_slot(token[-1].text, &n) || stem <= end || strcmp(token->text + stem - end, ending) : strcmp(token->text, within->said) != 0) continue;
+        const char **said = take(other->length * sizeof *said);
+        for (int o = 0; o < other->length; o++) {
+            const char *text = other->at[o].text;
+            said[o] = place && capitals(text) == place && !strncmp(text, within->said, place) ? form("%.*s%s", (int)(stem - end), token->text, text + place) : text;
+        }
+        /* the phrase may say it so already: `A is not B` */
+        bool already = p + other->length <= pattern->length;
+        for (int o = 0; o < other->length && already; o++) already = !strcmp(pattern->at[p + o].text, said[o]);
+        for (int t = from + 1; t + other->length <= to && !already; t++) {
+            bool here = true;
+            for (int o = 0; o < other->length && here; o++) here = is(r->tokens.at[t + o], said[o]);
+            if (!here) continue;
+            Tokens *made = take(sizeof *made);
+            int more = other->length - 1;
+            made->at = take((pattern->length + more) * sizeof(Token)), made->length = pattern->length + more;
+            for (int k = 0; k < p; k++) made->at[k] = pattern->at[k];
+            for (int o = 0; o < other->length; o++) made->at[p + o] = r->tokens.at[t + o];
+            for (int k = p + 1; k < pattern->length; k++) made->at[k + more] = pattern->at[k];
+            return made;
+        }
+        if (!place) return NULL;
+    }
     return NULL;
 }
 /* the groupings of tokens[from..to) by the words of the line (only those with lines below, for `block`) */
 static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
     const List *words = &r->program->words;
-    Word *no = block ? NULL : denies(r, from, to);
+    if (!r->looked) r->withins = withins(r), r->looked = true;
     for (size_t i = 0; i < words->length; i++) {
         Word *word = words->at[i];
         const char *clash;
@@ -751,12 +774,12 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
         Word shape = *word;
         shape.naming = as.naming;
         unsigned blocks = block_places(word);
-        for (size_t way = 0; way < word->patterns.length * (no && !blocks && !as.naming ? 2 : 1); way++) {
+        for (size_t way = 0; way < word->patterns.length * (blocks || block || as.naming ? 1 : 1 + r->withins.length); way++) {
             size_t k = way % word->patterns.length;
-            bool deny = way >= word->patterns.length;
-            const Tokens *other = deny ? denied(r, word->patterns.at[k], from, to) : NULL;
-            if (deny && !other) continue;
-            Tokens pattern = deny ? *other : *(Tokens *)word->patterns.at[k];
+            const Within *within = way < word->patterns.length ? NULL : r->withins.at[way / word->patterns.length - 1];
+            const Tokens *other = within ? said_within(r, within, word->patterns.at[k], from, to) : NULL;
+            if (within && !other) continue;
+            Tokens pattern = within ? *other : *(Tokens *)word->patterns.at[k];
             int tail = -1; /* a block place that ends the phrase: the lines below */
             if (pattern.length && pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &tail) && !(blocks & 1u << tail)) tail = -1;
             if (!block && blocks) continue; /* its blocks are lines below */
@@ -816,7 +839,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                     Alt *args[8] = {0};
                     for (int a = 0; a < n; a++) args[a] = each[a] ? each[a]->at[pick[a]] : NULL;
                     Alt made = {0};
-                    if (fits(r->program, &shape, args, at->special, &made) && (!deny || (!made.step && made.gives & BOOL))) {
+                    if (fits(r->program, &shape, args, at->special, &made) && (!within || (!made.step && made.gives & BOOL))) {
                         char role = role_of(word, &made);
                         if (shaped(r, word, &pattern, args, role)) {
                             Text canon = {0}, pretty = {0};
@@ -842,11 +865,11 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             /* a place at an end that takes one word as written takes nothing past it: `x of item_a of point` */
                             alt->open_left = pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &slot) && !(word->written & 1u << slot);
                             alt->open_right = pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &slot) && !(word->written & 1u << slot);
-                            if (deny) { /* `not` of the question, shaped as the question is */
+                            if (within) { /* the word of the question, shaped as the question is */
                                 Alt *whole = take(sizeof *whole);
                                 *whole = *alt;
                                 memset(whole->at, 0, sizeof whole->at);
-                                whole->word = no, whole->naming = 0, whole->gives = BOOL, whole->at[0] = alt, whole->canon = form("!{%s}", alt->canon);
+                                whole->word = within->word, whole->naming = 0, whole->gives = BOOL, whole->at[0] = alt, whole->canon = form("w%d{%s}", within->word->number, alt->canon);
                                 alt = whole;
                             }
                             keep(r, out, alt);

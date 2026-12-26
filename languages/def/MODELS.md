@@ -173,7 +173,7 @@ def area of SIZE
 | `if QUESTION`, lines, `otherwise`, lines | the lines under `if` when it holds, else those under `otherwise` |
 | `VALUE if QUESTION otherwise OTHER` | one of two values |
 | `VALUE when QUESTION.` | a rule: when it holds, the word gives VALUE and ends there; a step is said the same way, `say "none" when N = 0.` |
-| `A is not known`, `TEXT does not contain PART` | a question denied in its own words, for any question with `is`, `are`, or a verb after its first place (`HAND beats OTHER`: `HAND does not beat OTHER`); it is `not` of the question, resource `lib/logic` |
+| `A is not known`, `TEXT does not contain PART` | a question denied in its own words, for any question with `is`, `are`, or a verb after its first place (`HAND beats OTHER`: `HAND does not beat OTHER`); it is `not` of the question, resource `lib/logic`, where `not` says how |
 | `otherwise VALUE.` | the last of some rules |
 | `STEP when QUESTION` | with no full stop, the next line is read all the same |
 | `for each ITEM in ITEMS` | the lines indented under it, for each item |
