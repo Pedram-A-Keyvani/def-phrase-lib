@@ -244,7 +244,7 @@ static void define_phrases(void) {
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const Package *package = package_at(header->source->path);
-            const char *key = phrase_key(package, phrase_text(word, k));
+            const char *key = phrase_key(package, said_phrase(word, k));
             if (!map_get(&defined_phrases, key)) map_put(&defined_phrases, key, (void *)1);
         }
     }
@@ -327,7 +327,7 @@ static PhraseInfo *info_of(const Word *word, size_t k) {
     if (info) return info;
     info = take(sizeof *info);
     const Line *header = word->headers.at[k];
-    const char *full = phrase_text(word, k), *phrase = full, *last = strrchr(full, ' ');
+    const char *full = said_phrase(word, k), *phrase = full, *last = strrchr(full, ' ');
     const Tokens *pattern = word->patterns.at[k];
     int tail = -1; /* a block place that ends the phrase is the lines below, not a part of the line */
     if (last && pattern->length && pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &tail) && block_places(word) & 1u << tail)
@@ -738,6 +738,8 @@ static Fit *place_fit(Clause *c, int from, int to) {
 typedef struct { double score; int next; Fit *fill; bool over; /* a little word of the text passed, the phrase's word still to come */ } Step;
 /* whether place N of a word takes a name: the place that has its name (`NAME is VALUE`), or one called NAME */
 static bool name_place(const Word *word, int n) { return n == word->naming - 1 || (word->names[n] && !strncmp(word->names[n], "NAME", 4)); }
+/* TEXT asked, with its `?` */
+static const char *as_asked(const char *text) { return *text && text[strlen(text) - 1] == '?' ? text : form("%s?", text); }
 static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
     const Tokens *pattern = shape->pattern;
     int length = pattern->length, width = to - from + 1;
@@ -819,7 +821,7 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
     }
     if ((little ? left_out : !said) || (slip && !places)) return NULL;
     if (little && shape->word->naming) fit->score += 0.5; /* `total is 0`: its little words are all it has */
-    fit->text = out.at;
+    fit->text = asks_before(shape->word) ? as_asked(out.at) : out.at;
     return fit;
 }
 /* whether a word of the phrase is among the words from..to: else it is not looked at there */
@@ -918,6 +920,11 @@ static List shapes_for(Program *program, const Line *asking) {
                     Tokens *shorter = take(sizeof *shorter);
                     *shorter = *pattern, shorter->length--;
                     shape->pattern = shorter, shape->block = true;
+                }
+                if (asks_before(word)) { /* its place is the line before */
+                    Tokens *rest = take(sizeof *rest);
+                    *rest = *pattern, rest->at++, rest->length--;
+                    shape->pattern = rest;
                 }
                 push(&shapes, shape);
             }
@@ -1186,7 +1193,7 @@ static List lines_for(Program *program, const Line *asking, const char *text) {
             if (question.length == 1 && then.length) {
                 Fit *asked = take(sizeof *asked);
                 *asked = *(Fit *)question.at[0];
-                asked->text = form("%s?", asked->text);
+                asked->text = as_asked(asked->text);
                 push(&out, asked);
                 for (size_t t = 0; t < then.length; t++) push(&out, indented(then.at[t]));
                 continue;
@@ -1867,7 +1874,7 @@ static Planned *plan_step(Program *program, const Line *asking, List shapes, con
         if (question.length == 1 && asking_if) {
             Fit *asked = take(sizeof *asked), *asked_if = take(sizeof *asked_if);
             *asked = *(Fit *)question.at[0];
-            asked->text = form("%s?", asked->text);
+            asked->text = as_asked(asked->text);
             *asked_if = *(Fit *)question.at[0];
             asked_if->text = form("if %s", asked_if->text), asked_if->uses = (List){0};
             for (size_t u = 0; u < asked->uses.length; u++) add_use(&asked_if->uses, asked->uses.at[u]);
@@ -2229,7 +2236,7 @@ const char *suggest(Program *program, const Line *line) {
             const Word *word = program->words.at[w];
             if (!sees(&asking, word)) continue;
             for (size_t k = 0; k < word->patterns.length && !known; k++) {
-                List places = {0}, words = words_of(phrase_text(word, k), &places);
+                List places = {0}, words = words_of(said_phrase(word, k), &places);
                 for (size_t p = 0; p < words.length; p++) known |= !strcmp(words.at[p], all.at[i]); /* read already: not what is wrong */
             }
         }
@@ -2307,7 +2314,7 @@ void write_indexes(Program *program) {
             const PhraseAt *at = phrases->at[i];
             const Word *word = at->word;
             size_t k = at->k;
-            const char *phrase = phrase_text(word, k);
+            const char *phrase = said_phrase(word, k);
             List comment = about(word, k);
             size_t example = comment.length;
             for (size_t c = 0; c < comment.length; c++)
@@ -2372,7 +2379,7 @@ void index_words(Program *program, bool for_models) {
             size_t example = comment.length;
             for (size_t c = 0; c < comment.length; c++)
                 if (!strncmp(comment.at[c], "Example:", 8)) { example = c; break; }
-            add(&out, "- `%s`", phrase_text(word, k));
+            add(&out, "- `%s`", said_phrase(word, k));
             Text summary = {0};
             for (size_t c = 0; c < example; c++) add(&summary, "%s%s", c ? " " : "", (char *)comment.at[c]);
             if (summary.length) { /* its first sentence */

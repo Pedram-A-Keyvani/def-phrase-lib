@@ -560,6 +560,11 @@ static bool asks_before(const Word *word) {
     }
     return true;
 }
+/* a phrase of WORD as a line says it: `it did not work?`, without the place that is the line before */
+static const char *said_phrase(const Word *word, size_t k) {
+    const char *phrase = phrase_text(word, k);
+    return asks_before(word) ? form("%s?", strchr(phrase, ' ') + 1) : phrase;
+}
 /* the groupings of tokens[from..to) by the words of the line (only those with lines below, for `block`) */
 static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
     const List *words = &r->program->words;

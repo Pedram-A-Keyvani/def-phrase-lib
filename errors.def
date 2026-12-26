@@ -11,18 +11,18 @@ machine give up because MESSAGE
     given value
         dl_fail(where, dl_shown(MESSAGE));
 
-Whether STEP, the line before this one, could not be done: the lines under it run then. What the
-line did before it went wrong stays done.
+Asks about the line before this one, STEP, with all the lines under it: the lines under the
+question run when STEP could not be done. What it did before it went wrong stays done.
 Example: notes is text of file "notes.txt"
          it did not work?
              notes is "none, because " the reason
-------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------
 machine[later STEP] STEP it did not work
     given nothing, gives bool
         GIVE(!TRY(STEP));
 
-Why the last line that did not work did not.
---------------------------------------------
+Why it did not work: what went wrong in the last line that a question found so.
+-------------------------------------------------------------------------------
 machine the reason
     given nothing, gives text
         return dl_reason();
