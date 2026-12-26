@@ -550,6 +550,16 @@ static Alt *simple_alt(Reading *r, int from, int to, What what, Kinds gives) {
 /* lines read as one, with a `\n` mark where each ends: a phrase with a block in its middle, as
  * `if Q THEN otherwise ELSE` over `if Q`, its lines, `otherwise`, and its lines */
 static bool joined;
+/* whether WORD is a question about the line before it, `STEP it did not work`: its one place, first in
+ * its phrase, is worked out later, and it gives a truth. No line says it with that place in it. */
+static bool asks_before(const Word *word) {
+    if (word->does != CCODE || word->takes != 1 || later_places(word) != 1 || block_places(word) || word->ends) return false;
+    for (size_t v = 0; v < word->versions.length; v++) {
+        const char *given = ((const Version *)word->versions.at[v])->gives;
+        if (!given || strcmp(given, "bool")) return false;
+    }
+    return true;
+}
 /* the groupings of tokens[from..to) by the words of the line (only those with lines below, for `block`) */
 static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
     const List *words = &r->program->words;
@@ -557,7 +567,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
         Word *word = words->at[i];
         const char *clash;
         Word as = as_seen(r->line->source, word, &clash);
-        if (!sees(r->line, word) || hidden(r, i, from, to)) continue;
+        if (!sees(r->line, word) || hidden(r, i, from, to) || asks_before(word)) continue;
         Word shape = *word;
         shape.naming = as.naming;
         unsigned blocks = block_places(word);
@@ -1256,6 +1266,24 @@ static Node *put_through(Reading *r, int to) {
     return NULL;
 }
 
+/* the word of a question about the line before it, `it did not work?`, that LINE is, or NULL */
+static Word *about_before(const Program *program, const Line *line, const Tokens *tokens) {
+    int length = tokens->length - (tokens->length && is(tokens->at[tokens->length - 1], "?")), n;
+    for (size_t w = 0; w < program->words.length; w++) {
+        Word *word = program->words.at[w];
+        if (!asks_before(word)) continue;
+        for (size_t k = 0; k < word->patterns.length; k++) {
+            const Tokens *pattern = word->patterns.at[k];
+            if (pattern->length != length + 1 || length < 1 || !is_slot(pattern->at[0].text, &n)) continue;
+            bool same = true;
+            for (int t = 0; same && t < length; t++) same = is(tokens->at[t], pattern->at[t + 1].text);
+            if (!same) continue;
+            if (!sees(line, word)) fail(line, "cannot read this line without the resource `%s`", use_name(line->file, word->line->source->path));
+            return word;
+        }
+    }
+    return NULL;
+}
 static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement) {
     Reading r = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
     find_chosen(&r);
@@ -1332,6 +1360,9 @@ static const char *read_line(void *given) {
     tried.text = t->text;
     tried.below = (List){0};
     if (t->block) push(&tried.below, line_of(t->line, t->text)); /* only this line is read now: any line below will do */
+    Tokens tokens = tokens_of(&tried, tried.text);
+    const Word *about = t->block && tokens.length && is(tokens.at[tokens.length - 1], "?") ? about_before(t->program, &tried, &tokens) : NULL;
+    if (about) return shown(about);
     Scope more = {{0}, t->scope->parameters, {0}}; /* the names it would set, as a body's lines do */
     for (size_t i = 0; i < t->scope->names.length; i++) name_it(&more, t->scope->names.at[i], global_of(t->scope, i));
     List one = {0};
@@ -1989,6 +2020,24 @@ static void check_parts(const Program *program, const Line *line, const Tokens *
     }
 }
 
+/* ---- A question about the line before it: `it did not work?`. Its word's phrase starts with a later
+ * place, which the line leaves out: that place is the line before, with all that is under it. */
+static List statements(Program *program, List *lines, Scope *scope);
+static void ask_about_before(Program *program, Line *line, const Tokens *tokens, Word *word, List *read, Scope *scope) {
+    if (!is(tokens->at[tokens->length - 1], "?")) fail(line, "this is a question: end it with `?` (`%s?`), and the lines under it run when it is true", line->text);
+    if (!line->below.length) fail(line, "a question needs lines indented under it");
+    if (!read->length) fail(line, "`it` is the line before this one, and there is none: write this line after the one it asks about, as far in");
+    Node *before = take(sizeof *before), *node = take(sizeof *node);
+    before->what = BLOCK, before->id = node_numbered();
+    push(&before->block, read->at[--read->length]);
+    node->what = CALL, node->word = word, node->id = node_numbered(), node->to = tokens->length - 1;
+    node->at = take(sizeof *node->at), node->at[0] = before, node->length = 1;
+    Statement *statement = take(sizeof *statement);
+    statement->line = line, statement->question = true, statement->node = node;
+    statement->block = statements(program, &line->below, scope);
+    push(read, statement);
+}
+
 static List statements(Program *program, List *lines, Scope *scope) {
     List read = {0};
     Choice *before = preferred; /* a `prefer` reaches the lines after it in its block, and what is below them */
@@ -2014,6 +2063,8 @@ static List statements(Program *program, List *lines, Scope *scope) {
             for (size_t k = 0; k < under.length; k++) push(&read, under.at[k]);
             continue;
         }
+        Word *about = about_before(program, line, &said.tokens);
+        if (about) { ask_about_before(program, line, &said.tokens, about, &read, scope); continue; }
         Statement *whole = NULL;
         for (int used = continued(program, lines, i); used > 0 && !whole; used--)
             if ((whole = read_joined(program, lines, i, used, scope))) i += used;

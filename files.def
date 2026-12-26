@@ -15,21 +15,30 @@ cshared
         dl_drop(dl_of_text(shown));
         return out;
     }
+    /* the error that the file at PATH could not be worked with, and WHY; lets go of PATH */
+    static _Noreturn void dl_no_file(const char *does, char *path, const char *why, const dl_site *where) {
+        size_t room = strlen(does) + strlen(path) + strlen(why) + 32;
+        char *said = dl_allocate(NULL, room, 1);
+        size_t length = (size_t)snprintf(said, room, "cannot %s the file %s%s%s", does, path, *why ? ": " : "", why);
+        dl_text text = dl_text_new(said, length);
+        free(said), free(path);
+        dl_fail(where, text);
+    }
     /* the file at PATH opened as MODE says, or an error that says why not */
-    static FILE *dl_open(const char *path, const char *mode, const dl_site *where) {
+    static FILE *dl_open(char *path, const char *mode, const dl_site *where) {
         FILE *file = fopen(path, mode);
-        if (!file) dl_error(where, "cannot %s the file %s: %s", *mode == 'r' ? "read" : "write", path, strerror(errno));
+        if (!file) dl_no_file(*mode == 'r' ? "read" : "write", path, strerror(errno), where);
         return file;
     }
     /* TEXT put in the file at PATH: as a line at its end when ADDING, else as the whole of it */
     static void dl_file_put(dl_value text, dl_value path, bool adding, const dl_site *where) {
         char *name = dl_path_of(path);
-        dl_text shown = dl_shown(text);
         FILE *file = dl_open(name, adding ? "ab" : "wb", where);
+        dl_text shown = dl_shown(text);
         bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (adding && fputc('\n', file) == EOF);
         failed |= fclose(file) != 0;
         dl_drop(dl_of_text(shown));
-        if (failed) dl_error(where, "cannot write the file %s: %s", name, strerror(errno));
+        if (failed) dl_no_file("write", name, strerror(errno), where);
         free(name);
     }
 
@@ -50,7 +59,7 @@ machine the text of file PATH
         } while (got);
         bool failed = ferror(file);
         fclose(file);
-        if (failed) dl_error(where, "cannot read the file %s", name);
+        if (failed) free(data), dl_no_file("read", name, "", where);
         free(name);
         dl_text text = dl_text_new(data ? data : "", length);
         free(data);

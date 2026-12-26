@@ -217,7 +217,7 @@ cshared
      * back. One that ends the word it is in is stopped (see dl_part_left). */
     typedef struct { char *data; size_t length, room; } dl_bytes;
     typedef struct { pid_t pid; int fd[3]; dl_bytes got[3]; size_t from, to; int status; bool ended, stopped; } dl_part;
-    typedef struct { dl_part *parts; int count, me, sends; size_t from, to; } dl_parallel;
+    typedef struct { dl_part *parts; int count, me, sends; size_t from, to; const dl_site *where; } dl_parallel;
 
     #ifdef _WIN32 /* no process can be copied there: all the items are one part, in the program itself */
     static dl_parallel dl_parallel_start(size_t items, const dl_site *where) {
@@ -235,7 +235,7 @@ cshared
     #else
     static dl_parallel dl_parallel_start(size_t items, const dl_site *where) {
         long cores = sysconf(_SC_NPROCESSORS_ONLN);
-        dl_parallel p = {.count = (int)(items < (size_t)(cores > 0 ? cores : 1) ? items : (size_t)(cores > 0 ? cores : 1)), .me = -1};
+        dl_parallel p = {.count = (int)(items < (size_t)(cores > 0 ? cores : 1) ? items : (size_t)(cores > 0 ? cores : 1)), .me = -1, .where = where};
         if (!p.count) return p;
         p.parts = dl_allocate(NULL, (size_t)p.count, sizeof *p.parts);
         if (fflush(stdout) || fflush(stderr)) _exit(1);
@@ -253,6 +253,7 @@ cshared
                 dup2(pipes[0][1], 1), dup2(pipes[1][1], 2);
                 close(pipes[0][0]), close(pipes[1][0]), close(pipes[2][0]), close(pipes[0][1]), close(pipes[1][1]);
                 dl_chance_state = 0; /* each part its own chance */
+                dl_apart();
                 p.me = k, p.sends = pipes[2][1], p.from = part->from, p.to = part->to;
                 return p;
             }
@@ -318,6 +319,13 @@ cshared
             dl_part *part = &p->parts[k];
             if (part->got[0].length && !fwrite(part->got[0].data, part->got[0].length, 1, stdout)) _exit(1);
             if (fflush(stdout)) _exit(1);
+            if (dl_part_failed(part) && part->got[1].length && dl_is_tried()) {
+                dl_text why = dl_text_new(part->got[1].data, part->got[1].length);
+                for (int j = 0; j < p->count; j++)
+                    for (int i = 0; i < 3; i++) free(p->parts[j].got[i].data);
+                free(p->parts);
+                dl_fail(p->where, why);
+            }
             if (part->got[1].length) fwrite(part->got[1].data, part->got[1].length, 1, stderr);
             if (dl_part_failed(part)) {
                 if (!part->got[1].length) fputs("a part in parallel stopped\n", stderr);

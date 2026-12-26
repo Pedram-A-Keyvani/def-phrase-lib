@@ -1,16 +1,57 @@
-Stopping the program with a message: `fail with`.
-=================================================
+When something goes wrong: a word gives up, and the next line says what happens then.
+====================================================================================
 
-Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
-Example: fail with "no " 1 + 1
+Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not
+go on, nor the words that asked for it, until a line asks whether `it did not work?`; when none
+does, the program stops and says MESSAGE.
+Example: give up because "no " 1 + 1
          → error: no 2
----------------------------------------------------------------------------------------------
-machine fail with MESSAGE
+--------------------------------------------------------------------------------------------------
+machine give up because MESSAGE
     given value
-        dl_text shown = dl_shown(MESSAGE);
-        char message[400];
-        snprintf(message, sizeof message, "%.*s", (int)(shown->length < 390 ? shown->length : 390), shown->at);
-        dl_error(where, "%s", message);
+        dl_fail(where, dl_shown(MESSAGE));
+
+Whether STEP, the line before this one, could not be done: the lines under it run then. What the
+line did before it went wrong stays done.
+Example: notes is text of file "notes.txt"
+         it did not work?
+             notes is "none, because " the reason
+------------------------------------------------------------------------------------------------
+machine[later STEP] STEP it did not work
+    given nothing, gives bool
+        GIVE(!TRY(STEP));
+
+Why the last line that did not work did not.
+--------------------------------------------
+machine the reason
+    given nothing, gives text
+        return dl_reason();
+
+How these are written wrong, by someone used to another language or to other words.
+-----------------------------------------------------------------------------------
+mistake it didn't work?
+    write it did not work?
+    because the next line asks whether a line went wrong
+
+mistake it failed?
+    write it did not work?
+    because the next line asks whether a line went wrong
+
+mistake it went wrong?
+    write it did not work?
+    because the next line asks whether a line went wrong
+
+mistake fail with MESSAGE
+    write give up because MESSAGE
+    because a word that cannot go on gives up, and says why
+
+mistake raise MESSAGE
+    write give up because MESSAGE
+    because a word that cannot go on gives up, and says why
+
+mistake throw MESSAGE
+    write give up because MESSAGE
+    because a word that cannot go on gives up, and says why
 
 resources
     languages/def

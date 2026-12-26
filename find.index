@@ -96,9 +96,16 @@ phrase no value
 description No value: what a table gives for a name it does not have.
 example no value is nothing → True
 
-phrase fail with MESSAGE
-description Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
-example fail with "no " 1 + 1 → error: no 2
+phrase give up because MESSAGE
+description Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not go on, nor the words that asked for it, until a line asks whether `it did not work?`; when none does, the program stops and says MESSAGE.
+example give up because "no " 1 + 1 → error: no 2
+
+phrase STEP it did not work
+description Whether STEP, the line before this one, could not be done: the lines under it run then. What the line did before it went wrong stays done.
+example notes is text of file "notes.txt" it did not work? notes is "none, because " the reason
+
+phrase the reason
+description Why the last line that did not work did not.
 
 phrase LEFT A1 RIGHT
 description LEFT, the text MIDDLE and RIGHT as one text, a number or any other value written as `say` writes it.

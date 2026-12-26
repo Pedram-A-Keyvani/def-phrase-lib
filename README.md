@@ -1,5 +1,7 @@
 # def-phrase-lib
 
+**Code like a story.** These are the words to tell it with.
+
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
 (`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.37.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare

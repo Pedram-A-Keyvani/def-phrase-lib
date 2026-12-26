@@ -117,7 +117,7 @@ Writes RECORDS for the compiler to read, when a hook runs the program.
 ----------------------------------------------------------------------
 def[own] write RECORDS for the compiler
     path is the environment "DEF_PHRASE_TOLD"
-    fail with "only the compiler can be told" when path is nothing
+    give up because "only the compiler can be told" when path is nothing
     write RECORDS to file path
 
 Gives `self` back to the compiler, which takes what changed.

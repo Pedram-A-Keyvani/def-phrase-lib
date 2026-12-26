@@ -53,6 +53,28 @@ shop.def, line 6: `count of ITEMS` does not take a whole number
     read as: say ((count of 2) + 1)
 ```
 
+## A question about the line before it
+
+`it did not work?` says nothing of what `it` is: it is the line before, as far in, with all the lines under
+that line. After a loop it is the loop, and after a question, the question and what ran under it.
+The word (`STEP it did not work`, in [errors.def](errors.def)) is a question whose one place is
+`later` and comes first in its phrase, and the reader puts the line before in that place. A
+library can add another such question the same way, with the kernel's `TRY` (see
+[KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md)). No line says it with the step in it: `say 1 / 0 it did not work?` does not read.
+
+The line before still belongs to the word it is in: what it gives is what the word gives, when it is the
+last line that has a value, and `finish with` in it ends the word. When it did not work, the lines under
+the question can give the value instead:
+
+```
+def price of THING
+    share of 12 for THING
+    it did not work?
+        0
+```
+
+A name that it was to set may not be set after it: set it under the question, or finish there.
+
 ## When a line cannot be read
 
 The compiler says what is wrong with the line, and marks where. What it knows itself is how any

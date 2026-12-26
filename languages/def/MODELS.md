@@ -8,6 +8,30 @@ exactly as they are written there. A place in CAPITALS takes a value. Nothing fr
 reads: there are no semicolons, braces, `let`, `set`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`,
 `point.x`, `{x: 1}`, `//` or `#` comments, `return` or `import`, and texts are not joined with `+`.
 
+## Code like a story
+
+A program is a story of how a job is done, told in order. Write what happens, one thing a line, as
+a person would tell it; not how a machine does it.
+
+- Say what a thing is before using it: `bmi is body mass index of weight and height`.
+- A part with a name of its own, like dealing a hand, is a new word, so the lines that use it stay
+  the story and its details are told once, elsewhere.
+- What may turn out one way or another is a question after it, `total > 21?`, with what happens
+  then under it.
+- Trouble is a part of the story too. It is not planned for inside a line; the next line tells it:
+
+```
+notes is text of file "notes.txt"
+it did not work?
+    say "I have no notes yet, because " the reason
+    notes is ""
+```
+
+`it` is the whole line before, with the lines under it: after a loop, the loop. A word that cannot
+go on says `give up because "there is nobody to share with" when people = 0`. When no line asks, the
+program stops there and says why. What was done before the trouble stays done. There is no `try`,
+`catch` or `throw`.
+
 ## A program
 
 ```
@@ -150,7 +174,8 @@ def area of SIZE
 | `STEP when QUESTION` | runs one step when the question holds |
 | `for each ITEM in ITEMS` | the lines indented under it, for each item |
 | `repeat COUNT times`, `repeat while QUESTION` | the lines indented under it, again and again |
-| `fail with MESSAGE` | stops, with the message |
+| `it did not work?` | the lines indented under it run when the line before it could not be done; `the reason` says why |
+| `give up because MESSAGE` | stops, and says the message, unless a line asks `it did not work?` |
 
 ## How a line is grouped
 

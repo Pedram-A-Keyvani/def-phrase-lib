@@ -50,7 +50,7 @@ Example: a random number up to 5
 --------------------------------------------------------------------------------------------------
 def a random number up to LAST
     last is LAST read as a number
-    fail with "a random number is chosen up to a whole number from 0" when not (both (last is a whole number) and last >= 0)
+    give up because "a random number is chosen up to a whole number from 0" when not (both (last is a whole number) and last >= 0)
     finish with a random whole number when last = the largest whole number
     many is last + 1
     repeat while true
@@ -66,8 +66,8 @@ def random number between LOW and HIGH
 def a random number between LOW and HIGH
     low is LOW read as a number
     high is HIGH read as a number
-    fail with "a random number is chosen between whole numbers" when not (both (low is a whole number) and (high is a whole number))
-    fail with ("no whole number lies between " low " and " high) when low > high
+    give up because "a random number is chosen between whole numbers" when not (both (low is a whole number) and (high is a whole number))
+    give up because ("no whole number lies between " low " and " high) when low > high
     low + a random number up to (high - low)
 
 A random item of a list.

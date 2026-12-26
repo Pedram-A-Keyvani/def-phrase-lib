@@ -234,7 +234,7 @@ Example: "2" as a place in a text
 def PLACE as a place in a text
     finish with PLACE when PLACE is a whole number
     n is PLACE read as a number
-    fail with "a place in a text is a whole number" when not (n is a whole number)
+    give up because "a place in a text is a whole number" when not (n is a whole number)
     n
 
 The letter at place PLACE of a text.
@@ -246,7 +246,7 @@ def letter PLACE of TEXT
     n is PLACE as a place in a text
     last is bytes in all
     from is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1
-    fail with ("there is no letter " n ": the text has " (number of letters in all)) when from > last
+    give up because ("there is no letter " n ": the text has " (number of letters in all)) when from > last
     to is the end of the letter at byte from of all
     first is byte from of all
     finish with the text of byte first when both from = to and first < 128
@@ -299,7 +299,7 @@ def the code of LETTER
     size is bytes in one
     first is (byte 1 of one) if size > 0 otherwise 0
     finish with first when both size = 1 and first < 128
-    fail with "only one letter has a code" when not ((number of letters in one) = 1)
+    give up because "only one letter has a code" when not ((number of letters in one) = 1)
     code is the remainder of first divided by (32 if first < 224 otherwise (16 if first < 240 otherwise 8))
     place is 2
     repeat while place <= size
@@ -315,7 +315,7 @@ Example: letter with code 97
 def letter with code CODE
 def the letter with code CODE
     code is CODE as a place in a text
-    fail with ("no letter has the code " code) when either code < 1 or code > 1114111
+    give up because ("no letter has the code " code) when either code < 1 or code > 1114111
     finish with the text of byte code when code < 128
     low is the remainder of code divided by 64
     rest is (code - low) / 64
@@ -634,7 +634,7 @@ def TEXT split by SEPARATOR
     all is TEXT as a text
     by is SEPARATOR as a text
     size is bytes in by
-    fail with "a text cannot be split by nothing" when size = 0
+    give up because "a text cannot be split by nothing" when size = 0
     parts is an empty list
     from is 1
     end is (bytes in all) + 1
@@ -669,7 +669,7 @@ def TEXT cut at SEPARATOR
     all is TEXT as a text
     by is SEPARATOR as a text
     size is bytes in by
-    fail with "a text cannot be cut at nothing" when size = 0
+    give up because "a text cannot be cut at nothing" when size = 0
     parts is an empty list
     from is 1
     end is (bytes in all) + 1
