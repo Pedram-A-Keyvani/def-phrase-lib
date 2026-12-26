@@ -18,6 +18,7 @@ use errors
 cshared
     #include <time.h>
     #include <unistd.h>
+    #include <sys/random.h>
     static uint64_t dl_chance_state;
 
 64 random bits, as a whole number: the first are seeded from the system.
