@@ -88,15 +88,30 @@ statement an THING has PARTS
     hook line
         thing_introduced(self);
 
+Stops because THING has no part KEY. A text of the runtime has its length, and no zero at its end.
+------------------------------------------------------------------------------------------------
+cshared
+    static _Noreturn void dl_no_part(const dl_site *where, dl_text key, dl_value thing) {
+        dl_text shown = dl_shown(thing);
+        size_t size = key->length + shown->length + sizeof "this has no : ";
+        char *said = malloc(size);
+        if (!said) abort();
+        int length = snprintf(said, size, "this has no %.*s: %.*s", (int)key->length, key->at, (int)shown->length, shown->at);
+        dl_text why = dl_text_new(said, (size_t)length);
+        free(said);
+        dl_drop(dl_of_text(shown));
+        dl_fail(where, why);
+    }
+
 What THING has as its part KEY; a thing without that part is an error.
 ----------------------------------------------------------------------
 machine[own] part KEY of THING
     given text, table, gives value
         const dl_value *found = dl_table_find(THING, KEY);
-        if (!found) dl_error(where, "this has no %.*s: %s", (int)KEY->length, KEY->at, dl_shown(dl_of_table(THING))->at);
+        if (!found) dl_no_part(where, KEY, dl_of_table(THING));
         return dl_keep(*found);
     given text, value, gives value
-        dl_error(where, "this has no %.*s: %s", (int)KEY->length, KEY->at, dl_shown(THING)->at);
+        dl_no_part(where, KEY, THING);
 
 resources
     languages/def
