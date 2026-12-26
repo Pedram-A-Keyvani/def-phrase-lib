@@ -5,6 +5,7 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 What the hooks below share: the lines they write.
 -------------------------------------------------
 c for hooks
+    #include <ctype.h>
     static bool thing_words(const char *text) { /* only small letters, digits, spaces and `-`, and a letter first */
         for (const char *at = text; *at; at++)
             if (!islower((unsigned char)*at) && !isdigit((unsigned char)*at) && *at != ' ' && *at != '-') return false;
