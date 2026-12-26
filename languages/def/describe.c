@@ -195,7 +195,7 @@ static void compared(Given *given, const Word *word, const Node *question, Token
         if (!strcmp(sign, turned[s][0])) { sign = turned[s][1]; break; }
     *given = (Given){given->value, place->variable, sign, strtod(number->text, NULL), false};
 }
-/* what WORD gives, when its lines are `finish with VALUE when QUESTION` and then a value, each written as
+/* what WORD gives, when its lines are `VALUE when QUESTION.` and then `otherwise VALUE.` (or `finish with VALUE when QUESTION` and then a value), each written as
  * it is: of Given, in the order of its lines; empty when its lines are not so */
 static List gives_of(const Word *word) {
     List gives = {0}, none = {0};
@@ -207,8 +207,13 @@ static List gives_of(const Word *word) {
         Tokens tokens = tokens_of(statement->line, statement->line->text);
         Given *given = take(sizeof *given);
         bool last = s + 1 == lines->length;
-        if (last && is_value(node)) *given = (Given){said_node(node, statement->line, tokens, tokens.length), -1, NULL, 0, true};
-        else if (node->what == CALL && !strcmp(phrase_text(node->word, 0), "STEP when QUESTION") && node->at[0] && node->at[0]->what == CALL &&
+        const char *said = node->what == CALL ? phrase_text(node->word, 0) : "";
+        if (last && !strcmp(said, "otherwise RULE.") && is_value(node->at[0])) *given = (Given){said_node(node->at[0], statement->line, tokens, tokens.length), -1, NULL, 0, true};
+        else if (!strcmp(said, "RULE when QUESTION.") && is_value(node->at[0])) {
+            given->value = said_node(node->at[0], statement->line, tokens, tokens.length);
+            compared(given, word, node->at[1], tokens);
+        } else if (last && is_value(node)) *given = (Given){said_node(node, statement->line, tokens, tokens.length), -1, NULL, 0, true};
+        else if (!strcmp(said, "RULE when QUESTION") && node->at[0] && node->at[0]->what == CALL &&
                  node->at[0]->word->ends && node->at[0]->length == 1 && is_value(node->at[0]->at[0])) {
             given->value = said_node(node->at[0]->at[0], statement->line, tokens, tokens.length);
             compared(given, word, node->at[1], tokens);

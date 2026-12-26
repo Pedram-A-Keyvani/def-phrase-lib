@@ -60,6 +60,70 @@ machine[indented BODY, ITEM has its name] for each ITEM in ITEMS BODY
             if (SETS(ITEM)) dl_replace(ITEMS, at - 1, ITEM);
         }
 
+A list with one MADE for each item of ITEMS, in their order. MADE is what is before `each` in the
+line, as far as phrases take one thing: `the sum of the value of each card in hand` is the sum of
+the values.
+Example: the length of each word in ["a", "bcd"]
+         → [1, 3]
+------------------------------------------------------------------------------------------------
+machine[later MADE, ITEM has its name] MADE of each ITEM in ITEMS
+    given value, int, range, gives list
+        for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
+            SET(ITEM, item);
+            ADD(MADE);
+            if (item == last) break;
+        }
+    given value, int, list of int, gives list
+        for (size_t at = 0; at < ITEMS->length; at++) {
+            int64_t item = ITEMS->items.same[at].i;
+            SET(ITEM, item);
+            ADD(MADE);
+        }
+    given value, float, list of float, gives list
+        for (size_t at = 0; at < ITEMS->length; at++) {
+            dl_value item = dl_float(ITEMS->items.same[at].f);
+            SET(ITEM, item);
+            ADD(MADE);
+        }
+    given value, value, value, gives list
+        for (size_t at = 0, size = 0;;) {
+            dl_value item;
+            if (!dl_next(ITEMS, &at, &size, &item, where)) break;
+            SET(ITEM, item);
+            ADD(MADE);
+        }
+
+The same, for each item of ITEMS that QUESTION is true of.
+Example: the length of each word in ["a", "bcd"] that starts with "b"
+         → [3]
+------------------------------------------------------------------------------------------------
+machine[later MADE QUESTION, ITEM has its name] MADE of each ITEM in ITEMS that QUESTION
+    given value, int, range, bool, gives list
+        for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
+            SET(ITEM, item);
+            if (QUESTION) ADD(MADE);
+            if (item == last) break;
+        }
+    given value, int, list of int, bool, gives list
+        for (size_t at = 0; at < ITEMS->length; at++) {
+            int64_t item = ITEMS->items.same[at].i;
+            SET(ITEM, item);
+            if (QUESTION) ADD(MADE);
+        }
+    given value, float, list of float, bool, gives list
+        for (size_t at = 0; at < ITEMS->length; at++) {
+            dl_value item = dl_float(ITEMS->items.same[at].f);
+            SET(ITEM, item);
+            if (QUESTION) ADD(MADE);
+        }
+    given value, value, value, bool, gives list
+        for (size_t at = 0, size = 0;;) {
+            dl_value item;
+            if (!dl_next(ITEMS, &at, &size, &item, where)) break;
+            SET(ITEM, item);
+            if (QUESTION) ADD(MADE);
+        }
+
 NAME names the value of VALUE. A list or table is kept as a copy of its own.
 ----------------------------------------------------------------------------
 machine[NAME has its name] NAME is VALUE
@@ -87,6 +151,26 @@ machine[indented BODY, later QUESTION] repeat while QUESTION BODY
     given bool
         while (QUESTION) BODY
 
+Runs the lines below until QUESTION is true: it is asked before each time.
+--------------------------------------------------------------------------
+machine[indented BODY, later QUESTION] repeat until QUESTION BODY
+    given bool
+        while (!(QUESTION)) BODY
+
+Does the line before this one, STEP, again and again until QUESTION is true of `it`: what that line
+names. The lines below, if there are any, run between: when QUESTION is not true yet.
+Example: ask for number
+         until it equals 0
+             add number to numbers
+---------------------------------------------------------------------------------------------------
+machine[later STEP QUESTION, indented BODY] STEP until QUESTION BODY
+    given nothing, bool
+        for (;;) {
+            STEP;
+            if (QUESTION) break;
+            BODY
+        }
+
 Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
 Example: if count of letters > 80
              say "long"
@@ -97,12 +181,42 @@ machine[indented THEN ELSE, decides QUESTION] if QUESTION THEN otherwise ELSE
     given bool
         if (QUESTION) THEN else ELSE
 
-Runs STEP only when QUESTION is true.
-Example: finish with "too long" when count of letters > 8000
-------------------------------------------------------------
-machine[later STEP, decides QUESTION] STEP when QUESTION
+Runs the step RULE, or says the value RULE, only when QUESTION is true. The lines after it are read
+too: in a word, the value said last is what the word gives. With a `.` at its end, it is the last word
+on the matter: when QUESTION is true, the word it is in ends there.
+Example: add word to long when count of letters > 8
+-----------------------------------------------------------------------------------------------------
+machine[later RULE, decides QUESTION] RULE when QUESTION
     given nothing, bool
-        if (QUESTION) STEP;
+        if (QUESTION) RULE;
+    given value, bool, gives RULE or nothing
+        if (QUESTION) GIVE(RULE);
+
+A rule: RULE is done, or is what the word gives, when QUESTION is true, and the word ends there. When
+it is not, the next line is read.
+Example: "child" when age < 13.
+         "teenager" when age < 20.
+         otherwise "adult".
+-----------------------------------------------------------------------------------------------------
+machine[later RULE, decides QUESTION, ends] RULE when QUESTION.
+    given nothing, bool
+        if (QUESTION) {
+            RULE;
+            END();
+        }
+    given value, bool
+        if (QUESTION) END(RULE);
+
+The last of some rules: RULE is done, or is what the word gives, when none over it held, and the word
+ends there.
+Example: otherwise "adult".
+-----------------------------------------------------------------------------------------------------
+machine[later RULE, ends] otherwise RULE.
+    given nothing
+        RULE;
+        END();
+    given value
+        END(RULE);
 
 Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
 Example: finish with "empty" when TEXT = ""

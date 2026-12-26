@@ -117,6 +117,7 @@ def A is the same as B
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
 def A = B
+def A equals B
     A is the same as B
 
 True if VALUE is LOW, HIGH or anything in between.

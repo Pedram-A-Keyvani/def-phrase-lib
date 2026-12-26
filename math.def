@@ -65,6 +65,16 @@ machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
     given value, value, gives int or float
         return dl_arithmetic(A, B, 'SIGN', where);
 
+NUMBER, a name, gets AMOUNT more, or less.
+Example: count goes up by 1
+------------------------------------------
+def[NUMBER is changed] NUMBER goes up by AMOUNT
+def NUMBER go up by AMOUNT
+    NUMBER is NUMBER + AMOUNT
+def[NUMBER is changed] NUMBER goes down by AMOUNT
+def NUMBER go down by AMOUNT
+    NUMBER is NUMBER - AMOUNT
+
 A times B.
 ----------
 machine A * B
