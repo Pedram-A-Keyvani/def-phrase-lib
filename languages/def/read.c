@@ -5,8 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 /* Which library's word to take where two words are written alike: `prefer A, B` for the lines after it,
  * `from A:` for the lines under it, `(... from A)` inside the brackets. The nearest choice comes first. */
@@ -386,18 +384,15 @@ static Kinds def_gives(const Program *program, const Word *word, int depth) {
     return lines->length == 1 || out == ANY ? out : finishes_give(program, word, lines, out, depth);
 }
 /* def_gives, worked out once for each word of a program: a line tries a word many times */
+static struct { const Program *of; Kinds *known; size_t count; } once;
 static Kinds def_gives_once(const Program *program, const Word *word) {
-    static const Program *of;
-    static Kinds *known;
-    static size_t count;
-    if (of != program || (size_t)word->number >= count) {
-        of = program, count = program->words.length;
-        known = take(count * sizeof *known);
-        for (size_t i = 0; i < count; i++) known[i] = 0;
+    if (once.of != program || (size_t)word->number >= once.count) {
+        once.of = program, once.count = program->words.length;
+        once.known = take(once.count * sizeof *once.known);
     }
-    if (word->number < 0 || (size_t)word->number >= count) return def_gives(program, word, 0);
-    if (!known[word->number]) known[word->number] = def_gives(program, word, 0);
-    return known[word->number];
+    if (word->number < 0 || (size_t)word->number >= once.count) return def_gives(program, word, 0);
+    if (!once.known[word->number]) once.known[word->number] = def_gives(program, word, 0);
+    return once.known[word->number];
 }
 /* what the word gives with these, or false when they do not fit it */
 static bool fits(const Program *program, Word *word, Alt **args, const bool *special, Alt *out) {
@@ -865,12 +860,10 @@ static const char *part_text(const Reading *r, int from, int to) {
 }
 /* the statements that choose between words written alike: each one whose hook sets `prefer`,
  * `prefer below`, or `prefer within` with `part`; made again when entries were declared since */
+static struct { const Program *of; size_t declared; List choosers; } choosing;
 static const List *choosers_of(const Program *program) {
-    static const Program *made_for;
-    static size_t declared;
-    static List choosers;
-    if (made_for == program && declared == program->declared.length) return &choosers;
-    made_for = program, declared = program->declared.length, choosers = (List){0};
+    if (choosing.of == program && choosing.declared == program->declared.length) return &choosing.choosers;
+    choosing.of = program, choosing.declared = program->declared.length, choosing.choosers = (List){0};
     static const char *const PREFERS[] = {"prefer", "prefer below", "prefer within"};
     for (size_t i = 0; i < program->declared.length; i++) {
         const Declared *known = program->declared.at[i];
@@ -886,9 +879,9 @@ static const List *choosers_of(const Program *program) {
         if ((chooser.prefers == PREFER_WITHIN) != (chooser.part != NULL)) fail(NULL, "%s: `prefer within` goes with `part`: the words in the brackets that are read", known->home->path);
         Chooser *kept = take(sizeof *kept);
         *kept = chooser;
-        push(&choosers, kept);
+        push(&choosing.choosers, kept);
     }
-    return &choosers;
+    return &choosing.choosers;
 }
 /* whether a choosing statement reaches this line: declared in its file or a file it uses */
 static bool reached_by(const Line *line, const Chooser *chooser) {
@@ -1326,51 +1319,42 @@ static const char *under(const Line *line, Token token) {
 }
 #define FAIL_AT(line, token, ...) (note(noted() ? form("%s\n%s", under(line, token), noted()) : under(line, token)), fail(line, __VA_ARGS__))
 
+/* What reading lines changes outside the compiler's memory, put back after something is tried */
+static void reading_remembers(void) {
+    remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
+    remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
+    remember(&once, sizeof once), remember(&choosing, sizeof choosing);
+}
+typedef struct { Program *program; const Scope *scope; const Line *line; const char *text; bool block; } Trying;
+static const char *read_line(void *given) {
+    const Trying *t = given;
+    Line tried = *t->line;
+    tried.text = t->text;
+    tried.below = (List){0};
+    if (t->block) push(&tried.below, line_of(t->line, t->text)); /* only this line is read now: any line below will do */
+    Scope more = {{0}, t->scope->parameters, {0}}; /* the names it would set, as a body's lines do */
+    for (size_t i = 0; i < t->scope->names.length; i++) name_it(&more, t->scope->names.at[i], global_of(t->scope, i));
+    List one = {0};
+    push(&one, &tried);
+    names(t->program, &one, &more);
+    Statement statement = {0};
+    Reading read = read_whole(t->program, &more, &tried, &statement);
+    if (!statement.node) return NULL;
+    if (statement.question) { /* it asks for a truth: not `say 1?` */
+        int to = read.tokens.length - 1, from = to > 1 && is(read.tokens.at[0], "is");
+        List *found = readings(&read, from, to);
+        if (!found->length || ((Alt *)found->at[0])->gives != BOOL) return NULL;
+    }
+    in_place(&tried, statement.node, !statement.question); /* a name set inside a question is no question */
+    return statement.node->word ? shown(statement.node->word) : "";
+}
 /* What TEXT, read as a line in LINE's place, is read as: the first phrase of its word ("" for a
  * reading without one), or NULL when it does not read. With BLOCK it has a line under it; a
- * question (`...?`) reads only when it asks for a truth. Tried in a copy of the compiler, so a line
- * that fails there cannot stop this one with another error. */
+ * question (`...?`) reads only when it asks for a truth. It is only tried: a line that fails there
+ * does not stop this one with another error. */
 static const char *reading_of(Program *program, const Scope *scope, const Line *line, const char *text, bool block) {
-    int pipes[2];
-    fflush(NULL);
-    if (pipe(pipes)) return NULL;
-    pid_t child = fork();
-    if (child < 0) { close(pipes[0]), close(pipes[1]); return NULL; }
-    if (!child) {
-        close(pipes[0]);
-        if (!freopen("/dev/null", "w", stderr)) _exit(1);
-        Line tried = *line;
-        tried.text = text;
-        tried.below = (List){0};
-        if (block) push(&tried.below, line_of(line, text)); /* only this line is read now: any line below will do */
-        Scope more = {{0}, scope->parameters, {0}}; /* the names it would set, as a body's lines do */
-        for (size_t i = 0; i < scope->names.length; i++) name_it(&more, scope->names.at[i], global_of(scope, i));
-        List one = {0};
-        push(&one, &tried);
-        names(program, &one, &more);
-        Statement statement = {0};
-        Reading read = read_whole(program, &more, &tried, &statement);
-        if (!statement.node) _exit(1);
-        if (statement.question) { /* it asks for a truth: not `say 1?` */
-            int to = read.tokens.length - 1, from = to > 1 && is(read.tokens.at[0], "is");
-            List *found = readings(&read, from, to);
-            if (!found->length || ((Alt *)found->at[0])->gives != BOOL) _exit(1);
-        }
-        in_place(&tried, statement.node, !statement.question); /* a name set inside a question is no question */
-        const char *said = statement.node->word ? shown(statement.node->word) : "";
-        if (write(pipes[1], said, strlen(said)) < 0) _exit(1);
-        _exit(0);
-    }
-    close(pipes[1]);
-    Text said = {0};
-    add(&said, "%s", "");
-    char buffer[512];
-    ssize_t got;
-    while ((got = read(pipes[0], buffer, sizeof buffer)) > 0) add(&said, "%.*s", (int)got, buffer);
-    close(pipes[0]);
-    int status;
-    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status)) return NULL;
-    return said.at;
+    reading_remembers();
+    return tried(read_line, &(Trying){program, scope, line, text, block});
 }
 /* ---- a line written as a formula: `square root of (dx squared + dy squared)` is `√(dx² + dy²)`.
  * A formula is a def written with a mark of mathematics (`def √NUMBER`) whose body is one phrase
@@ -1470,82 +1454,66 @@ static const char *as_formula(Rewriting *r, const Node *node) {
     return out.at;
 }
 static Program *formula_all;
-/* every library loaded once for formula checks: a query of many steps shares the parent's copy,
- * and each fork gets it without reading the libraries again */
+/* every library loaded once for formula checks: a query of many steps reads them with it */
 static Program *formula_all_program(void) {
     return formula_all ? formula_all : (formula_all = load_all());
 }
-/* TEXT read with every word there is, and written as a formula, in a copy of the compiler: a line that
- * does not read stops only the copy. Its names are those the program's lines set, those it sets, and
- * the words no phrase has (`dx`); ANY_NAME: any word in lower case may be one too (`a`) */
+typedef struct { Program *program, *all; const char *text; bool any_name; } Formulating;
+static const char *formulate(void *given) {
+    const Formulating *f = given;
+    Program *program = f->program, *all = f->all;
+    const char *text = f->text;
+    Rewriting r = {0};
+    const char *home = NULL;
+    for (size_t w = 0; w < all->words.length; w++) {
+        Word *word = all->words.at[w];
+        if (!formula_word(word)) continue;
+        Line *body = word->line->below.at[0];
+        Scope places = {0};
+        for (int m = 0; m < word->takes; m++) name_it(&places, word->names[m], NULL);
+        places.parameters = word->takes;
+        body->sees_all = true;
+        Statement statement = {0};
+        read_whole(all, &places, body, &statement);
+        if (!statement.node) continue;
+        Formula *formula = take(sizeof *formula);
+        *formula = (Formula){word, statement.node};
+        push(&r.formulas, formula);
+        home = word->line->source->path;
+    }
+    Line *line = take(sizeof *line);
+    *line = (Line){0};
+    line->file = program->top->path, line->text = text, line->number = 1, line->source = program->top, line->sees_all = true;
+    r.line = line, r.tokens = tokens_of(line, text);
+    Scope scope = {0};
+    List one = {0};
+    push(&one, line);
+    names(all, &program->main, &scope);
+    names(all, &one, &scope);
+    for (int t = 0; t < r.tokens.length; t++) {
+        const Token token = r.tokens.at[t];
+        bool known = token.kind != WORD || !islower((unsigned char)token.text[0]) || find(&scope, token.text, NULL) >= 0;
+        for (size_t w = 0; w < all->words.length && !known && !f->any_name; w++) {
+            const Word *word = all->words.at[w];
+            for (size_t k = 0; k < word->patterns.length && !known; k++) {
+                const Tokens *p = word->patterns.at[k];
+                for (int q = 0; q < p->length && !known; q++) known = !strcmp(p->at[q].text, token.text);
+            }
+        }
+        if (!known) name_it(&scope, token.text, NULL);
+    }
+    Statement statement = {0};
+    read_whole(all, &scope, line, &statement);
+    const char *said = statement.node ? as_formula(&r, statement.node) : NULL;
+    return said ? form("%s\n%s", r.worded && home ? said : text, r.worded && home ? home : "") : NULL;
+}
+/* TEXT read with every word there is, and written as a formula; NULL when it does not read. It is only
+ * tried. Its names are those the program's lines set, those it sets, and the words no phrase has (`dx`);
+ * ANY_NAME: any word in lower case may be one too (`a`) */
 static const char *formula_tried(Program *program, const char *text, bool any_name) {
     Program *all = formula_all_program();
-    int pipes[2];
-    fflush(NULL);
-    if (pipe(pipes)) return NULL;
-    pid_t child = fork();
-    if (child < 0) { close(pipes[0]), close(pipes[1]); return NULL; }
-    if (!child) {
-        close(pipes[0]);
-        if (!freopen("/dev/null", "w", stderr)) _exit(1);
-        Rewriting r = {0};
-        const char *home = NULL;
-        for (size_t w = 0; w < all->words.length; w++) {
-            Word *word = all->words.at[w];
-            if (!formula_word(word)) continue;
-            Line *body = word->line->below.at[0];
-            Scope places = {0};
-            for (int m = 0; m < word->takes; m++) name_it(&places, word->names[m], NULL);
-            places.parameters = word->takes;
-            body->sees_all = true;
-            Statement statement = {0};
-            read_whole(all, &places, body, &statement);
-            if (!statement.node) continue;
-            Formula *formula = take(sizeof *formula);
-            *formula = (Formula){word, statement.node};
-            push(&r.formulas, formula);
-            home = word->line->source->path;
-        }
-        Line *line = take(sizeof *line);
-        *line = (Line){0};
-        line->file = program->top->path, line->text = text, line->number = 1, line->source = program->top, line->sees_all = true;
-        r.line = line, r.tokens = tokens_of(line, text);
-        Scope scope = {0};
-        List one = {0};
-        push(&one, line);
-        names(all, &program->main, &scope);
-        names(all, &one, &scope);
-        for (int t = 0; t < r.tokens.length; t++) {
-            const Token token = r.tokens.at[t];
-            bool known = token.kind != WORD || !islower((unsigned char)token.text[0]) || find(&scope, token.text, NULL) >= 0;
-            for (size_t w = 0; w < all->words.length && !known && !any_name; w++) {
-                const Word *word = all->words.at[w];
-                for (size_t k = 0; k < word->patterns.length && !known; k++) {
-                    const Tokens *p = word->patterns.at[k];
-                    for (int q = 0; q < p->length && !known; q++) known = !strcmp(p->at[q].text, token.text);
-                }
-            }
-            if (!known) name_it(&scope, token.text, NULL);
-        }
-        Statement statement = {0};
-        read_whole(all, &scope, line, &statement);
-        const char *said = statement.node ? as_formula(&r, statement.node) : NULL;
-        if (!said) _exit(1);
-        Text out = {0};
-        add(&out, "%s\n%s", r.worded && home ? said : text, r.worded && home ? home : "");
-        if (write(pipes[1], out.at, out.length) < 0) _exit(1);
-        _exit(0);
-    }
-    close(pipes[1]);
-    Text said = {0};
-    add(&said, "%s", "");
-    char buffer[512];
-    ssize_t got;
-    while ((got = read(pipes[0], buffer, sizeof buffer)) > 0) add(&said, "%.*s", (int)got, buffer);
-    close(pipes[0]);
-    int status;
-    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status)) return NULL;
-    return said.at;
+    reading_remembers();
+    return tried(formulate, &(Formulating){program, all, text, any_name});
 }
 bool reads_as_written(Program *program, const char *text) { return formula_tried(program, text, false) != NULL; }
 const char *formula_of(Program *program, const char *text, const char **use) {
