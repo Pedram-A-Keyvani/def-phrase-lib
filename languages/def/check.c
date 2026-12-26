@@ -17,17 +17,18 @@ enum {
     FEWEST_LINES = 2,     /* lines that come again this many in a row or more */
 };
 
-typedef struct { const char *file; int line; const char *what; } Finding;
+typedef struct { const char *file; int line; const char *what; size_t place; /* among those found */ } Finding;
 static List findings; /* of Finding */
 static void found(const Line *line, const char *what) {
     Finding *f = take(sizeof *f);
-    *f = (Finding){line->file, line->number, what};
+    *f = (Finding){line->file, line->number, what, findings.length};
     push(&findings, f);
 }
 static int by_place(const void *a, const void *b) {
     const Finding *x = *(Finding *const *)a, *y = *(Finding *const *)b;
     int c = strcmp(x->file, y->file);
-    return c ? c : x->line - y->line;
+    if (!c) c = x->line - y->line;
+    return c ? c : x->place < y->place ? -1 : 1; /* qsort puts what is alike in any order */
 }
 
 static bool own(const Line *line) { return line && line->source && !in_package(line->source->path); }

@@ -540,7 +540,9 @@ static int by_score(const void *a, const void *b) {
     const Hit *x = *(Hit *const *)a, *y = *(Hit *const *)b;
     if (x->score != y->score) return x->score < y->score ? 1 : -1;
     size_t lx = strlen(x->phrase), ly = strlen(y->phrase);
-    return lx != ly ? (lx < ly ? -1 : 1) : strcmp(x->phrase, y->phrase);
+    int c = lx != ly ? (lx < ly ? -1 : 1) : strcmp(x->phrase, y->phrase);
+    if (!c) c = strcmp(x->path, y->path); /* the same phrase in two places: always in the same order */
+    return c ? c : x->number - y->number;
 }
 
 static const char *file_of(const char *path) {
