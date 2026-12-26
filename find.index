@@ -76,7 +76,7 @@ description A rule: RULE is done, or is what the word gives, when QUESTION is tr
 example "child" when age < 13. "teenager" when age < 20. otherwise "adult".
 
 phrase otherwise RULE.
-description The last of some rules: RULE is done, or is what the word gives, when none over it held, and the word ends there.
+description The last of some rules: RULE is done, or is what the word gives, when none over it held, and the word ends there. It follows rules, and each of them ends the word too: `[follows rules]` has that checked.
 example otherwise "adult".
 
 phrase finish with VALUE

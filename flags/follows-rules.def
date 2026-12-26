@@ -1,0 +1,11 @@
+The flag `[follows rules]`: a word that is the last of some rules.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+===================================================================
+
+`[follows rules]` after a language: a line with the word goes right under rules, lines like `VALUE when
+QUESTION.`, and each of them ends the word it is in when it holds. The reader of def-phrase refuses it elsewhere,
+and under a rule that does not end the word.
+-----------------------------------------------------------------------------------------------------------------
+flag follows rules
+    hook define WORD
+        WORD["follows rules"] is true

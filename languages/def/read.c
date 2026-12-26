@@ -371,18 +371,68 @@ static Kinds part_gives(const Program *program, const Word *word, const Tokens *
     }
     return ANY;
 }
-/* what the `finish with VALUE` lines in LINES give, with what they had: `finish with VALUE when QUESTION` too */
+/* whether WORD has the fact NAME, one the kernel keeps for this reader: a flag of the library says it */
+static bool has_fact(const Word *word, const char *name) {
+    for (size_t i = 0; i < word->facts.length; i++)
+        if (!strcmp(((const FactKept *)word->facts.at[i])->name, name) && strcmp(((const FactKept *)word->facts.at[i])->value, "0")) return true;
+    return false;
+}
+/* the facts of words this reader knows, beside the kernel's */
+static void check_facts(const Program *program) {
+    static const Program *checked;
+    static size_t among;
+    if (checked == program && among == program->words.length) return;
+    checked = program, among = program->words.length;
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        for (size_t i = 0; i < word->facts.length; i++) {
+            const FactKept *fact = word->facts.at[i];
+            if (strcmp(fact->name, "follows rules")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
+        }
+    }
+}
+/* a rule: a word that does or gives its one later place, when its question holds (`RULE when QUESTION`) */
+static bool is_rule(const Word *word) {
+    unsigned later = later_places(word);
+    return word->does == CCODE && word->decides && !block_places(word) && later && !(later & (later - 1));
+}
+/* the words that may give a word's value from a line in it: rules, and those that end the word */
+static struct { const Program *of; size_t among; List words; } givers;
+/* moves FROM and TO of a line to the value it gives the word it is in, past what such words say around it */
+static bool given_in(const Program *program, const Tokens *t, int *from, int *to) {
+    if (givers.of != program || givers.among != program->words.length) {
+        givers.of = program, givers.among = program->words.length, givers.words = (List){0};
+        for (size_t w = 0; w < program->words.length; w++) {
+            const Word *word = program->words.at[w];
+            unsigned later = later_places(word);
+            if (is_rule(word) || (word->does == CCODE && word->ends && later && !(later & (later - 1)))) push(&givers.words, (void *)word);
+        }
+    }
+    bool any = false;
+    for (size_t w = 0; w < givers.words.length; w++) {
+        const Word *word = givers.words.at[w];
+        const Tokens *pattern = word->patterns.at[0];
+        int p = 0, n, at = *from, end;
+        while (p < pattern->length && !is_slot(pattern->at[p].text, &n) && at < *to && is(t->at[at], pattern->at[p].text)) p++, at++;
+        if (p == pattern->length || !is_slot(pattern->at[p].text, &n) || !(later_places(word) & 1u << n)) continue;
+        for (end = at; p + 1 < pattern->length && end < *to; end++) { /* up to the phrase's next word */
+            if (is(t->at[end], pattern->at[p + 1].text)) break;
+            for (int in = is(t->at[end], "("); in && end + 1 < *to;) end++, in += is(t->at[end], "(") - is(t->at[end], ")");
+        }
+        if (p + 1 == pattern->length) end = *to;
+        else if (end == *to) continue;
+        if (end == at || (at == *from && end == *to)) continue;
+        *from = at, *to = end, any = true, w = (size_t)-1; /* `finish with VALUE when QUESTION` is two of them */
+    }
+    return any;
+}
+/* what the lines in LINES that may give the word's value give, with what they had */
 static Kinds finishes_give(const Program *program, const Word *word, const List *lines, Kinds had, int depth) {
     for (size_t i = 0; i < lines->length && had != ANY; i++) {
         const Line *line = lines->at[i];
         Tokens t = tokens_of(line, line->text);
-        bool finish = t.length > 2 && is(t.at[0], "finish") && is(t.at[1], "with"), rule = false;
-        for (int k = 1; k < t.length; k++) rule |= is(t.at[k], "when");
-        if (finish || rule) { /* `VALUE when QUESTION` is what it gives too */
-            int from = finish ? 2 : 0, to = from;
-            for (int in = 0; to < t.length && (in || !is(t.at[to], "when")); to++) in += is(t.at[to], "(") - is(t.at[to], ")");
-            had |= part_gives(program, word, &t, from, to, depth);
-        }
+        int from = 0, to = t.length;
+        if (given_in(program, &t, &from, &to)) had |= part_gives(program, word, &t, from, to, depth);
         had = finishes_give(program, word, &line->below, had, depth);
     }
     return had;
@@ -399,8 +449,9 @@ static Kinds def_gives(const Program *program, const Word *word, int depth) {
         const char *rest = set.length > 2 && is(set.at[0], t.at[0].text) && is(set.at[1], "is") ? ((const Line *)lines->at[i])->text + set.at[2].at : "";
         if (!strcmp(rest, "[]") || !strcmp(rest, "an empty list")) return finishes_give(program, word, lines, LIST, depth);
     }
-    bool rule = t.length > 2 && is(t.at[0], "otherwise") && is(t.at[t.length - 1], ".");
-    Kinds out = part_gives(program, word, &t, rule, t.length - rule, depth);
+    int from = 0, to = t.length;
+    given_in(program, &t, &from, &to);
+    Kinds out = part_gives(program, word, &t, from, to, depth);
     return lines->length == 1 || out == ANY ? out : finishes_give(program, word, lines, out, depth);
 }
 /* def_gives, worked out once for each word of a program: a line tries a word many times */
@@ -1529,7 +1580,7 @@ static const char *under(const Line *line, Token token) {
 static void reading_remembers(void) {
     remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
-    remember(&once, sizeof once), remember(&choosing, sizeof choosing);
+    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&choosing, sizeof choosing);
 }
 typedef struct { Program *program; const Scope *scope; const Line *line; const char *text; bool block; } Trying;
 static const char *read_line(void *given) {
@@ -2254,22 +2305,25 @@ static void repeat_before(Program *program, Line *line, const Tokens *tokens, Wo
     push(read, statement);
 }
 
-/* `otherwise VALUE.` says what is so when no rule over it held: each of those ends with `.`, as it does */
-static void check_otherwise(const List *lines, size_t i, const Tokens *tokens) {
-    const Line *line = lines->at[i];
-    if (tokens->length < 2 || !is(tokens->at[0], "otherwise") || line->below.length) return;
-    if (!is(tokens->at[tokens->length - 1], ".")) fail(line, "the last of some rules ends with `.`: `%s.`", line->text);
-    for (size_t k = i; k-- > 0;) {
-        const Line *rule = lines->at[k];
-        Tokens said = tokens_of(rule, rule->text);
-        bool when = false;
-        for (int t = 1; t < said.length; t++) when |= is(said.at[t], "when");
-        if (!when && k + 1 < i) return;
-        if (!when) break;
-        if (!is(said.at[said.length - 1], ".")) fail(rule, "`otherwise` comes after this rule, but the lines after a rule are read even when it holds: end it with `.` (`%s.`), and the word ends there", rule->text);
+/* the last of READ, when its word says `[follows rules]`: it is what is so when no rule over it held, so each of those
+ * ends the word it is in */
+static void check_follows(const Program *program, const List *read) {
+    const Statement *last = read->at[read->length - 1];
+    if (!last->node || last->node->what != CALL || !has_fact(last->node->word, "follows rules")) return;
+    const char *ending = ""; /* how a rule that ends the word is written */
+    for (size_t w = 0; w < program->words.length && !*ending; w++)
+        if (is_rule(program->words.at[w]) && ((const Word *)program->words.at[w])->ends) ending = shown(program->words.at[w]);
+    for (size_t k = read->length - 1; k-- > 0;) {
+        const Statement *over = read->at[k];
+        const Word *word = over->node && over->node->what == CALL && !over->question ? over->node->word : NULL;
+        if (!word || !is_rule(word)) {
+            if (k + 2 < read->length) return;
+            break;
+        }
+        if (!word->ends) fail(over->line, "`%s` comes after this rule, but the lines after a rule written so are read even when it holds: write it as `%s`, and the word ends there", last->line->text, ending);
         if (!k) return;
     }
-    fail(line, "`otherwise` follows the rules it is the last of: write it under a line like `VALUE when QUESTION.`");
+    fail(last->line, "`%s` follows the rules it is the last of: write it under a line like `%s`", shown(last->node->word), ending);
 }
 /* `the odds of horse goes up by 1`: a word changes a name, and this is a part of one. The part is given
  * a name for a moment, which the line changes, and is put back. */
@@ -2316,7 +2370,6 @@ static List statements(Program *program, List *lines, Scope *scope) {
         Line *line = lines->at[i];
         Reading said = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
         check_parts(program, line, &said.tokens);
-        check_otherwise(lines, i, &said.tokens);
         bool below = false;
         Choice *choice = chosen_by_line(&said, before, &below); /* a line that says which word to take where two are alike */
         const char *said_files = unchosen;
@@ -2418,6 +2471,7 @@ static List statements(Program *program, List *lines, Scope *scope) {
             else statement->node->block = below;
         } else if (statement->question && !bare) fail(line, "a question needs lines indented under it");
         push(&read, statement);
+        check_follows(program, &read);
     }
     preferred = before;
     return read;
@@ -2425,6 +2479,7 @@ static List statements(Program *program, List *lines, Scope *scope) {
 
 List read_body(Program *program, List *lines, Scope *scope) {
     reading_remembers();
+    check_facts(program);
     names(program, lines, scope);
     Choice *around = preferred; /* a body is read with its own choices, not those of a line that made it */
     preferred = NULL;
