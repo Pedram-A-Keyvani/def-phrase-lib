@@ -3,6 +3,7 @@
 #ifndef DEF_H
 #define DEF_H
 #include "def-phrase.h"
+/* All of it is `static`: the hooks of many files are joined in one compiler, where a name is one thing. */
 
 /* A statement whose line says which file's word to take where two words are written alike: the
  * fact `prefer` for the lines after it in its block, `prefer below` for the lines under it, and
@@ -13,27 +14,27 @@ typedef enum { PREFER_AFTER, PREFER_BELOW, PREFER_WITHIN } Prefers;
 typedef struct { Tokens words; const char *const *names; Prefers prefers; const char *files, *part; struct Source *home; } Chooser;
 
 /* read.c: lines of def-phrase, made a tree */
-List read_body(Program *program, List *lines, Scope *scope);
+static List read_body(Program *program, List *lines, Scope *scope);
 /* show.c: `def-phrase read`, and how a line was grouped, said with an error */
-void show_reading(Program *program);
-const char *read_as(const Program *program, const Line *line, const Node *node);
+static void show_reading(Program *program);
+static const char *read_as(const Program *program, const Line *line, const Node *node);
 /* check.c: `def-phrase check`, what could be cleaner in the program's own words; 1 when there is something */
-int check_program(Program *program);
+static int check_program(Program *program);
 /* find.c: `def-phrase find`, and the phrases a line that nothing reads may have meant */
-void find_words(Program *program, const char *query, bool json); /* json: one JSON object, for a tool */
-void index_words(Program *program, bool for_models); /* every phrase of the libraries, as a page to read; for a model, how the language reads first */
-void write_indexes(Program *program); /* `def-phrase index --write`: write each library package's standard find index */
-void plan_words(Program *program, const char *plan, bool json); /* `def-phrase plan`: a program drafted from a plan */
-void help_commands(void); /* `def-phrase help`: the commands of the language */
+static void find_words(Program *program, const char *query, bool json); /* json: one JSON object, for a tool */
+static void index_words(Program *program, bool for_models); /* every phrase of the libraries, as a page to read; for a model, how the language reads first */
+static void write_indexes(Program *program); /* `def-phrase index --write`: write each library package's standard find index */
+static void plan_words(Program *program, const char *plan, bool json); /* `def-phrase plan`: a program drafted from a plan */
+static void help_commands(void); /* `def-phrase help`: the commands of the language */
 /* describe.c: `def-phrase describe`, a draft of the comment over the def at line AT of the program's file */
-void describe_def(Program *program, const char *at, bool json);
-const char *suggest(Program *program, const Line *line); /* "" when nothing is close */
+static void describe_def(Program *program, const char *at, bool json);
+static const char *suggest(Program *program, const Line *line); /* "" when nothing is close */
 /* a line nothing reads, written as phrases would say it: the best first, each with the `use` lines it needs */
 typedef struct { const char *text, *uses; } Rewrite;
-List rewrites_of(Program *program, const Line *line, size_t most);
+static List rewrites_of(Program *program, const Line *line, size_t most);
 /* read.c: TEXT written as a formula (`√(dx² + dy²)`), with the `use` line it needs in USE (NULL when
  * the program has it); TEXT itself when it reads and no phrase of it is a formula; NULL when it does
  * not read */
-const char *formula_of(Program *program, const char *text, const char **use);
-bool reads_as_written(Program *program, const char *text); /* TEXT reads as a line, its names those the program sets and words no phrase has */
+static const char *formula_of(Program *program, const char *text, const char **use);
+static bool reads_as_written(Program *program, const char *text); /* TEXT reads as a line, its names those the program sets and words no phrase has */
 #endif
