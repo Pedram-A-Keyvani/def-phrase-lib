@@ -1,0 +1,11 @@
+The flag `[outside]`: a word that reaches outside the program.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+===================================================================
+
+`[outside]` after a language: what the word gives or changes is outside the program, like a file, the clock or what
+a person types, so it can be different the next time. The compiler keeps what lines said while compiling, and says it
+again when nothing changed; lines that run such a word run again each time.
+---------------------------------------------------------------------------------------------------------------------
+flag outside
+    hook define WORD
+        WORD["outside"] is true

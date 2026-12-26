@@ -773,7 +773,7 @@ description True if A and B are not equal, written as in mathematics: as numbers
 example 3 ≠ 4 → True
 
 phrase the records of the compiler
-description The records the compiler gave, as one text: an empty text when it gave none.
+description The records the compiler gave, as one text: an empty text when it gave none. What lines say while compiling is kept by them, so reading them is not reaching outside, as a file is.
 
 phrase VALUE from a record
 description VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.

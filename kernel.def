@@ -6,16 +6,36 @@ How `self` travels between the compiler and the lines that run while compiling.
 A record is a line: how deep, the name, the kind of value, and the value.
 -------------------------------------------------------------------------------
 
-The records the compiler gave, as one text: an empty text when it gave none.
-----------------------------------------------------------------------------
-def the records of the compiler
-    path is the environment "DEF_PHRASE_STATE"
-    an empty text if path is nothing otherwise (text of file path if file path exists otherwise an empty text)
+cshared
+    #include <stdio.h>
+    /* the file the compiler named in the environment variable NAME, opened as MODE says, or NULL */
+    static FILE *dl_told(const char *name, const char *mode) {
+        const char *path = getenv(name);
+        return path ? fopen(path, mode) : NULL;
+    }
+
+The records the compiler gave, as one text: an empty text when it gave none. What lines say while compiling is
+kept by them, so reading them is not reaching outside, as a file is.
+--------------------------------------------------------------------------------------------------------------
+machine the records of the compiler
+    given nothing, gives text
+        FILE *file = dl_told("DEF_PHRASE_STATE", "rb");
+        char *data = NULL;
+        size_t length = 0, room = 0, got = 0;
+        if (file) do {
+            if (length + 65536 > room) data = dl_allocate(data, room = (length + 65536) * 2, 1);
+            got = fread(data + length, 1, room - length, file);
+            length += got;
+        } while (got);
+        if (file) fclose(file);
+        dl_text text = dl_text_new(data ? data : "", length);
+        free(data);
+        return text;
 
 VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
 --------------------------------------------------------------------------------------
 def VALUE from a record
-    VALUE when not (VALUE contains "\").
+    VALUE when VALUE does not contain "\".
     pieces is an empty list
     for each piece in VALUE cut at "\\"
         piece is piece with "\t" replaced by a tab
@@ -115,10 +135,13 @@ def[own] keep the record of VALUE named NAME at DEPTH in LINES
 
 Writes RECORDS for the compiler to read, when a hook runs the program.
 ----------------------------------------------------------------------
-def[own] write RECORDS for the compiler
-    path is the environment "DEF_PHRASE_TOLD"
-    give up because "only the compiler can be told" when path is nothing
-    write RECORDS to file path
+machine[own] write RECORDS for the compiler
+    given text
+        FILE *file = dl_told("DEF_PHRASE_TOLD", "wb");
+        if (!file) dl_error(where, "only the compiler can be told");
+        bool failed = fwrite(RECORDS->at, 1, RECORDS->length, file) != RECORDS->length;
+        failed |= fclose(file) != 0;
+        if (failed) dl_error(where, "the compiler could not be told");
 
 Gives `self` back to the compiler, which takes what changed.
 ------------------------------------------------------------
@@ -151,9 +174,6 @@ resources
     flags
     forms
     comparison
-    console
-    errors
-    files
     tables
     formats
     joined

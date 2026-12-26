@@ -188,7 +188,7 @@ Example: byte 2 of "é" starts a letter
          → False
 -------------------------------------------------------------------------------
 def[own] byte PLACE of TEXT starts a letter
-    not (byte PLACE of TEXT continues a letter)
+    byte PLACE of TEXT does not continue a letter
 
 How many letters TEXT has.
 Example: number of letters in "héllo"
@@ -234,7 +234,7 @@ Example: "2" as a place in a text
 def PLACE as a place in a text
     PLACE when PLACE is a whole number.
     n is PLACE read as a number
-    give up because "a place in a text is a whole number" when not (n is a whole number)
+    give up because "a place in a text is a whole number" when n is not a whole number
     n
 
 The letter at place PLACE of a text.
@@ -703,7 +703,7 @@ Example: the capital of "a"
 -------------------------------------------------------------------------------
 def the capital of LETTER
     code is code of LETTER
-    LETTER when not (code is between 97 and 122).
+    LETTER when code is not between 97 and 122.
     otherwise letter with code (code - 32).
 
 The text in small letters (English letters only).
@@ -723,7 +723,7 @@ Example: the small letter of "A"
 -------------------------------------------------------------------------------
 def the small letter of LETTER
     code is code of LETTER
-    LETTER when not (code is between 65 and 90).
+    LETTER when code is not between 65 and 90.
     otherwise letter with code (code + 32).
 
 resources

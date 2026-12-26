@@ -199,7 +199,7 @@ def[AT is changed, own] the json value at byte AT of TEXT at depth DEPTH
     fraction is either (digits contains ".") or either (digits contains "e") or (digits contains "E")
     number is the number digits holds
     number is the fraction digits holds when either fraction or (number is a text)
-    give up because (the json mistake "a number written wrong" at byte to) when not (number is a number)
+    give up because (the json mistake "a number written wrong" at byte to) when number is not a number
     AT is to
     number
 
@@ -283,7 +283,7 @@ def[AT is changed, own] the json escape at byte AT of TEXT
     halves is both (code is between 55296 and 56319) and ((bytes AT to (AT + 1) of TEXT) = "\u")
     halves?
         low is the json hex at byte (AT + 2) of TEXT
-        give up because (the json mistake "half a letter" at byte (AT + 6)) when not (low is between 56320 and 57343)
+        give up because (the json mistake "half a letter" at byte (AT + 6)) when low is not between 56320 and 57343
         code is 65536 + (code - 55296) * 1024 + (low - 56320)
         AT is AT + 6
     (the text of byte code) if code < 128 otherwise (letter with code code)

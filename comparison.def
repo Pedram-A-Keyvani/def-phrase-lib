@@ -71,8 +71,8 @@ Example: "42" holds a number
 ------------------------------------------------------------------------
 def[own] VALUE holds a number
     false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing).
-    true when not (VALUE is a text).
-    otherwise not ((the number (VALUE as a text) holds) is nothing).
+    true when VALUE is not a text.
+    otherwise (the number (VALUE as a text) holds) is not nothing.
 
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
@@ -101,7 +101,7 @@ def A is the same as B
         right is the last item of rights
         remove the last item of lefts
         remove the last item of rights
-        false when not (the values left and right are alike).
+        false when the values left and right are not alike.
         left is a list?
             for each item in left
                 add item to lefts
@@ -109,7 +109,7 @@ def A is the same as B
                 add item to rights
         left is a table?
             for each name in left
-                false when not (right has name).
+                false when right does not have name.
                 add (left at name) to lefts
                 add (right at name) to rights
     true

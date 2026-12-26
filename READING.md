@@ -285,6 +285,10 @@ def the address in ASKED
     otherwise the address of ASKED.
 ```
 
+A question is denied in its own words: `NAME is not known` is `not (NAME is known)`, `TEXT does not contain PART`
+is `not (TEXT contains PART)`, and `the values A and B are not alike` is `not (the values A and B are alike)`. This holds for
+any question with `is` or `are`, or with a verb after a place, your own too; the file needs `not`, the resource `lib/logic`.
+
 The full stop is a word of its own: `RULE when QUESTION.` ends the word when QUESTION holds, and `RULE when QUESTION`
 goes on to the next line, so that several may hold, and the value said last is what the word gives. RULE is a value or
 a step. It is C's `if (...) { result = ...; goto end; }`, with what the loops it is in hold let go first, and
