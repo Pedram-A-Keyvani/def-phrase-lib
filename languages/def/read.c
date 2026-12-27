@@ -260,6 +260,12 @@ static const char *one_word(const Line *line, Tokens tokens, int from, int limit
     if (after) *after = end;
     return copy(line->text + start_at, stop_at - start_at);
 }
+/* where the word at FROM ends, with the signs right beside it: `φβ` where `β` is a sign */
+static int spelled_to(const Tokens *tokens, int from, int limit) {
+    int end = from + 1;
+    while (end < limit && (tokens->at[end].kind == SIGN || tokens->at[end].kind == WORD) && tokens->at[end - 1].at + tokens->at[end - 1].length == tokens->at[end].at) end++;
+    return end;
+}
 static bool spaced_symbol(const Reading *r, int token) {
     const Token *mark = &r->tokens.at[token];
     if (mark->kind != MARK || mark->at <= 0) return false;
@@ -617,11 +623,13 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
     }
     bool one = (word->written & 1u << n) || wanted.kind == STRING || wanted.kind == SIGN;
     if (one) {
-        if (here.kind != wanted.kind || (wanted.kind == SIGN && strcmp(here.text, word->sign[n]))) return;
-        s->from[n] = t, s->to[n] = t + 1, s->special[n] = wanted.kind != STRING;
+        int end = t + 1;
+        if (wanted.kind == WORD && (here.kind == WORD || here.kind == SIGN)) end = spelled_to(&r->tokens, t, to);
+        else if (here.kind != wanted.kind || (wanted.kind == SIGN && strcmp(here.text, word->sign[n]))) return;
+        s->from[n] = t, s->to[n] = end, s->special[n] = wanted.kind != STRING;
         int split = s->split;
         if (wanted.kind == STRING && split < 0) s->split = t;
-        places_of(r, word, pattern, p + 1, t + 1, to, -1, s, found);
+        places_of(r, word, pattern, p + 1, end, to, -1, s, found);
         s->split = split;
         return;
     }
@@ -836,7 +844,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                         Alt *one = simple_alt(r, at->from[a], at->to[a], word->written & 1u << a ? STRING_VALUE : VARIABLE, word->written & 1u << a ? TEXT : ANY);
                         int after;
                         const char *whole = one_word(r->line, r->tokens, at->from[a], at->to[a], &after);
-                        if (whole && after == at->to[a] && !(word->written & 1u << a)) one->text = one->canon = one->pretty = whole;
+                        if (whole && after == at->to[a] && (!(word->written & 1u << a) || at->to[a] > at->from[a] + 1)) one->text = one->canon = one->pretty = whole;
                         each[a] = take(sizeof(List));
                         push(each[a], one);
                         continue;
@@ -994,6 +1002,7 @@ static void placed(Node *node, int from, int at, int up, int to) {
     node->from = node->from < at ? node->from + from : up, node->to = node->to <= at ? node->to + from : to;
     for (int i = 0; i < node->length; i++) placed(node->at[i], from, at, up, to);
 }
+static const char *part_text(const Reading *r, int from, int to);
 static void one_for_each(Reading *r, int from, int to, List *out) {
     int each = -1, in = -1, that = -1;
     for (int i = from, depth = 0; i < to; i++) {
@@ -1003,12 +1012,12 @@ static void one_for_each(Reading *r, int from, int to, List *out) {
         else if (in < 0) in = is(r->tokens.at[i], "in") ? i : -1;
         else if (that < 0) that = is(r->tokens.at[i], "that") ? i : -1;
     }
-    if (in != each + 2 || each < 0 || in + 1 >= to || r->tokens.at[each + 1].kind != WORD) return;
+    if (each < 0 || in < 0 || in + 1 >= to || !(r->tokens.at[each + 1].kind == WORD || r->tokens.at[each + 1].kind == SIGN) || in != spelled_to(&r->tokens, each + 1, to)) return;
     int end = that < 0 ? to : that;
     if (end == in + 1 || end + 1 == to) return;
     Word *word = word_like(r->program, r->line, that < 0 ? "A0 of each A1 in A2" : "A0 of each A1 in A2 that A3");
     if (!word) return;
-    const char *thing = form("each-%s-%d", r->tokens.at[each + 1].text, r->tokens.at[each].at); /* a name of its own: the line's other names stay */
+    const char *thing = form("each-%s-%d", part_text(r, each + 1, in), r->tokens.at[each].at); /* a name of its own: the line's other names stay */
     if (find(r->scope, thing, NULL) < 0) name_it(r->scope, thing, NULL);
     Reading asked, value = apart(r, take(sizeof(Line)), form("%s %s", span_text(r, from, each), thing));
     List *questions = NULL, *values = readings(&value, 0, value.tokens.length), *all = readings(r, in + 1, end);
@@ -1515,14 +1524,8 @@ static void names(Program *program, List *lines, Scope *scope) {
                         if (followed) name = whole;
                     }
                     if (!name) continue;
-                    for (int s = 0; s < tokens.length; s++) { /* `x² is 3`, `φβ is 2` where β is a sign */
-                        const Token *part = &tokens.at[s];
-                        if (part->kind != SIGN || part->at < tokens.at[t - 1].at || part->at >= tokens.at[t - 1].at + (int)strlen(name)) continue;
-                        const Sign *sign = sign_beside(line, part->text, strlen(part->text), false);
-                        if (!sign) sign = sign_beside(line, part->text, strlen(part->text), true);
-                        FAIL_AT(line, *part, "`%s` is a sign here, as in `%s` of %s, so it is no part of a name: call `%s` something else",
-                                part->text, sign->phrase, library_of_source(line, sign->home), name);
-                    }
+                    for (int s = 0; s < tokens.length; s++) /* `φβ is 2` where `β` is a sign: here it is a name */
+                        if (tokens.at[s].kind == SIGN && strstr(name, tokens.at[s].text)) keep_name(line->source, name);
                     Global *global = shared_as(program, line, name);
                     if (find(scope, name, global) < 0) name_it(scope, name, global);
                 }
@@ -1697,9 +1700,10 @@ static void wanted(Program *program, const Scope *scope, Line *line, Text *neede
  * run only when a line has failed, so nothing here costs the app or a good build anything. */
 
 
+static List names_known; /* of Source: those whose names with signs in them are known, see own_names */
 /* What reading lines changes outside the compiler's memory, put back after something is tried */
 static void reading_remembers(void) {
-    remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
+    remember(&names_known, sizeof names_known), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
     remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&choosing, sizeof choosing);
 }
@@ -2613,9 +2617,31 @@ static List statements(Program *program, List *lines, Scope *scope) {
     return read;
 }
 
+/* the names of a file that have signs in them, before any line of it is read: they are the same in all its lines */
+static void own_names(Program *program, Source *source) {
+    for (size_t i = 0; i < names_known.length; i++)
+        if (names_known.at[i] == source) return;
+    if (source->read) push(&names_known, source);
+    for (size_t t = 0; t < source->takes.length; t++) {
+        const char *name = ((const Take *)source->takes.at[t])->name;
+        for (const char *c = name; *c; c++)
+            if ((unsigned char)*c >= 0x80) { keep_name(source, name); break; }
+    }
+    Scope none = {0};
+    List own = {0};
+    for (size_t i = 0; i < program->main.length; i++)
+        if (((Line *)program->main.at[i])->source == source) push(&own, program->main.at[i]);
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        for (size_t i = 0; word->does == TREE && word->line && word->line->source == source && i < word->line->below.length; i++) push(&own, word->line->below.at[i]);
+    }
+    names(program, &own, &none);
+}
 List read_body(Program *program, List *lines, Scope *scope) {
     reading_remembers();
     check_facts(program);
+    for (size_t i = 0; i < lines->length; i++)
+        if (((Line *)lines->at[i])->source) own_names(program, ((Line *)lines->at[i])->source);
     names(program, lines, scope);
     Choice *around = preferred; /* a body is read with its own choices, not those of a line that made it */
     preferred = NULL;

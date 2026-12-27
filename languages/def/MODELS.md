@@ -166,7 +166,8 @@ def area of SIZE
   `⌊x⌋`, `⌈x⌉`, `x²`, `x³`, and `xⁿ` for the power of the name `n` (resource `lib/formulas`, and `lib/math` for
   `+ -`); any other power is said in words, `2 to the power of 10`. Names and places take subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
 - A sign right beside a place, like `²` in `def NUMBER²`, is part of the phrase; with the flag `[ⁿ is N]`, `ⁿ` is the
-  place N, and a line says it with the name `n`: `def[ⁿ is N] NUMBERⁿ` reads `xⁿ`.
+  place N, and a line says it with the name `n`: `def[ⁿ is N] NUMBERⁿ` reads `xⁿ`. A name may have any
+  sign in it: in a file with `x² is 3`, `x²` is that name.
 
 ## Lines that hold lines
 
