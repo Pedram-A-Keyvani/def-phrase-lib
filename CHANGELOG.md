@@ -1,6 +1,6 @@
 # What changed
 
-The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample#against-other-languages).
+The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
 ## The chapters, each v0.1.0
 
