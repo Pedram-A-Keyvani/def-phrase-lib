@@ -617,7 +617,7 @@ typedef struct {
     const char *from;        /* the asking file, for the names of resources */
 } Clause;
 
-static bool is_mark(const Token *token) { return token->kind == MARK; }
+static bool is_mark(const Token *token) { return token->kind == MARK || token->kind == RAISED; }
 /* a mark that only groups or parts: `(`, `,`; `>` and `+` are words of their phrases */
 static bool little_mark(const Token *token) { return is_mark(token) && strchr(",()[]:", token->text[0]); }
 static Map lowered, stemmed;
@@ -752,6 +752,14 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
             if (p == length) { if (t == to) here->score = 0; continue; }
             const Token *wanted = &pattern->at[p];
             int n;
+            if (wanted->kind == RAISED && is_slot(wanted->text, &n)) { /* `ⁿ`: what is written raised, and nothing else */
+                double rest = t < to && c->tokens[t].kind == RAISED ? table[(p + 1) * width + (t + 1 - from)].score : NONE;
+                if (rest <= NONE) continue;
+                Fit *fill = take(sizeof *fill);
+                fill->score = 1, fill->text = c->tokens[t].text;
+                *here = (Step){fill->score + rest, t + 1, fill, false};
+                continue;
+            }
             if (wanted->kind != STRING && is_slot(wanted->text, &n)) {
                 double after = table[(p + 1) * width + (t - from)].score; /* a place the words do not fill keeps its name: `PATH` */
                 if (after > NONE && shape->word->names[n]) {
@@ -826,6 +834,12 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
 }
 /* whether a word of the phrase is among the words from..to: else it is not looked at there */
 static bool may_fit(const Clause *c, const Shape *shape, int from, int to) {
+    for (int p = 0; p < shape->pattern->length; p++) {
+        if (shape->pattern->at[p].kind != RAISED) continue;
+        bool up = false;
+        for (int t = from; t < to && !up; t++) up = c->tokens[t].kind == RAISED;
+        if (!up) return false;
+    }
     bool little = true; /* `NAME is VALUE`: its little words are looked for */
     for (int p = 0; p < shape->pattern->length; p++) {
         const Token *wanted = &shape->pattern->at[p];
@@ -1022,7 +1036,7 @@ static List shape_candidates(const Tokens *tokens, const List *shapes) {
     List found = {0};
     for (int t = 0; t < tokens->length; t++) {
         const Token *asked = &tokens->at[t];
-        if (asked->kind == STRING || asked->kind == NUMBER) continue;
+        if (asked->kind == STRING || asked->kind == NUMBER || asked->kind == RAISED) continue;
         if (asked->kind == WORD) shape_word_in_index(lower(asked->text), asked, &found, stamp);
         else shape_in_index(&shape_cache.marks, asked->text, asked, &found, stamp);
     }

@@ -150,6 +150,22 @@ example 22.857 rounded to 1 place → 22.9
 
 phrase NUMBER rounded
 
+phrase NUMBER rounded down
+description NUMBER as the whole number just below it, or as it is when it is whole.
+example 3.7 rounded down → 3
+
+phrase NUMBER rounded up
+description NUMBER as the whole number just above it, or as it is when it is whole.
+example 3.2 rounded up → 4
+
+phrase absolute value of NUMBER
+description NUMBER without its sign: how far it is from 0.
+example absolute value of (3 - 5) → 2
+
+phrase the absolute value of NUMBER
+description NUMBER without its sign: how far it is from 0.
+example absolute value of (3 - 5) → 2
+
 phrase numbers from FIRST to LAST
 description The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 
@@ -192,8 +208,24 @@ phrase the square root of NUMBER
 description The number that, times itself, is NUMBER: NUMBER is 0 or more.
 example square root of 25 → 5
 
+phrase cube root of NUMBER
+description The number that, times itself and times itself again, is NUMBER.
+example cube root of 27 → 3
+
+phrase the cube root of NUMBER
+description The number that, times itself and times itself again, is NUMBER.
+example cube root of 27 → 3
+
+phrase factorial of NUMBER
+description The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row. NUMBER is a whole number, 0 or more; past 20, the result is too big.
+example factorial of 5 → 120
+
+phrase the factorial of NUMBER
+description The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row. NUMBER is a whole number, 0 or more; past 20, the result is too big.
+example factorial of 5 → 120
+
 phrase NUMBER to the power of POWER
-description NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root.
+description NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers stay exact, and a result too big for 64 bits stops with an error.
 example 2 to the power of 10 → 1024
 
 phrase half of NUMBER
@@ -756,9 +788,41 @@ phrase NUMBER ³
 description NUMBER times itself, and times itself again, written as in mathematics.
 example 2³ → 8
 
+phrase NUMBER ⁿ
+description NUMBER to the power of what is raised, a number, a name or a sum: `2¹⁰`, `10⁻³`, `xⁿ`, `xⁿ⁺¹`.
+example 2¹⁰ → 1024
+
 phrase √ NUMBER
 description The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
 example √((3 - 0)² + (4 - 0)²) → 5
+
+phrase ∛ NUMBER
+description The number that, times itself and times itself again, is NUMBER, written as in mathematics.
+example ∛27 → 3
+
+phrase | NUMBER |
+description NUMBER without its sign, written as in mathematics.
+example |3 - 5| → 2
+
+phrase ⌊ NUMBER ⌋
+description The whole number just below NUMBER, or NUMBER when it is whole, written as in mathematics.
+example ⌊7 ÷ 2⌋ → 3
+
+phrase ⌈ NUMBER ⌉
+description The whole number just above NUMBER, or NUMBER when it is whole, written as in mathematics.
+example ⌈7 ÷ 2⌉ → 4
+
+phrase NUMBER !
+description The whole numbers from 1 to NUMBER, multiplied, written as in mathematics.
+example 5! → 120
+
+phrase ∑ NUMBERS
+description NUMBERS added together, written as in mathematics.
+example ∑[1, 2, 3] → 6
+
+phrase π
+description How far it is around a circle that is 1 across.
+example π rounded to 2 places → 3.14
 
 phrase A ≤ B
 description True if A is B or less, written as in mathematics.
@@ -771,6 +835,14 @@ example 25 ≥ 25 → True
 phrase A ≠ B
 description True if A and B are not equal, written as in mathematics: as numbers when both are numbers.
 example 3 ≠ 4 → True
+
+phrase ITEM ∈ LIST
+description True if ITEM is in LIST, written as in mathematics.
+example 3 ∈ [1, 2, 3] → True
+
+phrase ITEM ∉ LIST
+description True if ITEM is not in LIST, written as in mathematics.
+example 3 ∉ [1, 2, 3] → False
 
 phrase the records of the compiler
 description The records the compiler gave, as one text: an empty text when it gave none. What lines say while compiling is kept by them, so reading them is not reaching outside, as a file is.

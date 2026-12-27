@@ -241,6 +241,8 @@ static const char *span_text(const Reading *r, int from, int to) {
     for (int i = from; i < to; i++) add(&out, "%s%s", i > from ? " " : "", r->tokens.at[i].kind == STRING ? form("\"%s\"", r->tokens.at[i].text) : r->tokens.at[i].text);
     return out.at ? out.at : "";
 }
+/* a place that takes what comes, up to where the phrase goes on: `"A0"` takes a text alone, and a raised place what is raised */
+static bool open_place(Token token, int *n) { return token.kind != STRING && token.kind != RAISED && is_slot(token.text, n); }
 /* The spelling between whitespace boundaries, even when tokens_of split its punctuation. */
 static bool delimiter(Token token) {
     return token.kind == MARK && (!strcmp(token.text, "(") || !strcmp(token.text, ")") ||
@@ -552,12 +554,15 @@ static bool takes_many(const Word *word, int n) {
 /* the shape of the words: see the top of this part */
 static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Alt **args, char role) {
     int first = -1, last = -1, n;
-    if (pattern->at[0].kind != STRING && is_slot(pattern->at[0].text, &n)) first = n;
-    if (pattern->at[pattern->length - 1].kind != STRING && is_slot(pattern->at[pattern->length - 1].text, &n)) last = n;
+    if (open_place(pattern->at[0], &n)) first = n;
+    if (open_place(pattern->at[pattern->length - 1], &n)) last = n;
     bool phrase = role == 'p' || role == 'q';
     char sign = sign_of(word);
+    const Token *end = &pattern->at[pattern->length - 1];
+    bool beside = pattern->length == 2 && first >= 0 && (end->kind == RAISED || (end->kind == MARK && strcmp(end->text, "."))); /* `x²`, `n!` */
     for (int i = 0; i < word->takes; i++) {
         const Alt *a = args[i];
+        if (beside && i == first && a && a->word && !a->paren && a->open_right) return false; /* it takes the value next to it: `"area: " x²` */
         if (a && a->each && !a->paren && (sign || (role == 'p' && (a->bare || !takes_many(word, i))))) return false; /* `each` reaches past what takes one */
         if (!a || a->paren || !a->word) continue;
         if (a->role == 'c' && !(word->ends || (decides_place(word) >= 0 && !word->ends && i == last) || role == 'o' || role == 'l')) return false;
@@ -577,6 +582,21 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
     return true;
 }
 
+/* whether another word is PATTERN with TEXT itself raised at P: `NUMBER²` reads `x²`, and `NUMBERⁿ` the rest */
+static bool raised_itself(const Reading *r, const Tokens *pattern, int p, const char *text) {
+    for (size_t w = 0; w < r->program->words.length; w++) {
+        const Word *other = r->program->words.at[w];
+        for (size_t k = 0; k < other->patterns.length; k++) {
+            const Tokens *its = other->patterns.at[k];
+            if (its->length != pattern->length || its->at[p].kind != RAISED || strcmp(its->at[p].text, text)) continue;
+            bool same = sees(r->line, other);
+            for (int t = 0; t < its->length && same; t++)
+                same = t == p || (is_slot(its->at[t].text, NULL) ? is_slot(pattern->at[t].text, NULL) : !strcmp(its->at[t].text, pattern->at[t].text));
+            if (same) return true;
+        }
+    }
+    return false;
+}
 /* every way pattern[p..] covers tokens[t..to): where each place is; `group` ends a first place that a comma closed */
 typedef struct { int from[8], to[8]; bool special[8]; int split; } Places;
 static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int t, int to, int group, Places *s, List *found) {
@@ -610,9 +630,9 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         places_of(r, word, pattern, p + 1, end, to, -1, s, found);
         return;
     }
-    bool one = (word->written & 1u << n) || wanted.kind == STRING;
+    bool one = (word->written & 1u << n) || wanted.kind == STRING || wanted.kind == RAISED;
     if (one) {
-        if (wanted.kind == STRING ? here.kind != STRING : here.kind != WORD) return;
+        if (here.kind != wanted.kind || (wanted.kind == RAISED && raised_itself(r, pattern, p, here.text))) return;
         s->from[n] = t, s->to[n] = t + 1, s->special[n] = wanted.kind != STRING;
         int split = s->split;
         if (wanted.kind == STRING && split < 0) s->split = t;
@@ -631,6 +651,7 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         places_of(r, word, pattern, p + 1, k, to, -1, s, found);
     }
 }
+static Alt *raised_alt(Reading *r, int at);
 static Alt *simple_alt(Reading *r, int from, int to, What what, Kinds gives) {
     Alt *alt = take(sizeof *alt);
     alt->what = what, alt->from = from, alt->to = to, alt->split = -1, alt->gives = gives;
@@ -810,6 +831,13 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                 bool empty = false;
                 for (int a = 0; a < n && !empty; a++) {
                     if (skip & 1u << a) continue; /* lines below */
+                    if (at->special[a] && r->tokens.at[at->from[a]].kind == RAISED && !(word->written & 1u << a)) {
+                        Alt *one = raised_alt(r, at->from[a]);
+                        if ((empty = !one)) continue;
+                        each[a] = take(sizeof(List));
+                        push(each[a], one);
+                        continue;
+                    }
                     if (at->special[a]) { /* a name, or a word taken as written */
                         Alt *one = simple_alt(r, at->from[a], at->to[a], word->written & 1u << a ? STRING_VALUE : VARIABLE, word->written & 1u << a ? TEXT : ANY);
                         int after;
@@ -863,8 +891,8 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             memcpy(alt->at, args, sizeof args);
                             alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(word);
                             /* a place at an end that takes one word as written takes nothing past it: `x of item_a of point` */
-                            alt->open_left = pattern.at[0].kind != STRING && is_slot(pattern.at[0].text, &slot) && !(word->written & 1u << slot);
-                            alt->open_right = pattern.at[pattern.length - 1].kind != STRING && is_slot(pattern.at[pattern.length - 1].text, &slot) && !(word->written & 1u << slot);
+                            alt->open_left = open_place(pattern.at[0], &slot) && !(word->written & 1u << slot);
+                            alt->open_right = open_place(pattern.at[pattern.length - 1], &slot) && !(word->written & 1u << slot);
                             if (within) { /* the word of the question, shaped as the question is */
                                 Alt *whole = take(sizeof *whole);
                                 *whole = *alt;
@@ -971,6 +999,16 @@ static void placed(Node *node, int from, int at, int up, int to) {
     if (!node) return;
     node->from = node->from < at ? node->from + from : up, node->to = node->to <= at ? node->to + from : to;
     for (int i = 0; i < node->length; i++) placed(node->at[i], from, at, up, to);
+}
+/* what is written raised at token AT, as a value: `¹⁰` is 10, and `ⁿ⁺¹` reads as `n + 1` does; NULL when it does not read */
+static Alt *raised_alt(Reading *r, int at) {
+    Reading said = apart(r, take(sizeof(Line)), unraised(r->tokens.at[at].text));
+    Node *value = value_from(&said, 0, said.tokens.length);
+    if (!value) return NULL;
+    placed(value, at, 0, at, at + 1);
+    Alt *alt = simple_alt(r, at, at + 1, value->what, value->what == INTEGER ? INT : value->what == REAL ? FLOAT : ANY);
+    alt->made = value, alt->paren = true;
+    return alt;
 }
 static void one_for_each(Reading *r, int from, int to, List *out) {
     int each = -1, in = -1, that = -1;
@@ -1707,18 +1745,22 @@ static const char *reading_of(Program *program, const Scope *scope, const Line *
     return tried(read_line, &(Trying){program, scope, line, text, block});
 }
 /* ---- a line written as a formula: `square root of (dx squared + dy squared)` is `√(dx² + dy²)`.
- * A formula is a def written with a mark of mathematics (`def √NUMBER`) whose body is one phrase
+ * A formula is a def written with marks alone (`def √NUMBER`, `def |NUMBER|`) whose body is one phrase
  * (`square root of NUMBER`): where a line says that phrase, the formula says it too. Only `find`
  * asks, so nothing here costs a build. */
 
 typedef struct { const Word *word; const Node *body; } Formula;
-/* a def written with a mark, of one line: `def A × B` over `A * B` */
+/* a def written with marks alone, of one line: `def A × B` over `A * B` */
 static bool formula_word(const Word *word) {
     if (word->does != TREE || !word->line || word->line->below.length != 1 || ((Line *)word->line->below.at[0])->below.length) return false;
     const Tokens *p = word->patterns.at[0];
-    for (int t = 0; t < p->length; t++)
-        if (p->at[t].kind == MARK && (unsigned char)p->at[t].text[0] >= 0x80) return true;
-    return false;
+    bool marked = false;
+    for (int t = 0; t < p->length; t++) {
+        if (is_slot(p->at[t].text, NULL) && p->at[t].kind != RAISED) continue;
+        if (p->at[t].kind != MARK && p->at[t].kind != RAISED) return false; /* `the lines of NUMBER!`: said in words */
+        marked = true;
+    }
+    return marked;
 }
 /* whether NODE says what BODY says, its places in PLACES */
 static bool says(const Node *body, const Node *node, const Node **places, int takes) {
@@ -1741,13 +1783,13 @@ static const char *written(const Line *line, const Tokens *tokens, int from, int
     const Token *first = &tokens->at[from], *last = &tokens->at[to - 1];
     return copy(line->text + first->at, last->at + last->length - first->at);
 }
-/* whether TEXT is one group in brackets: `(a + b)`, not `(a) + (b)` */
+/* whether TEXT is one group in brackets: `(a + b)` or `[a, b]`, not `(a) + (b)` */
 static bool bracketed(const char *text) {
     size_t n = strlen(text);
-    if (n < 2 || text[0] != '(' || text[n - 1] != ')') return false;
+    if (n < 2 || !((text[0] == '(' && text[n - 1] == ')') || (text[0] == '[' && text[n - 1] == ']'))) return false;
     int depth = 0;
     for (size_t i = 0; i < n; i++) {
-        depth += (text[i] == '(') - (text[i] == ')');
+        depth += (text[i] == '(' || text[i] == '[') - (text[i] == ')' || text[i] == ']');
         if (!depth && i + 1 < n) return false;
     }
     return true;
@@ -1767,15 +1809,20 @@ static const char *as_formula(Rewriting *r, const Node *node) {
         }
         Text out = {0};
         add(&out, "%s", "");
-        for (int t = 0, n; t < p->length; t++) {
-            const char *mark = p->at[t].text, *part = mark;
-            if (is_slot(mark, &n)) {
+        bool apart = p->length == 3 && open_place(p->at[0], NULL) && open_place(p->at[2], NULL), whole = true; /* `A × B`; `√A`, `|A|` and `Aⁿ` stand together */
+        for (int t = 0, n; t < p->length && whole; t++) {
+            const char *part = p->at[t].text;
+            if (is_slot(part, &n)) {
                 if (n >= 8 || !places[n] || !(part = as_formula(r, places[n]))) return NULL;
-                if (strchr(part, ' ') && !bracketed(part)) part = form("(%s)", part);
+                if (p->at[t].kind == RAISED) { /* a number or a name of one letter; more is easier to read in words */
+                    bool up = r->tokens.at[places[n]->from].kind == RAISED;
+                    if (!up) part = strspn(part, "-0123456789") == strlen(part) || !part[1] ? raised(part) : NULL;
+                    if (!(whole = part)) break;
+                } else if (strchr(part, ' ') && !bracketed(part) && !(t && t + 1 < p->length)) part = form("(%s)", part);
             }
-            bool close = t && (!strcmp(mark, "²") || !strcmp(mark, "³") || !strcmp(p->at[t - 1].text, "√") || !strcmp(p->at[t - 1].text, "∛"));
-            add(&out, "%s%s", t && !close ? " " : "", part);
+            add(&out, "%s%s", t && apart ? " " : "", part);
         }
+        if (!whole) continue;
         return out.at;
     }
     /* a phrase of another word: as written, with what is in its places written again */
@@ -2097,6 +2144,9 @@ static void check_words(const Reading *r) {
     Program *program = r->program;
     for (int t = 0; t < r->tokens.length; t++) {
         Token token = r->tokens.at[t];
+        const char *up = token.kind == RAISED ? unraised(token.text) : "";
+        if (isalpha((unsigned char)*up) && !strchr(up, ' ') && variable_of(r, up) < 0) /* `2ⁿ` */
+            FAIL_AT(line, token, "%s, written raised, is not set before this line: set it on a line before (`%s is ...`)", up, up);
         if (token.kind != WORD || is(token, "is") || find(r->scope, token.text, NULL) >= 0) continue;
         /* is it a word of the phrase whose body this line is? */
         for (size_t w = 0; w < program->words.length; w++) {

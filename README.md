@@ -131,8 +131,8 @@ Measured, and kept in C (instructions counted with valgrind):
 | `joined` | joining |
 | `logic`, `comparison` | questions: either, both, not, `<`, `=`, contains, is between, is more than, is less than, is at least, is at most, is empty |
 | `tables` | put, at, has, an empty table (an empty object, map or dictionary) |
-| `numbers`, `math` | numbers, arithmetic, rounding, counting through |
-| `formulas` | formulas as in mathematics: `× ÷ ² ³ √ ≤ ≥ ≠`, `√((x₂ - x₁)² + (y₂ - y₁)²)` |
+| `numbers`, `math` | numbers, arithmetic, powers and roots, rounding (up and down too), absolute value, factorial, counting through |
+| `formulas` | formulas as in mathematics: `x²`, `xⁿ`, `10⁻³`, `√ ∛ ∑ π × ÷`, `n!`, `\|x\|`, `⌊x⌋ ⌈x⌉`, `≤ ≥ ≠ ∈ ∉`: `√((x₂ - x₁)² + (y₂ - y₁)²)` |
 | `text`, `lists` | words of, length of, split by, case, an empty text (or string); add, remove, sum, largest, average, an empty list (or array or collection), count, size, is empty |
 | `random`, `time` | chance and the clock |
 | `parallel` | `for each … in parallel` and `find … in parallel where`: the items of a list in parts, each part in a process of its own, what they say in the order of the list |

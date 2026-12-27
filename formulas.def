@@ -1,6 +1,7 @@
-Formulas written as in mathematics: `× ÷` join as `* /` do, `² ³` and `√` take the value next to
-them, and `≤ ≥ ≠` compare: `√((x₂ - x₁)² + (y₂ - y₁)²)`. Names and places take subscripts: `x₂`.
-=================================================================================================
+Formulas written as in mathematics: `× ÷` join as `* /` do; what is raised, as in `x²`, `x¹⁰`, `xⁿ` and
+`xⁿ⁺¹`, and `√ ∛ ∑ !` take the value next to them; `|x|`, `⌊x⌋` and `⌈x⌉` hold what is between them; and
+`≤ ≥ ≠ ∈ ∉` compare: `√((x₂ - x₁)² + (y₂ - y₁)²)`. Names and places take subscripts: `x₂`.
+========================================================================================================
 
 A times B, written as in mathematics.
 Example: 2 × 3
@@ -30,12 +31,68 @@ Example: 2³
 def NUMBER³
     NUMBER * NUMBER * NUMBER
 
+NUMBER to the power of what is raised, a number, a name or a sum: `2¹⁰`, `10⁻³`, `xⁿ`, `xⁿ⁺¹`.
+Example: 2¹⁰
+         → 1024
+------------------------------------------------------------------------------------------------
+def NUMBERⁿ
+    NUMBER to the power of N
+
 The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
 Example: √((3 - 0)² + (4 - 0)²)
          → 5
 ----------------------------------------------------------------------------------------
 def √NUMBER
     square root of NUMBER
+
+The number that, times itself and times itself again, is NUMBER, written as in mathematics.
+Example: ∛27
+         → 3
+-------------------------------------------------------------------------------------------
+def ∛NUMBER
+    cube root of NUMBER
+
+NUMBER without its sign, written as in mathematics.
+Example: |3 - 5|
+         → 2
+---------------------------------------------------
+def |NUMBER|
+    absolute value of NUMBER
+
+The whole number just below NUMBER, or NUMBER when it is whole, written as in mathematics.
+Example: ⌊7 ÷ 2⌋
+         → 3
+------------------------------------------------------------------------------------------
+def ⌊NUMBER⌋
+    NUMBER rounded down
+
+The whole number just above NUMBER, or NUMBER when it is whole, written as in mathematics.
+Example: ⌈7 ÷ 2⌉
+         → 4
+------------------------------------------------------------------------------------------
+def ⌈NUMBER⌉
+    NUMBER rounded up
+
+The whole numbers from 1 to NUMBER, multiplied, written as in mathematics.
+Example: 5!
+         → 120
+--------------------------------------------------------------------------
+def NUMBER!
+    factorial of NUMBER
+
+NUMBERS added together, written as in mathematics.
+Example: ∑[1, 2, 3]
+         → 6
+--------------------------------------------------
+def ∑NUMBERS
+    sum of NUMBERS
+
+How far it is around a circle that is 1 across.
+Example: π rounded to 2 places
+         → 3.14
+-----------------------------------------------
+def π
+    3.141592653589793
 
 True if A is B or less, written as in mathematics.
 Example: 25 ≤ 20
@@ -58,6 +115,20 @@ Example: 3 ≠ 4
 def A ≠ B
     not (A = B)
 
+True if ITEM is in LIST, written as in mathematics.
+Example: 3 ∈ [1, 2, 3]
+         → True
+---------------------------------------------------
+def ITEM ∈ LIST
+    LIST contains ITEM
+
+True if ITEM is not in LIST, written as in mathematics.
+Example: 3 ∉ [1, 2, 3]
+         → False
+-------------------------------------------------------
+def ITEM ∉ LIST
+    LIST does not contain ITEM
+
 resources
     languages/def
     languages/machine
@@ -65,4 +136,5 @@ resources
     flags
     logic
     comparison
+    lists
     math

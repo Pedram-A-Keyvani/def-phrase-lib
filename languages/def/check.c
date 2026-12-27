@@ -35,7 +35,7 @@ static bool own(const Line *line) { return line && line->source && !in_package(l
 static const char *phrase_said(const Word *word, const Tokens *pattern) {
     Text said = {0};
     for (int t = 0, n; t < pattern->length; t++)
-        add(&said, "%s%s", t ? " " : "", is_slot(pattern->at[t].text, &n) && word->names[n] ? word->names[n] : pattern->at[t].text);
+        add(&said, "%s%s", t ? " " : "", is_slot(pattern->at[t].text, &n) && word->names[n] ? place_text(word, pattern->at[t]) : pattern->at[t].text);
     return said.at;
 }
 

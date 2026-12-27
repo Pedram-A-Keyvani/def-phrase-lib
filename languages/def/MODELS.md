@@ -162,7 +162,8 @@ def area of SIZE
   name of a variable, which gets what the word gives. With `def[NAME has its name] keep VALUE as
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
-- A formula is written as in mathematics, with `× ÷ ² ³ √ ≤ ≥ ≠` (resource `lib/formulas`, and
+- A formula is written as in mathematics, with `× ÷ √ ∛ ∑ π ≤ ≥ ≠ ∈ ∉`, `n!`, `|x|`,
+  `⌊x⌋`, `⌈x⌉` and powers written raised, `x²`, `10⁻³`, `xⁿ`, `xⁿ⁺¹` (resource `lib/formulas`, and
   `lib/math` for `+ -`), and names and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
 
 ## Lines that hold lines
@@ -188,8 +189,8 @@ def area of SIZE
 
 Words say nothing about grouping: a line is read the one way where every word gets what it takes.
 
-- `* / × ÷` join before `+ -`, from the left: `a + b × c` is `a + (b × c)`. `²`, `³` and `√` take
-  the value next to them: `√a + b²` is `(√a) + (b²)`.
+- `* / × ÷` join before `+ -`, from the left: `a + b × c` is `a + (b × c)`. A power (`²`, `ⁿ`),
+  `!`, `√`, `∛` and `∑` take the value next to them: `√a + b²` is `(√a) + (b²)`.
 - A phrase that starts with a word takes all that follows: `say "x: " x` is `say ("x: " x)`;
   `half of n squared` is `half of (n squared)`.
 - A comma closes all before it: `w / h squared, rounded to 1 place`.

@@ -19,6 +19,35 @@ machine NUMBER rounded
     given value, gives int or float
         return dl_tidy(rint(dl_real(NUMBER, where)), where);
 
+NUMBER as the whole number just below it, or as it is when it is whole.
+Example: 3.7 rounded down
+         → 3
+-----------------------------------------------------------------------
+machine NUMBER rounded down
+    given int, gives int
+        return NUMBER;
+    given value, gives int or float
+        return dl_tidy(floor(dl_real(NUMBER, where)), where);
+
+NUMBER as the whole number just above it, or as it is when it is whole.
+Example: 3.2 rounded up
+         → 4
+-----------------------------------------------------------------------
+machine NUMBER rounded up
+    given int, gives int
+        return NUMBER;
+    given value, gives int or float
+        return dl_tidy(ceil(dl_real(NUMBER, where)), where);
+
+NUMBER without its sign: how far it is from 0.
+Example: absolute value of (3 - 5)
+         → 2
+----------------------------------------------
+def absolute value of NUMBER
+def the absolute value of NUMBER
+    0 - NUMBER when NUMBER < 0.
+    NUMBER
+
 The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 -----------------------------------------------------------------------
 machine numbers from FIRST to LAST
@@ -121,13 +150,48 @@ machine the square root of NUMBER
         if (f < 0) dl_error(where, "a number below 0 has no square root");
         return dl_tidy(sqrt(f), where);
 
-NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root.
+The number that, times itself and times itself again, is NUMBER.
+Example: cube root of 27
+         → 3
+----------------------------------------------------------------
+machine cube root of NUMBER
+machine the cube root of NUMBER
+    given value, gives int or float
+        double number = dl_real(NUMBER, where), root = cbrt(number), whole = rint(root);
+        return dl_tidy(whole * whole * whole == number ? whole : root, where);
+
+The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row.
+NUMBER is a whole number, 0 or more; past 20, the result is too big.
+Example: factorial of 5
+         → 120
+-----------------------------------------------------------------------------------------------
+machine factorial of NUMBER
+machine the factorial of NUMBER
+    given value, gives int
+        dl_value number = dl_number(NUMBER, where);
+        if (number.tag != DL_INT || number.as.i < 0) dl_error(where, "only a whole number, 0 or more, has a factorial");
+        if (number.as.i > 20) dl_error(where, "the result does not fit in 64 bits");
+        int64_t out = 1;
+        for (int64_t i = 2; i <= number.as.i; i++) out *= i;
+        return out;
+
+NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers
+stay exact, and a result too big for 64 bits stops with an error.
 Example: 2 to the power of 10
          → 1024
-----------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
 machine NUMBER to the power of POWER
     given value, value, gives int or float
-        return dl_tidy(pow(dl_real(NUMBER, where), dl_real(POWER, where)), where);
+        dl_value number = dl_number(NUMBER, where), power = dl_number(POWER, where);
+        if (number.tag != DL_INT || power.tag != DL_INT || power.as.i < 0) return dl_tidy(pow(dl_real(number, where), dl_real(power, where)), where);
+        int64_t out = 1, square = number.as.i;
+        bool over = false;
+        for (int64_t left = power.as.i; left; left >>= 1) { /* `x¹³` is `x⁸ × x⁴ × x` */
+            if (left & 1) over |= dl_overflows(mul, out, square, out);
+            if (left > 1) over |= dl_overflows(mul, square, square, square);
+            if (over) dl_error(where, "the result does not fit in 64 bits");
+        }
+        return dl_int(out);
 
 How these are written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).
