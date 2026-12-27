@@ -2,14 +2,21 @@
 
 **Code like a story.** These are the words to tell it with. Each is judged by the [manifesto](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/MANIFESTO.md).
 
-The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
-package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.53.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare
-the words a library is written with (`def`, `machine`, `cshared`, `[NAME has its name]`, ...), one file each,
-with its hooks; the kernel knows only `resources` and the five words that declare them, and C bodies, with the
-facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
-its loops and choices so). The language `def` itself is here too:
-`languages/def/` is its reader, the C of `language def`'s hooks. Everything else is here.
+The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase), as a book of chapters: a folder for each subject,
+each with versions of its own. An app lists the ones it takes in its `package.txt`:
+
+```
+lib from github.com/Pedram-A-Keyvani/def-phrase-lib
+    language  v0.1.0
+    console   v0.1.0
+```
+
+`def-phrase new` writes these two, `def-phrase add my-app lib/random` adds another, and each file names what it uses under
+`resources`, like `lib/random`. The chapter `language` is what the rest is written with: the language `def` itself (`def.def`,
+its reader the C in `language/def/`), `machine`, the flags (`[NAME has its name]`, ...) and the statements (`cshared`,
+`NAME is always VALUE`, ...), each with its hooks. The kernel knows only `resources` and the five words that declare them, and C
+bodies, with the facts that let a C word hold lines, wait for a place, or end the word it is in (the chapter `forms` makes
+its loops and choices so). `starter/story.txt` is the first program of a new app.
 
 **A word is written in def-phrase unless it cannot be.** C is for what def-phrase is built
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
@@ -21,13 +28,13 @@ TEXT`, `the first item of LIST`, under the shorter way. One word says one thing:
 PART in WHOLE` finds an item in a list and a part in a text.
 
 A step that only the library's own words take, like `the hex digit of byte B` of the JSON writer or
-`A compared with B` of the numbers, is `[own]` (resource `flags`): only the library's files see it,
+`A compared with B` of the numbers, is `[own]` (resource `language`): only the files of its own chapter see it,
 so a program cannot write it and `find` does not list it.
 
 A text grows where it is with `add PIECE to the end of TEXT`, and `copy bytes FROM to TO of TEXT
 to the end of OUT` adds part of one with no text made for it: while no other name, list, table or
 part has the text, it is not copied, and it has room to grow more. `with … replaced by`, the JSON
-words and the case words build their texts so. A def with `[OUT is changed]` (resource `flags`) is given
+words and the case words build their texts so. A def with `[OUT is changed]` (resource `language`) is given
 the name itself, so `add the json of VALUE to the end of OUT` writes a list in a list into the
 same text, and the JSON reader moves the caller's place in the text with `[AT is changed]`. `joined with` is still C: in def-phrase, before
 texts grew, it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
@@ -107,7 +114,7 @@ Measured, and kept in C (instructions counted with valgrind):
 - `as json` in def-phrase took 2.1 times as many on the same benchmark: every row became
   about ten texts before they were joined.
 - Now `as json`, `json text of` and `read as json` are def-phrase, and the C that writes and
-  reads JSON between the parts of `in parallel` is in parallel.def. With pieces in a list,
+  reads JSON between the parts of `in parallel` is in the chapter `parallel`. With pieces in a list,
   joined, the `json` benchmark took 8.5 times as many instructions as in C, and with a text
   that grows 4.4 times, each value a text of its own. Written into the caller's text with
   `[OUT is changed]`, it took 2.9 times as many. With an escape written into the same text, not
@@ -118,10 +125,9 @@ Measured, and kept in C (instructions counted with valgrind):
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 
-| File | Gives |
+| Chapter | Gives |
 |---|---|
-| `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (the kernel's [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md) says how entries work); `NAME is always VALUE` of `statements/` needs a kernel whose shared names can be `fixed`; `languages/def` needs one that has `tried` |
-| `languages/def/` | def-phrase's reader, and `def-phrase read`, `check`, `find`, `plan`, `describe` and `index` ([READING.md](READING.md) says how it reads; [INDEX.md](languages/def/INDEX.md) says the standard find index) |
+| `language` | what words are written with: `def`, `machine`, the flags and the statements (the kernel's [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md) says how entries work), and `def-phrase read`, `check`, `find`, `plan`, `describe` and `index` ([READING.md](READING.md) says how def-phrase is read; [INDEX.md](language/def/INDEX.md) says the standard find index) |
 | `forms` | `is`, rules (`VALUE when QUESTION.`, `otherwise VALUE.`), `if ... otherwise`, `for each`, `each ... in`, `repeat`, `until it`, `finish with` |
 | `things` | `a size has width and height`: a thing, how one is made, and its parts |
 | `template` | `template PHRASE`: a word whose body is text, with its places filled in, made def-phrase while compiling |
@@ -141,8 +147,14 @@ Measured, and kept in C (instructions counted with valgrind):
 
 A word says nothing about how it groups: the compiler reads a line by what each word takes and
 gives, and by the shape of its words (see def-phrase's README). Where the kinds cannot tell, a word
-says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file names under `resources` only what its own bodies and C need. Tests are in `def-phrase/tests`.
+says what it goes inside, like `[inside thousand]` (see [flags.def](language/flags.def)). The order of loading does not matter. A file names under `resources` only what its own bodies and C need. Tests are in `def-phrase/tests`.
 
 ## License
 
 [MIT](LICENSE)
+
+## Versions
+
+Each chapter has its own, a tag like `random/v0.1.3`. **Release**, under Actions, tests the library with the compiler and gives
+a new version to the chapters that changed since their last one, and to no other. The tags without a name, up to `v0.53.1`, are of
+the whole library, from before it had chapters.

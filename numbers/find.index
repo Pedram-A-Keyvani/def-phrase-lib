@@ -1,0 +1,15 @@
+def-phrase index v1
+
+phrase the number TEXT holds
+description The number a text holds, read as written, with spaces around it: a whole number or a number with a fraction. A text that holds no number gives nothing, and one too large to hold stays as it is.
+example the number " 42 " holds → 42 Example: the number "2.5e3" holds → 2500 Example: the number "forty" holds → nothing Example: the number "99999999999999999999" holds → "99999999999999999999"
+
+phrase the fraction TEXT holds
+description The number a text holds as a number with a fraction, with spaces around it: one too large for a whole number is read too, as near as a fraction holds it. A text that holds no number gives nothing.
+example the fraction "99999999999999999999" holds → 1e+20
+
+phrase VALUE read as a number
+description VALUE as a number: a number as it is, true and false as 1 and 0, and a text read as a number. A text that does not hold a number is an error.
+
+phrase VALUE read as a number with a fraction
+description VALUE read as a number, with a fraction: 2 is 2.0.

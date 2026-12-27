@@ -1,0 +1,55 @@
+def-phrase index v1
+
+phrase for each ITEM in ITEMS BODY
+description Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range, each text of a stream as it is made, each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
+
+phrase MADE each ITEM in ITEMS
+description A list with one MADE for each item of ITEMS, in their order. MADE is what is before `each` in the line, as far as phrases take one thing: `the sum of the value of each card in hand` is the sum of the values.
+example the length of each word in ["a", "bcd"] → [1, 3]
+
+phrase MADE each ITEM in ITEMS that QUESTION
+description The same, for each item of ITEMS that QUESTION is true of.
+example the length of each word in ["a", "bcd"] that starts with "b" → [3]
+
+phrase NAME is VALUE
+description NAME names the value of VALUE. A list or table is kept as a copy of its own.
+
+phrase VALUE if QUESTION otherwise OTHER
+description VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs, and when the answer is known while compiling, only that part is written.
+
+phrase repeat COUNT times BODY
+description Runs the lines below COUNT times. COUNT is worked out once.
+
+phrase repeat while QUESTION BODY
+description Runs the lines below as long as QUESTION is true: it is asked before each time.
+
+phrase repeat until QUESTION BODY
+description Runs the lines below until QUESTION is true: it is asked before each time.
+
+phrase until it QUESTION BODY
+description Does the line before this one, STEP, again and again until QUESTION is true of `it`: what that line names. The lines below, if there are any, run between: when QUESTION is not true yet.
+example ask for number until it equals 0 add number to numbers
+
+phrase if QUESTION THEN otherwise ELSE
+description Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
+example if count of letters > 80 say "long" otherwise say "short"
+
+phrase RULE when QUESTION
+description Runs the step RULE, or says the value RULE, only when QUESTION is true. The lines after it are read too: in a word, the value said last is what the word gives. With a `.` at its end, it is the last word on the matter: when QUESTION is true, the word it is in ends there.
+example add word to long when count of letters > 8
+
+phrase RULE when QUESTION.
+description A rule: RULE is done, or is what the word gives, when QUESTION is true, and the word ends there. When it is not, the next line is read.
+example "child" when age < 13. "teenager" when age < 20. otherwise "adult".
+
+phrase otherwise RULE.
+description The last of some rules: RULE is done, or is what the word gives, when none over it held, and the word ends there. It follows rules, and each of them ends the word too: `[follows rules]` has that checked.
+example otherwise "adult".
+
+phrase finish with VALUE
+description Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
+example finish with "empty" when TEXT = ""
+
+phrase finish
+description Ends the word it is in, which gives nothing more: its lines after this one are not run.
+example finish

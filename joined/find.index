@@ -1,0 +1,11 @@
+def-phrase index v1
+
+phrase LEFT A1 RIGHT
+description LEFT, the text MIDDLE and RIGHT as one text, a number or any other value written as `say` writes it.
+example "x = " 2 " here" → "x = 2 here"
+
+phrase A0 VALUE
+description The text TEXT and then VALUE, as one text. `VALUE as a text` writes a value as a text alone.
+
+phrase VALUE A1
+description VALUE and then the text TEXT, as one text.

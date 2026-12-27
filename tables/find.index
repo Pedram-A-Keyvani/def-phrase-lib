@@ -1,0 +1,46 @@
+def-phrase index v1
+
+phrase an empty table
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase an empty object
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase an empty map
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase an empty dictionary
+description A table with no names in it yet, as a new table is.
+example an empty table → {}
+
+phrase a new table
+description A table with no names in it yet.
+
+phrase a new object
+description A table with no names in it yet.
+
+phrase put VALUE in TABLE at KEY
+description Puts VALUE in the table TABLE under the name KEY.
+
+phrase TABLE at KEY
+description What is under the name KEY, or nothing.
+
+phrase TABLE has KEY
+description True if the table TABLE has the name KEY.
+
+phrase names of TABLE
+description The names of a table, in the order they were put in.
+
+phrase the names of TABLE
+description The names of a table, in the order they were put in.
+
+phrase TABLE filled in from DEFAULTS
+description The table TABLE, with the values of the table DEFAULTS where TABLE has none.
+example mine filled in from defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
+
+phrase TABLE over DEFAULTS
+description The table TABLE, with the values of the table DEFAULTS where TABLE has none.
+example mine filled in from defaults → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0

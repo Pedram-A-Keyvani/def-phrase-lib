@@ -1,0 +1,106 @@
+Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
+====================================================================================
+
+def zero
+    0
+def one
+    1
+def two
+    2
+def three
+    3
+def four
+    4
+def five
+    5
+def six
+    6
+def seven
+    7
+def eight
+    8
+def nine
+    9
+def ten
+    10
+def eleven
+    11
+def twelve
+    12
+def thirteen
+    13
+def fourteen
+    14
+def fifteen
+    15
+def sixteen
+    16
+def seventeen
+    17
+def eighteen
+    18
+def nineteen
+    19
+def twenty
+    20
+def thirty
+    30
+def forty
+    40
+def fifty
+    50
+def sixty
+    60
+def seventy
+    70
+def eighty
+    80
+def ninety
+    90
+
+twenty one
+----------
+def twenty UNITS
+    20 + UNITS
+def thirty UNITS
+    30 + UNITS
+def forty UNITS
+    40 + UNITS
+def fifty UNITS
+    50 + UNITS
+def sixty UNITS
+    60 + UNITS
+def seventy UNITS
+    70 + UNITS
+def eighty UNITS
+    80 + UNITS
+def ninety UNITS
+    90 + UNITS
+
+one hundred and five
+--------------------
+def[inside thousand million billion] COUNT hundred
+    COUNT * 100
+def[inside thousand million billion] COUNT hundred and REST
+def COUNT hundred REST
+    COUNT * 100 + REST
+
+two thousand twenty six
+-----------------------
+def[inside million billion] COUNT thousand
+    COUNT * 1000
+def[inside million billion] COUNT thousand and REST
+def COUNT thousand REST
+    COUNT * 1000 + REST
+def[inside billion] COUNT million
+    COUNT * 1000000
+def[inside billion] COUNT million REST
+    COUNT * 1000000 + REST
+def COUNT billion
+    COUNT * 1000000000
+def COUNT billion REST
+    COUNT * 1000000000 + REST
+
+resources
+    language
+    math

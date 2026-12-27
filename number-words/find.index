@@ -1,0 +1,96 @@
+def-phrase index v1
+
+phrase zero
+
+phrase one
+
+phrase two
+
+phrase three
+
+phrase four
+
+phrase five
+
+phrase six
+
+phrase seven
+
+phrase eight
+
+phrase nine
+
+phrase ten
+
+phrase eleven
+
+phrase twelve
+
+phrase thirteen
+
+phrase fourteen
+
+phrase fifteen
+
+phrase sixteen
+
+phrase seventeen
+
+phrase eighteen
+
+phrase nineteen
+
+phrase twenty
+
+phrase thirty
+
+phrase forty
+
+phrase fifty
+
+phrase sixty
+
+phrase seventy
+
+phrase eighty
+
+phrase ninety
+
+phrase twenty UNITS
+description twenty one
+
+phrase thirty UNITS
+
+phrase forty UNITS
+
+phrase fifty UNITS
+
+phrase sixty UNITS
+
+phrase seventy UNITS
+
+phrase eighty UNITS
+
+phrase ninety UNITS
+
+phrase COUNT hundred
+description one hundred and five
+
+phrase COUNT hundred and REST
+
+phrase COUNT hundred REST
+
+phrase COUNT thousand
+description two thousand twenty six
+
+phrase COUNT thousand and REST
+
+phrase COUNT thousand REST
+
+phrase COUNT million
+
+phrase COUNT million REST
+
+phrase COUNT billion
+
+phrase COUNT billion REST

@@ -1,0 +1,28 @@
+def-phrase index v1
+
+phrase the largest whole number
+description The largest whole number there is: 9223372036854775807, 63 bits.
+example the largest whole number → 9223372036854775807
+
+phrase a random whole number
+description A whole number from 0 to the largest whole number, each as likely as another: random bits without the one that makes them less than 0.
+
+phrase a random number up to LAST
+description A whole number from 0 to LAST, each as likely as another: LAST is 0 or more. It is what is left of a random whole number divided by LAST + 1; one in the last run of LAST + 1, which is cut short, is drawn again, as it would make the small numbers more likely.
+example a random number up to 5 → a whole number from 0 to 5, like 3
+
+phrase random number between LOW and HIGH
+description A random whole number from LOW to HIGH.
+example random number between 1 and 6 → a whole number from 1 to 6, like 4
+
+phrase a random number between LOW and HIGH
+description A random whole number from LOW to HIGH.
+example random number between 1 and 6 → a whole number from 1 to 6, like 4
+
+phrase random item of LIST
+description A random item of a list.
+example random item of ["rock", "paper", "scissors"] → one of them, like "paper"
+
+phrase a random item of LIST
+description A random item of a list.
+example random item of ["rock", "paper", "scissors"] → one of them, like "paper"

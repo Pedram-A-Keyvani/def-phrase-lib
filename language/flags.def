@@ -1,0 +1,127 @@
+The flags: what `[...]` after a language says of the word it makes, as `def[ITEM is changed] ...`.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+==================================================================================================
+
+`[for NAME in [a, b, c]]` after a language makes one word for each of a, b and c, with NAME
+written as that value in the phrase and the body. Several names take several words from each item: `[for X Y in [a b, c d]]`.
+-----------------------------------------------------------------------------------------------------------------------------
+flag for NAMES in ITEMS
+    hook define WORD
+        WORD["one for each"] is "NAMES in ITEMS"
+
+`[literal HTML]` after a language: HTML is part of the phrase, though it is in capitals.
+Several words go in one: `[literal JSON URL]`.
+----------------------------------------------------------------------------------------
+flag literal NAMES
+    hook define WORD
+        add "NAMES" to WORD["literal"]
+
+`[own]` after a language: only the files of the word's own package see it. It is a step of the
+package's other words, so a program that uses the package does not see it, and `find` does not
+show it.
+-----------------------------------------------------------------------------------------------
+flag own
+    hook define WORD
+        WORD["own"] is true
+
+`[NAME has its name]` after a language: NAME is a variable's name, and the variable gets what the
+word gives, so `machine[NAME has its name] ask for NAME` gives what is typed to `weight` in
+`ask for weight`. A C word gets the name as a text, or sets the variable itself with SET(NAME, x).
+---------------------------------------------------------------------------------------------------
+flag NAME has its name
+    hook define WORD
+        WORD["has its name"] is "NAME"
+
+`[ITEM is its name]` after a language: ITEM is the name written in its place, as a text, so
+`def[ITEM is its name] ITEM of TABLE` reads `x of point` with ITEM the text "x". Several places go
+in one: `[KEY PART is its name]`.
+---------------------------------------------------------------------------------------------------
+flag NAMES is its name
+    hook define WORD
+        add "NAMES" to WORD["is its name"]
+
+`[ITEM is changed]` after `def`: the place ITEM is the name given to it, not a copy of its value,
+and when the lines set ITEM, they set that name. `def[ITEM is changed] ITEM exceeds STEP` with
+`ITEM is ITEM + STEP` makes `x exceeds 3` add 3 to `x`. It is given a name, never a value.
+-------------------------------------------------------------------------------------------------
+flag NAMES is changed
+    hook define WORD
+        add "NAMES" to WORD["is changed"]
+
+`[inside thousand million]` after a language: the word's phrase goes inside phrases with those
+words, where the kinds cannot tell which goes inside which. number-words says `COUNT hundred
+[inside thousand million billion]`, so `two thousand three hundred` is `two thousand (three hundred)`.
+------------------------------------------------------------------------------------------------------
+flag inside NAMES
+    hook define WORD
+        add "NAMES" to WORD["inside"]
+
+`[is → is not]` after a language, for a word with one place, a question: a line may say the word inside the
+question, with `is not` where its phrase has `is`. So `NAME is not known` is `not (NAME is known)`. Capitals stand for
+the rest of a word that comes right after a place: with `[VERBs → does not VERB]`, `TEXT does not contain PART` is
+`not (TEXT contains PART)`.
+-------------------------------------------------------------------------------------------------------------------
+flag SAID → OTHER
+    hook define WORD
+        WORD["within"] is "SAID → OTHER"
+
+`[ⁿ is N]` after a language: in the phrase, `ⁿ` is a place, and the body calls it N. In a line that says the
+phrase, `ⁿ` is the name `n`, N in small letters: `def[ⁿ is N] NUMBERⁿ` reads `xⁿ` with NUMBER `x` and N `n`.
+Without the flag, a sign is part of the phrase, as `²` is in `def NUMBER²`.
+It comes after `[SAID → OTHER]`, which is asked first: `[is → is not]` could be either.
+-------------------------------------------------------------------------------------------------------------
+flag SIGN is NAME
+    hook define WORD
+        add "SIGN NAME" to WORD["signs"]
+
+`[indented BODY]` after a language: BODY is the lines indented under the line where the word is
+used, and its C puts them where they run: `machine[indented BODY] repeat COUNT times BODY`.
+-----------------------------------------------------------------------------------------------
+flag indented NAMES
+    hook define WORD
+        add "NAMES" to WORD["indented"]
+
+`[later QUESTION]` after a language: QUESTION is worked out where the word's C uses it, not
+before the word runs: `machine[later QUESTION] repeat while QUESTION BODY` asks it each time.
+---------------------------------------------------------------------------------------------
+flag later NAMES
+    hook define WORD
+        add "NAMES" to WORD["later"]
+
+`[decides QUESTION]` after a language: when the answer to QUESTION is known while compiling,
+only the first later place (yes) or the second (no) is worked out and written.
+--------------------------------------------------------------------------------------------
+flag decides NAME
+    hook define WORD
+        WORD["decides"] is "NAME"
+
+`[ends]` after a language: the word's C may end the word it is used in, with END(PLACE), and
+that place's value is what that word gives.
+--------------------------------------------------------------------------------------------
+flag ends
+    hook define WORD
+        WORD["ends"] is true
+
+`[follows rules]` after a language: a line with the word goes right under rules, lines like `VALUE when
+QUESTION.`, and each of them ends the word it is in when it holds. The reader of def-phrase refuses it elsewhere,
+and under a rule that does not end the word.
+-----------------------------------------------------------------------------------------------------------------
+flag follows rules
+    hook define WORD
+        WORD["follows rules"] is true
+
+`[outside]` after a language: what the word gives or changes is outside the program, like a file, the clock or what
+a person types, so it can be different the next time. The compiler keeps what lines said while compiling, and says it
+again when nothing changed; lines that run such a word run again each time.
+---------------------------------------------------------------------------------------------------------------------
+flag outside
+    hook define WORD
+        WORD["outside"] is true
+
+`[c NAME]` after `machine`: C anywhere in the program calls the word by NAME, with its places
+from the left and then `where`, as `machine[c dl_tidy] NUMBER whole if it can be` is called
+`dl_tidy(f, where)`. With one `given` line it takes and gives those kinds; with more, values.
+---------------------------------------------------------------------------------------------
+flag c NAME
+    hook define WORD
+        WORD["c name"] is "NAME"

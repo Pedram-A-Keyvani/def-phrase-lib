@@ -1,0 +1,72 @@
+def-phrase index v1
+
+phrase A × B
+description A times B, written as in mathematics.
+example 2 × 3 → 6
+
+phrase A ÷ B
+description A divided by B, written as in mathematics.
+example 7 ÷ 2 → 3.5
+
+phrase NUMBER²
+description NUMBER times itself, written as in mathematics.
+example 3² → 9
+
+phrase NUMBER³
+description NUMBER times itself, and times itself again, written as in mathematics.
+example 2³ → 8
+
+phrase NUMBERⁿ
+description NUMBER to the power of the name `n`, written as in mathematics: with n 10, `2ⁿ` is 1024. Another power is said in words, `2 to the power of 10`, or given a sign of its own the same way: `def[ᵏ is K] NUMBERᵏ`.
+
+phrase √NUMBER
+description The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
+example √((3 - 0)² + (4 - 0)²) → 5
+
+phrase ∛NUMBER
+description The number that, times itself and times itself again, is NUMBER, written as in mathematics.
+example ∛27 → 3
+
+phrase | NUMBER |
+description NUMBER without its sign, written as in mathematics.
+example |3 - 5| → 2
+
+phrase ⌊NUMBER⌋
+description The whole number just below NUMBER, or NUMBER when it is whole, written as in mathematics.
+example ⌊7 ÷ 2⌋ → 3
+
+phrase ⌈NUMBER⌉
+description The whole number just above NUMBER, or NUMBER when it is whole, written as in mathematics.
+example ⌈7 ÷ 2⌉ → 4
+
+phrase NUMBER !
+description The whole numbers from 1 to NUMBER, multiplied, written as in mathematics.
+example 5! → 120
+
+phrase ∑NUMBERS
+description NUMBERS added together, written as in mathematics.
+example ∑[1, 2, 3] → 6
+
+phrase π
+description How far it is around a circle that is 1 across.
+example π rounded to 2 places → 3.14
+
+phrase A ≤ B
+description True if A is B or less, written as in mathematics.
+example 25 ≤ 20 → False
+
+phrase A ≥ B
+description True if A is B or more, written as in mathematics.
+example 25 ≥ 25 → True
+
+phrase A ≠ B
+description True if A and B are not equal, written as in mathematics: as numbers when both are numbers.
+example 3 ≠ 4 → True
+
+phrase ITEM ∈ LIST
+description True if ITEM is in LIST, written as in mathematics.
+example 3 ∈ [1, 2, 3] → True
+
+phrase ITEM ∉ LIST
+description True if ITEM is not in LIST, written as in mathematics.
+example 3 ∉ [1, 2, 3] → False

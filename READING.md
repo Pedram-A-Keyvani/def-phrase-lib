@@ -1,7 +1,7 @@
 # How def-phrase is read
 
 def-phrase is a language of [def-phrase-lib](README.md): `language def`, in
-[languages/def.def](languages/def.def), with its reader in [languages/def/](languages/def). This
+[language/def.def](language/def.def), with its reader in [language/def/](language/def). This
 page is the long form: how a line of def-phrase is read, and what the kernel,
 [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase), does with what is read. What the words
 are, and how to write them, is in def-phrase-sample's [GUIDE.md](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/GUIDE.md) and [CARD.md](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/CARD.md).
@@ -21,7 +21,7 @@ with its own words, whatever the program loads. A line that wants a word from el
 which: ``cannot read this line without the resource `lib/math` ``.
 
 The same goes for the words a file is *written* with: a file that defines words names
-`lib/languages/def` (and `lib/languages/machine` for `machine`), and `lib/statements` or `lib/flags` for `cshared` or `[inside ...]`.
+`lib/language`, which has `def`, `machine`, and all there is of statements and flags, like `cshared` or `[inside ...]`.
 
 ## How a line is grouped
 
@@ -89,7 +89,7 @@ repeat 3 times       `repeat COUNT times` runs the lines under it: indent them b
 x is 1 y is 2        this line is two steps, `x is 1` and `y is 2`: put each on a line of its own
 say 1 +              `+` needs something after it: `A + B`
 say (1 + 2           a `(` without its `)`
-def double A0        `def` is a language of lib/languages/def, which this file does not use: it needs the resource `lib/languages/def`
+def double A0        `def` is a language of lib/language, which this file does not use: it needs the resource `lib/language`
 ```
 
 It also names an argument written in small letters (`def twice x`), a question without its `?`,
@@ -125,8 +125,7 @@ prefer lib/math, lib/vectors  the lines after it at its indent take lib/math's, 
 say C + D
 
 resources
-    lib/languages/def
-    lib/statements
+    lib/language
 ```
 
 `from lib/vectors` without the colon says the same. The nearest choice comes first: the brackets, then the lines a choice is over, and a `prefer`
@@ -157,11 +156,11 @@ are `static inline` (with `+` written as a def-phrase word, the benchmarks staye
 
 `NAME`, on a line under `resources`, brings in the file `NAME.def`, or all the files of the folder `NAME`, beside the file
 that says it or at the top of its package. The top
-of an app is the nearest folder with a `package.txt`, so a file in `components/` can name `server`.
+of an app is the nearest folder with a `package.txt`, so a file in the chapter `views/` can name the chapter `server`.
 
-`PACKAGE/NAME` brings in a library of a package that the file's own package needs. PACKAGE is
-the name its `needs ... as NAME` line gives: `lib/math`. `PACKAGE` alone brings in every
-file at its top. A file in a package may use only the packages in that package's own `package.txt`.
+`BOOK/CHAPTER` brings in a chapter of a book in the `package.txt` of the app, by the name it has there:
+`lib from ADDRESS`, and `math` in a line under it, is `lib/math`. A package without chapters goes by its own name, `shapes`,
+for every file at its top, and `shapes/flat` for one. A file sees only what its own `package.txt` lists, and the chapters beside its own.
 
 - A folder gives all of its `.def` files (not the file its package starts in, which is a program).
 - A name found twice is an error, as is a flag, modifier, statement or language declared twice.
@@ -221,7 +220,7 @@ makes one, and the files that use it. The library whose word it is reads its own
 | anything else | yours: any key | kept from one run to the next |
 
 The program's own lines are read after every definition, so a change to a word reaches lines
-written above it too. A word with a place that **is its name** (`[UNIT is its name]`, resource `lib/flags`) and speaks of `self` is looked up
+written above it too. A word with a place that **is its name** (`[UNIT is its name]`, resource `lib/language`) and speaks of `self` is looked up
 while compiling, so the app holds only the value:
 
 ```

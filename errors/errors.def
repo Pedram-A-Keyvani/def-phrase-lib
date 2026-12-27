@@ -1,0 +1,57 @@
+When something goes wrong: a word gives up, and the next line says what happens then.
+====================================================================================
+
+Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not
+go on, nor the words that asked for it, until a line asks whether `it did not work?`; when none
+does, the program stops and says MESSAGE.
+Example: give up because "no " 1 + 1
+         → error: no 2
+--------------------------------------------------------------------------------------------------
+machine give up because MESSAGE
+    given value
+        dl_fail(where, dl_shown(MESSAGE));
+
+Asks about the line before this one, STEP, with all the lines under it: the lines under the
+question run when STEP could not be done. What it did before it went wrong stays done.
+Example: notes is text of file "notes.txt"
+         it did not work?
+             notes is "none, because " the reason
+--------------------------------------------------------------------------------------------
+machine[later STEP] STEP it did not work
+    given nothing, gives bool
+        GIVE(!TRY(STEP));
+
+Why it did not work: what went wrong in the last line that a question found so.
+-------------------------------------------------------------------------------
+machine the reason
+    given nothing, gives text
+        return dl_reason();
+
+How these are written wrong, by someone used to another language or to other words.
+-----------------------------------------------------------------------------------
+mistake it didn't work?
+    write it did not work?
+    because the next line asks whether a line went wrong
+
+mistake it failed?
+    write it did not work?
+    because the next line asks whether a line went wrong
+
+mistake it went wrong?
+    write it did not work?
+    because the next line asks whether a line went wrong
+
+mistake fail with MESSAGE
+    write give up because MESSAGE
+    because a word that cannot go on gives up, and says why
+
+mistake raise MESSAGE
+    write give up because MESSAGE
+    because a word that cannot go on gives up, and says why
+
+mistake throw MESSAGE
+    write give up because MESSAGE
+    because a word that cannot go on gives up, and says why
+
+resources
+    language

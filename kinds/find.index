@@ -1,0 +1,33 @@
+def-phrase index v1
+
+phrase VALUE is a whole number
+description True if VALUE is a whole number.
+example 8000 is a whole number → True
+
+phrase VALUE is a number
+description True if VALUE is a number, whole or not.
+example 0.5 is a number → True
+
+phrase VALUE is true or false
+description True if VALUE is true or false, as a question answers.
+example 1 > 2 is true or false → True
+
+phrase VALUE is a text
+description True if VALUE is a text.
+example "hi" is a text → True
+
+phrase VALUE is a list
+description True if VALUE is a list: numbers counted through and texts made one at a time are lists too.
+example [1] is a list → True
+
+phrase VALUE is a table
+description True if VALUE is a table.
+example a new table is a table → True
+
+phrase VALUE is nothing
+description True if VALUE is nothing: what a table gives for a name it does not have.
+example a new table at "missing" is nothing → True
+
+phrase no value
+description No value: what a table gives for a name it does not have.
+example no value is nothing → True

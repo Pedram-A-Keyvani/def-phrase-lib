@@ -1,0 +1,100 @@
+def-phrase index v1
+
+phrase NUMBER rounded to PLACES places
+description NUMBER rounded to PLACES decimal places.
+example 22.857 rounded to 1 place → 22.9
+
+phrase NUMBER rounded to PLACES place
+description NUMBER rounded to PLACES decimal places.
+example 22.857 rounded to 1 place → 22.9
+
+phrase NUMBER rounded
+
+phrase NUMBER rounded down
+description NUMBER as the whole number just below it, or as it is when it is whole.
+example 3.7 rounded down → 3
+
+phrase NUMBER rounded up
+description NUMBER as the whole number just above it, or as it is when it is whole.
+example 3.2 rounded up → 4
+
+phrase absolute value of NUMBER
+description NUMBER without its sign: how far it is from 0.
+example absolute value of (3 - 5) → 2
+
+phrase the absolute value of NUMBER
+description NUMBER without its sign: how far it is from 0.
+example absolute value of (3 - 5) → 2
+
+phrase numbers from FIRST to LAST
+description The whole numbers from FIRST to LAST, counting down if LAST is smaller.
+
+phrase A + B
+description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
+
+phrase A - B
+description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
+
+phrase NUMBER goes up by AMOUNT
+description NUMBER, a name, gets AMOUNT more, or less.
+example count goes up by 1
+
+phrase NUMBER go up by AMOUNT
+description NUMBER, a name, gets AMOUNT more, or less.
+example count goes up by 1
+
+phrase NUMBER goes down by AMOUNT
+
+phrase NUMBER go down by AMOUNT
+
+phrase A * B
+description A times B.
+
+phrase A / B
+description A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
+
+phrase the remainder of A divided by B
+description The remainder of A divided by B, for whole numbers: it has the sign of A.
+example the remainder of 7 divided by 3 → 1
+
+phrase NUMBER squared
+description NUMBER times itself.
+
+phrase square root of NUMBER
+description The number that, times itself, is NUMBER: NUMBER is 0 or more.
+example square root of 25 → 5
+
+phrase the square root of NUMBER
+description The number that, times itself, is NUMBER: NUMBER is 0 or more.
+example square root of 25 → 5
+
+phrase cube root of NUMBER
+description The number that, times itself and times itself again, is NUMBER.
+example cube root of 27 → 3
+
+phrase the cube root of NUMBER
+description The number that, times itself and times itself again, is NUMBER.
+example cube root of 27 → 3
+
+phrase factorial of NUMBER
+description The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row. NUMBER is a whole number, 0 or more; past 20, the result is too big.
+example factorial of 5 → 120
+
+phrase the factorial of NUMBER
+description The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row. NUMBER is a whole number, 0 or more; past 20, the result is too big.
+example factorial of 5 → 120
+
+phrase NUMBER to the power of POWER
+description NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers stay exact, and a result too big for 64 bits stops with an error.
+example 2 to the power of 10 → 1024
+
+phrase half of NUMBER
+description NUMBER divided by 2.
+
+phrase PERCENT percent of WHOLE
+description PERCENT hundredths of WHOLE: a percentage of a number.
+example 15 percent of 80 → 12
+
+phrase VALUE as a number
+description A text that holds a number, as the number. A text that does not is an error.
+example "8000" as a number → 8000

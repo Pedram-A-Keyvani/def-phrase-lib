@@ -1,12 +1,18 @@
-# Tags a release of main: Actions > Release > Run workflow, with the version.
-# The compiler and the library are tested together, each as its main is, before the tag is made.
+# Gives the chapters of main that changed since their last version a new one: Actions > Release > Run workflow.
+# The compiler and the library are tested together, each as its main is, before the tags are made.
 name: Release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: The version to tag, like v0.45.0
-        required: true
+      up:
+        description: Which number of the version goes up
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      only_try:
+        description: Only test, and say which chapters would get a version (on any branch)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,39 +24,46 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: The version is new, and the branch is main
-        env:
-          VERSION: ${{ inputs.version }}
-          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
-        run: |
-          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run this on main"; exit 1; }
-          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::write a version like v0.45.0"; exit 1; }
-          found=$(git ls-remote --tags "$REPOSITORY" "refs/tags/$VERSION")
-          [ -z "$found" ] || { echo "::error::$VERSION is tagged already"; exit 1; }
       - uses: actions/checkout@v5
         with:
           path: def-phrase-lib
+          fetch-depth: 0 # with the tags
           persist-credentials: false
+      - name: The branch is main, and some chapter changed
+        working-directory: def-phrase-lib
+        env:
+          UP: ${{ inputs.up }}
+          ONLY_TRY: ${{ inputs.only_try }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || [ "$ONLY_TRY" = true ] || { echo "::error::run this on main"; exit 1; }
+          tags=$(sh .github/chapters.sh "$UP")
+          [ "$tags" ] || { echo "::error::no chapter changed since its last version"; exit 1; }
+          echo "$tags"
+          { echo "New versions:"; echo; echo "$tags" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/def-phrase
           ref: main
           path: def-phrase
           persist-credentials: false
-      # a checkout writes files in any order, and an index older than a .def file is refused
-      - run: touch def-phrase-lib/find.index
+      # a checkout gives every file the time it was made; the find index must not look older than the words
+      - run: touch def-phrase-lib/*/find.index
       - run: make -C def-phrase check
 
   tag:
     needs: test
+    if: ${{ !inputs.only_try }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - name: Tag the commit that was tested
+        with:
+          fetch-depth: 0
+      - name: Tag the commit that was tested, all chapters or none
         env:
-          VERSION: ${{ inputs.version }}
+          UP: ${{ inputs.up }}
         run: |
-          git tag "$VERSION" "$GITHUB_SHA"
-          git push origin "refs/tags/$VERSION"
+          tags=$(sh .github/chapters.sh "$UP")
+          for tag in $tags; do git tag "$tag" "$GITHUB_SHA"; done
+          git push --atomic origin $(printf 'refs/tags/%s ' $tags)

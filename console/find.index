@@ -1,0 +1,37 @@
+def-phrase index v1
+
+phrase say VALUE
+description Prints a value.
+example say "Hello world!"
+
+phrase show VALUE
+description Prints a value.
+example say "Hello world!"
+
+phrase give NAME
+description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+example ask for weight
+
+phrase ask for NAME
+description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
+example ask for weight
+
+phrase the environment NAME
+description What the environment variable NAME holds, or nothing when it is not set.
+example port is the environment "PORT"
+
+phrase the environment NAME or else ELSE
+description What the environment variable NAME holds, or ELSE when it is not set.
+example port is the environment "PORT" or else "8000"
+
+phrase wait until enter is pressed COUNT times
+description Waits until the person has pressed enter COUNT times.
+example wait until enter is pressed 2 times
+
+phrase wait COUNT times
+description Waits until the person has pressed enter COUNT times.
+example wait until enter is pressed 2 times
+
+phrase wait COUNT
+description Waits until the person has pressed enter COUNT times.
+example wait until enter is pressed 2 times

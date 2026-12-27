@@ -1,0 +1,139 @@
+The statements: lines of a file that are not a word and not a step of the program: names a file shares, which
+file's word to take where two are written alike, and C that words or hooks share.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+=============================================================================================================
+
+C that every word of the library shares (includes, types, helpers): the lines below it are
+written at the top of the C file.
+------------------------------------------------------------------------------------------
+statement cshared
+    hook line LINE
+        LINE["shared c"] is true
+
+C that the hooks of this file share: types, helpers, or files from this folder with
+`#include "NAME"`. The lines below it are written before the hooks when they are compiled,
+so write it above the entries whose hooks use it.
+------------------------------------------------------------------------------------------
+statement c for hooks
+    hook line LINE
+        LINE["hook c"] is true
+
+`shared total is 0` makes a name that words share while the app runs. The words of this file
+read and set that one `total`; another file takes it with the resource `total from FILE`, or under its
+own name with `total as OTHER from FILE`. The line runs where it is written in a program,
+and before the program in a library.
+---------------------------------------------------------------------------------------------
+statement shared NAME
+    hook line
+        Tokens said = tokens_of(self->line, self->line->text);
+        int separator = -1;
+        /* `is` is the separator only when it is a word on its own. This lets
+           punctuation in the shared name, including `a+is`, remain part of it. */
+        for (int t = 2; t < said.length; t++) {
+            Token *token = &said.at[t];
+            if (token->kind != WORD || strcmp(token->text, "is")) continue;
+            int end = token->at + token->length;
+            if (token->at > 0 && (self->line->text[token->at - 1] == ' ' || self->line->text[token->at - 1] == '\t') &&
+                (self->line->text[end] == ' ' || self->line->text[end] == '\t')) { separator = t; break; }
+        }
+        if (separator < 0 || separator + 1 >= said.length) { self->declined = true; return; }
+        size_t start = (size_t)(said.at[0].at + said.at[0].length);
+        while (self->line->text[start] == ' ' || self->line->text[start] == '\t') start++;
+        size_t end = (size_t)said.at[separator].at;
+        while (end > start && (self->line->text[end - 1] == ' ' || self->line->text[end - 1] == '\t')) end--;
+        if (end == start) { self->declined = true; return; }
+        for (size_t at = start; at < end; at++)
+            if (self->line->text[at] == ' ' || self->line->text[at] == '\t') { self->declined = true; return; }
+        const char *name = copy(self->line->text + start, end - start);
+        Program *program = self->program;
+        for (size_t i = 0; i < program->globals.length; i++) {
+            Global *global = program->globals.at[i];
+            if (global->home == self->line->source && !strcmp(global->name, name)) fail(self->line, "`%s` is shared already", global->name);
+        }
+        Global *global = take(sizeof *global);
+        *global = (Global){name, self->line->source, 0, program->globals.length, false};
+        push(&program->globals, global);
+        /* the line, from the name on, is read with the program's own lines: it sets the name first */
+        Line *first = take(sizeof *first);
+        *first = *self->line;
+        first->text = self->line->text + start;
+        push(&program->main, first);
+
+How it is written wrong: in a word, or under another line, it would be set each time those lines run.
+-----------------------------------------------------------------------------------------------------
+mistake shared NAME is VALUE
+    write NAME is VALUE
+    because `shared` makes a name for the whole file, so its line goes under no other; here, leave out `shared`
+
+mistake shared NAME is VALUE
+    write shared total is 0
+    because `shared` makes a name for the whole file, so its line goes under no other, and the name is one word
+
+mistake shared NAME
+    write shared total is 0
+    because `shared` gives the name its first value, after `is`
+
+`buy-in is always 100` names a number, a text or a truth once and for all: a line that sets
+`buy-in` again, anywhere, is an error. As with a `shared` name, the words of this file read it, and
+another file takes it with the resource `buy-in from FILE`. It is not for a list or a table, as what is in
+one can change. It is written at the level of the program, not in a word.
+---------------------------------------------------------------------------------------------------
+statement always
+    words NAME is always VALUE
+    hook line
+        const char *text = self->line->text, *separator = strstr(text, " is always ");
+        if (!separator || strcspn(text, " \t") != (size_t)(separator - text)) { self->declined = true; return; } /* a name is one word */
+        const char *name = copy(text, separator - text);
+        Program *program = self->program;
+        for (size_t i = 0; i < program->globals.length; i++) {
+            Global *global = program->globals.at[i];
+            if (global->home == self->line->source && !strcmp(global->name, name))
+                fail(self->line, global->fixed ? "`%s` is always something else already, at line %d" : "`%s` is shared already", name, global->fixed ? global->fixed->number : 0);
+        }
+        /* the line without `always` is read with the program's own lines: it sets the name first */
+        Line *first = take(sizeof *first);
+        *first = *self->line;
+        first->text = form("%s is %s", name, separator + strlen(" is always "));
+        Global *global = take(sizeof *global);
+        *global = (Global){name, self->line->source, 0, program->globals.length, false, self->line};
+        push(&program->globals, global);
+        push(&program->main, first);
+
+How it is written wrong: in a word, or under another line, it would be set each time those lines run.
+-----------------------------------------------------------------------------------------------------
+mistake NAME is always VALUE
+    write NAME is VALUE
+    because `is always` fixes a name for the whole file, so its line goes under no other; here, leave out `always`
+
+mistake NAME is always VALUE
+    write limit is always 17
+    because `is always` fixes a name for the whole file, so its line goes under no other, and the name is one word
+
+mistake NAME is always
+    write limit is always 17
+    because `is always` needs a value after it
+
+`prefer lib/math, lib/vectors`: where two words are written alike, the lines after this one at
+its indent take lib/math's, else lib/vectors'. A `prefer` later at the same indent takes its place.
+---------------------------------------------------------------------------------------------------
+statement prefer FILES
+    hook line LINE
+        LINE["prefer"] is "FILES"
+
+`from lib/vectors` the lines under it take lib/vectors' word where two are written alike;
+`from lib/vectors:` says the same.
+-----------------------------------------------------------------------------------------
+statement from FILES
+    hook line LINE
+        LINE["prefer below"] is "FILES"
+
+statement from FILES :
+    hook line LINE
+        LINE["prefer below"] is "FILES"
+
+`say (2 + 5 from lib/math)`: the words in the brackets take lib/math's.
+-----------------------------------------------------------------------
+statement ( PART from FILES )
+    hook line LINE
+        LINE["prefer within"] is "FILES"
+        LINE["part"] is "PART"

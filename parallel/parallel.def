@@ -1,0 +1,451 @@
+Work in parallel: the items of a list in parts, each part in a process of its own, one for each
+core of the computer. What the lines say comes out in the order of the list, as if the items
+were gone through one after another. On Windows they are: no process can be copied there, so all
+the items are done in the program itself, and what else the lines change stays changed.
+================================================================================================
+
+cshared
+    /* the code of the letter that starts at *s, which then moves past it */
+    static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
+        unsigned c = *(*s)++;
+        if (c < 0x80) return c;
+        int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+        int64_t code = c & (more ? 0x3F >> more : 0xFF);
+        for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
+        return code;
+    }
+    /* A text made piece by piece is made where it is kept: its pieces go after room for the
+     * text's header, from DL_HEAD on, so it is not copied when it is done. */
+    enum { DL_HEAD = sizeof(struct dl_text_object) };
+    static void dl_put(char **data, size_t *length, size_t *room, const char *more, size_t n) {
+        if (*length + n > *room) *data = dl_allocate(*data, *room = (*length + n) * 2 + 16, 1);
+        memcpy(*data + *length, more, n), *length += n;
+    }
+    static dl_text dl_put_done(char *data, size_t length) {
+        dl_text t = dl_allocate(data, length, 1); /* the room not used is given back */
+        *t = (struct dl_text_object){1, length - DL_HEAD, t->data, NULL};
+        dl_live++;
+        return t;
+    }
+    /* TEXT as JSON writes it, in quotes, added to the end of a growing text */
+    static void dl_json_put_text(char **data, size_t *length, size_t *room, dl_text text) {
+        char number[24];
+        dl_put(data, length, room, "\"", 1);
+        const unsigned char *s = (const unsigned char *)text->at, *end = s + text->length;
+        /* how each byte is written: 0 as it is, a letter after a backslash, or 1 by its code */
+        static const unsigned char as[256] = {
+            [0 ... 31] = 1, ['"'] = '"', ['\\'] = '\\', ['\n'] = 'n', ['\r'] = 'r', ['\t'] = 't', ['\b'] = 'b', ['\f'] = 'f', [127 ... 255] = 1};
+        while (s < end) {
+            const unsigned char *plain = s;
+            while (s < end && !as[*s]) s++; /* letters written as they are go in one piece */
+            if (s > plain) dl_put(data, length, room, (const char *)plain, (size_t)(s - plain));
+            if (s == end) break;
+            if (as[*s] > 1) { char two[2] = {'\\', (char)as[*s]}; dl_put(data, length, room, two, 2), s++; }
+            else {
+                int64_t code = dl_code_at(&s, end);
+                if (code >= 0x10000) {
+                    code -= 0x10000;
+                    dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x\\u%04x", (unsigned)(0xD800 + (code >> 10)), (unsigned)(0xDC00 + (code & 1023))));
+                } else dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x", (unsigned)code));
+            }
+        }
+        dl_put(data, length, room, "\"", 1);
+    }
+    /* VALUE as JSON, added to the end of a growing text */
+    static void dl_json_put(char **data, size_t *length, size_t *room, dl_value value, const dl_site *where) {
+        switch (value.tag) {
+        case DL_BOOL:
+            if (value.as.i) dl_put(data, length, room, "true", 4); else dl_put(data, length, room, "false", 5);
+            return;
+        case DL_INT: case DL_FLOAT: {
+            dl_text shown = dl_shown(value);
+            dl_put(data, length, room, shown->at, shown->length);
+            dl_drop(dl_of_text(shown));
+            return;
+        }
+        case DL_TEXT:
+            dl_json_put_text(data, length, room, value.as.text);
+            return;
+        case DL_LIST: case DL_RANGE: case DL_STREAM: {
+            dl_put(data, length, room, "[", 1);
+            dl_value item;
+            for (size_t at = 0, size = 0, n = 0; dl_next(value, &at, &size, &item, where); n++) {
+                if (n) dl_put(data, length, room, ", ", 2);
+                dl_json_put(data, length, room, item, where);
+                dl_drop(item);
+            }
+            dl_put(data, length, room, "]", 1);
+            return;
+        }
+        case DL_TABLE: {
+            dl_table table = value.as.table;
+            dl_put(data, length, room, "{", 1);
+            for (size_t i = 0; i < table->length; i++) {
+                if (i) dl_put(data, length, room, ", ", 2);
+                dl_json_put_text(data, length, room, table->keys[i]);
+                dl_put(data, length, room, ": ", 2);
+                dl_json_put(data, length, room, table->values[i], where);
+            }
+            dl_put(data, length, room, "}", 1);
+            return;
+        }
+        default:
+            dl_put(data, length, room, "null", 4);
+        }
+    }
+    #include <errno.h>
+    /* reading JSON: where it is in the text, and the line asking */
+    typedef struct { const char *start, *at, *end; const dl_site *where; } dl_json;
+    static _Noreturn void dl_json_wrong(dl_json *j, const char *what) {
+        dl_error(j->where, "this text is not JSON: %s at letter %zu", what, (size_t)(j->at - j->start) + 1);
+    }
+    static void dl_json_space(dl_json *j) {
+        while (j->at < j->end && (*j->at == ' ' || *j->at == '\t' || *j->at == '\r' || *j->at == '\n')) j->at++;
+    }
+    static bool dl_json_is(dl_json *j, const char *word) {
+        size_t n = strlen(word);
+        if ((size_t)(j->end - j->at) < n || memcmp(j->at, word, n)) return false;
+        j->at += n;
+        return true;
+    }
+    static unsigned dl_json_hex(dl_json *j) {
+        unsigned code = 0;
+        for (int i = 0; i < 4; i++, j->at++) {
+            char c = j->at < j->end ? *j->at : 0;
+            int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+            if (digit < 0) dl_json_wrong(j, "a \\u needs four hex digits");
+            code = code * 16 + (unsigned)digit;
+        }
+        return code;
+    }
+    /* a text in quotes, its escapes read */
+    static dl_text dl_json_text(dl_json *j) {
+        char *data = NULL, letter[4];
+        size_t length = DL_HEAD, room = 0;
+        j->at++;
+        for (;;) {
+            if (j->at >= j->end) dl_json_wrong(j, "a text with no closing quote");
+            char c = *j->at++;
+            if (c == '"') break;
+            if (c != '\\') { dl_put(&data, &length, &room, &c, 1); continue; }
+            if (j->at >= j->end) dl_json_wrong(j, "a \\ at the end");
+            char e = *j->at++;
+            const char *plain = e == '"' ? "\"" : e == '\\' ? "\\" : e == '/' ? "/" : e == 'b' ? "\b" : e == 'f' ? "\f" : e == 'n' ? "\n" : e == 'r' ? "\r" : e == 't' ? "\t" : NULL;
+            if (plain) { dl_put(&data, &length, &room, plain, 1); continue; }
+            if (e != 'u') dl_json_wrong(j, "an unknown escape");
+            unsigned code = dl_json_hex(j);
+            if (code >= 0xD800 && code < 0xDC00 && dl_json_is(j, "\\u")) { /* a letter beyond the first 65536, in two halves */
+                unsigned low = dl_json_hex(j);
+                if (low < 0xDC00 || low > 0xDFFF) dl_json_wrong(j, "half a letter");
+                code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
+            }
+            size_t n = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+            if (n == 1) letter[0] = (char)code;
+            else {
+                for (size_t i = n - 1; i > 0; i--) letter[i] = (char)(0x80 | (code & 0x3F)), code >>= 6;
+                letter[0] = (char)((n == 2 ? 0xC0 : n == 3 ? 0xE0 : 0xF0) | code);
+            }
+            dl_put(&data, &length, &room, letter, n);
+        }
+        return dl_put_done(data, length);
+    }
+    static dl_value dl_json_value(dl_json *j, int depth) {
+        if (depth > 1000) dl_json_wrong(j, "lists and tables more than 1000 deep");
+        dl_json_space(j);
+        if (j->at >= j->end) dl_json_wrong(j, "nothing");
+        char c = *j->at;
+        if (c == '"') return dl_of_text(dl_json_text(j));
+        if (c == '[') {
+            dl_list list = dl_list_new();
+            j->at++, dl_json_space(j);
+            if (dl_json_is(j, "]")) return dl_of_list(list);
+            for (;;) {
+                dl_list_add(list, dl_json_value(j, depth + 1));
+                dl_json_space(j);
+                if (dl_json_is(j, "]")) return dl_of_list(list);
+                if (!dl_json_is(j, ",")) dl_json_wrong(j, "a , or ] was expected");
+            }
+        }
+        if (c == '{') {
+            dl_table table = dl_table_new();
+            j->at++, dl_json_space(j);
+            if (dl_json_is(j, "}")) return dl_of_table(table);
+            for (;;) {
+                dl_json_space(j);
+                if (j->at >= j->end || *j->at != '"') dl_json_wrong(j, "a name in quotes was expected");
+                dl_text name = dl_json_text(j);
+                dl_json_space(j);
+                if (!dl_json_is(j, ":")) dl_json_wrong(j, "a : was expected");
+                dl_table_set(table, name, dl_json_value(j, depth + 1));
+                dl_drop(dl_of_text(name));
+                dl_json_space(j);
+                if (dl_json_is(j, "}")) return dl_of_table(table);
+                if (!dl_json_is(j, ",")) dl_json_wrong(j, "a , or } was expected");
+            }
+        }
+        if (dl_json_is(j, "true")) return dl_bool(true);
+        if (dl_json_is(j, "false")) return dl_bool(false);
+        if (dl_json_is(j, "null")) return dl_nothing();
+        const char *from = j->at;
+        bool real = false;
+        while (j->at < j->end && strchr("+-0123456789.eE", *j->at)) real |= strchr(".eE", *j->at++) != NULL;
+        if (j->at == from) dl_json_wrong(j, "a value was expected");
+        char number[64];
+        size_t n = (size_t)(j->at - from);
+        if (n >= sizeof number) dl_json_wrong(j, "a number too long");
+        memcpy(number, from, n), number[n] = 0;
+        char *end;
+        errno = 0;
+        if (!real) {
+            long long whole = strtoll(number, &end, 10);
+            if (*end) dl_json_wrong(j, "a number written wrong");
+            if (errno != ERANGE) return dl_int(whole);
+        }
+        double f = strtod(number, &end);
+        if (*end) dl_json_wrong(j, "a number written wrong");
+        return dl_float(f);
+    }
+
+cshared
+    #ifndef _WIN32
+    #include <poll.h>
+    #include <signal.h>
+    #include <sys/wait.h>
+    #endif
+    #include <unistd.h>
+    /* A part is a child process with three pipes: what it says, its errors, and what it sends
+     * back. One that ends the word it is in is stopped (see dl_part_left). */
+    typedef struct { char *data; size_t length, room; } dl_bytes;
+    typedef struct { pid_t pid; int fd[3]; dl_bytes got[3]; size_t from, to; int status; bool ended, stopped; } dl_part;
+    typedef struct { dl_part *parts; int count, me, sends; size_t from, to; const dl_site *where; } dl_parallel;
+
+    #ifdef _WIN32 /* no process can be copied there: all the items are one part, in the program itself */
+    static dl_parallel dl_parallel_start(size_t items, const dl_site *where) {
+        dl_parallel p = {.count = 1, .me = 0, .to = items};
+        p.parts = dl_allocate(NULL, 1, sizeof *p.parts);
+        *p.parts = (dl_part){.to = items};
+        return p;
+    }
+    static void dl_part_write(dl_parallel *p, const char *data, size_t length) {
+        dl_bytes *sent = &p->parts->got[2];
+        dl_put(&sent->data, &sent->length, &sent->room, data, length);
+    }
+    static void dl_part_done(int *in_part) { *in_part = 0; }
+    static int dl_parallel_wait(dl_parallel *p, bool finding) { return finding && p->parts->got[2].length ? 0 : -1; }
+    #else
+    static dl_parallel dl_parallel_start(size_t items, const dl_site *where) {
+        long cores = sysconf(_SC_NPROCESSORS_ONLN);
+        dl_parallel p = {.count = (int)(items < (size_t)(cores > 0 ? cores : 1) ? items : (size_t)(cores > 0 ? cores : 1)), .me = -1, .where = where};
+        if (!p.count) return p;
+        p.parts = dl_allocate(NULL, (size_t)p.count, sizeof *p.parts);
+        if (fflush(stdout) || fflush(stderr)) _exit(1);
+        for (int k = 0; k < p.count; k++) {
+            dl_part *part = &p.parts[k];
+            *part = (dl_part){.from = items * (size_t)k / (size_t)p.count, .to = items * (size_t)(k + 1) / (size_t)p.count};
+            int pipes[3][2];
+            for (int i = 0; i < 3; i++)
+                if (pipe(pipes[i])) dl_error(where, "cannot start a part: %s", strerror(errno));
+            part->pid = fork();
+            if (part->pid < 0) dl_error(where, "cannot start a part: %s", strerror(errno));
+            if (!part->pid) { /* the part */
+                for (int j = 0; j < k; j++)
+                    for (int i = 0; i < 3; i++) close(p.parts[j].fd[i]);
+                dup2(pipes[0][1], 1), dup2(pipes[1][1], 2);
+                close(pipes[0][0]), close(pipes[1][0]), close(pipes[2][0]), close(pipes[0][1]), close(pipes[1][1]);
+                dl_chance_state = 0; /* each part its own chance */
+                dl_apart();
+                p.me = k, p.sends = pipes[2][1], p.from = part->from, p.to = part->to;
+                return p;
+            }
+            for (int i = 0; i < 3; i++) close(pipes[i][1]), part->fd[i] = pipes[i][0];
+        }
+        return p;
+    }
+
+    static void dl_part_write(dl_parallel *p, const char *data, size_t length) {
+        while (length) {
+            ssize_t n = write(p->sends, data, length);
+            if (n < 0 && errno == EINTR) continue;
+            if (n <= 0) _exit(1);
+            data += n, length -= (size_t)n;
+        }
+    }
+
+    static _Noreturn void dl_part_done(int *in_part) {
+        if (fflush(stdout) || fflush(stderr)) _exit(1);
+        _exit(0);
+    }
+
+    static bool dl_part_failed(const dl_part *part) { return !WIFEXITED(part->status) || WEXITSTATUS(part->status); }
+
+    /* Waits for the parts. The first part that fails, or that FINDING finds something, decides:
+     * the parts after it are stopped. What the parts before it, and it, said is written in order;
+     * if it failed, so is its error, and the program ends. Gives the part that found, or -1. */
+    static int dl_parallel_wait(dl_parallel *p, bool finding) {
+        struct pollfd *watched = dl_allocate(NULL, (size_t)p->count * 3, sizeof *watched);
+        for (int running = p->count; running;) {
+            int n = 0;
+            for (int k = 0; k < p->count; k++)
+                for (int i = 0; i < 3; i++)
+                    if (p->parts[k].fd[i] >= 0) watched[n++] = (struct pollfd){p->parts[k].fd[i], POLLIN, 0};
+            if (n && poll(watched, (nfds_t)n, -1) < 0 && errno != EINTR) _exit(1);
+            for (int k = 0; k < p->count; k++) {
+                dl_part *part = &p->parts[k];
+                for (int i = 0; i < 3; i++) {
+                    if (part->fd[i] < 0) continue;
+                    bool ready = false;
+                    for (int w = 0; w < n; w++) ready |= watched[w].fd == part->fd[i] && watched[w].revents;
+                    if (!ready) continue;
+                    char chunk[65536];
+                    ssize_t got = read(part->fd[i], chunk, sizeof chunk);
+                    if (got < 0 && errno == EINTR) continue;
+                    if (got > 0) dl_put(&part->got[i].data, &part->got[i].length, &part->got[i].room, chunk, (size_t)got);
+                    else close(part->fd[i]), part->fd[i] = -1;
+                }
+                if (!part->ended && part->fd[0] < 0 && part->fd[1] < 0 && part->fd[2] < 0) {
+                    while (waitpid(part->pid, &part->status, 0) < 0 && errno == EINTR) {}
+                    part->ended = true, running--;
+                }
+            }
+            int deciding = p->count; /* the first part that failed or found */
+            for (int k = 0; k < p->count && deciding == p->count; k++)
+                if (p->parts[k].ended && (dl_part_failed(&p->parts[k]) || (finding && p->parts[k].got[2].length))) deciding = k;
+            for (int k = deciding + 1; k < p->count; k++)
+                if (!p->parts[k].ended && !p->parts[k].stopped) kill(p->parts[k].pid, SIGKILL), p->parts[k].stopped = true;
+        }
+        free(watched);
+        int found = -1;
+        for (int k = 0; k < p->count; k++) {
+            dl_part *part = &p->parts[k];
+            if (part->got[0].length && !fwrite(part->got[0].data, part->got[0].length, 1, stdout)) _exit(1);
+            if (fflush(stdout)) _exit(1);
+            if (dl_part_failed(part) && part->got[1].length && dl_is_tried()) {
+                dl_text why = dl_text_new(part->got[1].data, part->got[1].length);
+                for (int j = 0; j < p->count; j++)
+                    for (int i = 0; i < 3; i++) free(p->parts[j].got[i].data);
+                free(p->parts);
+                dl_fail(p->where, why);
+            }
+            if (part->got[1].length) fwrite(part->got[1].data, part->got[1].length, 1, stderr);
+            if (dl_part_failed(part)) {
+                if (!part->got[1].length) fputs("a part in parallel stopped\n", stderr);
+                fflush(stderr);
+                _exit(1);
+            }
+            if (finding && part->got[2].length) { found = k; break; }
+        }
+        return found;
+    }
+
+    #endif
+
+    /* the item at AT is now VALUE: sent to the program as a line, the place and the value as JSON */
+    static void dl_part_send(dl_parallel *p, size_t at, dl_value value, const dl_site *where) {
+        char *data = NULL, place[24];
+        size_t length = 0, room = 0;
+        dl_put(&data, &length, &room, place, (size_t)snprintf(place, sizeof place, "%zu\t", at));
+        dl_json_put(&data, &length, &room, value, where);
+        dl_put(&data, &length, &room, "\n", 1);
+        dl_part_write(p, data, length);
+        free(data);
+    }
+
+    /* what a part found: the place of the item, which ends the part */
+    static void dl_part_found(dl_parallel *p, size_t at) {
+        char place[24];
+        dl_part_write(p, place, (size_t)snprintf(place, sizeof place, "%zu\n", at));
+    }
+
+    /* the C compiler runs this when a part's lines leave them without ending the part, as
+     * `finish` does: the rest of the program is not the part's to run */
+    static void dl_part_left(int *in_part) {
+        if (!*in_part) return;
+        fputs("a part in parallel cannot finish the word it is in\n", stderr);
+        fflush(stdout), fflush(stderr);
+        _exit(1);
+    }
+
+    static void dl_parallel_free(dl_parallel *p) {
+        for (int k = 0; k < p->count; k++)
+            for (int i = 0; i < 3; i++) free(p->parts[k].got[i].data);
+        free(p->parts);
+    }
+
+    /* the items the parts set, put in their places in LIST */
+    static void dl_parallel_put_back(dl_parallel *p, dl_list list, const dl_site *where) {
+        for (int k = 0; k < p->count; k++) {
+            dl_bytes *sent = &p->parts[k].got[2];
+            for (const char *at = sent->data, *end = sent->data + sent->length; at < end;) {
+                const char *line_end = memchr(at, '\n', (size_t)(end - at));
+                char *after;
+                size_t place = strtoull(at, &after, 10);
+                dl_json j = {after + 1, after + 1, line_end, where};
+                dl_value value = dl_json_value(&j, 0);
+                dl_replace(dl_of_list(list), place, value); /* which keeps a value of its own */
+                dl_drop(value);
+                at = line_end + 1;
+            }
+        }
+        dl_parallel_free(p);
+    }
+
+    /* the place of the item the part K found */
+    static int64_t dl_parallel_found(dl_parallel *p, int k) {
+        int64_t place = k < 0 ? -1 : (int64_t)strtoull(p->parts[k].got[2].data, NULL, 10);
+        dl_parallel_free(p);
+        return place;
+    }
+
+Runs the lines below once for each item of ITEMS, as `for each` does, with the items cut into
+parts that run at the same time, each in a process of its own. Setting ITEM in the lines puts the
+new value in the list, in the place of the item; anything else the lines change stays in their
+part. What the lines say comes out in the order of the list. Worth it when each item takes long,
+a millisecond or more: starting a part takes about a tenth of one.
+Example: for each page in pages in parallel
+             page is the page made from page
+-------------------------------------------------------------------------------------------------
+machine[indented BODY, ITEM has its name] for each ITEM in ITEMS in parallel BODY
+    given value, list
+        {
+            dl_parallel parallel = dl_parallel_start(ITEMS->length, where);
+            if (parallel.me >= 0) {
+                __attribute__((cleanup(dl_part_left))) int in_part = 1;
+                for (size_t at = parallel.from; at < parallel.to; at++) {
+                    dl_value item = dl_list_get(ITEMS, at);
+                    SET(ITEM, item);
+                    BODY
+                    if (SETS(ITEM)) dl_part_send(&parallel, at, ITEM, where);
+                }
+                dl_part_done(&in_part);
+            }
+            dl_parallel_wait(&parallel, false);
+            dl_parallel_put_back(&parallel, ITEMS, where);
+        }
+
+Sets ITEM to the first item of ITEMS for which QUESTION is true, or to nothing if there is none:
+the items are cut into parts that look at the same time, each in a process of its own, and the
+parts after the one that finds it are stopped. What the questions say comes out in the order of
+the list, up to the item found.
+Example: find request in requests in parallel where request is answered
+-------------------------------------------------------------------------------------------------
+machine[later QUESTION, ITEM has its name] find ITEM in ITEMS in parallel where QUESTION
+    given value, list, bool
+        {
+            dl_parallel parallel = dl_parallel_start(ITEMS->length, where);
+            if (parallel.me >= 0) {
+                __attribute__((cleanup(dl_part_left))) int in_part = 1;
+                for (size_t at = parallel.from; at < parallel.to; at++) {
+                    dl_value item = dl_list_get(ITEMS, at);
+                    SET(ITEM, item);
+                    if (QUESTION) { dl_part_found(&parallel, at); break; }
+                }
+                dl_part_done(&in_part);
+            }
+            int64_t found = dl_parallel_found(&parallel, dl_parallel_wait(&parallel, true));
+            dl_value item = found < 0 ? dl_nothing() : dl_list_get(ITEMS, (size_t)found);
+            SET(ITEM, item);
+        }
+
+resources
+    language
+    random

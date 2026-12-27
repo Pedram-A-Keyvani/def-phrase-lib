@@ -1,0 +1,212 @@
+Lists: an empty list, adding and removing items, an item by its place, the first and the last, and
+their count, sum, average, largest and smallest.
+====================================================================================================
+
+A list with no items in it yet, as [] is.
+Example: an empty list
+         → []
+-----------------------------------------
+def an empty list
+def an empty array
+def an empty collection
+    []
+
+Adds ITEM to the end of the list LIST.
+--------------------------------------
+machine add ITEM to LIST
+    given value kept, list
+        dl_list_add(LIST, dl_kept(ITEM));
+
+cshared
+    /* how many letters a long text has: its bytes less those that go on a letter, 10xxxxxx. Read 8
+     * at a time, a 1 for each such byte is added in that byte's own lane of `on`, summed before it fills. */
+    __attribute__((noinline)) static size_t dl_letters_long(const char *s, const char *end) {
+        size_t n = (size_t)(end - s);
+        while (end - s >= 8) {
+            uint64_t on = 0;
+            for (int i = 0; i < 255 && end - s >= 8; i++, s += 8) {
+                uint64_t x;
+                memcpy(&x, s, 8);
+                on += (x & ~(x << 1) & 0x8080808080808080u) >> 7;
+            }
+            on = (on & 0x00FF00FF00FF00FFu) + (on >> 8 & 0x00FF00FF00FF00FFu); /* in 4 lanes of 16 bits */
+            n -= (size_t)((on * 0x0001000100010001u) >> 48);
+        }
+        for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
+        return n;
+    }
+    /* how many letters TEXT has: one shorter than 16 bytes is read a byte at a time */
+    static inline int64_t dl_letters(dl_text text) {
+        if (text->length >= 16) return (int64_t)dl_letters_long(text->at, text->at + text->length);
+        int64_t n = 0;
+        for (size_t i = 0; i < text->length; i++) n += ((unsigned char)text->at[i] & 0xC0) != 0x80;
+        return n;
+    }
+
+How many items a list has, names a table has, or letters a text has.
+--------------------------------------------------------------------
+machine count of ITEMS
+machine the count of ITEMS
+machine size of ITEMS
+machine the size of ITEMS
+    given list, gives int
+        return ITEMS->length;
+    given table, gives int
+        return ITEMS->length;
+    given text, gives int
+        return dl_letters(ITEMS);
+
+True if VALUE has nothing in it: an empty text, list or table.
+Example: [] is empty
+         → True
+--------------------------------------------------------------
+def VALUE is empty
+def VALUE empty
+    count of VALUE = 0
+
+Adds up the numbers in a list.
+Example: sum of [1, 2, 3]
+         → 6
+------------------------------
+def sum of NUMBERS
+def the sum of NUMBERS
+    total is 0
+    for each n in NUMBERS
+        total is total + n
+    total
+
+The largest number in a list.
+-----------------------------
+def largest of NUMBERS
+def the largest of NUMBERS
+def biggest of NUMBERS
+def highest of NUMBERS
+def maximum of NUMBERS
+    give up because "an empty list has no largest number" when (count of NUMBERS) = 0
+    best is NUMBERS # 1
+    for each n in NUMBERS
+        best is n when n > best
+    best
+
+The item at position PLACE of LIST, counting from 1.
+Example: [10, 20] # 2
+         → 20
+------------------------------------------------------
+machine LIST # PLACE
+machine LIST No. PLACE
+    given list of int, int, gives int
+        if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
+        return LIST->items.same[PLACE - 1].i;
+    given list of float, int, gives float
+        if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
+        return LIST->items.same[PLACE - 1].f;
+    given list, value, gives value
+        dl_value n = dl_number(PLACE, where);
+        if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
+        if (n.as.i < 1 || (uint64_t)n.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, LIST->length);
+        return dl_list_get(LIST, (size_t)n.as.i - 1);
+
+The average of the numbers in a list.
+Example: average of [2, 4, 9]
+         → 5
+-------------------------------------
+def average of NUMBERS
+def the average of NUMBERS
+def mean of NUMBERS
+    sum of NUMBERS / count of NUMBERS
+
+The first item of a list.
+Example: first of [3, 9, 2]
+         → 3
+---------------------------
+def first of LIST
+def the first item of LIST
+    LIST # 1
+
+The last item of a list.
+Example: last of [3, 9, 2]
+         → 2
+--------------------------
+def last of LIST
+def the last item of LIST
+    LIST # count of LIST
+
+Removes the item at place PLACE of the list LIST.
+-------------------------------------------------
+machine remove item PLACE of LIST
+    given value, list
+        dl_value place = dl_number(PLACE, where);
+        if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > LIST->length) dl_error(where, "there is no item to remove there");
+        size_t at = (size_t)place.as.i - 1;
+        dl_value gone = dl_list_at(LIST, at);
+        if (LIST->kind == DL_MIXED) memmove(&LIST->items.mixed[at], &LIST->items.mixed[at + 1], (LIST->length - at - 1) * sizeof(dl_value));
+        else memmove(&LIST->items.same[at], &LIST->items.same[at + 1], (LIST->length - at - 1) * sizeof(dl_payload));
+        LIST->length--;
+        dl_drop(gone);
+
+Removes ITEM from the list LIST; an error if it isn't there.
+Example: remove "milk" from list
+         → list is ["eggs"], when it was ["milk", "eggs"]
+------------------------------------------------------------
+def remove ITEM from LIST
+def delete ITEM from LIST
+def drop ITEM from LIST
+    place is the place of ITEM in LIST
+    give up because ITEM " is not in the list" when place = 0
+    remove item place of LIST
+
+Removes the last item of the list LIST.
+Example: remove the last item of list
+         → list is ["milk"], when it was ["milk", "eggs"]
+---------------------------------------------------------
+def remove the last item of LIST
+    remove item (count of LIST) of LIST
+
+The smallest number in a list.
+Example: smallest of [3, 9, 2]
+         → 2
+------------------------------
+def smallest of NUMBERS
+def the smallest of NUMBERS
+def lowest of NUMBERS
+def minimum of NUMBERS
+    best is NUMBERS # 1
+    for each n in NUMBERS
+        best is n when n < best
+    best
+
+The items of a list as one text, with BETWEEN between them, built in one go.
+Example: ["milk", "eggs"] joined with ", "
+         → "milk, eggs"
+----------------------------------------------------------------------------
+machine ITEMS joined with BETWEEN
+    given list, value, gives text
+        dl_text between = dl_shown(BETWEEN);
+        dl_text *shown = dl_allocate(NULL, ITEMS->length ? ITEMS->length : 1, sizeof *shown);
+        size_t length = 0;
+        for (size_t i = 0; i < ITEMS->length; i++) {
+            dl_value item = dl_list_get(ITEMS, i);
+            length += (shown[i] = dl_shown(item))->length + (i ? between->length : 0);
+            dl_drop(item);
+        }
+        char *data = dl_allocate(NULL, length ? length : 1, 1), *at = data;
+        for (size_t i = 0; i < ITEMS->length; i++) {
+            if (i) memcpy(at, between->at, between->length), at += between->length;
+            memcpy(at, shown[i]->at, shown[i]->length), at += shown[i]->length;
+            dl_drop(dl_of_text(shown[i]));
+        }
+        dl_text all = dl_text_new(data, length);
+        free(data), free(shown);
+        dl_drop(dl_of_text(between));
+        return all;
+
+resources
+    language
+    comparison
+    errors
+    forms
+    joined
+    logic
+    math
+    numbers
+    text

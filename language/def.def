@@ -1,0 +1,47 @@
+The language `def`: a word whose body is lines of def-phrase. Its reader, its commands and the
+errors that know it are the C in language/def/.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+==============================================================================================
+
+def-phrase's reader, its commands and the errors that know it (language/def/).
+-------------------------------------------------------------------------------
+c for hooks
+    #include "def/read.c"
+    #include "def/find.c"
+    #include "def/show.c"
+    #include "def/describe.c"
+    #include "def/check.c"
+    #include "def/parts.c"
+
+A word whose body is lines of def-phrase.
+-----------------------------------------
+language def
+    hook define WORD
+        WORD["reads"] is "def"
+    hook read
+        self->program->shown = read_as;
+        self->read = read_body(self->program, self->lines, self->scope);
+    hook lines
+        self->program->shown = read_as;
+        self->read = read_body(self->program, self->lines, self->scope);
+    hook done
+        parts_checked(&self->body->lines);
+    hook command
+        if (!strcmp(self->args[0], "help")) help_commands();
+        else if (!strcmp(self->args[0], "read")) show_reading(self->program);
+        else if (!strcmp(self->args[0], "check")) self->status = check_program(self->program);
+        else if (!strcmp(self->args[0], "index") && self->args[1] && !strcmp(self->args[1], "--write")) write_indexes(self->program);
+        else if (!strcmp(self->args[0], "index")) index_words(self->program, self->args[1] && !strcmp(self->args[1], "--models"));
+        else if (!strcmp(self->args[0], "find") && self->args[1] && strcmp(self->args[1], "--json")) find_words(self->program, self->args[1], false);
+        else if (!strcmp(self->args[0], "find") && self->args[1] && self->args[2]) find_words(self->program, self->args[2], true);
+        else if (!strcmp(self->args[0], "find")) fail(NULL, "write `def-phrase find [--json] WORDS [PROGRAM]`");
+        else if (!strcmp(self->args[0], "plan") && self->args[1] && strcmp(self->args[1], "--json")) plan_words(self->program, self->args[1], false);
+        else if (!strcmp(self->args[0], "plan") && self->args[1] && self->args[2]) plan_words(self->program, self->args[2], true);
+        else if (!strcmp(self->args[0], "plan")) fail(NULL, "write `def-phrase plan [--json] \"PLAN\" [PROGRAM]`");
+        else if (!strcmp(self->args[0], "describe") && self->args[1] && strcmp(self->args[1], "--json")) describe_def(self->program, self->args[1], false);
+        else if (!strcmp(self->args[0], "describe") && self->args[1] && self->args[2]) describe_def(self->program, self->args[2], true);
+        else if (!strcmp(self->args[0], "describe")) fail(NULL, "write `def-phrase describe [--json] LINE [PROGRAM]`");
+        else self->declined = true;
+
+resources
+    statements

@@ -1,0 +1,134 @@
+def-phrase index v1
+
+phrase an empty list
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
+phrase an empty array
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
+phrase an empty collection
+description A list with no items in it yet, as [] is.
+example an empty list → []
+
+phrase add ITEM to LIST
+description Adds ITEM to the end of the list LIST.
+
+phrase count of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase the count of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase size of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase the size of ITEMS
+description How many items a list has, names a table has, or letters a text has.
+
+phrase VALUE is empty
+description True if VALUE has nothing in it: an empty text, list or table.
+example [] is empty → True
+
+phrase VALUE empty
+description True if VALUE has nothing in it: an empty text, list or table.
+example [] is empty → True
+
+phrase sum of NUMBERS
+description Adds up the numbers in a list.
+example sum of [1, 2, 3] → 6
+
+phrase the sum of NUMBERS
+description Adds up the numbers in a list.
+example sum of [1, 2, 3] → 6
+
+phrase largest of NUMBERS
+description The largest number in a list.
+
+phrase the largest of NUMBERS
+description The largest number in a list.
+
+phrase biggest of NUMBERS
+description The largest number in a list.
+
+phrase highest of NUMBERS
+description The largest number in a list.
+
+phrase maximum of NUMBERS
+description The largest number in a list.
+
+phrase LIST # PLACE
+description The item at position PLACE of LIST, counting from 1.
+example [10, 20] # 2 → 20
+
+phrase LIST No . PLACE
+description The item at position PLACE of LIST, counting from 1.
+example [10, 20] # 2 → 20
+
+phrase average of NUMBERS
+description The average of the numbers in a list.
+example average of [2, 4, 9] → 5
+
+phrase the average of NUMBERS
+description The average of the numbers in a list.
+example average of [2, 4, 9] → 5
+
+phrase mean of NUMBERS
+description The average of the numbers in a list.
+example average of [2, 4, 9] → 5
+
+phrase first of LIST
+description The first item of a list.
+example first of [3, 9, 2] → 3
+
+phrase the first item of LIST
+description The first item of a list.
+example first of [3, 9, 2] → 3
+
+phrase last of LIST
+description The last item of a list.
+example last of [3, 9, 2] → 2
+
+phrase the last item of LIST
+description The last item of a list.
+example last of [3, 9, 2] → 2
+
+phrase remove item PLACE of LIST
+description Removes the item at place PLACE of the list LIST.
+
+phrase remove ITEM from LIST
+description Removes ITEM from the list LIST; an error if it isn't there.
+example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
+
+phrase delete ITEM from LIST
+description Removes ITEM from the list LIST; an error if it isn't there.
+example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
+
+phrase drop ITEM from LIST
+description Removes ITEM from the list LIST; an error if it isn't there.
+example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
+
+phrase remove the last item of LIST
+description Removes the last item of the list LIST.
+example remove the last item of list → list is ["milk"], when it was ["milk", "eggs"]
+
+phrase smallest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase the smallest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase lowest of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase minimum of NUMBERS
+description The smallest number in a list.
+example smallest of [3, 9, 2] → 2
+
+phrase ITEMS joined with BETWEEN
+description The items of a list as one text, with BETWEEN between them, built in one go.
+example ["milk", "eggs"] joined with ", " → "milk, eggs"
