@@ -1,0 +1,11 @@
+The flag `[SIGN is NAME]`: a sign beside a place that is a place itself.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+========================================================================
+
+`[ⁿ is N]` after a language: in the phrase, `ⁿ` is a place, and the body calls it N. In a line that says the
+phrase, `ⁿ` is the name `n`, N in small letters: `def[ⁿ is N] NUMBERⁿ` reads `xⁿ` with NUMBER `x` and N `n`.
+Without the flag, a sign is part of the phrase, as `²` is in `def NUMBER²`.
+-------------------------------------------------------------------------------------------------------------
+flag SIGN is NAME
+    hook define WORD
+        add "SIGN NAME" to WORD["signs"]

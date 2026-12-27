@@ -25,7 +25,7 @@ static const char *phrase_of(const Word *word, Tokens tokens, const char *own) {
         bool fits = true;
         for (int p = 0; p < pattern->length; p++) {
             bool slot = is_slot(pattern->at[p].text, &n);
-            add(&said, "%s%s", p ? " " : "", slot && word->names[n] ? place_text(word, pattern->at[p]) : pattern->at[p].text);
+            add(&said, "%s%s", p && !beside(pattern, p) ? " " : "", slot && word->names[n] ? place_text(word, pattern->at[p]) : pattern->at[p].text);
             if (slot) continue;
             while (t < tokens.length && !(own[t] && !strcmp(tokens.at[t].text, pattern->at[p].text))) t++;
             fits &= t++ < tokens.length;

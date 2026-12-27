@@ -163,8 +163,10 @@ def area of SIZE
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
 - A formula is written as in mathematics, with `× ÷ √ ∛ ∑ π ≤ ≥ ≠ ∈ ∉`, `n!`, `|x|`,
-  `⌊x⌋`, `⌈x⌉` and powers written raised, `x²`, `10⁻³`, `xⁿ`, `xⁿ⁺¹` (resource `lib/formulas`, and
-  `lib/math` for `+ -`), and names and places with subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
+  `⌊x⌋`, `⌈x⌉`, `x²`, `x³`, and `xⁿ` for the power of the name `n` (resource `lib/formulas`, and `lib/math` for
+  `+ -`); any other power is said in words, `2 to the power of 10`. Names and places take subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
+- A sign right beside a place, like `²` in `def NUMBER²`, is part of the phrase; with the flag `[ⁿ is N]`, `ⁿ` is the
+  place N, and a line says it with the name `n`: `def[ⁿ is N] NUMBERⁿ` reads `xⁿ`.
 
 ## Lines that hold lines
 

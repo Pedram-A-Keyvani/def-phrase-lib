@@ -1,7 +1,7 @@
-Formulas written as in mathematics: `× ÷` join as `* /` do; what is raised, as in `x²`, `x¹⁰`, `xⁿ` and
-`xⁿ⁺¹`, and `√ ∛ ∑ !` take the value next to them; `|x|`, `⌊x⌋` and `⌈x⌉` hold what is between them; and
-`≤ ≥ ≠ ∈ ∉` compare: `√((x₂ - x₁)² + (y₂ - y₁)²)`. Names and places take subscripts: `x₂`.
-========================================================================================================
+Formulas written as in mathematics: `× ÷` join as `* /` do; `² ³ ⁿ ! √ ∛ ∑` take the value next to them; `|x|`,
+`⌊x⌋` and `⌈x⌉` hold what is between them; and `≤ ≥ ≠ ∈ ∉` compare: `√((x₂ - x₁)² + (y₂ - y₁)²)`. Names and
+places take subscripts: `x₂`.
+===============================================================================================================
 
 A times B, written as in mathematics.
 Example: 2 × 3
@@ -31,11 +31,10 @@ Example: 2³
 def NUMBER³
     NUMBER * NUMBER * NUMBER
 
-NUMBER to the power of what is raised, a number, a name or a sum: `2¹⁰`, `10⁻³`, `xⁿ`, `xⁿ⁺¹`.
-Example: 2¹⁰
-         → 1024
-------------------------------------------------------------------------------------------------
-def NUMBERⁿ
+NUMBER to the power of the name `n`, written as in mathematics: with n 10, `2ⁿ` is 1024. Another power is said in
+words, `2 to the power of 10`, or given a sign of its own the same way: `def[ᵏ is K] NUMBERᵏ`.
+-----------------------------------------------------------------------------------------------------------------
+def[ⁿ is N] NUMBERⁿ
     NUMBER to the power of N
 
 The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.

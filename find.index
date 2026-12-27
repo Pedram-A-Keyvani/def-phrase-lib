@@ -780,23 +780,22 @@ phrase A ÷ B
 description A divided by B, written as in mathematics.
 example 7 ÷ 2 → 3.5
 
-phrase NUMBER ²
+phrase NUMBER²
 description NUMBER times itself, written as in mathematics.
 example 3² → 9
 
-phrase NUMBER ³
+phrase NUMBER³
 description NUMBER times itself, and times itself again, written as in mathematics.
 example 2³ → 8
 
-phrase NUMBER ⁿ
-description NUMBER to the power of what is raised, a number, a name or a sum: `2¹⁰`, `10⁻³`, `xⁿ`, `xⁿ⁺¹`.
-example 2¹⁰ → 1024
+phrase NUMBERⁿ
+description NUMBER to the power of the name `n`, written as in mathematics: with n 10, `2ⁿ` is 1024. Another power is said in words, `2 to the power of 10`, or given a sign of its own the same way: `def[ᵏ is K] NUMBERᵏ`.
 
-phrase √ NUMBER
+phrase √NUMBER
 description The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
 example √((3 - 0)² + (4 - 0)²) → 5
 
-phrase ∛ NUMBER
+phrase ∛NUMBER
 description The number that, times itself and times itself again, is NUMBER, written as in mathematics.
 example ∛27 → 3
 
@@ -804,11 +803,11 @@ phrase | NUMBER |
 description NUMBER without its sign, written as in mathematics.
 example |3 - 5| → 2
 
-phrase ⌊ NUMBER ⌋
+phrase ⌊NUMBER⌋
 description The whole number just below NUMBER, or NUMBER when it is whole, written as in mathematics.
 example ⌊7 ÷ 2⌋ → 3
 
-phrase ⌈ NUMBER ⌉
+phrase ⌈NUMBER⌉
 description The whole number just above NUMBER, or NUMBER when it is whole, written as in mathematics.
 example ⌈7 ÷ 2⌉ → 4
 
@@ -816,7 +815,7 @@ phrase NUMBER !
 description The whole numbers from 1 to NUMBER, multiplied, written as in mathematics.
 example 5! → 120
 
-phrase ∑ NUMBERS
+phrase ∑NUMBERS
 description NUMBERS added together, written as in mathematics.
 example ∑[1, 2, 3] → 6
 

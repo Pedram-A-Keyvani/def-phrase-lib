@@ -56,7 +56,7 @@ static const char *first_said(const Word *word) {
 /* whether the word of NODE is written with a sign on the line: a mark of its own but brackets and commas */
 static bool signed_call(const Node *node, Tokens tokens, int limit) {
     for (int t = node->from; t < node->to && t < limit; t++) {
-        bool own = (tokens.at[t].kind == MARK || tokens.at[t].kind == RAISED) && !strchr("()[],", tokens.at[t].text[0]);
+        bool own = is_symbol(tokens.at[t]) && !strchr("()[],", tokens.at[t].text[0]);
         for (int i = 0; own && i < node->length; i++) {
             const Node *inside = node->at[i];
             if (inside && inside->what != BLOCK && inside->to > inside->from && t >= inside->from && t < inside->to) own = false;
