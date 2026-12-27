@@ -9,7 +9,7 @@ Example: an empty text
 def an empty text
     ""
 
-cshared
+shared c
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
     static size_t dl_space_other(const unsigned char *u, size_t left) {
         if (left >= 2 && u[0] == 0xC2 && (u[1] == 0x85 || u[1] == 0xA0)) return 2;
@@ -177,14 +177,14 @@ up to 191.
 Example: byte 2 of "é" continues a letter
          → True
 -------------------------------------------------------------------------------------------------
-def[own] byte PLACE of TEXT continues a letter
+def[only in this chapter] byte PLACE of TEXT continues a letter
     (byte PLACE of TEXT) is between 128 and 191
 
 True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
 Example: byte 2 of "é" starts a letter
          → False
 -------------------------------------------------------------------------------
-def[own] byte PLACE of TEXT starts a letter
+def[only in this chapter] byte PLACE of TEXT starts a letter
     byte PLACE of TEXT does not continue a letter
 
 How many letters TEXT has.
@@ -364,7 +364,7 @@ machine bytes FIRST to LAST of TEXT
         dl_drop(dl_of_text(all));
         return part;
 
-cshared
+shared c
     #ifdef _WIN32 /* the one system without it */
     static void *memmem(const void *in, size_t length, const void *part, size_t part_length) {
         const char *at = in, *last = at + length - part_length;
@@ -394,7 +394,7 @@ machine where PART is in TEXT from byte FROM
 PIECE added to the end of the text TEXT, a number or any other value written as `say` writes it.
 The text grows where it is, with room to grow more, when TEXT is the only name that has it.
 -------------------------------------------------------------------------------------------------
-cshared
+shared c
     /* PIECE at the end of the text *NOW: where it is when only *NOW has it and it grows, else in a
      * new text that grows, given back for the name to have */
     __attribute__((noinline)) static dl_text dl_grown_more(dl_value now, const char *piece, size_t size) {
@@ -437,7 +437,7 @@ cshared
         return dl_grown_more(now, piece, size);
     }
 
-machine[TEXT has its name] add PIECE to the end of TEXT
+machine[TEXT is set] add PIECE to the end of TEXT
     given text, value
         dl_text grown = dl_grown(TEXT, PIECE->at, PIECE->length);
         if (grown) SET(TEXT, dl_of_text(grown));
@@ -450,7 +450,7 @@ machine[TEXT has its name] add PIECE to the end of TEXT
 Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text,
 with no text made for them on the way. Bytes past either end of TEXT are left out.
 ---------------------------------------------------------------------------------------------------
-machine[OUT has its name] copy bytes FROM to TO of TEXT to the end of OUT
+machine[OUT is set] copy bytes FROM to TO of TEXT to the end of OUT
     given int, int, text, value
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_text grown = dl_grown(OUT, TEXT->at + from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -468,7 +468,7 @@ machine[OUT has its name] copy bytes FROM to TO of TEXT to the end of OUT
 Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
 --------------------------------------------------------------------------------------------------
-machine[own] keep bytes FROM to TO of TEXT in LIST
+machine[only in this chapter] keep bytes FROM to TO of TEXT in LIST
     given int, int, text kept, list
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -492,7 +492,7 @@ def space bytes at PLACE of TEXT
 How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
 ------------------------------------------------------------------------------------------------
-def[own] wide space bytes at PLACE of TEXT
+def[only in this chapter] wide space bytes at PLACE of TEXT
     left is (bytes in TEXT) - PLACE
     a is byte PLACE of TEXT
     b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
@@ -504,7 +504,7 @@ def[own] wide space bytes at PLACE of TEXT
 
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 ---------------------------------------------------------------------------------------------
-def[own] space bytes before PLACE of TEXT
+def[only in this chapter] space bytes before PLACE of TEXT
     space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128.
     1 when (space bytes at PLACE of TEXT) = 1.
     2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false.
@@ -540,7 +540,7 @@ def TEXT trimmed
 FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they
 meet.
 ------------------------------------------------------------------------------------------------
-def[FIRST LAST is changed, own] trim FIRST to LAST in TEXT
+def[FIRST is changed, LAST is changed, only in this chapter] trim FIRST to LAST in TEXT
     n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
     repeat while n > 0
         FIRST is FIRST + n
@@ -637,13 +637,13 @@ is not there.
 Example: where "," or the end is in "a,b" from byte 3
          → 4
 ------------------------------------------------------------------------------------------------
-def[own] where PART or the end is in TEXT from byte FROM
+def[only in this chapter] where PART or the end is in TEXT from byte FROM
     found is where PART is in TEXT from byte FROM
     (bytes in TEXT) + 1 if found = 0 otherwise found
 
 Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
 ------------------------------------------------------------------------------------
-def[own] keep the trimmed bytes FROM to TO of TEXT in LIST
+def[only in this chapter] keep the trimmed bytes FROM to TO of TEXT in LIST
     first is FROM
     last is TO
     trim first to last in TEXT

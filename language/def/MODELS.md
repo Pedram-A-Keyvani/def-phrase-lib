@@ -114,7 +114,7 @@ def age group of AGE
     otherwise "adult".
 ```
 - A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
-  after `def`: a word in capitals that is not a place, like `BMI`, is written `def[literal BMI] BMI of
+  after `def`: a word in capitals that is not a place, like `BMI`, is written `def[BMI is a word] BMI of
   WEIGHT and HEIGHT` (resource `lib/language`). Every place is used in the body.
 - One meaning has one phrase: `the largest of NUMBERS`, and no `biggest of` beside it. A phrase that
   names a value starts with `the` or `a`. Other words a person may ask for it with go in its comment,
@@ -153,8 +153,8 @@ Example: area of (a size with width 3 and height 2)
 def area of SIZE
     the width of SIZE * the height of SIZE
 ```
-- A word can name what it gives: the flag `[NAME has its name]` (resource `lib/language`) makes NAME the
-  name of a variable, which gets what the word gives. With `def[NAME has its name] keep VALUE as
+- A word can name what it gives: the flag `[NAME is set]` (resource `lib/language`) makes NAME the
+  name of a variable, which gets what the word gives. With `def[NAME is set] keep VALUE as
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
 - A formula is written as in mathematics, with `× ÷ √ ∛ ∑ π ≤ ≥ ≠ ∈ ∉`, `n!`, `|x|`,

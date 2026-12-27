@@ -47,8 +47,8 @@ gets what it takes is kept:
 4. **A phrase that starts with a word** takes all that follows it: `twice 1 plus 2` is `twice (1 plus 2)`.
 5. **A phrase with places at both ends** reads from the left: `1 plus 2 minus 3` is `(1 plus 2) minus 3`.
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
-7. **`[inside NAMES]`** decides where the kinds cannot: with `COUNT hundred [inside thousand million billion]`,
-   `two thousand three hundred` is `two thousand (three hundred)`.
+7. **`[goes inside thousand]`** decides where the kinds cannot. `two thousand three hundred` could be
+   `(two thousand three) hundred`; `def[goes inside thousand] COUNT hundred` says that it is `two thousand (three hundred)`.
 
 A line that still reads two ways is an error that shows both. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
 `,` in it. A `:` is a word like any other.
@@ -101,10 +101,10 @@ costs, as it is written where they are used.
 
 | Flag | Says |
 |---|---|
-| `[indented BODY]` | BODY is the lines indented under the line |
-| `[later QUESTION]` | QUESTION is worked out where the word's C uses it |
-| `[decides QUESTION]` | when the answer is known while compiling, only that side is written |
-| `[ends]` | the word may end the word it is in |
+| `[BODY is under it]` | BODY is the lines indented under the line |
+| `[QUESTION is worked out later]` | QUESTION is worked out where the word's C uses it |
+| `[QUESTION decides]` | when the answer is known while compiling, only that side is written |
+| `[ends the word]` | the word may end the word it is in |
 
 A place for lines can be in the middle of a phrase: in `if QUESTION THEN otherwise ELSE`, `THEN` is the lines under the first line, and
 `ELSE` those under `otherwise`.
@@ -211,7 +211,7 @@ For example, units that are looked up while compiling, so that the app only mult
 self["units"] is a new table
 self["units"]["km"] is 1000
 
-def[UNIT is its name] AMOUNT UNIT in meters
+def[UNIT is taken as written] AMOUNT UNIT in meters
     AMOUNT * self["units"][UNIT]
 
 say 5 km in meters
@@ -224,10 +224,10 @@ say 5 km in meters
   for your lines only.
 - **A change to a word** reaches the lines above it too, as the program's lines are read after every definition.
 
-A def of the form `def[DEFINITION is its name] NAME DEFINITION` that speaks of `self` is a modifier: written before a definition, it runs
+A def of the form `def[DEFINITION is taken as written] NAME DEFINITION` that speaks of `self` is a modifier: written before a definition, it runs
 with DEFINITION the table of what is being made.
 
 ```
-def[DEFINITION is its name] alongside DEFINITION
+def[DEFINITION is taken as written] alongside DEFINITION
     DEFINITION["has its name"] is self["last word"]["has its name"]
 ```

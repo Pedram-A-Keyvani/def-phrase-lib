@@ -2630,7 +2630,7 @@ static void repeat_before(Program *program, Line *line, const Tokens *tokens, Wo
     push(read, statement);
 }
 
-/* the last of READ, when its word says `[follows rules]`: it is what is so when no rule over it held, so each of those
+/* the last of READ, when its word says `[comes after rules]`: it is what is so when no rule over it held, so each of those
  * ends the word it is in */
 static void check_follows(const Program *program, const List *read) {
     const Statement *last = read->at[read->length - 1];

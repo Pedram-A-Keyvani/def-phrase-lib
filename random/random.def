@@ -1,7 +1,7 @@
 Chance: a random whole number between two, and a random item of a list.
 =======================================================================
 
-cshared
+shared c
     #include <time.h>
     #include <unistd.h>
     #ifdef _WIN32 /* the same, under another name */
@@ -18,7 +18,7 @@ cshared
 
 64 random bits, as a whole number: the first are seeded from the system.
 ------------------------------------------------------------------------
-machine[c dl_chance, own, outside] random bits
+machine[c calls it dl_chance, only in this chapter, can differ each time] random bits
     given nothing, gives int
         if (!dl_chance_state) {
             if (getentropy(&dl_chance_state, sizeof dl_chance_state)) dl_chance_state = (uint64_t)time(NULL) * 2654435761u;

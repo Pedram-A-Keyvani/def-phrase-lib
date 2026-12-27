@@ -57,7 +57,7 @@ machine numbers from FIRST to LAST
         if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "only whole numbers can be counted through");
         return dl_range(first.as.i, last.as.i);
 
-cshared
+shared c
     /* whether A OP B does not fit in 64 bits, with RESULT set to A OP B: OP is add, sub or mul */
     #define dl_overflows(OP, A, B, RESULT) __builtin_##OP##_overflow((A), (B), &(RESULT))
 
@@ -66,7 +66,7 @@ stay exact, and a result too big for 64 bits stops with an error.
 Example: 7 and 2 worked out with the sign 47
          → 3.5
 -----------------------------------------------------------------------------------------------
-machine[c dl_arithmetic, own] A and B worked out with the sign CODE
+machine[c calls it dl_arithmetic, only in this chapter] A and B worked out with the sign CODE
     given value, value, int, gives int or float
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
@@ -84,7 +84,7 @@ A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits s
 `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
 (a count that goes up by one), it writes C's SIGN with no check.
 ---------------------------------------------------------------------------------------------------
-machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
+machine[for each SIGN CHECK in [+ add, - sub]] A SIGN B
     answers SIGN
     given int, int, gives int
         int64_t r;

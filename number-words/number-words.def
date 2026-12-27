@@ -79,22 +79,22 @@ def ninety UNITS
 
 one hundred and five
 --------------------
-def[inside thousand million billion] COUNT hundred
+def[goes inside thousand million billion] COUNT hundred
     COUNT * 100
-def[inside thousand million billion] COUNT hundred and REST
+def[goes inside thousand million billion] COUNT hundred and REST
 def COUNT hundred REST
     COUNT * 100 + REST
 
 two thousand twenty six
 -----------------------
-def[inside million billion] COUNT thousand
+def[goes inside million billion] COUNT thousand
     COUNT * 1000
-def[inside million billion] COUNT thousand and REST
+def[goes inside million billion] COUNT thousand and REST
 def COUNT thousand REST
     COUNT * 1000 + REST
-def[inside billion] COUNT million
+def[goes inside billion] COUNT million
     COUNT * 1000000
-def[inside billion] COUNT million REST
+def[goes inside billion] COUNT million REST
     COUNT * 1000000 + REST
 def COUNT billion
     COUNT * 1000000000

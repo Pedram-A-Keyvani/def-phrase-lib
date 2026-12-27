@@ -15,7 +15,7 @@ machine add ITEM to LIST
     given value kept, list
         dl_list_add(LIST, dl_kept(ITEM));
 
-cshared
+shared c
     /* how many letters a long text has: its bytes less those that go on a letter, 10xxxxxx. Read 8
      * at a time, a 1 for each such byte is added in that byte's own lane of `on`, summed before it fills. */
     __attribute__((noinline)) static size_t dl_letters_long(const char *s, const char *end) {

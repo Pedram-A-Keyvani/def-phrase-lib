@@ -26,6 +26,24 @@ The library is a book: each chapter has versions of its own, and an app takes th
 
   `def-phrase find` leads from most of the old words to the phrase: `find "biggest of numbers"`. The forms without
   the article, like `sum of`, are gone too.
+- A flag is a short sentence about the word or one of its places. Two places are two sentences: `[THEN is under it, ELSE is under it]`.
+
+  | Say | Not any more |
+  |---|---|
+  | `[HTML is a word]` | `[literal HTML]` |
+  | `[for each SIGN in ...]` | `[for SIGN in ...]` |
+  | `[NAME is set]` | `[NAME has its name]` |
+  | `[ITEM is taken as written]` | `[ITEM is its name]` |
+  | `[goes inside NAMES]` | `[inside NAMES]` |
+  | `[only in this chapter]` | `[own]` |
+  | `[BODY is under it]` | `[indented BODY]` |
+  | `[QUESTION is worked out later]` | `[later QUESTION]` |
+  | `[QUESTION decides]` | `[decides QUESTION]` |
+  | `[ends the word]` | `[ends]` |
+  | `[comes after rules]` | `[follows rules]` |
+  | `[can differ each time]` | `[outside]` |
+  | `[c calls it NAME]` | `[c NAME]` |
+  | `shared c`, on a line of its own | `cshared` |
 - A def over a sign joins as the sign does: `n " × " N " = " n × N` reads one way.
 
 ## v0.53.1

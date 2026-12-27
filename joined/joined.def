@@ -1,7 +1,7 @@
 Text and values next to each other join into one text: `"x = " x`.
 ==================================================================
 
-cshared
+shared c
     static dl_text dl_joined(int count, const dl_value *parts) {
         dl_text shown[3];
         size_t length = 0;

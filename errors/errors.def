@@ -17,7 +17,7 @@ Example: notes is the text of file "notes.txt"
          it did not work?
              notes is "none, because " the reason
 --------------------------------------------------------------------------------------------
-machine[later STEP] STEP it did not work
+machine[STEP is worked out later] STEP it did not work
     given nothing, gives bool
         GIVE(!TRY(STEP));
 

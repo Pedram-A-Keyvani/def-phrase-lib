@@ -2,7 +2,7 @@ Talking with the person who runs the program: `say`, `give` and `ask for`, the e
 program runs in, and waiting.
 ==============================================================================================
 
-cshared
+shared c
     #include <stdio.h>
     /* the next line typed, its length in *LENGTH; free it */
     static char *dl_typed(size_t *length, const dl_site *where) {
@@ -39,7 +39,7 @@ machine say VALUE
 Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
 Example: ask for weight
 ----------------------------------------------------------------------------------------------
-machine[NAME has its name, outside] give NAME
+machine[NAME is set, can differ each time] give NAME
 machine ask for NAME
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
@@ -59,7 +59,7 @@ machine ask for NAME
 What the environment variable NAME holds, or nothing when it is not set.
 Example: port is the environment "PORT"
 ------------------------------------------------------------------------
-machine[outside] the environment NAME
+machine[can differ each time] the environment NAME
     given text, gives value
         char *key = dl_c_text(NAME->at, NAME->length);
         const char *found = getenv(key);
@@ -77,7 +77,7 @@ def the environment NAME or else ELSE
 Waits until the person has pressed enter COUNT times.
 Example: wait until enter is pressed 2 times
 -----------------------------------------------------
-machine[outside] wait until enter is pressed COUNT times
+machine[can differ each time] wait until enter is pressed COUNT times
 machine wait COUNT times
 machine wait COUNT
     given value

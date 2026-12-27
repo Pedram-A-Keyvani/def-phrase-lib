@@ -11,8 +11,8 @@ For who adds or changes a word of the library.
 3. **One phrase says one thing**, whatever it is given: `the place of PART in WHOLE` is for a list and for a text.
 4. **A phrase that names a value starts with its article:** `the sum of NUMBERS`, `an empty list`.
 5. **A def tells what it does**, step by step, not how its letters or items move. A step of a few lines is a word of its own.
-   One that only its chapter needs is `[own]`.
-6. **C that words share** is a word with a C name, `[c dl_number]`, so it is written once.
+   One that only its chapter needs is `[only in this chapter]`.
+6. **C that words share** is a word with a C name, `[c calls it dl_number]`, so it is written once.
 7. **Name only the resources** a file's own bodies and C need.
 
 Judge a word by the [manifesto](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/MANIFESTO.md). Its tests are in the compiler's `tests/`.

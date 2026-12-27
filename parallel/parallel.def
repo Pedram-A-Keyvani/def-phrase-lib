@@ -4,7 +4,7 @@ were gone through one after another. On Windows they are: no process can be copi
 the items are done in the program itself, and what else the lines change stays changed.
 ================================================================================================
 
-cshared
+shared c
     /* the code of the letter that starts at *s, which then moves past it */
     static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
         unsigned c = *(*s)++;
@@ -206,7 +206,7 @@ cshared
         return dl_float(f);
     }
 
-cshared
+shared c
     #ifndef _WIN32
     #include <poll.h>
     #include <signal.h>
@@ -404,7 +404,7 @@ a millisecond or more: starting a part takes about a tenth of one.
 Example: for each page in pages in parallel
              page is the page made from page
 -------------------------------------------------------------------------------------------------
-machine[indented BODY, ITEM has its name] for each ITEM in ITEMS in parallel BODY
+machine[BODY is under it, ITEM is set] for each ITEM in ITEMS in parallel BODY
     given value, list
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);
@@ -428,7 +428,7 @@ parts after the one that finds it are stopped. What the questions say comes out 
 the list, up to the item found.
 Example: find request in requests in parallel where request is answered
 -------------------------------------------------------------------------------------------------
-machine[later QUESTION, ITEM has its name] find ITEM in ITEMS in parallel where QUESTION
+machine[QUESTION is worked out later, ITEM is set] find ITEM in ITEMS in parallel where QUESTION
     given value, list, bool
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);
