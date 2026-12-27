@@ -294,7 +294,8 @@ static void load_indexes(void) {
             } else if (!strncmp(line, "description ", 12)) index_words_into(&entry->description, line + 12);
             else if (!strncmp(line, "example ", 8)) index_words_into(&entry->example, line + 8);
             else if (!strncmp(line, "alias ", 6)) index_words_into(&entry->aliases, line + 6);
-            else fail(NULL, "%s, line %d: a find index line is `phrase WORDS`, `description WORDS`, `example WORDS` or `alias WORDS`", path, number);
+            else if (!strncmp(line, "defined ", 8)) continue; /* how its header has it: for the editor */
+            else fail(NULL, "%s, line %d: a find index line is `phrase WORDS`, `defined WORDS`, `description WORDS`, `example WORDS` or `alias WORDS`", path, number);
         }
         for (size_t e = before; e < index_entries.length; e++) {
             const IndexEntry *one = index_entries.at[e];
@@ -2378,6 +2379,7 @@ void write_indexes(Program *program) {
                 if (*said) add(&example_text, "%s%s", example_text.length ? " " : "", said);
             }
             add(&out, "\nphrase %s\n", phrase);
+            if (strcmp(phrase, phrase_text(word, k))) add(&out, "defined %s\n", phrase_text(word, k)); /* a line says it otherwise */
             if (description.length) add(&out, "description %s\n", description.at);
             if (example_text.length) add(&out, "example %s\n", example_text.at);
             const IndexEntry *old = map_get(&aliases, phrase);

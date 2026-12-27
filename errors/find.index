@@ -5,6 +5,7 @@ description Stops here because of MESSAGE, a value like any other: "port " port 
 example give up because "no " 1 + 1 → error: no 2
 
 phrase it did not work?
+defined STEP it did not work
 description Asks about the line before this one, STEP, with all the lines under it: the lines under the question run when STEP could not be done. What it did before it went wrong stays done.
 example notes is text of file "notes.txt" it did not work? notes is "none, because " the reason
 

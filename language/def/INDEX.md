@@ -18,6 +18,7 @@ any order:
 | Line | Says |
 |---|---|
 | `phrase PHRASE` | the phrase exactly as the language writes it; it must be a phrase of that package |
+| `defined PHRASE` | the phrase as its header has it, when a line says it otherwise: `until it QUESTION BODY` is defined as `STEP until QUESTION BODY`. The generator writes it, and the editor reads it |
 | `description WORDS` | words from the word's comment that describe what it does |
 | `example WORDS` | words from an example of the word |
 | `alias WORDS` | extra words a request may use for it (`open a file` may lead to `text of file PATH`) |
