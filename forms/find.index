@@ -35,11 +35,11 @@ example ask for number until it equals 0 add number to numbers
 
 phrase if QUESTION THEN otherwise ELSE
 description Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
-example if count of letters > 80 say "long" otherwise say "short"
+example if the count of letters > 80 say "long" otherwise say "short"
 
 phrase RULE when QUESTION
 description Runs the step RULE, or says the value RULE, only when QUESTION is true. The lines after it are read too: in a word, the value said last is what the word gives. With a `.` at its end, it is the last word on the matter: when QUESTION is true, the word it is in ends there.
-example add word to long when count of letters > 8
+example add word to long when the count of letters > 8
 
 phrase RULE when QUESTION.
 description A rule: RULE is done, or is what the word gives, when QUESTION is true, and the word ends there. When it is not, the next line is read.

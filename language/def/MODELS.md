@@ -21,7 +21,7 @@ a person would tell it; not how a machine does it.
 - Trouble is a part of the story too. It is not planned for inside a line; the next line tells it:
 
 ```
-notes is text of file "notes.txt"
+notes is the text of file "notes.txt"
 it did not work?
     say "I have no notes yet, because " the reason
     notes is ""
@@ -82,13 +82,13 @@ from how it is used.
 | `float` | a number with a point; dividing whole numbers gives one (`7 / 2` is 3.5) | `2.5` |
 | `bool` | true or false: what a question gives | `true`, `false`, `A > B` |
 | `text` | letters | `"Ann"` |
-| `list` | items in order, counted from 1 | `[3, 9, 2]`; the second item of a list xs is `xs # 2` (resource `lib/lists`) |
+| `list` | items in order, counted from 1 | `[3, 9, 2]`; the second item of a list xs is `item 2 of xs` (resource `lib/lists`) |
 | `table` | values under names, the parts of one thing | `a size with width 3 and height 2`, once `a size has width and height` says so (resource `lib/things`); a part `the width of SIZE` |
 | `range` | whole numbers from one to another | `numbers from 1 to 10`, gone through with `for each` |
 | `nothing` | no value: what a word that only does something gives, like `say` | |
 | `value` | any of these | |
 
-Take the phrase whose kinds fit the values it is given: `length of TEXT` for a text, `count of ITEMS`
+Take the phrase whose kinds fit the values it is given: `the length of TEXT` for a text, `the count of ITEMS`
 for a list. A value of several parts is one table, not a name of several words. `def-phrase kinds
 FILE` says the kinds the compiler worked out for each name and each new word, as
 `area of (int) and (int) gives int`: a check that a word takes and gives what you meant.
@@ -116,12 +116,9 @@ def age group of AGE
 - A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
   after `def`: a word in capitals that is not a place, like `BMI`, is written `def[literal BMI] BMI of
   WEIGHT and HEIGHT` (resource `lib/language`). Every place is used in the body.
-- A word may have more than one phrase, all sharing one body. Another natural way to say the same
-  word is a `def` line of its own directly over the body, with the same places in capitals and no
-  blank line between the lines; the comment is over the first. Each line is a phrase of its own: a
-  program may write any of them, and `find` lists each. Use only a real synonym that means exactly
-  what the word gives, not a merely similar word. A `machine` with a C body takes another `machine`
-  line the same way; `def` and `machine` lines never share a body, and only the first line has flags.
+- One meaning has one phrase: `the largest of NUMBERS`, and no `biggest of` beside it. A phrase that
+  names a value starts with `the` or `a`. Other words a person may ask for it with go in its comment,
+  where `find` reads them.
 
 ```
 A list with no items in it yet, as [] is.
@@ -129,8 +126,6 @@ Example: an empty list
          → []
 -----------------------------------------
 def an empty list
-def an empty array
-def an empty collection
     []
 ```
 - Put a word between two places: `distance from A to B`, not `distance A B`.
@@ -139,7 +134,7 @@ def an empty collection
   as long as the longest line of the comment. The example is run.
 - A word can use other new words, and a body can use questions and loops, so a new word can work out
   anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
-  listed phrase first: `square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
+  listed phrase first: `the square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
   are in `lib/math`.
 - A thing of several parts is said in one line, `a THING has PART and PART` (resource `lib/things`). It gives
   `a size with width W and height H`, which makes one, and `the width of SIZE` for each part, which also
@@ -266,9 +261,9 @@ numbers is []
 ask for number
 until it equals zero
     add number to numbers
-say "You gave " (count of numbers) " numbers."
-say "Their average is " average of numbers
-say "The largest is " largest of numbers
+say "You gave " (the count of numbers) " numbers."
+say "Their average is " the average of numbers
+say "The largest is " the largest of numbers
 
 resources
     lib/language

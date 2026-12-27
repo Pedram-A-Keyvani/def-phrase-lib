@@ -2302,6 +2302,7 @@ static void check_words(const Reading *r) {
             FAIL_AT(line, token, "%s is a word of the phrase `%s`, not its argument: an argument is written in capitals, in the def's line and in its body (`%s` for %s)",
                     token.text, phrase_text(word, 0), capitals, token.text);
         }
+        if (t + 1 < r->tokens.length && r->tokens.at[t + 1].kind == WORD && article(&token)) continue; /* `an empty object`: the word after it says more */
         bool known = false;
         for (size_t w = 0; w < program->words.length && !known; w++)
             known = sees(line, program->words.at[w]) && has_word(program->words.at[w], token.text);
@@ -2350,13 +2351,13 @@ static void check_words(const Reading *r) {
         }
         if (close) FAIL_AT(line, token, "no word here has `%s`: did you mean %s%s?", token.text, listed > 1 ? "one of " : "", phrases.at);
         if (t > 1 && is(r->tokens.at[t - 1], ".")) /* `point.x`, of another language */
-            FAIL_AT(line, token, "a part is not taken with `.`: a part of a table is `%s[\"%s\"]` (the resource `lib/tables`). A table of parts is "
-                    "made by a word of its own (`point is a new table`, `point[\"%s\"] is X`, `point`), and a place named after it, like "
-                    "`POINT1`, is what it makes; or keep each part as a name of its own (`x1`, `y1`)", r->tokens.at[t - 2].text, token.text, token.text);
+            FAIL_AT(line, token, "a part is not taken with `.`: say once what has parts, as in `a size has width and height` (the resource `lib/things`), "
+                    "and a part is called by its name, `the %s of %s`. What a table has at a name is `%s at \"%s\"` (the resource `lib/tables`)",
+                    token.text, r->tokens.at[t - 2].text, r->tokens.at[t - 2].text, token.text);
         if (t + 1 < r->tokens.length && is(r->tokens.at[t + 1], ":")) /* `{x: 1}`, of another language */
-            FAIL_AT(line, token, "no value here is written `{%s: ...}`: a table of parts is made by a word of its own, a line for each part "
-                    "(`point is a new table`, `point[\"%s\"] is X`, `point`, with the resource `lib/tables`); or keep each part as a name of its own (`x1`, `y1`)",
-                    token.text, token.text);
+            FAIL_AT(line, token, "no value here is written `{%s: ...}`: say once what has parts, as in `a size has width and height` (the resource `lib/things`), "
+                    "and one is made with them, `a size with width 3 and height 2`. A table takes a value at a time, "
+                    "`put 1 in point at \"%s\"` (the resource `lib/tables`)", token.text, token.text);
         bool called = t + 1 < r->tokens.length && !strcmp(r->tokens.at[t + 1].text, "("); /* `sqrt(x)`, of another language */
         if (called)
             FAIL_AT(line, token, "no word here is written `%s(...)`: a word is a phrase of the listed words, with its values in its places and no "
@@ -2389,6 +2390,19 @@ static void check_ends(const Reading *r) {
     }
 }
 
+/* whether LINE has the words of an entry said by its pattern, in order: `has` of `a THING has PARTS` */
+static bool has_entry_words(const char *line, const char *name) {
+    char *rest;
+    for (const char *word = strtok_r(copy(name, strlen(name)), " ", &rest); word; word = strtok_r(NULL, " ", &rest)) {
+        if (!islower((unsigned char)*word)) continue; /* a place */
+        size_t length = strlen(word);
+        const char *at = line;
+        while ((at = strstr(at, word)) && ((at > line && at[-1] != ' ') || (at[length] && at[length] != ' '))) at++;
+        if (!at) return false;
+        line = at + length;
+    }
+    return true;
+}
 /* a line that starts with an entry (`def`, `shared`) of a library the file does not use */
 static void check_entries(const Reading *r) {
     const Line *line = r->line;
@@ -2398,7 +2412,7 @@ static void check_entries(const Reading *r) {
         size_t length = strlen(entry->starts);
         if (strcmp(entry->kind, "language") && strcmp(entry->kind, "statement")) continue;
         if (strncmp(line->text, entry->starts, length) || (line->text[length] && line->text[length] != ' ')) continue;
-        if (!entry->home) continue;
+        if (!entry->home || (!strcmp(entry->kind, "statement") && !has_entry_words(line->text, entry->name))) continue;
         bool used = !strcmp(line->source->path, entry->home->path); /* load_all reads its own copy of each file */
         for (size_t u = 0; !used && u < line->source->uses.length; u++) used = !strcmp(((Source *)line->source->uses.at[u])->path, entry->home->path);
         if (used) continue;

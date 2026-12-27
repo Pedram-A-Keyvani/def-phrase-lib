@@ -37,7 +37,7 @@ VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break 
 def VALUE from a record
     VALUE when VALUE does not contain "\".
     pieces is an empty list
-    for each piece in VALUE cut at "\\"
+    for each piece in VALUE split exactly by "\\"
         piece is piece with "\t" replaced by a tab
         piece is piece with "\n" replaced by a line break
         add (piece with "\" replaced by an empty text) to pieces
@@ -46,10 +46,10 @@ def VALUE from a record
 The value of the record at place AT of RECORDS, with what is inside it.
 -----------------------------------------------------------------------
 def[own] the record AT of RECORDS
-    record is RECORDS # AT
-    kind is record # 3
-    written is record # 4
-    (an empty table) filled from record AT of RECORDS when kind = "t".
+    record is item AT of RECORDS
+    kind is item 3 of record
+    written is item 4 of record
+    (a new table) filled from record AT of RECORDS when kind = "t".
     (an empty list) filled from record AT of RECORDS when kind = "l".
     written as a number when either kind = "i" or kind = "f".
     written = "1" when kind = "b".
@@ -76,13 +76,13 @@ How deep the record at place AT of RECORDS is: -1 where there is none, as at pla
 the last one.
 ---------------------------------------------------------------------------------------------
 def[own] the depth of record AT of RECORDS
-    -1 when either AT < 1 or AT > count of RECORDS.
-    otherwise ((RECORDS # AT) # 1) as a number.
+    -1 when either AT < 1 or AT > the count of RECORDS.
+    otherwise (item 1 of (item AT of RECORDS)) as a number.
 
 The name of the record at place AT of RECORDS, as it was before the record wrote it.
 ------------------------------------------------------------------------------------
 def[own] the name of record AT of RECORDS
-    ((RECORDS # AT) # 2) from a record
+    (item 2 of (item AT of RECORDS)) from a record
 
 `self` as the compiler has it.
 ------------------------------
@@ -90,11 +90,11 @@ def the language as it is
     found is an empty list
     for each line in (the records of the compiler) split by a line break
         fields is line split by a tab
-        count of fields = 3?
+        the count of fields = 3?
             add an empty text to fields
-        count of fields = 4?
+        the count of fields = 4?
             add fields to found
-    (an empty table) filled from record 0 of found
+    (a new table) filled from record 0 of found
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 ----------------------------------------------------------------------------------
@@ -127,7 +127,7 @@ def[own] keep the record of VALUE named NAME at DEPTH in LINES
     record is [DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE] joined with a tab
     add [record, a line break] put together to LINES
     VALUE is a table?
-        for each name in names of VALUE
+        for each name in the names of VALUE
             keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES
     VALUE is a list?
         for each item in VALUE
@@ -147,7 +147,7 @@ Gives `self` back to the compiler, which takes what changed.
 ------------------------------------------------------------
 def tell the compiler STATE
     lines is an empty list
-    for each name in names of STATE
+    for each name in the names of STATE
         keep the record of (STATE at name) named name at 0 in lines
     write (lines put together) for the compiler
 
@@ -178,4 +178,5 @@ resources
     lists
     logic
     math
+    numbers
     text

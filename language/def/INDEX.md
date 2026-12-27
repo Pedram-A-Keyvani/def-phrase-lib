@@ -11,8 +11,7 @@ def-phrase index v1
 ```
 
 After that, blank lines and lines starting with `#` are ignored. Every phrase a package defines
-gets an entry, including each other `def`/`machine` header stacked over the same body when a word
-has another natural way to say it. An entry starts with `phrase PHRASE`; its other lines follow, in
+gets an entry, including each `def`/`machine` header stacked over the same body. An entry starts with `phrase PHRASE`; its other lines follow, in
 any order:
 
 | Line | Says |
@@ -21,7 +20,7 @@ any order:
 | `defined PHRASE` | the phrase as its header has it, when a line says it otherwise: `until it QUESTION BODY` is defined as `STEP until QUESTION BODY`. The generator writes it, and the editor reads it |
 | `description WORDS` | words from the word's comment that describe what it does |
 | `example WORDS` | words from an example of the word |
-| `alias WORDS` | extra words a request may use for it (`open a file` may lead to `text of file PATH`) |
+| `alias WORDS` | extra words a request may use for it (`open a file` may lead to `the text of file PATH`) |
 
 The kernel reads the index of every library package in the app's dependency graph and uses its
 words to rank phrases for `find`, `plan`, the editor's suggestions and AI skills. Each result

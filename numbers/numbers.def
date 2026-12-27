@@ -69,8 +69,10 @@ machine[c dl_tidy, own] NUMBER whole if it can be
 
 VALUE as a number: a number as it is, true and false as 1 and 0, and a text read as a number.
 A text that does not hold a number is an error.
+Example: "8000" as a number
+         → 8000
 --------------------------------------------------------------------------------------------
-machine[c dl_number] VALUE read as a number
+machine[c dl_number] VALUE as a number
     given value, gives int or float
         if (VALUE.tag == DL_INT || VALUE.tag == DL_BOOL) return dl_int(VALUE.as.i);
         if (VALUE.tag == DL_FLOAT) return dl_tidy(VALUE.as.f, where);

@@ -1,21 +1,12 @@
 Values written for others to read: as JSON and as HTML, and JSON read back as values.
 =====================================================================================
 
-A text as JSON writes it, in quotes: a quote, a backslash and the bytes below 32 written after a
-backslash or by their code, and letters outside ASCII as \uXXXX, those past 65535 in two halves.
-The bytes written as they are go in one piece.
-Example: json text of "é"
-         → "\"\\u00e9\""
----------------------------------------------------------------------------------------------------
-def json text of VALUE
-    (VALUE as a text) as json
-
 The letter LETTER as a JSON text writes it, added to the end of the text OUT: after a backslash,
 or by its code in four hex digits, a letter past 65535 in two halves of 1024.
 Example: add the json escape of a line break to the end of out
 ------------------------------------------------------------------------------------------------
 def[OUT is changed, own] add the json escape of LETTER to the end of OUT
-    code is code of LETTER
+    code is the code of LETTER
     short is the short json escape of code
     add "\" to the end of OUT
     bytes in short > 0?
@@ -286,7 +277,7 @@ def[AT is changed, own] the json escape at byte AT of TEXT
         give up because (the json mistake "half a letter" at byte (AT + 6)) when low is not between 56320 and 57343
         code is 65536 + (code - 55296) * 1024 + (low - 56320)
         AT is AT + 6
-    (the text of byte code) if code < 128 otherwise (letter with code code)
+    (the text of byte code) if code < 128 otherwise (the letter with code code)
 
 The number the four hex digits at byte AT of TEXT write.
 --------------------------------------------------------

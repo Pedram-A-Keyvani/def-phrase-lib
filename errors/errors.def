@@ -13,7 +13,7 @@ machine give up because MESSAGE
 
 Asks about the line before this one, STEP, with all the lines under it: the lines under the
 question run when STEP could not be done. What it did before it went wrong stays done.
-Example: notes is text of file "notes.txt"
+Example: notes is the text of file "notes.txt"
          it did not work?
              notes is "none, because " the reason
 --------------------------------------------------------------------------------------------

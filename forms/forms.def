@@ -172,7 +172,7 @@ machine[later STEP QUESTION, indented BODY] STEP until QUESTION BODY
         }
 
 Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
-Example: if count of letters > 80
+Example: if the count of letters > 80
              say "long"
          otherwise
              say "short"
@@ -184,7 +184,7 @@ machine[indented THEN ELSE, decides QUESTION] if QUESTION THEN otherwise ELSE
 Runs the step RULE, or says the value RULE, only when QUESTION is true. The lines after it are read
 too: in a word, the value said last is what the word gives. With a `.` at its end, it is the last word
 on the matter: when QUESTION is true, the word it is in ends there.
-Example: add word to long when count of letters > 8
+Example: add word to long when the count of letters > 8
 -----------------------------------------------------------------------------------------------------
 machine[later RULE, decides QUESTION] RULE when QUESTION
     given nothing, bool

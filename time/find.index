@@ -8,10 +8,6 @@ phrase the time
 description The current time, like 14:05.
 example the time → "14:05", the time now (not checked)
 
-phrase time
-description The current time, like 14:05.
-example the time → "14:05", the time now (not checked)
-
 phrase today
 description Today's date, like 2026-11-21.
 example today → "2026-11-21", today's date (not checked)

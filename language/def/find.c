@@ -526,7 +526,7 @@ static void score(List *hits, const List *query, const Map *common, const Map *t
                 double more = 0;
                 const IndexEntry *entry = hit->index;
                 for (size_t a = 0; a < entry->aliases.length; a++)
-                    if (alike_word(wanted, entry->aliases.at[a]) >= 0.8) more = 0.5;
+                    if (!more && alike_word(wanted, entry->aliases.at[a]) >= 0.8) more = 0.5, hit->matched++; /* as good as its own word */
                 for (size_t d = 0; !more && d < entry->description.length; d++)
                     if (alike_word(wanted, entry->description.at[d]) >= 0.8) more = 0.35;
                 for (size_t e = 0; !more && e < entry->example.length; e++)
@@ -732,8 +732,30 @@ static Fit *name_in(Clause *c, int from, int to) {
     fit->named_from = from_words.at;
     return fit;
 }
+/* whether the brackets in the words from..to match, and in WHOLE whether they are all in one */
+static bool brackets(const Clause *c, int from, int to, bool *whole) {
+    int deep = 0;
+    *whole = !strcmp(c->tokens[from].text, "(");
+    for (int t = from; t < to; t++) {
+        if (c->tokens[t].kind == STRING) continue;
+        deep += !strcmp(c->tokens[t].text, "(") ? 1 : !strcmp(c->tokens[t].text, ")") ? -1 : 0;
+        if (deep < 0) return false;
+        if (!deep && t + 1 < to) *whole = false; /* `(a) + (b)` is not one bracket */
+    }
+    return !deep;
+}
 /* what fills a place from..to: another phrase, or the words as written */
 static Fit *place_fit(Clause *c, int from, int to) {
+    bool whole;
+    if (!brackets(c, from, to, &whole)) return NULL;
+    if (whole && to - from > 2) { /* `(dx squared + dy squared)`: what is in the brackets, in them */
+        const Fit *inside = place_fit(c, from + 1, to - 1);
+        if (inside && inside->shape) {
+            Fit *fit = take(sizeof *fit);
+            *fit = *inside, fit->text = form("(%s)", inside->text), fit->shape = NULL;
+            return fit;
+        }
+    }
     Fit *phrase = best_phrase(c, from, to), *written = as_written(c, from, to);
     if (phrase && phrase->shape->word->naming) phrase = NULL; /* a name is not set in the middle of a line */
     return phrase && phrase->score > written->score ? phrase : written;
@@ -780,6 +802,7 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
                     double rest = table[(p + 1) * width + (end - from)].score;
                     if (rest <= NONE) continue;
                     Fit *fill = place_fit(c, t, end);
+                    if (!fill) continue;
                     if (name_place(shape->word, n) && (fill->shape || strchr(fill->text, ' ') || strchr(fill->text, '"')) && !(fill = name_in(c, t, end))) continue; /* a name is one word */
                     if (fill->score + rest > here->score) *here = (Step){fill->score + rest, end, fill, false};
                 }
@@ -791,7 +814,8 @@ static Fit *shape_fit(Clause *c, const Shape *shape, int from, int to) {
                 if (over > NONE && over - 0.1 > here->score) *here = (Step){over - 0.1, t + 1, NULL, true};
             }
             double skipped = table[(p + 1) * width + (t - from)].score; /* a word of the phrase left out */
-            if (skipped > NONE && skipped - (content ? 1.0 : 0.8) > here->score) *here = (Step){skipped - (content ? 1.0 : 0.8), t, NULL, false};
+            double missed = content ? 1.0 : !p && article(wanted) ? 0.1 : 0.8; /* `sum of numbers` is `the sum of numbers` */
+            if (skipped > NONE && skipped - missed > here->score) *here = (Step){skipped - missed, t, NULL, false};
             if (t < to) {
                 double like = token_like(&c->tokens[t], wanted), rest = table[(p + 1) * width + (t + 1 - from)].score;
                 if (like > 0 && rest > NONE && like * (content ? 1 : 0.3) + rest > here->score) *here = (Step){like * (content ? 1 : 0.3) + rest, t + 1, NULL, false};
@@ -1121,7 +1145,11 @@ static const char *plainly(const char *clause) {
         {"is at least", ">="}, {"at least", ">="}, {"is at most", "<="}, {"at most", "<="},
         {"is equal to", "="}, {"equals", "="}, {"save", "write"}, {"store", "write"}, {"percentage", "percent"}, {"percentages", "percent"}, {"a comma", "\", \""}, {"commas", "\", \""}, {"a space", "\" \""}, {"spaces", "\" \""},
         {"show", "say"}, {"print", "say"}, {"display", "say"},
-        {"divided by", "/"}, {"multiplied by", "*"}, {"plus", "+"}, {"minus", "-"}, {"how many", "count"}, {"how much", "count"}, {"the number of", "count of"}, {"number of", "count of"},
+        {"an empty array", "an empty list"}, {"an empty collection", "an empty list"}, {"an empty string", "an empty text"},
+        {"an empty object", "a new table"}, {"an empty map", "a new table"}, {"an empty dictionary", "a new table"}, {"an empty table", "a new table"},
+        {"a new object", "a new table"}, {"biggest of", "largest of"}, {"highest of", "largest of"}, {"maximum of", "largest of"}, {"lowest of", "smallest of"}, {"minimum of", "smallest of"},
+        {"mean of", "average of"}, {"delete", "remove"}, {"position of", "place of"}, {"uppercase", "upper case"}, {"lowercase", "lower case"},
+        {"divided by", "/"}, {"multiplied by", "*"}, {"plus", "+"}, {"minus", "-"}, {"how many", "count"}, {"how much", "count"}, {"the number of", "the count of"}, {"number of", "the count of"},
     };
     Text out = {0};
     for (const char *s = clause; *s;) {
@@ -1373,7 +1401,9 @@ static List phrases_for(Program *program, const Line *asking, List query, size_t
         List places = {0}, words = words_of(hit->phrase, &places);
         const char *first = hit->phrase;
         while (*first == ' ') first++;
-        if (words.length && isupper((unsigned char)*first) == 0 && likeness(query.at[0], words.at[0]) >= 0.9) hit->matched++;
+        size_t own = 0; /* `the count of ITEMS` starts with `count` */
+        while (own + 1 < words.length && is_stop(words.at[own])) own++;
+        if (words.length && isupper((unsigned char)*first) == 0 && likeness(query.at[0], words.at[own]) >= 0.9) hit->matched++;
     }
     for (size_t i = 0; i < hits.length && chosen.length < most; i++) {
         Hit *hit = hits.at[i];
@@ -1536,14 +1566,14 @@ static const char *planly(const char *text) {
         }
         text = with.at ? with.at : "";
     }
-    { /* `how many words it has`, said `count words sentence has`: `count of words of sentence` */
+    { /* `how many words it has`, said `count words sentence has`: `the count of words of sentence` */
         List words = {0};
         char *rest, *copied = copy(text, strlen(text));
         for (char *w = strtok_r(copied, " ", &rest); w; w = strtok_r(NULL, " ", &rest)) push(&words, w);
         if (words.length >= 4 && (!strcasecmp(words.at[words.length - 1], "has") || !strcasecmp(words.at[words.length - 1], "have")) && !strcasecmp(words.at[words.length - 4], "count")) {
             Text counted = {0};
             for (size_t w = 0; w + 4 < words.length; w++) add(&counted, "%s ", (char *)words.at[w]);
-            add(&counted, "count of %s of %s", (char *)words.at[words.length - 3], (char *)words.at[words.length - 2]);
+            add(&counted, "the count of %s of %s", (char *)words.at[words.length - 3], (char *)words.at[words.length - 2]);
             text = counted.at;
         }
     }

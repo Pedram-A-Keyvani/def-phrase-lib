@@ -18,13 +18,9 @@ phrase NUMBER rounded up
 description NUMBER as the whole number just above it, or as it is when it is whole.
 example 3.2 rounded up → 4
 
-phrase absolute value of NUMBER
-description NUMBER without its sign: how far it is from 0.
-example absolute value of (3 - 5) → 2
-
 phrase the absolute value of NUMBER
 description NUMBER without its sign: how far it is from 0.
-example absolute value of (3 - 5) → 2
+example the absolute value of (3 - 5) → 2
 
 phrase numbers from FIRST to LAST
 description The whole numbers from FIRST to LAST, counting down if LAST is smaller.
@@ -60,29 +56,17 @@ example the remainder of 7 divided by 3 → 1
 phrase NUMBER squared
 description NUMBER times itself.
 
-phrase square root of NUMBER
-description The number that, times itself, is NUMBER: NUMBER is 0 or more.
-example square root of 25 → 5
-
 phrase the square root of NUMBER
 description The number that, times itself, is NUMBER: NUMBER is 0 or more.
-example square root of 25 → 5
-
-phrase cube root of NUMBER
-description The number that, times itself and times itself again, is NUMBER.
-example cube root of 27 → 3
+example the square root of 25 → 5
 
 phrase the cube root of NUMBER
 description The number that, times itself and times itself again, is NUMBER.
-example cube root of 27 → 3
-
-phrase factorial of NUMBER
-description The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row. NUMBER is a whole number, 0 or more; past 20, the result is too big.
-example factorial of 5 → 120
+example the cube root of 27 → 3
 
 phrase the factorial of NUMBER
 description The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row. NUMBER is a whole number, 0 or more; past 20, the result is too big.
-example factorial of 5 → 120
+example the factorial of 5 → 120
 
 phrase NUMBER to the power of POWER
 description NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers stay exact, and a result too big for 64 bits stops with an error.
@@ -94,7 +78,3 @@ description NUMBER divided by 2.
 phrase PERCENT percent of WHOLE
 description PERCENT hundredths of WHOLE: a percentage of a number.
 example 15 percent of 80 → 12
-
-phrase VALUE as a number
-description A text that holds a number, as the number. A text that does not is an error.
-example "8000" as a number → 8000

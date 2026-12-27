@@ -3,10 +3,7 @@ def-phrase index v1
 phrase say VALUE
 description Prints a value.
 example say "Hello world!"
-
-phrase show VALUE
-description Prints a value.
-example say "Hello world!"
+alias show print
 
 phrase give NAME
 description Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.

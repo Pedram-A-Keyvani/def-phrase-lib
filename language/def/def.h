@@ -36,6 +36,10 @@ static const char *suggest(Program *program, const Line *line); /* "" when nothi
 /* a line nothing reads, written as phrases would say it: the best first, each with the resources it needs */
 typedef struct { const char *text, *uses; } Rewrite;
 static List rewrites_of(Program *program, const Line *line, size_t most);
+/* `the`, `a` or `an` */
+static bool article(const Token *token) {
+    return token->kind == WORD && (!strcasecmp(token->text, "the") || !strcasecmp(token->text, "a") || !strcasecmp(token->text, "an"));
+}
 /* read.c: TEXT written as a formula (`√(dx² + dy²)`), with the resource it needs in USE (NULL when
  * the program has it); TEXT itself when it reads and no phrase of it is a formula; NULL when it does
  * not read */

@@ -33,7 +33,6 @@ Prints a value.
 Example: say "Hello world!"
 ---------------------------
 machine say VALUE
-machine show VALUE
     given value
         dl_print(VALUE);
 

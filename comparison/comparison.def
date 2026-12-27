@@ -17,9 +17,6 @@ Example: 30 is more than 25
          → True
 -----------------------------------------
 def A is more than B
-def A is bigger than B
-def A is greater than B
-def A is larger than B
     A > B
 
 True if A is less than B, said in words.
@@ -27,8 +24,6 @@ Example: 20 is less than 25
          → True
 -----------------------------------------
 def A is less than B
-def A is smaller than B
-def A is fewer than B
     A < B
 
 True if A is B or more, said in words.
@@ -80,8 +75,8 @@ lists or tables of the same count, or both nothing.
 def[own] the values A and B are alike
     the numbers A and B are equal when both (A holds a number) and (B holds a number).
     the texts A and B are equal when both (A is a text) and (B is a text).
-    the numbers (count of A) and (count of B) are equal when both (A is a list) and (B is a list).
-    the numbers (count of A) and (count of B) are equal when both (A is a table) and (B is a table).
+    the numbers (the count of A) and (the count of B) are equal when both (A is a list) and (B is a list).
+    the numbers (the count of A) and (the count of B) are equal when both (A is a table) and (B is a table).
     otherwise both (A is nothing) and (B is nothing).
 
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
@@ -90,13 +85,13 @@ time, from a list of the pairs left to compare.
 Example: [1, "a"] is the same as [1.0, "a"]
          → True
 ------------------------------------------------------------------------------------------------
-def A is the same as B
+def[own] A is the same as B
     the numbers A and B are equal when both (A is a number) and (B is a number).
     the numbers A and B are equal when both (A holds a number) and (B holds a number).
     the texts A and B are equal when both (A is a text) and (B is a text).
     lefts is [A]
     rights is [B]
-    repeat while count of lefts > 0
+    repeat while the count of lefts > 0
         left is the last item of lefts
         right is the last item of rights
         remove the last item of lefts

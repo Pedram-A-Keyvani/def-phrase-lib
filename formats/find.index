@@ -1,9 +1,5 @@
 def-phrase index v1
 
-phrase json text of VALUE
-description A text as JSON writes it, in quotes: a quote, a backslash and the bytes below 32 written after a backslash or by their code, and letters outside ASCII as \uXXXX, those past 65535 in two halves. The bytes written as they are go in one piece.
-example json text of "é" → "\"\\u00e9\""
-
 phrase TEXT as html
 description The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 example "<b>" as html → "&lt;b&gt;"
@@ -11,6 +7,7 @@ example "<b>" as html → "&lt;b&gt;"
 phrase VALUE as json
 description VALUE as JSON: a table is an object, a list an array, nothing is null.
 example [1, "a"] as json → '[1, "a"]'
+alias text
 
 phrase TEXT read as json
 description The value a JSON text holds: an object is a table, an array a list, null is nothing. Text that is not JSON is an error that says where.

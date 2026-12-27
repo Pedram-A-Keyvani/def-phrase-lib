@@ -7,7 +7,6 @@ Example: an empty text
          → ""
 ---------------------------------------
 def an empty text
-def an empty string
     ""
 
 cshared
@@ -128,7 +127,6 @@ cshared
 
 The words of a text, split at spaces.
 -------------------------------------
-machine words of TEXT
 machine the words of TEXT
     given value, gives stream
         return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
@@ -138,7 +136,6 @@ Example: 42 as a text
          → "42"
 -------------------------------------------------------------------------------------------
 machine VALUE as a text
-machine VALUE as text
     given value, gives text
         return dl_shown(VALUE);
 
@@ -191,14 +188,11 @@ def[own] byte PLACE of TEXT starts a letter
     byte PLACE of TEXT does not continue a letter
 
 How many letters TEXT has.
-Example: number of letters in "héllo"
+Example: the length of "héllo"
          → 5
 -------------------------------------
-def number of letters in TEXT
-def the number of letters in TEXT
-def length of TEXT
 def the length of TEXT
-    count of (TEXT as a text)
+    the count of (TEXT as a text)
 
 The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
 Example: where in "héllo" letter 2 starts
@@ -233,7 +227,7 @@ Example: "2" as a place in a text
 --------------------------------------------------------
 def PLACE as a place in a text
     PLACE when PLACE is a whole number.
-    n is PLACE read as a number
+    n is PLACE as a number
     give up because "a place in a text is a whole number" when n is not a whole number
     n
 
@@ -246,22 +240,21 @@ def letter PLACE of TEXT
     n is PLACE as a place in a text
     last is bytes in all
     from is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1
-    give up because ("there is no letter " n ": the text has " (number of letters in all)) when from > last
+    give up because ("there is no letter " n ": the text has " (the length of all)) when from > last
     to is the end of the letter at byte from of all
     first is byte from of all
     the text of byte first when both from = to and first < 128.
     otherwise bytes from to to of all.
 
 The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
-Example: part of "hello" from 2 to 4
+Example: the part of "hello" from 2 to 4
          → "ell"
 ------------------------------------------------------------------------------------------------------------
-def part of TEXT from FIRST to LAST
 def the part of TEXT from FIRST to LAST
     all is TEXT as a text
     from is FIRST as a place in a text
     to is LAST as a place in a text
-    last is number of letters in all
+    last is the length of all
     from is 1 if from < 1 otherwise from
     to is last if to > last otherwise to
     an empty text when from > to.
@@ -274,32 +267,29 @@ Example: the place of "lo" in "hello"
 Example: the place of "eggs" in ["milk", "eggs"]
          → 2
 ----------------------------------------------------------------------------------------------
-def position of PART in WHOLE
-def the position of PART in WHOLE
 def the place of PART in WHOLE
     WHOLE is a list?
         0 when WHOLE is empty.
-        for each place in numbers from 1 to count of WHOLE
-            place when WHOLE # place = PART.
+        for each place in numbers from 1 to the count of WHOLE
+            place when item place of WHOLE = PART.
         finish with 0
     all is WHOLE as a text
     found is where (PART as a text) is in all from byte 1
     0 when found = 0.
-    (number of letters in all) + 1 when found > bytes in all.
-    otherwise number of letters in (bytes 1 to found of all).
+    (the length of all) + 1 when found > bytes in all.
+    otherwise the length of (bytes 1 to found of all).
 
 The number of a letter, as Unicode gives it: the bits of its first byte past those that say how
 many bytes it has, then six bits of each byte after.
-Example: code of "a"
+Example: the code of "a"
          → 97
 -----------------------------------------------------------------------------------------------
-def code of LETTER
 def the code of LETTER
     one is LETTER as a text
     size is bytes in one
     first is (byte 1 of one) if size > 0 otherwise 0
     first when both size = 1 and first < 128.
-    give up because "only one letter has a code" when not ((number of letters in one) = 1)
+    give up because "only one letter has a code" when not ((the length of one) = 1)
     code is the remainder of first divided by (32 if first < 224 otherwise (16 if first < 240 otherwise 8))
     place is 2
     repeat while place <= size
@@ -309,10 +299,9 @@ def the code of LETTER
 
 The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that
 says how many follow, and six bits of CODE in each byte after it.
-Example: letter with code 97
+Example: the letter with code 97
          → "a"
 ---------------------------------------------------------------------------------------------------
-def letter with code CODE
 def the letter with code CODE
     code is CODE as a place in a text
     give up because ("no letter has the code " code) when either code < 1 or code > 1114111
@@ -566,17 +555,17 @@ Example: "/admin/users" starts with "/admin/"
          → True
 ---------------------------------------------
 def TEXT starts with START
-    position of START in (part of TEXT from 1 to length of START) = 1
+    the place of START in (the part of TEXT from 1 to the length of START) = 1
 
 True if the text TEXT ends with ENDING.
 Example: "/admin/" ends with "/"
          → True
 ---------------------------------------
 def TEXT ends with ENDING
-    size is length of TEXT
-    n is length of ENDING
+    size is the length of TEXT
+    n is the length of ENDING
     false when n > size.
-    otherwise position of ENDING in (part of TEXT from (size - n + 1) to size) = 1.
+    otherwise the place of ENDING in (the part of TEXT from (size - n + 1) to size) = 1.
 
 The text TEXT without ENDING at its end, as often as it is there.
 Example: "/admin//" without "/" at the end
@@ -584,15 +573,14 @@ Example: "/admin//" without "/" at the end
 -----------------------------------------------------------------
 def TEXT without ENDING at the end
     rest is TEXT as a text
-    repeat while both length of ENDING > 0 and rest ends with ENDING
-        rest is part of rest from 1 to (length of rest - length of ENDING)
+    repeat while both the length of ENDING > 0 and rest ends with ENDING
+        rest is the part of rest from 1 to (the length of rest - the length of ENDING)
     rest
 
 The letters of a text, one by one.
-Example: letters of "abc"
+Example: the letters of "abc"
          → ["a", "b", "c"]
 ----------------------------------
-def letters of TEXT
 def the letters of TEXT
     all is TEXT as a text
     letters is an empty list
@@ -662,10 +650,10 @@ def[own] keep the trimmed bytes FROM to TO of TEXT in LIST
     keep bytes first to last of TEXT in LIST
 
 The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
-Example: "visits, time" cut at ","
+Example: "visits, time" split exactly by ","
          → ["visits", " time"]
 --------------------------------------------------------------------------------------------
-def TEXT cut at SEPARATOR
+def TEXT split exactly by SEPARATOR
     all is TEXT as a text
     by is SEPARATOR as a text
     size is bytes in by
@@ -691,9 +679,8 @@ Example: "hi" in upper case
          → "HI"
 ---------------------------------------------------
 def TEXT in upper case
-def TEXT in uppercase
     done is an empty text
-    for each letter in letters of TEXT
+    for each letter in the letters of TEXT
         add the capital of letter to the end of done
     done
 
@@ -702,18 +689,17 @@ Example: the capital of "a"
          → "A"
 -------------------------------------------------------------------------------
 def the capital of LETTER
-    code is code of LETTER
+    code is the code of LETTER
     LETTER when code is not between 97 and 122.
-    otherwise letter with code (code - 32).
+    otherwise the letter with code (code - 32).
 
 The text in small letters (English letters only).
 Example: "HI" in lower case
          → "hi"
 -------------------------------------------------
 def TEXT in lower case
-def TEXT in lowercase
     done is an empty text
-    for each letter in letters of TEXT
+    for each letter in the letters of TEXT
         add the small letter of letter to the end of done
     done
 
@@ -722,9 +708,9 @@ Example: the small letter of "A"
          → "a"
 -------------------------------------------------------------------------------
 def the small letter of LETTER
-    code is code of LETTER
+    code is the code of LETTER
     LETTER when code is not between 65 and 90.
-    otherwise letter with code (code + 32).
+    otherwise the letter with code (code + 32).
 
 resources
     language

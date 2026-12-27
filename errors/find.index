@@ -7,7 +7,7 @@ example give up because "no " 1 + 1 → error: no 2
 phrase it did not work?
 defined STEP it did not work
 description Asks about the line before this one, STEP, with all the lines under it: the lines under the question run when STEP could not be done. What it did before it went wrong stays done.
-example notes is text of file "notes.txt" it did not work? notes is "none, because " the reason
+example notes is the text of file "notes.txt" it did not work? notes is "none, because " the reason
 
 phrase the reason
 description Why it did not work: what went wrong in the last line that a question found so.

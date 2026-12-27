@@ -7,8 +7,6 @@ Example: an empty list
          → []
 -----------------------------------------
 def an empty list
-def an empty array
-def an empty collection
     []
 
 Adds ITEM to the end of the list LIST.
@@ -45,10 +43,7 @@ cshared
 
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
-machine count of ITEMS
 machine the count of ITEMS
-machine size of ITEMS
-machine the size of ITEMS
     given list, gives int
         return ITEMS->length;
     given table, gives int
@@ -62,13 +57,12 @@ Example: [] is empty
 --------------------------------------------------------------
 def VALUE is empty
 def VALUE empty
-    count of VALUE = 0
+    the count of VALUE = 0
 
 Adds up the numbers in a list.
-Example: sum of [1, 2, 3]
+Example: the sum of [1, 2, 3]
          → 6
 ------------------------------
-def sum of NUMBERS
 def the sum of NUMBERS
     total is 0
     for each n in NUMBERS
@@ -77,59 +71,50 @@ def the sum of NUMBERS
 
 The largest number in a list.
 -----------------------------
-def largest of NUMBERS
 def the largest of NUMBERS
-def biggest of NUMBERS
-def highest of NUMBERS
-def maximum of NUMBERS
-    give up because "an empty list has no largest number" when (count of NUMBERS) = 0
-    best is NUMBERS # 1
+    give up because "an empty list has no largest number" when (the count of NUMBERS) = 0
+    best is item 1 of NUMBERS
     for each n in NUMBERS
         best is n when n > best
     best
 
 The item at position PLACE of LIST, counting from 1.
-Example: [10, 20] # 2
+Example: item 2 of [10, 20]
          → 20
 ------------------------------------------------------
-machine LIST # PLACE
-machine LIST No. PLACE
-    given list of int, int, gives int
+machine item PLACE of LIST
+    given int, list of int, gives int
         if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
         return LIST->items.same[PLACE - 1].i;
-    given list of float, int, gives float
+    given int, list of float, gives float
         if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
         return LIST->items.same[PLACE - 1].f;
-    given list, value, gives value
+    given value, list, gives value
         dl_value n = dl_number(PLACE, where);
         if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
         if (n.as.i < 1 || (uint64_t)n.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, LIST->length);
         return dl_list_get(LIST, (size_t)n.as.i - 1);
 
 The average of the numbers in a list.
-Example: average of [2, 4, 9]
+Example: the average of [2, 4, 9]
          → 5
 -------------------------------------
-def average of NUMBERS
 def the average of NUMBERS
-def mean of NUMBERS
-    sum of NUMBERS / count of NUMBERS
+    the sum of NUMBERS / the count of NUMBERS
 
 The first item of a list.
-Example: first of [3, 9, 2]
+Example: the first item of [3, 9, 2]
          → 3
 ---------------------------
-def first of LIST
 def the first item of LIST
-    LIST # 1
+    item 1 of LIST
 
 The last item of a list.
-Example: last of [3, 9, 2]
+Example: the last item of [3, 9, 2]
          → 2
 --------------------------
-def last of LIST
 def the last item of LIST
-    LIST # count of LIST
+    item (the count of LIST) of LIST
 
 Removes the item at place PLACE of the list LIST.
 -------------------------------------------------
@@ -149,8 +134,6 @@ Example: remove "milk" from list
          → list is ["eggs"], when it was ["milk", "eggs"]
 ------------------------------------------------------------
 def remove ITEM from LIST
-def delete ITEM from LIST
-def drop ITEM from LIST
     place is the place of ITEM in LIST
     give up because ITEM " is not in the list" when place = 0
     remove item place of LIST
@@ -160,17 +143,14 @@ Example: remove the last item of list
          → list is ["milk"], when it was ["milk", "eggs"]
 ---------------------------------------------------------
 def remove the last item of LIST
-    remove item (count of LIST) of LIST
+    remove item (the count of LIST) of LIST
 
 The smallest number in a list.
-Example: smallest of [3, 9, 2]
+Example: the smallest of [3, 9, 2]
          → 2
 ------------------------------
-def smallest of NUMBERS
 def the smallest of NUMBERS
-def lowest of NUMBERS
-def minimum of NUMBERS
-    best is NUMBERS # 1
+    best is item 1 of NUMBERS
     for each n in NUMBERS
         best is n when n < best
     best

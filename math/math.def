@@ -1,5 +1,5 @@
 Numbers: `+ - * /`, squared, square roots and powers, half and percent, rounding, a range of whole
-numbers, and a text read as a number.
+numbers.
 ===================================================================================================
 
 NUMBER rounded to PLACES decimal places.
@@ -8,7 +8,7 @@ Example: 22.857 rounded to 1 place
 ----------------------------------------
 def NUMBER rounded to PLACES places
 def NUMBER rounded to PLACES place
-    places is PLACES read as a number
+    places is PLACES as a number
     give up because "round to 0 up to 20 places" when not (both (places is a whole number) and (places is between 0 and 20))
     scale is 10 to the power of places
     ((NUMBER * scale) rounded) / scale
@@ -40,10 +40,9 @@ machine NUMBER rounded up
         return dl_tidy(ceil(dl_real(NUMBER, where)), where);
 
 NUMBER without its sign: how far it is from 0.
-Example: absolute value of (3 - 5)
+Example: the absolute value of (3 - 5)
          → 2
 ----------------------------------------------
-def absolute value of NUMBER
 def the absolute value of NUMBER
     0 - NUMBER when NUMBER < 0.
     NUMBER
@@ -140,10 +139,9 @@ def NUMBER squared
     NUMBER * NUMBER
 
 The number that, times itself, is NUMBER: NUMBER is 0 or more.
-Example: square root of 25
+Example: the square root of 25
          → 5
 ---------------------------------------------------------------
-machine square root of NUMBER
 machine the square root of NUMBER
     given value, gives int or float
         double f = dl_real(NUMBER, where);
@@ -151,10 +149,9 @@ machine the square root of NUMBER
         return dl_tidy(sqrt(f), where);
 
 The number that, times itself and times itself again, is NUMBER.
-Example: cube root of 27
+Example: the cube root of 27
          → 3
 ----------------------------------------------------------------
-machine cube root of NUMBER
 machine the cube root of NUMBER
     given value, gives int or float
         double number = dl_real(NUMBER, where), root = cbrt(number), whole = rint(root);
@@ -162,10 +159,9 @@ machine the cube root of NUMBER
 
 The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row.
 NUMBER is a whole number, 0 or more; past 20, the result is too big.
-Example: factorial of 5
+Example: the factorial of 5
          → 120
 -----------------------------------------------------------------------------------------------
-machine factorial of NUMBER
 machine the factorial of NUMBER
     given value, gives int
         dl_value number = dl_number(NUMBER, where);
@@ -197,12 +193,12 @@ How these are written wrong, by someone used to another language (see `mistake` 
 KERNEL.md).
 ---------------------------------------------------------------------------------------------------
 mistake sqrt VALUE
-    write square root of VALUE
-    because a square root is `square root of VALUE`
+    write the square root of VALUE
+    because a square root is `the square root of VALUE`
 
 mistake LEFT sqrt VALUE
-    write LEFT square root of VALUE
-    because a square root is `square root of VALUE`
+    write LEFT the square root of VALUE
+    because a square root is `the square root of VALUE`
 
 mistake A ^ B
     write A to the power of B
@@ -219,13 +215,6 @@ Example: 15 percent of 80
 ------------------------------------------------------
 def PERCENT percent of WHOLE
     PERCENT * WHOLE / 100
-
-A text that holds a number, as the number. A text that does not is an error.
-Example: "8000" as a number
-         → 8000
-----------------------------------------------------------------------------
-def VALUE as a number
-    VALUE read as a number
 
 resources
     language

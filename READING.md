@@ -33,7 +33,7 @@ reading is the one way where each word gets what it takes, in the shape its word
 2. `VALUE if QUESTION otherwise OTHER` takes whole sides, and `both`, `either` and `not` whole
    questions: `say both total > 2 and total < 9` is `say (both (total > 2) and (total < 9))`.
 3. Signs and comparisons join whole phrases, `* /` before `+ -`, from the left:
-   `say count of names + 1 > 2` is `say (((count of names) + 1) > 2)`, and `2 + 3 * 4 - 1` is `(2 + (3 * 4)) - 1`.
+   `say the count of names + 1 > 2` is `say (((the count of names) + 1) > 2)`, and `2 + 3 * 4 - 1` is `(2 + (3 * 4)) - 1`.
 4. A phrase that starts with a word takes all that follows it (`say "total: " total` is
    `say ("total: " total)`, `twice 1 plus 2` is `twice (1 plus 2)`); one with places at both ends reads
    from the left (`1 plus 2 minus 3` is `(1 plus 2) minus 3`).
@@ -48,9 +48,9 @@ that shows both, to be said with brackets, a comma, or a name for a part. `def-p
 line grouped. When a word is given what it does not take, the error shows the grouping too:
 
 ```
-shop.def, line 6: `count of ITEMS` does not take a whole number
-    say count of 2 + 1
-    read as: say ((count of 2) + 1)
+shop.def, line 6: `the count of ITEMS` does not take a whole number
+    say the count of 2 + 1
+    read as: say ((the count of 2) + 1)
 ```
 
 ## A question about the line before it
@@ -83,8 +83,8 @@ line is read, whatever the library:
 ```
 total is 1
 say totl + 1         totl is not set here: did you mean total?
-say lenght of "a"    no word here has `lenght`: did you mean `length of TEXT`?
-say count + 1        ... set it on a line before (`count is ...`), or for `count of ITEMS`, the resource `lib/lists`
+say lenght of "a"    no word here has `lenght`: did you mean `the length of TEXT`?
+say count + 1        ... set it on a line before (`count is ...`), or for `the count of ITEMS`, the resource `lib/lists`
 repeat 3 times       `repeat COUNT times` runs the lines under it: indent them below this line
 x is 1 y is 2        this line is two steps, `x is 1` and `y is 2`: put each on a line of its own
 say 1 +              `+` needs something after it: `A + B`
@@ -263,7 +263,7 @@ used, so they cost what the C costs.
 An indented place can be in the middle of a phrase. `if QUESTION THEN otherwise ELSE` is written
 
 ```
-if count of letters > 80
+if the count of letters > 80
     say "long"
 otherwise
     say "short"

@@ -15,30 +15,12 @@ description The four orders of two numbers (or two texts): one word for each sig
 phrase A is more than B
 description True if A is more than B, said in words.
 example 30 is more than 25 → True
-
-phrase A is bigger than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
-
-phrase A is greater than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
-
-phrase A is larger than B
-description True if A is more than B, said in words.
-example 30 is more than 25 → True
+alias bigger greater larger
 
 phrase A is less than B
 description True if A is less than B, said in words.
 example 20 is less than 25 → True
-
-phrase A is smaller than B
-description True if A is less than B, said in words.
-example 20 is less than 25 → True
-
-phrase A is fewer than B
-description True if A is less than B, said in words.
-example 20 is less than 25 → True
+alias smaller fewer lower
 
 phrase A is at least B
 description True if A is B or more, said in words.
@@ -47,10 +29,6 @@ example 25 is at least 25 → True
 phrase A is at most B
 description True if A is B or less, said in words.
 example 25 is at most 20 → False
-
-phrase A is the same as B
-description True if A and B are the same: as numbers when both are numbers, else the same kind with the same texts, items or names and values. The items of lists and tables are compared one pair at a time, from a list of the pairs left to compare.
-example [1, "a"] is the same as [1.0, "a"] → True
 
 phrase A = B
 description True if A and B are equal: as numbers when both are numbers.

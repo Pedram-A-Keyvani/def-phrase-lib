@@ -43,10 +43,9 @@ cshared
     }
 
 Reads the text in the file at PATH.
-Example: text of file "notes.txt"
+Example: the text of file "notes.txt"
 -----------------------------------
-machine[c dl_file_text, outside] text of file PATH
-machine the text of file PATH
+machine[c dl_file_text, outside] the text of file PATH
     given value, gives text
         char *name = dl_path_of(PATH);
         FILE *file = dl_open(name, "rb", where);
@@ -66,10 +65,9 @@ machine the text of file PATH
         return text;
 
 Reads the file at PATH: its lines, without their line ends, and none for an empty file.
-Example: for each line in lines of file "notes.txt"
+Example: for each line in the lines of file "notes.txt"
 ---------------------------------------------------------------------------------------
-machine[outside] lines of file PATH
-machine the lines of file PATH
+machine[outside] the lines of file PATH
     given value, gives list
         dl_text all = dl_file_text(PATH, where);
         dl_list lines = dl_list_new();
@@ -87,7 +85,6 @@ Writes TEXT as the whole of the file at PATH, making it if it is not there: what
 Example: write (books as json) to file "books.json"
 -------------------------------------------------------------------------------------------------
 machine[outside] write TEXT to file PATH
-machine save TEXT to file PATH
     given value, value
         dl_file_put(TEXT, PATH, false, where);
 

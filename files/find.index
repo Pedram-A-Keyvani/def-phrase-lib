@@ -1,31 +1,17 @@
 def-phrase index v1
 
-phrase text of file PATH
-description Reads the text in the file at PATH.
-example text of file "notes.txt"
-alias open read load open file
-
 phrase the text of file PATH
 description Reads the text in the file at PATH.
-example text of file "notes.txt"
-
-phrase lines of file PATH
-description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
-example for each line in lines of file "notes.txt"
-alias open read load open file
+example the text of file "notes.txt"
 
 phrase the lines of file PATH
 description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
-example for each line in lines of file "notes.txt"
+example for each line in the lines of file "notes.txt"
 
 phrase write TEXT to file PATH
 description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 example write (books as json) to file "books.json"
 alias save open write file
-
-phrase save TEXT to file PATH
-description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
-example write (books as json) to file "books.json"
 
 phrase append TEXT to file PATH
 description Adds TEXT as a line at the end of the file at PATH, making it if it is not there.

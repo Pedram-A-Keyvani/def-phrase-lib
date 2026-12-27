@@ -3,22 +3,12 @@ def-phrase index v1
 phrase an empty text
 description A text with no letters in it, as "" is.
 example an empty text → ""
-
-phrase an empty string
-description A text with no letters in it, as "" is.
-example an empty text → ""
-
-phrase words of TEXT
-description The words of a text, split at spaces.
+alias string
 
 phrase the words of TEXT
 description The words of a text, split at spaces.
 
 phrase VALUE as a text
-description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
-example 42 as a text → "42"
-
-phrase VALUE as text
 description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
 example 42 as a text → "42"
 
@@ -35,21 +25,10 @@ description A line break: the letter that ends a line.
 phrase a quotation mark
 description A quotation mark: the letter `"`, which a text in quotes cannot hold.
 
-phrase number of letters in TEXT
-description How many letters TEXT has.
-example number of letters in "héllo" → 5
-
-phrase the number of letters in TEXT
-description How many letters TEXT has.
-example number of letters in "héllo" → 5
-
-phrase length of TEXT
-description How many letters TEXT has.
-example number of letters in "héllo" → 5
-
 phrase the length of TEXT
 description How many letters TEXT has.
-example number of letters in "héllo" → 5
+example the length of "héllo" → 5
+alias number letters
 
 phrase where in TEXT letter PLACE starts
 description The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
@@ -67,41 +46,22 @@ phrase letter PLACE of TEXT
 description The letter at place PLACE of a text.
 example letter 2 of "abc" → "b"
 
-phrase part of TEXT from FIRST to LAST
-description The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
-example part of "hello" from 2 to 4 → "ell"
-
 phrase the part of TEXT from FIRST to LAST
 description The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
-example part of "hello" from 2 to 4 → "ell"
-
-phrase position of PART in WHOLE
-description The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the letter where the text PART first starts. 0 if it is not in it.
-example the place of "lo" in "hello" → 4 Example: the place of "eggs" in ["milk", "eggs"] → 2
-
-phrase the position of PART in WHOLE
-description The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the letter where the text PART first starts. 0 if it is not in it.
-example the place of "lo" in "hello" → 4 Example: the place of "eggs" in ["milk", "eggs"] → 2
+example the part of "hello" from 2 to 4 → "ell"
 
 phrase the place of PART in WHOLE
 description The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the letter where the text PART first starts. 0 if it is not in it.
 example the place of "lo" in "hello" → 4 Example: the place of "eggs" in ["milk", "eggs"] → 2
-
-phrase code of LETTER
-description The number of a letter, as Unicode gives it: the bits of its first byte past those that say how many bytes it has, then six bits of each byte after.
-example code of "a" → 97
+alias position index
 
 phrase the code of LETTER
 description The number of a letter, as Unicode gives it: the bits of its first byte past those that say how many bytes it has, then six bits of each byte after.
-example code of "a" → 97
-
-phrase letter with code CODE
-description The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that says how many follow, and six bits of CODE in each byte after it.
-example letter with code 97 → "a"
+example the code of "a" → 97
 
 phrase the letter with code CODE
 description The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that says how many follow, and six bits of CODE in each byte after it.
-example letter with code 97 → "a"
+example the letter with code 97 → "a"
 
 phrase bytes in TEXT
 description How many bytes a text has.
@@ -148,13 +108,9 @@ phrase TEXT without ENDING at the end
 description The text TEXT without ENDING at its end, as often as it is there.
 example "/admin//" without "/" at the end → "/admin"
 
-phrase letters of TEXT
-description The letters of a text, one by one.
-example letters of "abc" → ["a", "b", "c"]
-
 phrase the letters of TEXT
 description The letters of a text, one by one.
-example letters of "abc" → ["a", "b", "c"]
+example the letters of "abc" → ["a", "b", "c"]
 
 phrase TEXT with OLD replaced by NEW
 description The text TEXT with every OLD in it written as NEW. A text without OLD is given as it is.
@@ -164,9 +120,10 @@ phrase TEXT split by SEPARATOR
 description The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 example "visits, time" split by "," → ["visits", "time"]
 
-phrase TEXT cut at SEPARATOR
+phrase TEXT split exactly by SEPARATOR
 description The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
-example "visits, time" cut at "," → ["visits", " time"]
+example "visits, time" split exactly by "," → ["visits", " time"]
+alias cut
 
 phrase ITEMS put together
 description The items of a list as one text, one right after another.
@@ -175,10 +132,7 @@ example ["milk", "eggs"] put together → "milkeggs"
 phrase TEXT in upper case
 description The text in capital letters (English letters only).
 example "hi" in upper case → "HI"
-
-phrase TEXT in uppercase
-description The text in capital letters (English letters only).
-example "hi" in upper case → "HI"
+alias uppercase capital
 
 phrase the capital of LETTER
 description The capital of an English small letter, from a to z; any other letter as it is.
@@ -187,10 +141,7 @@ example the capital of "a" → "A"
 phrase TEXT in lower case
 description The text in small letters (English letters only).
 example "HI" in lower case → "hi"
-
-phrase TEXT in lowercase
-description The text in small letters (English letters only).
-example "HI" in lower case → "hi"
+alias lowercase small
 
 phrase the small letter of LETTER
 description The small letter of an English capital, from A to Z; any other letter as it is.

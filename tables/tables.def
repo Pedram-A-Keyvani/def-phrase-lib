@@ -1,21 +1,12 @@
 Tables hold values under names, in the order the names were put in: putting a value at a name,
-reading it, its names, and one table over another.
+reading it, its names, and one table filled in from another.
 ==============================================================================================
 
-A table with no names in it yet, as a new table is.
-Example: an empty table
-         → {}
----------------------------------------------------
-def an empty table
-def an empty object
-def an empty map
-def an empty dictionary
-    a new table
-
 A table with no names in it yet.
+Example: a new table
+         → {}
 --------------------------------
 machine a new table
-machine a new object
     given nothing, gives table
         return dl_table_new();
 
@@ -47,7 +38,6 @@ machine TABLE has KEY
 
 The names of a table, in the order they were put in.
 ----------------------------------------------------
-machine names of TABLE
 machine the names of TABLE
     given table, gives list
         dl_list names = dl_list_new();
@@ -60,7 +50,6 @@ Example: mine filled in from defaults
          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
 ------------------------------------------------------------------------------------------------------
 def TABLE filled in from DEFAULTS
-def TABLE over DEFAULTS
     all is a new table
     for each name in DEFAULTS
         put (DEFAULTS at name) in all at name
