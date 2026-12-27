@@ -47,32 +47,46 @@ phrase twenty
 description twenty, or twenty one
 
 phrase thirty UNITS
+description twenty, or twenty one
 
 phrase thirty
+description twenty, or twenty one
 
 phrase forty UNITS
+description twenty, or twenty one
 
 phrase forty
+description twenty, or twenty one
 
 phrase fifty UNITS
+description twenty, or twenty one
 
 phrase fifty
+description twenty, or twenty one
 
 phrase sixty UNITS
+description twenty, or twenty one
 
 phrase sixty
+description twenty, or twenty one
 
 phrase seventy UNITS
+description twenty, or twenty one
 
 phrase seventy
+description twenty, or twenty one
 
 phrase eighty UNITS
+description twenty, or twenty one
 
 phrase eighty
+description twenty, or twenty one
 
 phrase ninety UNITS
+description twenty, or twenty one
 
 phrase ninety
+description twenty, or twenty one
 
 phrase COUNT hundred REST
 description one hundred, one hundred five, or one hundred and five
@@ -83,16 +97,18 @@ description one hundred, one hundred five, or one hundred and five
 phrase COUNT hundred and REST
 
 phrase COUNT thousand REST
-description two thousand, or two thousand twenty six
+description two thousand, or two thousand three hundred
 
 phrase COUNT thousand
-description two thousand, or two thousand twenty six
+description two thousand, or two thousand three hundred
 
 phrase COUNT thousand and REST
 
 phrase COUNT million REST
+description one million, or one million two hundred thousand
 
 phrase COUNT million
+description one million, or one million two hundred thousand
 
 phrase COUNT billion REST
 

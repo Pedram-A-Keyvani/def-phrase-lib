@@ -48,6 +48,14 @@ flag NAME is VALUE when left out
     hook define WORD
         WORD["left out"] is "NAME is VALUE"
 
+`[REST is less than 100]`: a limit of a place, which says how a line is read: with `def[REST is less than 100] COUNT
+hundred REST`, `two hundred three thousand` is `(two hundred three) thousand`, as three thousand is too much for
+REST. A number known while compiling must be under it; one known only when the program runs is not checked.
+-----------------------------------------------------------------------------------------------------------------
+flag NAME is less than VALUE
+    hook define WORD
+        WORD["less than"] is "NAME VALUE"
+
 `[only in this chapter]`: only the files of the word's own chapter see it. It is a step of the chapter's other
 words, so a program that uses the chapter cannot say it, and `find` does not show it.
 --------------------------------------------------------------------------------------------------------------

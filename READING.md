@@ -49,9 +49,12 @@ gets what it takes is kept:
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
 7. **A place that may be left out** is left out only where nothing is there for it: with `def[NAME is "friend" when left out] hello NAME`,
    `hello "Ada"` gives NAME "Ada", and `(hello) " and more"` leaves it out.
+8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `def[REST is less than 100] COUNT hundred REST`,
+   `two hundred three thousand` is `(two hundred three) thousand`, as three thousand is too much for REST. This takes numbers known while
+   compiling: those in the line, and what defs of one line make of them with `+ - * /`.
 
-A line that still reads two ways is an error that shows both, and brackets choose: `two thousand three hundred` could be
-`(two thousand three) hundred`, so write `two thousand (three hundred)`. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
+A line that still reads two ways is an error that shows both, and brackets choose: `2 pounds x pence` could be `(2 pounds x) pence`,
+as `x` is known only when the program runs, so write `2 pounds (x pence)`. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
 `,` in it. A `:` is a word like any other.
 
 ## Two phrases alike

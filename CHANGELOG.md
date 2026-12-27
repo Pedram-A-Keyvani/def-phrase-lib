@@ -45,7 +45,8 @@ The library is a book: each chapter has versions of its own, and an app takes th
   | `shared c`, on a line of its own | `cshared` |
 - `[REST is 0 when left out]` lets a line leave a place out: `def[REST is 0 when left out] AMOUNT pounds REST` reads
   `2 pounds` and `2 pounds 50`.
-- `[inside NAMES]` is gone. A line that reads two ways takes brackets: `two thousand (three hundred)`.
+- `[REST is less than 100]` gives a place a limit, which says how a line is read: `two hundred three thousand` is 203000. It takes
+  the place of `[inside NAMES]`, which is gone.
 - A def over a sign joins as the sign does: `n " × " N " = " n × N` reads one way.
 
 ## v0.53.1
