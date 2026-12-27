@@ -47,10 +47,11 @@ gets what it takes is kept:
 4. **A phrase that starts with a word** takes all that follows it: `twice 1 plus 2` is `twice (1 plus 2)`.
 5. **A phrase with places at both ends** reads from the left: `1 plus 2 minus 3` is `(1 plus 2) minus 3`.
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
-7. **`[goes inside thousand]`** decides where the kinds cannot. `two thousand three hundred` could be
-   `(two thousand three) hundred`; `def[goes inside thousand] COUNT hundred` says that it is `two thousand (three hundred)`.
+7. **A place that may be left out** is left out only where nothing is there for it: with `def[NAME is "friend" when left out] hello NAME`,
+   `hello "Ada"` gives NAME "Ada", and `(hello) " and more"` leaves it out.
 
-A line that still reads two ways is an error that shows both. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
+A line that still reads two ways is an error that shows both, and brackets choose: `two thousand three hundred` could be
+`(two thousand three) hundred`, so write `two thousand (three hundred)`. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
 `,` in it. A `:` is a word like any other.
 
 ## Two phrases alike

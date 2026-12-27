@@ -41,64 +41,42 @@ def eighteen
     18
 def nineteen
     19
-def twenty
-    20
-def thirty
-    30
-def forty
-    40
-def fifty
-    50
-def sixty
-    60
-def seventy
-    70
-def eighty
-    80
-def ninety
-    90
 
-twenty one
-----------
-def twenty UNITS
+twenty, or twenty one
+---------------------
+def[UNITS is 0 when left out] twenty UNITS
     20 + UNITS
-def thirty UNITS
+def[UNITS is 0 when left out] thirty UNITS
     30 + UNITS
-def forty UNITS
+def[UNITS is 0 when left out] forty UNITS
     40 + UNITS
-def fifty UNITS
+def[UNITS is 0 when left out] fifty UNITS
     50 + UNITS
-def sixty UNITS
+def[UNITS is 0 when left out] sixty UNITS
     60 + UNITS
-def seventy UNITS
+def[UNITS is 0 when left out] seventy UNITS
     70 + UNITS
-def eighty UNITS
+def[UNITS is 0 when left out] eighty UNITS
     80 + UNITS
-def ninety UNITS
+def[UNITS is 0 when left out] ninety UNITS
     90 + UNITS
 
-one hundred and five
---------------------
-def[goes inside thousand million billion] COUNT hundred
-    COUNT * 100
-def[goes inside thousand million billion] COUNT hundred and REST
-def COUNT hundred REST
+one hundred, one hundred five, or one hundred and five
+------------------------------------------------------
+def[REST is 0 when left out] COUNT hundred REST
     COUNT * 100 + REST
+def COUNT hundred and REST
+    COUNT hundred REST
 
-two thousand twenty six
------------------------
-def[goes inside million billion] COUNT thousand
-    COUNT * 1000
-def[goes inside million billion] COUNT thousand and REST
-def COUNT thousand REST
+two thousand, or two thousand twenty six
+----------------------------------------
+def[REST is 0 when left out] COUNT thousand REST
     COUNT * 1000 + REST
-def[goes inside billion] COUNT million
-    COUNT * 1000000
-def[goes inside billion] COUNT million REST
+def COUNT thousand and REST
+    COUNT thousand REST
+def[REST is 0 when left out] COUNT million REST
     COUNT * 1000000 + REST
-def COUNT billion
-    COUNT * 1000000000
-def COUNT billion REST
+def[REST is 0 when left out] COUNT billion REST
     COUNT * 1000000000 + REST
 
 resources

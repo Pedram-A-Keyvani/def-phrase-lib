@@ -34,7 +34,6 @@ The library is a book: each chapter has versions of its own, and an app takes th
   | `[for each SIGN in ...]` | `[for SIGN in ...]` |
   | `[NAME is set]` | `[NAME has its name]` |
   | `[ITEM is taken as written]` | `[ITEM is its name]` |
-  | `[goes inside NAMES]` | `[inside NAMES]` |
   | `[only in this chapter]` | `[own]` |
   | `[BODY is under it]` | `[indented BODY]` |
   | `[QUESTION is worked out later]` | `[later QUESTION]` |
@@ -44,6 +43,9 @@ The library is a book: each chapter has versions of its own, and an app takes th
   | `[can differ each time]` | `[outside]` |
   | `[c calls it NAME]` | `[c NAME]` |
   | `shared c`, on a line of its own | `cshared` |
+- `[REST is 0 when left out]` lets a line leave a place out: `def[REST is 0 when left out] AMOUNT pounds REST` reads
+  `2 pounds` and `2 pounds 50`.
+- `[inside NAMES]` is gone. A line that reads two ways takes brackets: `two thousand (three hundred)`.
 - A def over a sign joins as the sign does: `n " × " N " = " n × N` reads one way.
 
 ## v0.53.1

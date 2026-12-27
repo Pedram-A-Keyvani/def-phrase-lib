@@ -218,7 +218,7 @@ static Word *made_for(Reading *r, Word *word, Node **arguments) {
  *  - a sign (`+ - * /`, a def over one of them, or a comparison) joins whole phrases: `* /` before `+ -`, from the left;
  *    a phrase `A is ... B` compares whole phrases too: `a / b is more than 25`;
  *  - a phrase that starts with a word takes all that follows it; one with places at both ends
- *    reads from the left; a word said to go `inside` others goes inside them;
+ *    reads from the left;
  *  - a comma closes all that came before it, as far as it can.
  * One grouping left is the reading; two are an error that shows both. */
 typedef struct Alt Alt;
@@ -587,12 +587,6 @@ static bool has_word(const Word *word, const char *name) {
     }
     return false;
 }
-/* whether `word` is said to go inside phrases with a word of `host` */
-static bool goes_inside(const Word *word, const Word *host) {
-    for (size_t k = 0; k < word->inside.length; k++)
-        if (has_word(host, word->inside.at[k])) return true;
-    return false;
-}
 /* whether place N of WORD takes many things at once: its name says so (`sum of NUMBERS`, `first of LIST`), or its C takes a list alone */
 static bool takes_many(const Word *word, int n) {
     const char *name = word->names[n];
@@ -624,14 +618,8 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
         if (role == 'p' && a->role == 's' && (i == first || i == last)) return false;
         if ((sign || role == 'p') && a->role == 'q' && says_is(a->word)) return false;
         if (sign && ((sign == '*' && i == 0 && a->sign == '+') || (i == 1 && a->sign && (sign == '*' || a->sign == '+')))) return false;
-        if (goes_inside(a->word, word)) continue;
         if (phrase && i == first && a->role == 'p' && a->open_right && !a->open_left) return false;
         if (phrase && first >= 0 && last >= 0 && first != last && i == last && (a->role == 'p' || a->role == 'q') && a->open_left && a->open_right) return false;
-        for (int t = a->from, depth = 0; t < a->to; t++) { /* the words it goes inside stay out of its places */
-            depth += step(r->tokens.at[t]);
-            for (size_t k = 0; !depth && r->tokens.at[t].kind == WORD && k < word->inside.length; k++)
-                if (!strcmp(r->tokens.at[t].text, word->inside.at[k])) return false;
-        }
     }
     return true;
 }
@@ -1594,8 +1582,25 @@ static const Alt *two_meanings(const Alt *a, const Alt *b) {
         if (a->at[i] && b->at[i]) found = two_meanings(a->at[i], b->at[i]);
     return found;
 }
+/* how many places the reading leaves out: `hello` where the phrase is `hello NAME` */
+static int left_out(const Alt *a) {
+    int count = a->word && a->word->line && a->word->line->left_out;
+    for (int i = 0; a->word && i < a->word->takes; i++) count += a->at[i] ? left_out(a->at[i]) : 0;
+    return count;
+}
+/* a place is left out only where nothing is there for it: `hello "Ada"` gives `hello NAME` its name */
+static List fewest_left_out(const List *found) {
+    List kept = {0};
+    for (size_t i = 0, fewest = 0; i < found->length; i++) {
+        size_t count = (size_t)left_out(found->at[i]);
+        if (!i || count < fewest) fewest = count, kept.length = 0;
+        if (count == fewest) push(&kept, found->at[i]);
+    }
+    return kept;
+}
 /* the one reading among these; NULL for none; an error for two */
-static Node *chosen(Reading *r, List *found) {
+static Node *chosen(Reading *r, List *all) {
+    const List kept = fewest_left_out(all), *found = &kept;
     if (!found->length) return NULL;
     if (found->length > 1 && loose != 2) {
         Alt *a = found->at[0], *b = found->at[1];

@@ -40,57 +40,60 @@ phrase eighteen
 
 phrase nineteen
 
-phrase twenty
-
-phrase thirty
-
-phrase forty
-
-phrase fifty
-
-phrase sixty
-
-phrase seventy
-
-phrase eighty
-
-phrase ninety
-
 phrase twenty UNITS
-description twenty one
+description twenty, or twenty one
+
+phrase twenty
+description twenty, or twenty one
 
 phrase thirty UNITS
 
+phrase thirty
+
 phrase forty UNITS
+
+phrase forty
 
 phrase fifty UNITS
 
+phrase fifty
+
 phrase sixty UNITS
+
+phrase sixty
 
 phrase seventy UNITS
 
+phrase seventy
+
 phrase eighty UNITS
+
+phrase eighty
 
 phrase ninety UNITS
 
+phrase ninety
+
+phrase COUNT hundred REST
+description one hundred, one hundred five, or one hundred and five
+
 phrase COUNT hundred
-description one hundred and five
+description one hundred, one hundred five, or one hundred and five
 
 phrase COUNT hundred and REST
 
-phrase COUNT hundred REST
+phrase COUNT thousand REST
+description two thousand, or two thousand twenty six
 
 phrase COUNT thousand
-description two thousand twenty six
+description two thousand, or two thousand twenty six
 
 phrase COUNT thousand and REST
 
-phrase COUNT thousand REST
+phrase COUNT million REST
 
 phrase COUNT million
 
-phrase COUNT million REST
+phrase COUNT billion REST
 
 phrase COUNT billion
-
-phrase COUNT billion REST

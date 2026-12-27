@@ -41,13 +41,12 @@ flag NAMES is taken as written
     hook define WORD
         add "NAMES" to WORD["is its name"]
 
-`[goes inside thousand million]`: where a line could be read two ways, this phrase is a part of the one with
-`thousand` or `million`, and not the other way round. `two thousand three hundred` is
-`two thousand (three hundred)`, not `(two thousand three) hundred`, as `COUNT hundred` goes inside `thousand`.
---------------------------------------------------------------------------------------------------------------
-flag goes inside NAMES
+`[REST is 0 when left out]`: a line may say the phrase without REST, and REST is 0 then: with `def[REST is 0
+when left out] AMOUNT pounds REST`, both `2 pounds` and `2 pounds 50` are said.
+------------------------------------------------------------------------------------------------------------
+flag NAME is VALUE when left out
     hook define WORD
-        add "NAMES" to WORD["inside"]
+        WORD["left out"] is "NAME is VALUE"
 
 `[only in this chapter]`: only the files of the word's own chapter see it. It is a step of the chapter's other
 words, so a program that uses the chapter cannot say it, and `find` does not show it.

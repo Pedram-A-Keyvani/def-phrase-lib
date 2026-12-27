@@ -40,7 +40,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `math` | arithmetic, powers, roots, rounding, factorial |
 | `formulas` | as mathematics writes it: `x²`, `√`, `∑`, `π`, `×`, `÷`, `n!`, `\|x\|`, `≤`, `≠`, `∈` |
 | `numbers` | a text as a number |
-| `number-words` | numbers in words: `two thousand three hundred` |
+| `number-words` | numbers in words: `two thousand twenty six` |
 
 | Texts, lists and tables | |
 |---|---|
