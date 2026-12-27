@@ -21,7 +21,8 @@ typedef struct Reading {
     Choice *choice; /* what the line's place chose */
     Chosen chosen[MOST_CHOSEN];
     int chosen_count;
-    List withins; bool looked; /* of Within: how words are said inside a question, once looked for */
+    List withins; /* of Within: how words are said inside a question */
+    List sayable; bool looked; /* of Sayable: the words the line may say, once looked for */
 } Reading;
 static Choice *preferred; /* the choice for the lines being read now */
 
@@ -55,8 +56,12 @@ static int find(Scope *scope, const char *name, const Global *global) {
         if (!strcmp(scope->names.at[i], name) && ((int)i < scope->parameters || global_of(scope, i) == global)) return i;
     return -1;
 }
-static bool is(Token token, const char *text) { return token.kind != STRING && !strcmp(token.text, text); }
-static int step(Token token) { return is(token, "(") || is(token, "[") ? 1 : is(token, ")") || is(token, "]") ? -1 : 0; }
+static bool is(Token token, const char *text) { return token.kind != STRING && *token.text == *text && !strcmp(token.text, text); }
+/* 1 for a bracket that opens, -1 for one that closes */
+static int step(Token token) {
+    if (token.kind == STRING || !*token.text || token.text[1]) return 0;
+    return *token.text == '(' || *token.text == '[' ? 1 : *token.text == ')' || *token.text == ']' ? -1 : 0;
+}
 static bool balanced(Reading *r, int from, int to) {
     int depth = 0;
     for (int i = from; i < to; i++)
@@ -651,8 +656,12 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         if (balanced(r, t, to)) s->from[n] = t, s->to[n] = to, places_of(r, word, pattern, p + 1, to, to, -1, s, found);
         return;
     }
-    for (int k = t + 1; k < to; k++) {
-        if (!balanced(r, t, k)) continue;
+    int next;
+    const Token *then = &pattern->at[p + 1]; /* a word of the phrase's own: the place ends where the line has it */
+    bool own = !is_slot(then->text, &next);
+    for (int k = t + 1, depth = 0; k < to; k++) {
+        if ((depth += step(r->tokens.at[k - 1])) < 0) return; /* past the bracket the place is in */
+        if (depth || (own && !is(r->tokens.at[k], then->text))) continue;
         s->from[n] = t, s->to[n] = k;
         places_of(r, word, pattern, p + 1, k, to, -1, s, found);
     }
@@ -804,18 +813,44 @@ static List *names_only(List *all) {
         if (!((Alt *)all->at[i])->says) push(kept, all->at[i]);
     return kept;
 }
-static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
+/* Whether the line has the words of PATTERN that are its own, all but MISSED of them. */
+static bool has_words(const Reading *r, const Tokens *pattern, int missed) {
+    for (int p = 0, n; p < pattern->length; p++) {
+        if (is_slot(pattern->at[p].text, &n)) continue;
+        bool has = false;
+        for (int t = 0; t < r->tokens.length && !has; t++) has = is(r->tokens.at[t], pattern->at[p].text);
+        if (!has && --missed < 0) return false;
+    }
+    return true;
+}
+/* The words a line may say: those it sees that have a phrase whose own words are all in it. A line says few of
+ * the words there are, and each part of it is read by these alone. */
+typedef struct { Word *word; size_t number; int naming; } Sayable; /* naming: as the line's file sees it */
+static void look(Reading *r) {
+    r->withins = withins(r), r->sayable = (List){0}, r->looked = true;
+    int missed = r->withins.length > 0; /* a word inside a question is said for one of the question's own */
     const List *words = &r->program->words;
-    if (!r->looked) r->withins = withins(r), r->looked = true;
     for (size_t i = 0; i < words->length; i++) {
         Word *word = words->at[i];
+        bool may = false;
+        for (size_t k = 0; k < word->patterns.length && !may; k++) may = has_words(r, word->patterns.at[k], missed);
+        if (!may || !sees(r->line, word) || asks_before(word) || repeats_before(word) || said_before(r, i) || reads_each(word)) continue;
         const char *clash;
-        Word as = as_seen(r->line->source, word, &clash);
-        if (!sees(r->line, word) || hidden(r, i, from, to) || asks_before(word) || repeats_before(word) || said_before(r, i) || reads_each(word)) continue;
+        Sayable *sayable = take(sizeof *sayable);
+        *sayable = (Sayable){word, i, as_seen(r->line->source, word, &clash).naming};
+        push(&r->sayable, sayable);
+    }
+}
+static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
+    if (!r->looked) look(r);
+    for (size_t i = 0; i < r->sayable.length; i++) {
+        const Sayable *sayable = r->sayable.at[i];
+        Word *word = sayable->word;
+        if (hidden(r, sayable->number, from, to)) continue;
         Word shape = *word;
-        shape.naming = as.naming;
+        shape.naming = sayable->naming;
         unsigned blocks = block_places(word);
-        for (size_t way = 0; way < word->patterns.length * (blocks || block || as.naming ? 1 : 1 + r->withins.length); way++) {
+        for (size_t way = 0; way < word->patterns.length * (blocks || block || shape.naming ? 1 : 1 + r->withins.length); way++) {
             size_t k = way % word->patterns.length;
             const Within *within = way < word->patterns.length ? NULL : r->withins.at[way / word->patterns.length - 1];
             const Tokens *other = within ? said_within(r, within, word->patterns.at[k], from, to) : NULL;
@@ -910,7 +945,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             Alt *alt = take(sizeof *alt);
                             *alt = made;
                             alt->what = CALL;
-                            alt->word = word, alt->naming = as.naming, alt->from = from, alt->to = to, alt->split = at->split;
+                            alt->word = word, alt->naming = shape.naming, alt->from = from, alt->to = to, alt->split = at->split;
                             memcpy(alt->at, args, sizeof args);
                             alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(word);
                             /* a place at an end that takes one word as written takes nothing past it: `x of item_a of point` */
@@ -1031,7 +1066,7 @@ static Reading apart(Reading *r, Line *line, const char *text) {
     const char *taken_apart = line->taken_apart;
     *line = *r->line, line->text = text, line->taken_apart = taken_apart;
     Reading sub = *r;
-    sub.line = line, sub.tokens = tokens_of(line, text), sub.chosen_count = 0;
+    sub.line = line, sub.tokens = tokens_of(line, text), sub.chosen_count = 0, sub.looked = false;
     size_t cells = (size_t)(sub.tokens.length + 1) * (sub.tokens.length + 1);
     sub.memo = take(cells * sizeof *sub.memo), sub.done = take(cells);
     return sub;
@@ -1570,6 +1605,26 @@ static const char *under(const Line *line, Token token) {
 }
 #define FAIL_AT(line, token, ...) (note(noted() ? form("%s\n%s", under(line, token), noted()) : under(line, token)), fail(line, __VA_ARGS__))
 
+/* The words that set a name, as SOURCE sees them. They are asked for at every line, and are the same until a
+ * word is made or changed. */
+typedef struct { const Word *word; int named; } Namer; /* named: the place that has the name */
+static struct { const Program *program; const Source *source; size_t words; long version; List namers; } known_namers;
+static const List *namers_for(const Program *program, const Source *source) {
+    if (known_namers.program == program && known_namers.source == source && known_namers.words == program->words.length && known_namers.version == program->version)
+        return &known_namers.namers;
+    List found = {0};
+    for (size_t w = 0; w < program->words.length; w++) {
+        const char *clash;
+        const Word *word = program->words.at[w];
+        int naming = as_seen(source, word, &clash).naming;
+        if (naming <= 0) continue;
+        Namer *namer = take(sizeof *namer);
+        *namer = (Namer){word, naming - 1};
+        push(&found, namer);
+    }
+    known_namers.program = program, known_namers.source = source, known_namers.words = program->words.length, known_namers.version = program->version, known_namers.namers = found;
+    return &known_namers.namers;
+}
 /* the names a body sets: wherever a line starts like a word that sets one */
 static void names(Program *program, List *lines, Scope *scope) {
     for (size_t i = 0; i < lines->length; i++) {
@@ -1577,11 +1632,10 @@ static void names(Program *program, List *lines, Scope *scope) {
         Tokens tokens = tokens_of(line, line->text);
         bool question = tokens.length && is(tokens.at[tokens.length - 1], "?");
         if (tokens.length && !question) {
-            for (size_t w = 0; w < program->words.length; w++) {
-                const char *clash;
-                Word *word = program->words.at[w];
-                int named = as_seen(line->source, word, &clash).naming - 1;
-                if (named < 0) continue;
+            const List *namers = namers_for(program, line->source);
+            for (size_t w = 0; w < namers->length; w++) {
+                const Word *word = ((const Namer *)namers->at[w])->word;
+                int named = ((const Namer *)namers->at[w])->named;
                 for (size_t k = 0; k < word->patterns.length; k++) { /* the place that has its name, a word between the words around it */
                     Tokens *pattern = word->patterns.at[k];
                     int q = 0, n;
@@ -1790,7 +1844,7 @@ static void wanted(Program *program, const Scope *scope, Line *line, Text *neede
 static List names_known; /* of Source: those whose names with signs in them are known, see own_names */
 /* What reading lines changes outside the compiler's memory, put back after something is tried */
 static void reading_remembers(void) {
-    remember(&names_known, sizeof names_known), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
+    remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
     remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&choosing, sizeof choosing);
 }
