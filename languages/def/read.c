@@ -225,6 +225,8 @@ struct Alt {
     Alt *at[8];
     List items;         /* of Alt: a list's */
     Node *made;         /* NAME[K]..., read as it stands */
+    Alt *twin;          /* for a name that a phrase reads too, as `x²`: the phrase, and for the phrase the name */
+    const Word *says;   /* the word of that phrase */
     int from, to, split;
     const char *canon, *pretty;
     Kinds gives;
@@ -235,6 +237,10 @@ struct Alt {
 static List *readings(Reading *r, int from, int to);
 static Node *built(Reading *r, Alt *alt);
 static bool hidden(Reading *r, size_t number, int from, int to);
+static Reading apart(Reading *r, Line *line, const char *text);
+static Choice *choice_for(const Reading *r, int from, int to);
+static int rank_of(const Choice *choice, const Source *source);
+static void placed(Node *node, int from, int at, int up, int to);
 
 static const char *span_text(const Reading *r, int from, int to) {
     Text out = {0};
@@ -273,7 +279,14 @@ static bool spaced_symbol(const Reading *r, int token) {
     const char *after = r->line->text + mark->at + mark->length;
     return (*before == ' ' || *before == '\t') && (*after == ' ' || *after == '\t');
 }
+static const Alt *two_meanings(const Alt *a, const Alt *b);
 static void keep(Reading *r, List *list, Alt *alt) {
+    int alike = 0; /* readings that differ in what names mean, `x² + x²`: two are enough to tell */
+    for (size_t i = 0; i < list->length; i++) {
+        const Alt *had = list->at[i];
+        alike += had->gives == alt->gives && strcmp(had->canon, alt->canon) && two_meanings(had, alt);
+    }
+    if (alike > 1) return;
     for (size_t i = 0; i < list->length; i++) {
         Alt *had = list->at[i];
         if (strcmp(had->canon, alt->canon)) continue;
@@ -784,6 +797,13 @@ static const Tokens *said_within(const Reading *r, const Within *within, const T
     return NULL;
 }
 /* the groupings of tokens[from..to) by the words of the line (only those with lines below, for `block`) */
+/* a place that is changed is given a name: `x²` is no phrase there */
+static List *names_only(List *all) {
+    List *kept = take(sizeof *kept);
+    for (size_t i = 0; i < all->length; i++)
+        if (!((Alt *)all->at[i])->says) push(kept, all->at[i]);
+    return kept;
+}
 static void phrases(Reading *r, int from, int to, bool block, int group, List *out) {
     const List *words = &r->program->words;
     if (!r->looked) r->withins = withins(r), r->looked = true;
@@ -860,6 +880,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             push(each[a], closed);
                         }
                     } else each[a] = readings(r, at->from[a], at->to[a]);
+                    if (changed_places(word) & 1u << a) each[a] = names_only(each[a]);
                     empty = !each[a]->length;
                 }
                 if (empty) continue;
@@ -913,6 +934,33 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
         }
     }
 }
+/* The other meaning of a name with a sign in it, `x²` where `x` is a name too: what the phrases read in it. The
+ * choice around it takes one of the two by its file, as it does for two words written alike; without one, both
+ * are kept, and a line that can mean either is an error (see `chosen`). NAME is NULL when no such name is set here. */
+static void both_meanings(Reading *r, const char *whole, Alt *name, int from, int to, List *out) {
+    List found = {0};
+    bool sign = false;
+    for (const char *c = whole; *c; c++) sign |= (unsigned char)*c >= 0x80;
+    if (sign && r->line->source && !r->line->sees_all) {
+        Line *line = take(sizeof *line);
+        line->taken_apart = whole;
+        Reading sub = apart(r, line, whole);
+        sub.choice = choice_for(r, from, to);
+        if (sub.tokens.length > 1) phrases(&sub, 0, sub.tokens.length, false, -1, &found);
+        for (size_t i = 0; i < found.length; i++) {
+            Alt *phrase = found.at[i], *alt = simple_alt(r, from, to, CALL, phrase->gives);
+            int mine = rank_of(sub.choice, r->line->source), its = rank_of(sub.choice, phrase->word->line->source);
+            if (name && mine < its) continue;
+            alt->made = built(&sub, phrase), placed(alt->made, from, 0, from, to);
+            alt->says = phrase->word, alt->paren = true;
+            alt->canon = form("{%s}", phrase->canon), alt->pretty = whole;
+            if (name && its < mine) name = NULL;
+            else if (name) alt->twin = name, name->twin = alt;
+            push(out, alt);
+        }
+    }
+    if (name) push(out, name);
+}
 /* a literal, a name, NAME[K]..., (...) or [...]: or nothing */
 static void simple(Reading *r, int from, int to, List *out) {
     Token *token = &r->tokens.at[from];
@@ -921,8 +969,12 @@ static void simple(Reading *r, int from, int to, List *out) {
     if (whole && after == to && variable_of(r, whole) >= 0) {
         Alt *name = simple_alt(r, from, to, VARIABLE, ANY);
         name->text = name->canon = name->pretty = whole;
-        push(out, name);
+        both_meanings(r, whole, name, from, to, out);
         return;
+    }
+    if (to - from == 1 && token->kind == WORD) {
+        both_meanings(r, token->text, NULL, from, to, out); /* a name of another body of the file */
+        if (out->length) return;
     }
     if (to - from == 1) {
         if (token->kind == NUMBER) push(out, simple_alt(r, from, to, strchr(token->text, '.') ? REAL : INTEGER, strchr(token->text, '.') ? FLOAT : INT));
@@ -976,7 +1028,8 @@ static void simple(Reading *r, int from, int to, List *out) {
 /* ---- `the value of each card in hand that is red`: a list, with one value for each card. What is before
  * `each` is worked out for the card: as far out as phrases take one thing, up to one that takes many. */
 static Reading apart(Reading *r, Line *line, const char *text) {
-    *line = *r->line, line->text = text;
+    const char *taken_apart = line->taken_apart;
+    *line = *r->line, line->text = text, line->taken_apart = taken_apart;
     Reading sub = *r;
     sub.line = line, sub.tokens = tokens_of(line, text), sub.chosen_count = 0;
     size_t cells = (size_t)(sub.tokens.length + 1) * (sub.tokens.length + 1);
@@ -1043,6 +1096,7 @@ static void one_for_each(Reading *r, int from, int to, List *out) {
                 const char *pretty = one->pretty, *is_here = strstr(pretty, thing);
                 alt->what = CALL, alt->word = word, alt->made = made, alt->each = true, alt->bare = that < 0 && !one->word, alt->role = 'p', alt->gives = LIST;
                 alt->from = from, alt->to = to, alt->split = each;
+                alt->at[0] = one, alt->at[2] = items, alt->at[3] = question; /* to tell two readings apart */
                 alt->canon = form("each{%s,%s,%s}", one->canon, items->canon, question ? question->canon : "");
                 alt->pretty = is_here ? form("%.*s%s%s", (int)(is_here - pretty), pretty, span_text(r, each, to), is_here + strlen(thing)) : span_text(r, from, to);
                 keep(r, out, alt);
@@ -1411,6 +1465,25 @@ static const char *chooser_written(const Chooser *chooser, const char *part, con
     return out.at;
 }
 static const Program *program_of_tie; /* the program whose line ties: its choosing statements */
+/* how a line takes FIRST's or SECOND's: the statements the libraries declare for it */
+static void ways_to_choose(Text *out, const Line *line, const char *part, bool mine, const char *first, const char *second) {
+    bool any = false;
+    const char *needs = NULL; /* the file that declares them, when this one does not use it */
+    for (int prefers = PREFER_WITHIN; prefers >= PREFER_AFTER; prefers--) /* the statements the libraries declare for it */
+        for (size_t c = 0; c < choosers_of(program_of_tie)->length; c++) {
+            const Chooser *chooser = choosers_of(program_of_tie)->at[c];
+            if ((int)chooser->prefers != prefers) continue;
+            static const char *const FOR[] = {"for the lines after it", "for the lines under it", "for this part of the line"};
+            add(out, "\n  - %s: %s", FOR[prefers], chooser_written(chooser, part, second));
+            if (!reached_by(line, chooser) && !needs) needs = library_of_source(line, chooser->home);
+            any = true;
+            break;
+        }
+    if (needs) add(out, "\n  (these need the resource `%s`)", needs);
+    if (any && !mine) add(out, "\n  (or the same with %s)", first);
+    else if (any) add(out, "\n  (to take yours: the same with %s)", first);
+    if (!any && !mine) add(out, "\n  - use only one of %s and %s in this file", first, second);
+}
 static _Noreturn void two_alike(const Line *line, const Word *a, const Word *b, const char *part) {
     if (b->line->source == line->source && a->line->source != line->source) { const Word *t = a; a = b, b = t; }
     bool mine = a->line->source == line->source, both_mine = mine && b->line->source == line->source;
@@ -1426,31 +1499,45 @@ static _Noreturn void two_alike(const Line *line, const Word *a, const Word *b, 
             a->line->number, b->line->number);
     else {
         if (mine) add(&out, "\n  - to use %s's everywhere: remove yours (line %d), or give yours a phrase of its own", second, a->line->number);
-        bool any = false;
-        const char *needs = NULL; /* the file that declares them, when this one does not use it */
-        for (int prefers = PREFER_WITHIN; prefers >= PREFER_AFTER; prefers--) /* the statements the libraries declare for it */
-            for (size_t c = 0; c < choosers_of(program_of_tie)->length; c++) {
-                const Chooser *chooser = choosers_of(program_of_tie)->at[c];
-                if ((int)chooser->prefers != prefers) continue;
-                static const char *const FOR[] = {"for the lines after it", "for the lines under it", "for this part of the line"};
-                add(&out, "\n  - %s: %s", FOR[prefers], chooser_written(chooser, part, second));
-                if (!reached_by(line, chooser) && !needs) needs = library_of_source(line, chooser->home);
-                any = true;
-                break;
-            }
-        if (needs) add(&out, "\n  (these need the resource `%s`)", needs);
-        if (any && !mine) add(&out, "\n  (or the same with %s)", first);
-        else if (any) add(&out, "\n  (to take yours: the same with %s)", first);
-        if (!any && !mine) add(&out, "\n  - use only one of %s and %s in this file", first, second);
+        ways_to_choose(&out, line, part, mine, first, second);
     }
     note(out.at);
     fail(line, "`%s` is two words here", phrase);
+}
+/* a name of this file that a phrase reads too: what each is, and how to take one */
+static _Noreturn void name_or_phrase(const Line *line, const char *name, const Word *word) {
+    const Line *set = name_line(line->source, name);
+    bool mine = word->line->source == line->source;
+    Text out = {0};
+    add(&out, "`%s` is a name here, and `%s` reads it too, so this line could mean either:", name, phrase_text(word, 0));
+    add(&out, "\n  your name");
+    if (set) add(&out, ", set at %s:%d:\n      %s", set->file, set->number, set->text);
+    tell_word(&out, line, word, mine);
+    add(&out, "\nTo fix it, choose one:\n  - call the name something else%s", set ? form(" (line %d)", set->number) : "");
+    if (mine) add(&out, "\n  - or give the def another sign (line %d)", word->line->number);
+    else ways_to_choose(&out, line, name, true, library_of_source(line, line->source), library_of(line, word));
+    note(out.at);
+    fail(line, "`%s` has two meanings here", name);
+}
+/* the first name where A and B differ only in what it means; NULL when they differ in something else */
+static const Alt *two_meanings(const Alt *a, const Alt *b) {
+    if (a->twin && !strcmp(a->twin->canon, b->canon)) return a->says ? a : b;
+    if (b->twin && !strcmp(b->twin->canon, a->canon)) return b->says ? b : a;
+    if (a->word != b->word || !a->word) return NULL;
+    const Alt *found = NULL;
+    for (int i = 0; i < a->word->takes && !found; i++)
+        if (a->at[i] && b->at[i]) found = two_meanings(a->at[i], b->at[i]);
+    return found;
 }
 /* the one reading among these; NULL for none; an error for two */
 static Node *chosen(Reading *r, List *found) {
     if (!found->length) return NULL;
     if (found->length > 1 && loose != 2) {
         Alt *a = found->at[0], *b = found->at[1];
+        for (size_t i = 1; i < found->length; i++) {
+            const Alt *name = two_meanings(a, found->at[i]);
+            if (name) program_of_tie = r->program, name_or_phrase(r->line, name->pretty, name->says);
+        }
         if (!strcmp(a->pretty, b->pretty)) unlike(&a, &b);
         if (a->each != b->each) /* one list, or what is around it for each */
             fail(r->line, "`each` may stop here or reach further out: `%s` may be one value with a list in it, or a list of one for each. Put brackets around what is said "
@@ -1525,7 +1612,7 @@ static void names(Program *program, List *lines, Scope *scope) {
                     }
                     if (!name) continue;
                     for (int s = 0; s < tokens.length; s++) /* `φβ is 2` where `β` is a sign: here it is a name */
-                        if (tokens.at[s].kind == SIGN && strstr(name, tokens.at[s].text)) keep_name(line->source, name);
+                        if (tokens.at[s].kind == SIGN && strstr(name, tokens.at[s].text)) keep_name(line->source, name, line);
                     Global *global = shared_as(program, line, name);
                     if (find(scope, name, global) < 0) name_it(scope, name, global);
                 }
@@ -2625,7 +2712,7 @@ static void own_names(Program *program, Source *source) {
     for (size_t t = 0; t < source->takes.length; t++) {
         const char *name = ((const Take *)source->takes.at[t])->name;
         for (const char *c = name; *c; c++)
-            if ((unsigned char)*c >= 0x80) { keep_name(source, name); break; }
+            if ((unsigned char)*c >= 0x80) { keep_name(source, name, NULL); break; }
     }
     Scope none = {0};
     List own = {0};
