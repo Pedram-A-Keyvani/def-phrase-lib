@@ -215,7 +215,7 @@ static Word *made_for(Reading *r, Word *word, Node **arguments) {
  * A grouping fits when each place gets what it takes and the words keep their shape:
  *  - a truth goes where a question is asked or to a step, unless it is one word or in brackets;
  *  - a choice (`if ... otherwise`) takes whole sides, and `both`, `either` and `not` whole questions;
- *  - a sign (`+ - * / × ÷`, or a comparison) joins whole phrases: `* / × ÷` before `+ -`, from the left;
+ *  - a sign (`+ - * /`, a def over one of them, or a comparison) joins whole phrases: `* /` before `+ -`, from the left;
  *    a phrase `A is ... B` compares whole phrases too: `a / b is more than 25`;
  *  - a phrase that starts with a word takes all that follows it; one with places at both ends
  *    reads from the left; a word said to go `inside` others goes inside them;
@@ -304,13 +304,40 @@ static void keep(Reading *r, List *list, Alt *alt) {
     if (list->length == MOST_READINGS) fail(r->line, "the line is too tangled to read: add brackets or a comma");
     push(list, alt);
 }
-static char sign_of(const Word *word) {
+/* whether the phrase of WORD is a sign between two places: `A * B`, `A × B` */
+static bool between_places(const Word *word) {
     const Tokens *p = word->patterns.at[0];
     int n;
-    if (p->length != 3 || !is_slot(p->at[0].text, &n) || !is_slot(p->at[2].text, &n)) return 0;
-    const char *s = p->at[1].text;
-    if (!strcmp(s, "×") || !strcmp(s, "÷")) return '*'; /* as in mathematics: a def over `*` and `/` */
-    if (word->does != CCODE) return 0;
+    return p->length == 3 && is_slot(p->at[0].text, &n) && !is_slot(p->at[1].text, &n) && is_slot(p->at[2].text, &n);
+}
+/* the C sign WORD is, or is written over: `A * B` for `def A × B` with the body `A * B`; NULL for another word */
+static const Word *sign_under(const Program *program, const Word *word) {
+    if (!between_places(word)) return NULL;
+    if (word->does == CCODE) return word;
+    if (word->does != TREE || !word->line || word->line->below.length != 1) return NULL;
+    static struct { const Program *of; size_t count; const Word **under; bool *looked; } known; /* a line tries a word many times */
+    if (known.of != program || known.count != program->words.length) {
+        known.of = program, known.count = program->words.length;
+        known.under = take(known.count * sizeof *known.under), known.looked = take(known.count * sizeof *known.looked);
+    }
+    bool kept = word->number >= 0 && (size_t)word->number < known.count;
+    if (kept && known.looked[word->number]) return known.under[word->number];
+    const Line *line = word->line->below.at[0];
+    Tokens t = tokens_of(line, line->text);
+    const Word *under = NULL;
+    if (t.length == 3 && !line->below.length && is(t.at[0], word->names[0]) && is(t.at[2], word->names[1]))
+        for (size_t w = 0; w < program->words.length && !under; w++) {
+            const Word *other = program->words.at[w];
+            if (other->does == CCODE && between_places(other) && is(t.at[1], ((const Tokens *)other->patterns.at[0])->at[1].text)) under = other;
+        }
+    if (kept) known.looked[word->number] = true, known.under[word->number] = under;
+    return under;
+}
+/* '*' for a sign that joins as `*` and `/` do, '+' for one that joins as `+` and `-` do, else 0 */
+static char sign_of(const Program *program, const Word *word) {
+    const Word *under = sign_under(program, word);
+    if (!under) return 0;
+    const char *s = ((const Tokens *)under->patterns.at[0])->at[1].text;
     return !strcmp(s, "+") || !strcmp(s, "-") ? '+' : !strcmp(s, "*") || !strcmp(s, "/") ? '*' : 0;
 }
 static bool symbol(const Word *word) {
@@ -331,13 +358,13 @@ static bool joins(const Word *word) {
 }
 static bool logic(const Word *word) { return word->answers == ASKS_AND || word->answers == ASKS_OR || word->answers == ASKS_NOT; }
 /* what a C word's place takes: a sign's numbers, and a truth only where a question is asked */
-static Kinds place_takes(const Word *word, const char *given, bool step) {
+static Kinds place_takes(const Program *program, const Word *word, const char *given, bool step) {
     Kinds k = takes(given);
     if (k & LIST) k |= RANGE;
     if (strcmp(given, "value")) return k;
     k |= RANGE;
     if (logic(word)) return BOOL;
-    if (sign_of(word)) return INT | FLOAT;
+    if (sign_of(program, word)) return INT | FLOAT;
     return step || word->answers == ASKS_KIND ? k : k & ~BOOL;
 }
 /* a truth fills a place that does not ask for one when it is one word, or in brackets */
@@ -502,11 +529,13 @@ static bool fits(const Program *program, Word *word, Alt **args, const bool *spe
     for (int i = 0; i < n; i++)
         if (loose != 2 && args[i] && args[i]->step && !steps_at(word, i)) return false; /* a step goes where `given nothing` is */
     switch (word->does) {
-    case TREE:
+    case TREE: {
+        Kinds wanted = is_part(word) ? TABLE : sign_of(program, word) ? INT | FLOAT : (ANY | RANGE) & ~BOOL;
         for (int i = 0; i < n; i++)
-            if (args[i] && !special[i] && !given_fits(args[i]->gives, is_part(word) ? TABLE : (ANY | RANGE) & ~BOOL, args[i])) return false;
+            if (args[i] && !special[i] && !given_fits(args[i]->gives, wanted, args[i])) return false;
         out->gives = symbol(word) ? def_gives_once(program, word) : ANY; /* `A ≥ B`: what the sign it is written over gives */
         return true;
+    }
     case CCODE: {
         bool step = false, any = false;
         for (size_t v = 0; v < word->versions.length; v++) step |= ((Version *)word->versions.at[v])->gives == NULL && !((Version *)word->versions.at[v])->gives_places;
@@ -518,7 +547,7 @@ static bool fits(const Program *program, Word *word, Alt **args, const bool *spe
                 if (args[i] && later & 1u << i) { /* worked out where the C uses it: any value, a step, or a question however loose */
                     if (!strcmp(version->given[i], "bool") && !(args[i]->gives & BOOL)) can = false;
                     if (loose != 2 && !strcmp(version->given[i], "nothing") != args[i]->step) can = false;
-                } else if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(word, version->given[i], step), args[i])) can = false;
+                } else if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(program, word, version->given[i], step), args[i])) can = false;
             if (!can) continue;
             any = true;
             if (version->gives) out->gives |= gives(version);
@@ -581,7 +610,7 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
     if (open_place(pattern->at[0], &n)) first = n;
     if (open_place(pattern->at[pattern->length - 1], &n)) last = n;
     bool phrase = role == 'p' || role == 'q';
-    char sign = sign_of(word);
+    char sign = sign_of(r->program, word);
     const Token *end = &pattern->at[pattern->length - 1];
     bool after = pattern->length == 2 && first >= 0 && (end->kind == SIGN || (end->kind == MARK && strcmp(end->text, "."))); /* `x²`, `n!` */
     for (int i = 0; i < word->takes; i++) {
@@ -947,7 +976,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             alt->what = CALL;
                             alt->word = word, alt->naming = shape.naming, alt->from = from, alt->to = to, alt->split = at->split;
                             memcpy(alt->at, args, sizeof args);
-                            alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(word);
+                            alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(r->program, word);
                             /* a place at an end that takes one word as written takes nothing past it: `x of item_a of point` */
                             alt->open_left = open_place(pattern.at[0], &slot) && !(word->written & 1u << slot);
                             alt->open_right = open_place(pattern.at[pattern.length - 1], &slot) && !(word->written & 1u << slot);
