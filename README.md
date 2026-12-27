@@ -4,7 +4,7 @@
 
 The words of [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/def-phrase-lib`. An app lists it in its `package.txt`
-(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.51.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare
+(`def-phrase new` does, with the newest version: `needs github.com/Pedram-A-Keyvani/def-phrase-lib v0.53.0 as lib`) and each file names what it needs under `resources`, like `lib/math`. The folders `languages/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `cshared`, `[NAME has its name]`, ...), one file each,
 with its hooks; the kernel knows only `resources` and the five words that declare them, and C bodies, with the
 facts that let a C word hold lines, wait for a place, or end the word it is in (`forms.def` makes
@@ -142,3 +142,7 @@ Measured, and kept in C (instructions counted with valgrind):
 A word says nothing about how it groups: the compiler reads a line by what each word takes and
 gives, and by the shape of its words (see def-phrase's README). Where the kinds cannot tell, a word
 says what it goes inside, like `[inside thousand]` (see [flags/](flags/)). The order of loading does not matter. A file names under `resources` only what its own bodies and C need. Tests are in `def-phrase/tests`.
+
+## License
+
+[MIT](LICENSE)
