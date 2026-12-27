@@ -57,7 +57,7 @@ shop.def, line 6: `the count of ITEMS` does not take a whole number
 
 `it did not work?` says nothing of what `it` is: it is the line before, as far in, with all the lines under
 that line. After a loop it is the loop, and after a question, the question and what ran under it.
-The word (`STEP it did not work`, in [errors.def](errors.def)) is a question whose one place is
+The word (`STEP it did not work`, in [errors.def](errors/errors.def)) is a question whose one place is
 `later` and comes first in its phrase, and the reader puts the line before in that place. A
 library can add another such question the same way, with the kernel's `TRY` (see
 [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md)). No line says it with the step in it: `say 1 / 0 it did not work?` does not read.
@@ -67,8 +67,8 @@ last line that has a value; a rule, `VALUE when QUESTION.`, or `finish with` end
 the question can give the value instead:
 
 ```
-def price of THING
-    share of 12 for THING
+def the price of THING
+    the share of 12 for THING
     it did not work?
         0
 ```
@@ -250,7 +250,7 @@ compiling is built by the same compiler, run, and kept in the cache folder.
 
 ## Words that hold lines
 
-[forms.def](forms.def) has the words where only part of a line runs, lines run again, a name is
+[forms.def](forms/forms.def) has the words where only part of a line runs, lines run again, a name is
 set, or a word ends: `NAME is VALUE`, `VALUE if QUESTION otherwise OTHER`, `for each ITEM in ITEMS`,
 `repeat COUNT times`, `repeat while QUESTION`, `STEP until QUESTION`, `if QUESTION ... otherwise ...`,
 `RULE when QUESTION`, `RULE when QUESTION.`, `otherwise RULE.`, `MADE of each ITEM in ITEMS`,
@@ -287,7 +287,7 @@ def the address in ASKED
 A question is denied in its own words: `NAME is not known` is `not (NAME is known)`, `TEXT does not contain PART`
 is `not (TEXT contains PART)`, and `the values A and B are not alike` is `not (the values A and B are alike)`. This holds for
 any question with `is` or `are`, or with a verb after a place, your own too; the file needs `not`, the resource `lib/logic`.
-`not` itself says how, in [logic.def](logic.def): `[is → is not, VERBs → does not VERB]` on its line.
+`not` itself says how, in [logic.def](logic/logic.def): `[is → is not, VERBs → does not VERB]` on its line.
 
 The full stop is a word of its own: `RULE when QUESTION.` ends the word when QUESTION holds, and `RULE when QUESTION`
 goes on to the next line, so that several may hold, and the value said last is what the word gives. RULE is a value or

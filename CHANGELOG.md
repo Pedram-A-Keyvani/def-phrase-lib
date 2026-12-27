@@ -1,0 +1,121 @@
+# What changed
+
+The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample#against-other-languages).
+
+## The chapters, each v0.1.0
+
+The library is a book: each chapter has versions of its own, and an app takes the ones it needs. It needs def-phrase v0.56.0.
+
+- One meaning has one phrase, and a phrase that names a value starts with `the` or `a`. These took the place of others:
+
+  | Say | Not any more |
+  |---|---|
+  | `item 2 of list` | `list # 2`, `list No. 2` |
+  | `the first item of`, `the last item of` | `first of`, `last of` |
+  | `the largest of`, `the smallest of`, `the average of` | `biggest of`, `highest of`, `maximum of`; `lowest of`, `minimum of`; `mean of` |
+  | `the count of ITEMS`, `the length of TEXT` | `size of`, `number of letters in` |
+  | `the place of PART in WHOLE` | `position of` |
+  | `remove ITEM from LIST` | `delete`, `drop` |
+  | `an empty list`, `an empty text`, `a new table` | `an empty array`, `collection`, `string`, `object`, `map`, `dictionary`, `table` |
+  | `is more than`, `is less than`, `equals` | `is bigger than`, `greater`, `larger`, `smaller`, `fewer`; `is the same as` |
+  | `TEXT in upper case`, `in lower case` | `in uppercase`, `in lowercase` |
+  | `VALUE as a number`, `VALUE as a text`, `VALUE as json` | `read as a number`, `as text`, `json text of` |
+  | `TEXT split exactly by SEPARATOR` | `cut at` |
+  | `TABLE filled in from DEFAULTS` | `over` |
+  | `say VALUE`, `write TEXT to file PATH`, `the time` | `show`, `save`, `time` |
+
+  `def-phrase find` leads from most of the old words to the phrase: `find "biggest of numbers"`. The forms without
+  the article, like `sum of`, are gone too.
+- A def over a sign joins as the sign does: `n " × " N " = " n × N` reads one way.
+
+## v0.53.1
+
+Adds the MIT license, and changes no words.
+
+## v0.53.0
+
+Writes formulas as mathematics does (`xⁿ`, `∛x`, `|x|`, `⌊x⌋`, `∑ items`), needs def-phrase v0.53.0, and every benchmark takes as long as with v0.52.0.
+
+## v0.52.0
+
+Denies a question in its own words (`HAND is not bust`, `PATHS does not contain PAGE`), and needs def-phrase v0.52.0.
+
+## v0.51.0
+
+Tells choices as rules (`VALUE when QUESTION.`), a line done again as `until it ...`, a list of one for each as `each ... in`, and a thing by its parts (`a result has news and odds`), and needs def-phrase v0.51.0.
+
+## v0.50.1
+
+Lets `find` and `plan` write `it did not work?` and `give up because`.
+
+## v0.50.0
+
+Tells trouble as a story does, with `it did not work?` and `give up because` in place of `fail with`, and needs def-phrase v0.50.0.
+
+## v0.49.0
+
+Has what a file uses under `resources`, at its end, needs def-phrase v0.49.0, and builds the same program again.
+
+## v0.48.1
+
+Runs on Windows, and every benchmark takes as long as with v0.47.1.
+
+## v0.47.1
+
+Runs on a Mac, and builds the same program again, over a runtime that takes memory for the parts of texts 2 MB at a time, not 3.
+
+## v0.47.0
+
+Needs def-phrase v0.47.0, and builds the same program again.
+
+## v0.46.0
+
+Adds `NAME is always VALUE`, needs def-phrase v0.46.0, and builds the same program again.
+
+## v0.45.0
+
+Needs def-phrase v0.45.0, and builds the same program for every benchmark.
+
+## v0.44.0
+
+Reads the words as a journal says them: `the sum of`, `the first item of`, `a random number between`, `a line break`, `put together` and `is empty`, and keeps the steps of its own words (`[own]`) out of programs and `find`. `text` now runs 23% more than v0.35.0 and `words` 2% more (the same C less one wrapper, laid out differently by the C compiler, in the same time).
+
+## v0.43.0
+
+Writes in def-phrase the words that were C, over a text that grows where it is and the flag `[ITEM is changed]`, for a def that sets the name it is given. Against v0.35.0, on small inputs, `count` runs 17% fewer instructions, `letter` 21% fewer, `json` 88% more, `text` 25% more, `replace` 20% more, `list` 3% more (a padding instruction in its loop, in the same time), `fib` 1% more and the rest as many. The compiler now wants spaces around a sign between two numbers: `3 * 4`, not `3*4`.
+
+## v0.42.0
+
+Adds each library's standard find index: `find` and `plan` rank their phrases from `find.index`, written by `def-phrase index --write`.
+
+## v0.41.0
+
+Adds `VALUE as a text`, which gives a text as it is, with nothing copied, where `"" VALUE` copied it, and builds the same program again.
+
+## v0.40.0
+
+Says `[indented BODY]` for `[block BODY]`, which is all the compiler now reads, adds `lib/parallel`, and builds the same program for every benchmark again.
+
+## v0.39.0
+
+Writes `random number between` and the compiler's records in def-phrase, and builds the same program for every benchmark as v0.38.0.
+
+## v0.38.0
+
+Adds `the number TEXT holds` and keeps one version of `count of` for every list; `words` runs 0.45% more instructions, in the same time, and the rest as with v0.37.0.
+
+## v0.37.0
+
+Adds `an empty list`, `an empty text` and `an empty table`, and versions of `for each`, `count of`, `#`, `sum of` and `largest of` for a list of whole numbers. With the compiler as it is now, on small inputs, `count` runs 17% fewer instructions, `letter` 28% fewer, `json` 4% fewer, `list` 3% more, and the rest as many: `list` has one padding instruction in a loop one instruction shorter, and takes about 10% less time.
+
+## v0.36.0
+
+Moves C the library shared into words of its own.
+
+## v0.17.0 to v0.35.0
+
+Change only `def-phrase find`, `plan`, `describe`, `help`, `index`, the messages, the comments, comparisons in words (`is more than`), new words (`square root of`, `to the power of`) and formulas in a file of their own (resource `lib/formulas`), the flags `[NAME has its name]` and `[ITEM is its name]` in place of `naming` and `[ITEM as written]`, and build the same program for every benchmark as v0.16.0: from v0.27.0 its C also holds the new words, unused.
+
+## v0.16.0
+
+Runs every one in as many instructions as v0.14.0 or fewer: `letter` 40% fewer, `json` 5%, `words` 5%, `replace` 3%, `text` 1%.

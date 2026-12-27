@@ -310,18 +310,19 @@ static bool between_places(const Word *word) {
     int n;
     return p->length == 3 && is_slot(p->at[0].text, &n) && !is_slot(p->at[1].text, &n) && is_slot(p->at[2].text, &n);
 }
+/* what sign_under found for each word of a program: a line tries a word many times */
+static struct { const Program *of; size_t count; const Word **under; bool *looked; } signs;
 /* the C sign WORD is, or is written over: `A * B` for `def A × B` with the body `A * B`; NULL for another word */
 static const Word *sign_under(const Program *program, const Word *word) {
     if (!between_places(word)) return NULL;
     if (word->does == CCODE) return word;
     if (word->does != TREE || !word->line || word->line->below.length != 1) return NULL;
-    static struct { const Program *of; size_t count; const Word **under; bool *looked; } known; /* a line tries a word many times */
-    if (known.of != program || known.count != program->words.length) {
-        known.of = program, known.count = program->words.length;
-        known.under = take(known.count * sizeof *known.under), known.looked = take(known.count * sizeof *known.looked);
+    if (signs.of != program || signs.count != program->words.length) {
+        signs.of = program, signs.count = program->words.length;
+        signs.under = take(signs.count * sizeof *signs.under), signs.looked = take(signs.count * sizeof *signs.looked);
     }
-    bool kept = word->number >= 0 && (size_t)word->number < known.count;
-    if (kept && known.looked[word->number]) return known.under[word->number];
+    bool kept = word->number >= 0 && (size_t)word->number < signs.count;
+    if (kept && signs.looked[word->number]) return signs.under[word->number];
     const Line *line = word->line->below.at[0];
     Tokens t = tokens_of(line, line->text);
     const Word *under = NULL;
@@ -330,7 +331,7 @@ static const Word *sign_under(const Program *program, const Word *word) {
             const Word *other = program->words.at[w];
             if (other->does == CCODE && between_places(other) && is(t.at[1], ((const Tokens *)other->patterns.at[0])->at[1].text)) under = other;
         }
-    if (kept) known.looked[word->number] = true, known.under[word->number] = under;
+    if (kept) signs.looked[word->number] = true, signs.under[word->number] = under;
     return under;
 }
 /* '*' for a sign that joins as `*` and `/` do, '+' for one that joins as `+` and `-` do, else 0 */
@@ -1875,7 +1876,7 @@ static List names_known; /* of Source: those whose names with signs in them are 
 static void reading_remembers(void) {
     remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
-    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&choosing, sizeof choosing);
+    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&choosing, sizeof choosing);
 }
 typedef struct { Program *program; const Scope *scope; const Line *line; const char *text; bool block; } Trying;
 static const char *read_line(void *given) {
