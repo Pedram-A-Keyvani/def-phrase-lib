@@ -9,6 +9,9 @@ Example: 2 × 3
 -------------------------------------
 def A × B
     A * B
+    Proofs:
+    the result >= 0 when both A >= 0 and B >= 0
+    the result >= 0 when both 0 >= A and 0 >= B
 
 A divided by B, written as in mathematics.
 Example: 7 ÷ 2
@@ -17,6 +20,8 @@ Example: 7 ÷ 2
 def A ÷ B
         not (B = 0)
     A / B
+    Proofs:
+    the result >= 0 when both A >= 0 and B > 0
 
 NUMBER times itself, written as in mathematics.
 Example: 3²

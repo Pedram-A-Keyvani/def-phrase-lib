@@ -4,6 +4,10 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- `A × B` and `A ÷ B` can stand in a proof, as `A * B` and `A / B` can.
+
+## v0.3.0: `comparison`, `forms`, `language` and `things`; `kinds` v0.2.0
+
 - `def-phrase check` finds a word with no comment over it, and a word told in the file an app starts in.
 - The page for models shows an app with its chapter, comments, needs and proofs, and says when a program is finished.
 - What a loop asked is known after it: `until it is at least 1` shows what `the share of BILL for PEOPLE` needs. A loop says so under
