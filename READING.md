@@ -49,7 +49,7 @@ gets what it takes is kept:
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
 7. **A place that may be left out** is left out only where nothing is there for it: with `NAME is "friend" when left out` for `def hello NAME`,
    `hello "Ada"` gives NAME "Ada", and `(hello) " and more"` leaves it out.
-8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `REST is less than 100` under `Proofs:` of `def COUNT hundred REST`,
+8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `REST is less than 100` under `Needs:` of `def COUNT hundred REST`,
    `two hundred three thousand` is `(two hundred three) thousand`, as three thousand is too much for REST. This takes numbers known while
    compiling: those in the line, and what defs of one line make of them with `+ - * /`.
 
@@ -109,6 +109,7 @@ costs, as it is written where they are used.
 | `[QUESTION is worked out later]` | QUESTION is worked out where the word's C uses it |
 | `[QUESTION decides]` | when the answer is known while compiling, only that side is written |
 | `[ends the word]` | the word may end the word it is in |
+| `[never goes on]` | the word never comes back: no line after it runs |
 
 A place for lines can be in the middle of a phrase: in `if QUESTION THEN otherwise ELSE`, `THEN` is the lines under the first line, and
 `ELSE` those under `otherwise`.

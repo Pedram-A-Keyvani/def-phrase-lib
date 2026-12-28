@@ -16,6 +16,8 @@ Example: 7 ÷ 2
 ------------------------------------------
 def A ÷ B
     A / B
+    Needs:
+    not (B = 0)
 
 NUMBER times itself, written as in mathematics.
 Example: 3²
@@ -23,6 +25,8 @@ Example: 3²
 -----------------------------------------------
 def NUMBER²
     NUMBER squared
+    Proofs:
+    the result is at least 0
 
 NUMBER times itself, and times itself again, written as in mathematics.
 Example: 2³
@@ -46,6 +50,11 @@ Example: √((3 - 0)² + (4 - 0)²)
 ----------------------------------------------------------------------------------------
 def √NUMBER
     the square root of NUMBER
+    Needs:
+    NUMBER is at least 0
+    Proofs:
+    the result is at least 0
+    the result is more than 0 when NUMBER is more than 0
 
 The number that, times itself and times itself again, is NUMBER, written as in mathematics.
 Example: ∛27
@@ -81,6 +90,10 @@ Example: 5!
 --------------------------------------------------------------------------
 def NUMBER!
     the factorial of NUMBER
+    Needs:
+    NUMBER is at least 0
+    Proofs:
+    the result is more than 0
 
 NUMBERS added together, written as in mathematics.
 Example: ∑[1, 2, 3]
@@ -134,6 +147,7 @@ def ITEM ∉ LIST
 resources
     language
     logic
+    forms
     comparison
     lists
     math

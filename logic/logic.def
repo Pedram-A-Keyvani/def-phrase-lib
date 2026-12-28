@@ -36,12 +36,16 @@ Example: true
 machine true
     given nothing, gives bool
         return true;
+    Proofs:
+    true
 
 The answer no.
 --------------
 machine false
     given nothing, gives bool
         return false;
+    Proofs:
+    not false
 
 resources
     language

@@ -4,7 +4,7 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
-- A def has its flags and limits on lines of their own, under `Phrase:` and `Proofs:`, and `def[...]` is no more:
+- A def has its flags and limits on lines of their own, under `Phrase:` and `Needs:`, and `def[...]` is no more:
 
   ```
   def COUNT thousand REST
@@ -12,19 +12,20 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
       REST is 0 when left out
       Body:
       COUNT × 1000 + REST
-      Proofs:
+      Needs:
       COUNT is less than 1000
       REST is less than 1000
   ```
 
   `Body:` is needed only after `Phrase:`. A word in C keeps its flags in brackets, `machine[NAME is set] ask for NAME`.
 
-- Every line under `Proofs:` always holds, and it may be any question of the places: `PEOPLE is at least 1`, `WORD does not contain " "`.
-  A use where it does not hold stops the program at the line that used the def, or is caught by `it did not work?`. The
-  compiler leaves out each check it can prove. A file that says `is less than` there needs `comparison` among its resources.
-- `the result`, under `Proofs:`, is what the def gives: `the result is at least 0`. It is asked once, as the def ends, and lines that
-  use the def rely on it. `def-phrase proofs FILE` says which lines are proved, and which are checked while running.
-- The titles `Phrase:`, `Body:` and `Proofs:` are statements of the library, so another library can declare its own.
+- `Needs:` says what whoever uses the def shows first, and `Proofs:` what always holds once it ends, `the result` being what it gives.
+  A line may use any phrase, and is shown by what the phrases in it prove of themselves: a chain of proven phrases.
+- `def-phrase proofs FILE` shows the chain and what is not proven. `def-phrase run` says how many are left and asks those needs as it
+  runs; `def-phrase build` refuses until none is.
+- The arithmetic, comparison, list and choice phrases have needs and proofs: `A / B` needs `not (B = 0)`, and an average a list that is not empty.
+- `machine[never goes on]` is for a word that ends the program, and a word in C says the lists it changes: `machine[LIST is changed]`.
+- The titles are statements of the library, so another library can declare its own.
 - A flag is declared as a statement with `hook define`: `statement NAMES is changed`. There is no `flag` and no `modifier` entry.
 - A limit may be said in any words: `REST is at most 99`, or a question of your own, decides how a line is grouped as
   `REST is less than 100` does.

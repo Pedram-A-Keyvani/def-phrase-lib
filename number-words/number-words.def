@@ -50,7 +50,7 @@ def TENS UNITS
     UNITS is 0 when left out
     Body:
     VALUE + UNITS
-    Proofs:
+    Needs:
     UNITS is less than 10
 
 one hundred, one hundred five, or one hundred and five
@@ -60,13 +60,13 @@ def COUNT hundred REST
     REST is 0 when left out
     Body:
     COUNT * 100 + REST
-    Proofs:
+    Needs:
     COUNT is less than 100
     REST is less than 100
 
 def COUNT hundred and REST
     COUNT * 100 + REST
-    Proofs:
+    Needs:
     COUNT is less than 100
     REST is less than 100
 
@@ -77,13 +77,13 @@ def COUNT thousand REST
     REST is 0 when left out
     Body:
     COUNT * 1000 + REST
-    Proofs:
+    Needs:
     COUNT is less than 1000
     REST is less than 1000
 
 def COUNT thousand and REST
     COUNT * 1000 + REST
-    Proofs:
+    Needs:
     COUNT is less than 1000
     REST is less than 1000
 
@@ -94,7 +94,7 @@ def COUNT million REST
     REST is 0 when left out
     Body:
     COUNT * 1000000 + REST
-    Proofs:
+    Needs:
     COUNT is less than 1000
     REST is less than 1000000
 
@@ -103,7 +103,7 @@ def COUNT billion REST
     REST is 0 when left out
     Body:
     COUNT * 1000000000 + REST
-    Proofs:
+    Needs:
     COUNT is less than 1000
     REST is less than 1000000000
 

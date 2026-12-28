@@ -115,9 +115,11 @@ def age group of AGE
 ```
 - A line of a new word is `def` and its phrase, nothing between them. Every place is used in the body.
 - What is said of the phrase goes under `Phrase:`, a flag a line, and `Body:` goes over the body then; without flags
-  there is no title over the body. A word in capitals that is not a place, like `BMI`, is said so there. `Proofs:`,
-  last, says what always holds, a question a line: of the places (`REST is less than 100`) or of what the word gives
-  (`the result is at least 0`). One that does not hold is an error. The BMI below has flags only:
+  there is no title over the body. A word in capitals that is not a place, like `BMI`, is said so there. `Needs:`
+  then says what whoever uses the word shows first (`REST is less than 100`), and `Proofs:`, last, what always holds
+  once it ends (`the result is at least 0`), a question a line. `def-phrase proofs FILE` says what is not shown, and a
+  program is built only when all is. A question or a rule before the line shows it: `0 when PEOPLE = 0.`
+  The BMI below has flags only:
 
 ```
 def the BMI of WEIGHT and HEIGHT

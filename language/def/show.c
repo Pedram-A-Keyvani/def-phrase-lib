@@ -98,8 +98,8 @@ void show_reading(Program *program) {
     for (size_t i = 0; i < program->words.length; i++) {
         const Word *word = program->words.at[i];
         if (word->does == TREE && word->body) lines_of(program, &word->body->lines);
-        for (size_t p = 0; p < word->promises.length; p++) { /* the lines under `Proofs:` */
-            const Word *asked = word->promises.at[p];
+        for (size_t p = 0; p < word->needed.length + word->promises.length; p++) { /* the lines under `Needs:` and `Proofs:` */
+            const Word *asked = p < word->needed.length ? word->needed.at[p] : word->promises.at[p - word->needed.length];
             if (asked->body) lines_of(program, &asked->body->lines);
         }
     }

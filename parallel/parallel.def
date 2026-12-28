@@ -404,7 +404,7 @@ a millisecond or more: starting a part takes about a tenth of one.
 Example: for each page in pages in parallel
              page is the page made from page
 -------------------------------------------------------------------------------------------------
-machine[BODY is under it, ITEM is set] for each ITEM in ITEMS in parallel BODY
+machine[BODY is under it, ITEM is set, ITEMS is changed] for each ITEM in ITEMS in parallel BODY
     given value, list
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);

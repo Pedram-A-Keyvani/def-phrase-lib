@@ -474,7 +474,7 @@ machine[OUT is set] copy bytes FROM to TO of TEXT to the end of OUT
 Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
 --------------------------------------------------------------------------------------------------
-machine[only in this chapter] keep bytes FROM to TO of TEXT in LIST
+machine[only in this chapter, LIST is changed] keep bytes FROM to TO of TEXT in LIST
     given int, int, text kept, list
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);

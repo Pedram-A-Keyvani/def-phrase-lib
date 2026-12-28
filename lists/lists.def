@@ -11,7 +11,7 @@ def an empty list
 
 Adds ITEM to the end of the list LIST.
 --------------------------------------
-machine add ITEM to LIST
+machine[LIST is changed] add ITEM to LIST
     given value kept, list
         dl_list_add(LIST, dl_kept(ITEM));
 
@@ -50,6 +50,8 @@ machine the count of ITEMS
         return ITEMS->length;
     given text, gives int
         return dl_letters(ITEMS);
+    Proofs:
+    the count of ITEMS >= 0
 
 True if VALUE has nothing in it: an empty text, list or table.
 Example: [] is empty
@@ -57,7 +59,10 @@ Example: [] is empty
 --------------------------------------------------------------
 def VALUE is empty
 def VALUE empty
-    the count of VALUE = 0
+    the count of VALUE <= 0
+    Proofs:
+    the count of VALUE > 0 when VALUE is not empty
+    the count of VALUE <= 0 when VALUE is empty
 
 Adds up the numbers in a list.
 Example: the sum of [1, 2, 3]
@@ -100,6 +105,7 @@ Example: the average of [2, 4, 9]
          → 5
 -------------------------------------
 def the average of NUMBERS
+    give up because "an empty list has no average" when the count of NUMBERS <= 0
     the sum of NUMBERS / the count of NUMBERS
 
 The first item of a list.
@@ -118,7 +124,7 @@ def the last item of LIST
 
 Removes the item at place PLACE of the list LIST.
 -------------------------------------------------
-machine remove item PLACE of LIST
+machine[LIST is changed] remove item PLACE of LIST
     given value, list
         dl_value place = dl_number(PLACE, where);
         if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > LIST->length) dl_error(where, "there is no item to remove there");

@@ -1,16 +1,16 @@
 def-phrase index v1
 
 phrase A >= B
-description The four orders of two numbers (or two texts): one word for each sign.
+description True if A is B or more: two numbers are compared.
 
 phrase A > B
-description The four orders of two numbers (or two texts): one word for each sign.
+description True if A is more than B.
 
 phrase A <= B
-description The four orders of two numbers (or two texts): one word for each sign.
+description True if A is B or less.
 
 phrase A < B
-description The four orders of two numbers (or two texts): one word for each sign.
+description True if A is less than B.
 
 phrase A is more than B
 description True if A is more than B, said in words.
@@ -47,3 +47,6 @@ example 3 is between 1 and 10 → True Example: 10 is between 1 and 10 → True
 phrase WHOLE contains PART
 description True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 example "hello" contains "ell" → True
+
+phrase ITEM is one of ITEMS
+description True if ITEM is an item of ITEMS.

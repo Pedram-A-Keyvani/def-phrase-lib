@@ -2,16 +2,65 @@ Comparing values: `=`, `<`, `>` and the others, whether a value is between two, 
 text, list or table contains something.
 =============================================================================================
 
-The four orders of two numbers (or two texts): one word for each sign.
-----------------------------------------------------------------------
-machine[for each SIGN in [>=, >, <=, <]] A SIGN B
-    answers SIGN
+True if A is B or more: two numbers are compared.
+-------------------------------------------------
+machine A >= B
+    answers >=
     given int, int, gives bool
-        return A SIGN B;
+        return A >= B;
     given float, float, gives bool
-        return A SIGN B;
+        return A >= B;
     given value, value, gives bool
-        return dl_compare(A, B, where) SIGN 0;
+        return dl_compare(A, B, where) >= 0;
+    Proofs:
+    A >= A
+    A >= B when not (B > A)
+    not (B > A) when A >= B
+    A >= B when both A >= MIDDLE and MIDDLE >= B
+
+True if A is more than B.
+-------------------------
+machine A > B
+    answers >
+    given int, int, gives bool
+        return A > B;
+    given float, float, gives bool
+        return A > B;
+    given value, value, gives bool
+        return dl_compare(A, B, where) > 0;
+    Proofs:
+    not (A > B) when B > A
+    both (A holds a number) and (B holds a number) when A > B
+    A > B when both A >= MIDDLE and MIDDLE > B
+    A > B when both A > MIDDLE and MIDDLE >= B
+
+True if A is B or less.
+-----------------------
+machine A <= B
+    answers <=
+    given int, int, gives bool
+        return A <= B;
+    given float, float, gives bool
+        return A <= B;
+    given value, value, gives bool
+        return dl_compare(A, B, where) <= 0;
+    Proofs:
+    A <= B when B >= A
+    B >= A when A <= B
+
+True if A is less than B.
+-------------------------
+machine A < B
+    answers <
+    given int, int, gives bool
+        return A < B;
+    given float, float, gives bool
+        return A < B;
+    given value, value, gives bool
+        return dl_compare(A, B, where) < 0;
+    Proofs:
+    A < B when B > A
+    B > A when A < B
 
 True if A is more than B, said in words.
 Example: 30 is more than 25
@@ -19,6 +68,10 @@ Example: 30 is more than 25
 -----------------------------------------
 def A is more than B
     A > B
+    Proofs:
+    A is more than B when A > B
+    A > B when A is more than B
+    A is not more than B when B is more than A
 
 True if A is less than B, said in words.
 Example: 20 is less than 25
@@ -26,6 +79,9 @@ Example: 20 is less than 25
 -----------------------------------------
 def A is less than B
     A < B
+    Proofs:
+    A is less than B when B > A
+    B > A when A is less than B
 
 True if A is B or more, said in words.
 Example: 25 is at least 25
@@ -33,6 +89,13 @@ Example: 25 is at least 25
 --------------------------------------
 def A is at least B
     A >= B
+    Proofs:
+    A is at least A
+    A is at least B when A >= B
+    A >= B when A is at least B
+    A is at least B when B is not more than A
+    B is not more than A when A is at least B
+    A is at least B when both A is at least MIDDLE and MIDDLE is at least B
 
 True if A is B or less, said in words.
 Example: 25 is at most 20
@@ -40,6 +103,9 @@ Example: 25 is at most 20
 --------------------------------------
 def A is at most B
     A <= B
+    Proofs:
+    A is at most B when B >= A
+    B >= A when A is at most B
 
 True if A and B are equal numbers: whole numbers and fractions are compared as numbers.
 Example: the numbers 2 and 2.0 are equal
@@ -52,6 +118,10 @@ machine[only in this chapter] the numbers A and B are equal
         return A == B;
     given value, value, gives bool
         return !dl_compare(A, B, where);
+    Proofs:
+    not (the numbers A and B are equal) when A > B
+    not (the numbers A and B are equal) when B > A
+    the numbers A and B are equal when both A >= B and B >= A
 
 True if the texts A and B have the same letters, one by one.
 Example: the texts "ab" and "ab" are equal
@@ -72,6 +142,8 @@ def VALUE holds a number
     false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing).
     true when VALUE is not a text.
     otherwise (the number (VALUE as a text) holds) is not nothing.
+    Proofs:
+    VALUE does not hold a number when VALUE is nothing
 
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
@@ -118,12 +190,18 @@ def A is the same as B
                 add (left at name) to lefts
                 add (right at name) to rights
     true
+    Proofs:
+    A is not the same as B when A > B
+    A is not the same as B when B > A
 
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
 def A = B
 def A equals B
     A is the same as B
+    Proofs:
+    not (A = B) when A > B
+    not (A = B) when B > A
 
 True if VALUE is LOW, HIGH or anything in between.
 True if VALUE is LOW, HIGH or a number from one to the other.
@@ -135,6 +213,10 @@ Example: 10 is between 1 and 10
 def VALUE is between LOW and HIGH
 def VALUE between LOW and HIGH
     both VALUE >= LOW and VALUE <= HIGH
+    Proofs:
+    VALUE is between LOW and HIGH when both VALUE >= LOW and HIGH >= VALUE
+    VALUE >= LOW when VALUE is between LOW and HIGH
+    HIGH >= VALUE when VALUE is between LOW and HIGH
 
 True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 Example: "hello" contains "ell"
@@ -156,6 +238,11 @@ mistake if A is B
 mistake NAME = VALUE
     write NAME is VALUE
     because `=` asks whether two values are the same; a name is set with `is`
+
+True if ITEM is an item of ITEMS.
+---------------------------------
+def ITEM is one of ITEMS
+    ITEMS contains ITEM
 
 resources
     language

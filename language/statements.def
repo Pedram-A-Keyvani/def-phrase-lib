@@ -150,9 +150,15 @@ statement Body:
     hook line LINE
         LINE["title of"] is "body"
 
-What always holds, a question on each line: of the places, like `REST is less than 100`, or of what the word gives, like
-`the result is at least 0`. A line that does not hold stops the program; one that the compiler can prove costs nothing.
+What whoever uses the word shows first, a question on each line: `PEOPLE is at least 1`.
+--------------------------------------------------------------------------------------
+statement Needs:
+    hook line LINE
+        LINE["title of"] is "needs"
+
+What always holds once the word ends, a question on each line: `the result is at least 0`. The compiler proves each line
+from the body, the needs, and what the phrases in them prove of themselves.
 ------------------------------------------------------------------------------------------------------------------------
 statement Proofs:
     hook line LINE
-        LINE["title of"] is "promises"
+        LINE["title of"] is "proofs"

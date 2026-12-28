@@ -28,7 +28,7 @@ statement NAME is set
 
 `ITEM is changed`, for a def: ITEM is a name, which has a value already, and a line that sets ITEM sets that
 name: in `def ITEM goes up by STEP`, with the body `ITEM is ITEM + STEP`, `x goes up by 3` adds 3 to `x`. It is
-given a name, never a value.
+given a name, never a value. For a `machine`, ITEM is a list or a table, and its C changes what is in it.
 ----------------------------------------------------------------------------------------------------------------
 statement NAMES is changed
     hook define WORD
@@ -100,6 +100,12 @@ that word gives, as `finish with VALUE` does.
 statement ends the word
     hook define WORD
         WORD["ends"] is true
+
+`never goes on`: the word never comes back, so no line after it runs, as after `give up because MESSAGE`.
+--------------------------------------------------------------------------------------------------------
+statement never goes on
+    hook define WORD
+        WORD["stops"] is true
 
 `comes after rules`: a line with the word goes right under rules, lines like `VALUE when QUESTION.`, and each of
 them ends the word it is in when it holds, as over `otherwise VALUE.` The reader of def-phrase refuses it elsewhere,

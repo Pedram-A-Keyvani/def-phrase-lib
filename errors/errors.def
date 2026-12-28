@@ -7,7 +7,7 @@ does, the program stops and says MESSAGE.
 Example: give up because "no " 1 + 1
          → error: no 2
 --------------------------------------------------------------------------------------------------
-machine give up because MESSAGE
+machine[never goes on] give up because MESSAGE
     given value
         dl_fail(where, dl_shown(MESSAGE));
 

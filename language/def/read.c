@@ -208,6 +208,8 @@ static Word *made_for(Reading *r, Word *word, Node **arguments) {
     made->line->below = (List){0};
     for (size_t i = 0; i < word->line->below.length; i++) push(&made->line->below, filled(r, word, arguments, word->line->below.at[i]));
     made->proofs = made->promises = (List){0};
+    made->needs = made->needed = (List){0};
+    for (size_t i = 0; i < word->needs.length; i++) push(&made->needs, filled(r, word, arguments, word->needs.at[i]));
     for (size_t i = 0; i < word->proofs.length; i++) push(&made->proofs, filled(r, word, arguments, word->proofs.at[i]));
     push(&r->program->made, made);
     return made;
@@ -446,8 +448,8 @@ static void check_facts(const Program *program) {
             const FactKept *fact = word->facts.at[i];
             if (strcmp(fact->name, "follows rules") && strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
         }
-        for (size_t i = 0; !word->promise_of && i < word->proofs.length; i++) { /* a line that starts with a name in capitals speaks of a place */
-            const Line *proof = word->proofs.at[i];
+        for (size_t i = 0; word->does == TREE && !word->promise_of && i < word->needs.length; i++) { /* a line that starts with a name in capitals speaks of a place */
+            const Line *proof = word->needs.at[i];
             size_t length = strspn(proof->text, "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
             bool place = word->line->left_out || length < 2 || proof->text[length] != ' ' || !strncmp(proof->text + length, " of ", 4);
             for (int n = 0; n < word->takes; n++) place |= word->names[n] && strlen(word->names[n]) == length && !strncmp(word->names[n], proof->text, length);
@@ -666,7 +668,7 @@ static bool holds_of(Program *program, const Word *word, const Limit *limit, dou
 }
 static const List *limits_of(Program *program, const Word *word) {
     static const List none;
-    if (!word->proofs.length || word->number < 0 || (size_t)word->number >= program->words.length) return &none;
+    if (!word->needs.length || word->number < 0 || (size_t)word->number >= program->words.length) return &none;
     if (limited.of != program || limited.count != program->words.length) {
         limited.of = program, limited.count = program->words.length;
         limited.limits = take(limited.count * sizeof *limited.limits), limited.looked = take(limited.count * sizeof *limited.looked);
@@ -675,8 +677,8 @@ static const List *limits_of(Program *program, const Word *word) {
     if (limited.looked[at]) return &limited.limits[at];
     limited.looked[at] = true; /* a line that says its own word is read without its limits */
     List found = {0};
-    for (size_t p = 0; p < word->proofs.length; p++) {
-        Limit limit = {word->proofs.at[p], line_alone(program, word, word->proofs.at[p]), -1};
+    for (size_t p = 0; p < word->needs.length; p++) {
+        Limit limit = {word->needs.at[p], line_alone(program, word, word->needs.at[p]), -1};
         if (!limit.asks || (limit.place = about_place(limit.asks, -1)) < 0 || limit.place >= word->takes || holds_of(program, word, &limit, 1e300)) continue;
         Limit *kept = take(sizeof *kept);
         *kept = limit, push(&found, kept);
@@ -692,7 +694,7 @@ static bool limit_at(Program *program, const Word *word, int n) {
 }
 /* the first limit of WORD that does not hold of the number it is given, or NULL */
 static const Limit *over_limit(Program *program, const Word *word, Alt *const *args, double *number) {
-    const List *limits = word->proofs.length ? limits_of(program, word) : NULL;
+    const List *limits = word->needs.length ? limits_of(program, word) : NULL;
     for (size_t i = 0; limits && i < limits->length; i++) {
         const Limit *limit = limits->at[i];
         int steps = MOST_STEPS;
@@ -701,10 +703,7 @@ static const Limit *over_limit(Program *program, const Word *word, Alt *const *a
     return NULL;
 }
 static _Noreturn void say_over(const Line *line, const Word *word, const Limit *limit, double number) {
-    const char *name = word->names[limit->place], *said = limit->proof->text;
-    size_t length = strlen(name);
-    if (!strncmp(said, name, length) && said[length] == ' ') fail(line, "%s of `%s`%s, and here it is %.15g", name, phrase_text(word, 0), said + length, number);
-    fail(line, "in `%s`, %s, and here %s is %.15g", phrase_text(word, 0), said, name, number);
+    fail(line, "`%s` needs `%s`, and here %s is %.15g", phrase_text(word, 0), limit->proof->text, word->names[limit->place], number);
 }
 static void check_limits(Program *program, const Line *line, const Alt *alt) {
     double number;
