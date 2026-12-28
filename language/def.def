@@ -20,10 +20,10 @@ language def
         WORD["reads"] is "def"
     hook read
         self->program->shown = read_as;
-        self->read = read_body(self->program, self->lines, self->scope);
+        self->read = read_body(self->program, self->word, self->lines, self->scope);
     hook lines
         self->program->shown = read_as;
-        self->read = read_body(self->program, self->lines, self->scope);
+        self->read = read_body(self->program, NULL, self->lines, self->scope);
     hook done
         parts_checked(&self->body->lines);
     hook command

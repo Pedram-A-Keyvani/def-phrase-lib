@@ -207,6 +207,8 @@ static Word *made_for(Reading *r, Word *word, Node **arguments) {
     *made->line = *word->line;
     made->line->below = (List){0};
     for (size_t i = 0; i < word->line->below.length; i++) push(&made->line->below, filled(r, word, arguments, word->line->below.at[i]));
+    made->proofs = made->promises = (List){0};
+    for (size_t i = 0; i < word->proofs.length; i++) push(&made->proofs, filled(r, word, arguments, word->proofs.at[i]));
     push(&r->program->made, made);
     return made;
 }
@@ -433,7 +435,6 @@ static bool has_fact(const Word *word, const char *name) {
         if (!strcmp(((const FactKept *)word->facts.at[i])->name, name) && strcmp(((const FactKept *)word->facts.at[i])->value, "0")) return true;
     return false;
 }
-static void check_proof(const Word *word, const Line *proof);
 /* the facts of words this reader knows, beside the kernel's */
 static void check_facts(const Program *program) {
     static const Program *checked;
@@ -446,7 +447,13 @@ static void check_facts(const Program *program) {
             const FactKept *fact = word->facts.at[i];
             if (strcmp(fact->name, "follows rules") && strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
         }
-        for (size_t i = 0; i < word->proofs.length; i++) check_proof(word, word->proofs.at[i]);
+        for (size_t i = 0; !word->promise_of && i < word->proofs.length; i++) { /* a line that starts with a name in capitals speaks of a place */
+            const Line *proof = word->proofs.at[i];
+            size_t length = strspn(proof->text, "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+            bool place = word->line->left_out || length < 2 || proof->text[length] != ' ' || !strncmp(proof->text + length, " of ", 4);
+            for (int n = 0; n < word->takes; n++) place |= word->names[n] && strlen(word->names[n]) == length && !strncmp(word->names[n], proof->text, length);
+            if (!place) fail(proof, "%.*s is no place of the phrase, so nothing is known of it", (int)length, proof->text);
+        }
     }
 }
 /* a rule: a word that does or gives its one later place, when its question holds (`RULE when QUESTION`) */
@@ -606,9 +613,11 @@ static bool takes_many(const Word *word, int n) {
  * known while compiling: one written in the line, or what a def of one line works out from such numbers. */
 /* what a line of `Proofs:` limits, `REST` of `REST is less than 100`: the letters of the place, and the number; 0 when it is no limit */
 static size_t limit_said(const Line *proof, double *limit) {
-    const char *is = strstr(proof->text, " is less than ");
+    static const char *const said[] = {" is less than ", " < "};
+    const char *is = NULL, *number = NULL;
+    for (size_t i = 0; i < 2 && !is; i++)
+        if ((is = strstr(proof->text, said[i]))) number = is + strlen(said[i]);
     if (!is) return 0;
-    const char *number = is + strlen(" is less than ");
     char *end;
     *limit = strtod(number, &end);
     return end == number || *end ? 0 : (size_t)(is - proof->text);
@@ -624,15 +633,6 @@ static bool limit_at(const Word *word, int n, double *limit) {
         return true;
     }
     return false;
-}
-/* a line of `Proofs:` names a place of the phrase and a number */
-static void check_proof(const Word *word, const Line *proof) {
-    double limit;
-    size_t length = proof->below.length ? 0 : limit_said(proof, &limit);
-    if (!length) fail(proof, "a line of `Proofs:` says that a place is less than a number, as `REST is less than 100` does");
-    for (int n = 0; n < word->takes; n++)
-        if (word->names[n] && strlen(word->names[n]) == length && !strncmp(word->names[n], proof->text, length)) return;
-    if (!word->line->left_out) fail(proof, "%.*s is no place of the phrase, so it has no limit", (int)length, proof->text);
 }
 /* the body of each def of one line, as it reads: it is asked for again and again */
 static struct { const Program *of; size_t count; Node **body; bool *looked; } bodies;
@@ -2952,12 +2952,13 @@ static void own_names(Program *program, Source *source) {
     }
     names(program, &own, &none);
 }
-List read_body(Program *program, List *lines, Scope *scope) {
+/* WORD is the one whose body they are, or NULL; what it promises (`Proofs:`) sets no name: `0 is less than 100` */
+List read_body(Program *program, const Word *word, List *lines, Scope *scope) {
     reading_remembers();
     check_facts(program);
     for (size_t i = 0; i < lines->length; i++)
         if (((Line *)lines->at[i])->source) own_names(program, ((Line *)lines->at[i])->source);
-    names(program, lines, scope);
+    if (!word || !word->promise_of) names(program, lines, scope);
     Choice *around = preferred; /* a body is read with its own choices, not those of a line that made it */
     preferred = NULL;
     List read = statements(program, lines, scope);

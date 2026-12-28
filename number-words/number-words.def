@@ -110,3 +110,4 @@ def COUNT billion REST
 resources
     language
     math
+    comparison

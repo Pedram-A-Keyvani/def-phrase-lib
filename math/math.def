@@ -50,6 +50,7 @@ def the absolute value of NUMBER
 The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 -----------------------------------------------------------------------
 machine numbers from FIRST to LAST
+    answers FIRST to LAST
     given int, int, gives range
         return dl_range(FIRST, LAST);
     given value, value, gives range
@@ -82,7 +83,8 @@ machine[c calls it dl_arithmetic, only in this chapter] A and B worked out with 
 
 A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error.
 `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
-(a count that goes up by one), it writes C's SIGN with no check.
+(a count that goes up by one), it writes C's SIGN with no check. From it, the compiler also tells
+what a sum can be, for the lines under `Proofs:`.
 ---------------------------------------------------------------------------------------------------
 machine[for each SIGN CHECK in [+ add, - sub]] A SIGN B
     answers SIGN
@@ -113,6 +115,7 @@ def NUMBER go down by AMOUNT
 A times B.
 ----------
 machine A * B
+    answers *
     given int, int, gives int
         int64_t r;
         if (dl_overflows(mul, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
@@ -131,6 +134,7 @@ Example: the remainder of 7 divided by 3
          → 1
 ------------------------------------------------------------------------
 machine the remainder of A divided by B
+    answers %
     given int, int, gives int
         if (!B) dl_error(where, "cannot divide by zero");
         return B == -1 ? 0 : A % B;

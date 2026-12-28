@@ -14,7 +14,7 @@ typedef enum { PREFER_AFTER, PREFER_BELOW, PREFER_WITHIN } Prefers;
 typedef struct { Tokens words; const char *const *names; Prefers prefers; const char *files, *part; struct Source *home; } Chooser;
 
 /* read.c: lines of def-phrase, made a tree */
-static List read_body(Program *program, List *lines, Scope *scope);
+static List read_body(Program *program, const Word *word, List *lines, Scope *scope);
 static bool asks_before(const Word *word); /* a question about the line before it: `it did not work?` */
 static bool repeats_before(const Word *word); /* the line before it, done again: `until it ...` */
 static bool reads_each(const Word *word); /* a list of one for each: `MADE each ITEM in ITEMS` */

@@ -5,6 +5,7 @@ text, list or table contains something.
 The four orders of two numbers (or two texts): one word for each sign.
 ----------------------------------------------------------------------
 machine[for each SIGN in [>=, >, <=, <]] A SIGN B
+    answers SIGN
     given int, int, gives bool
         return A SIGN B;
     given float, float, gives bool

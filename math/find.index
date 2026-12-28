@@ -26,10 +26,10 @@ phrase numbers from FIRST to LAST
 description The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 
 phrase A + B
-description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
+description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check. From it, the compiler also tells what a sum can be, for the lines under `Proofs:`.
 
 phrase A - B
-description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check.
+description A plus B, or A minus B. Whole numbers stay exact; a result too big for 64 bits stops with an error. `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits (a count that goes up by one), it writes C's SIGN with no check. From it, the compiler also tells what a sum can be, for the lines under `Proofs:`.
 
 phrase NUMBER goes up by AMOUNT
 description NUMBER, a name, gets AMOUNT more, or less.

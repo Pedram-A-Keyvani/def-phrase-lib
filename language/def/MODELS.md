@@ -116,7 +116,8 @@ def age group of AGE
 - A line of a new word is `def` and its phrase, nothing between them. Every place is used in the body.
 - What is said of the phrase goes under `Phrase:`, a flag a line, and `Body:` goes over the body then; without flags
   there is no title over the body. A word in capitals that is not a place, like `BMI`, is said so there. `Proofs:`,
-  last, says that a place is less than a number:
+  last, says what always holds of the places, a question a line (`REST is less than 100`): a use where one does
+  not hold is an error. The BMI below has flags only:
 
 ```
 def the BMI of WEIGHT and HEIGHT

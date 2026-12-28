@@ -19,6 +19,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
   `Body:` is needed only after `Phrase:`. A word in C keeps its flags in brackets, `machine[NAME is set] ask for NAME`.
 
+- Every line under `Proofs:` always holds, and it may be any question of the places: `PEOPLE is at least 1`, `WORD is not ""`.
+  A use where it does not hold stops the program at the line that used the def, or is caught by `it did not work?`. The
+  compiler leaves out each check it can prove. A file that says `is less than` there needs `comparison` among its resources.
+- Fixed: a line of the program that gives a value, with `it did not work?` under it, did not compile.
+
 ## The chapters, each v0.1.0
 
 The library is a book: each chapter has versions of its own, and an app takes the ones it needs. It needs def-phrase v0.56.0.
