@@ -108,6 +108,12 @@ flag comes after rules
     hook define WORD
         WORD["follows rules"] is true
 
+`is what a def gives`: a line under the `Proofs:` of a def says the word for what that def gives. No other line can say it.
+------------------------------------------------------------------------------------------------------------------------
+flag is what a def gives
+    hook define WORD
+        WORD["is the result"] is true
+
 `can differ each time`: what the word gives or changes is outside the program, like a file, the clock or what a
 person types. The compiler keeps what lines said while compiling, and says it again when nothing changed; lines
 that run such a word run again each time.

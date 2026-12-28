@@ -19,9 +19,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
   `Body:` is needed only after `Phrase:`. A word in C keeps its flags in brackets, `machine[NAME is set] ask for NAME`.
 
-- Every line under `Proofs:` always holds, and it may be any question of the places: `PEOPLE is at least 1`, `WORD is not ""`.
+- Every line under `Proofs:` always holds, and it may be any question of the places: `PEOPLE is at least 1`, `WORD does not contain " "`.
   A use where it does not hold stops the program at the line that used the def, or is caught by `it did not work?`. The
   compiler leaves out each check it can prove. A file that says `is less than` there needs `comparison` among its resources.
+- `the result`, under `Proofs:`, is what the def gives: `the result is at least 0`. It is asked once, as the def ends, and lines that
+  use the def rely on it. `def-phrase proofs FILE` says which lines are proved, and which are checked while running.
 - Fixed: a line of the program that gives a value, with `it did not work?` under it, did not compile.
 
 ## The chapters, each v0.1.0

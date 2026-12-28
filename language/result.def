@@ -1,0 +1,12 @@
+The word for what a def gives.
+==============================
+
+What a def gives, said in the lines under its `Proofs:`, as `the result is at least 0`.
+---------------------------------------------------------------------------------------
+machine[is what a def gives] the result
+    given nothing, gives value
+        return dl_nothing();
+
+resources
+    machine
+    flags
