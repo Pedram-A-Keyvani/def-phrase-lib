@@ -1,0 +1,23 @@
+The language `template`: a word whose body is text, with the names of its places written as
+their values.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+===========================================================================================
+
+What the hook below shares: a text as C writes it, and the C of a word that fills one in.
+-----------------------------------------------------------------------------------------
+c for hooks
+    #include "def/template.c"
+
+A word whose body is text: what it gives is the text as written, blank lines too, with the name of each
+place written as its value.
+While compiling, the body becomes the C that puts the parts of the text and the values one after another, in
+room for just as much, so the app has no text to read or to look through.
+------------------------------------------------------------------------------------------------------------
+language template
+    hook define WORD
+        WORD["reads"] is "def".
+    hook body
+        written_as_c(self->word, self->line);
+
+resources
+    statements

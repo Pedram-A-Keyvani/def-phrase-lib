@@ -23,7 +23,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 
 | To tell a story | |
 |---|---|
-| `grammar` | how sentences are written: `def` and `machine`, the flags, `shared`, `is always`, `prefer`, `Proofs:`; in every file |
+| `grammar` | how sentences are written: `def` and `machine`, the flags, `shared`, `is always`, `prefer`, `Proofs:`; and `template`, a word whose body is text; in every file |
 | `forms` | `is`, `when`, `otherwise`, `if`, `for each`, `each ... in`, `repeat`, `until it`, `finish with` |
 | `things` | a thing and its parts: `a size has width and height` |
 | `errors` | `it did not work?`, `give up because` |
@@ -59,7 +59,6 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | For more | |
 |---|---|
 | `parallel` | go through a list in several processes at once |
-| `template` | a word whose body is text, with its places filled in |
 | `kernel` | what the compiler knows, while it compiles |
 | `starter` | the first program of a new app |
 

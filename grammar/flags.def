@@ -3,6 +3,11 @@ sentence. They go right under the word's line, further in than its body.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 ========================================================================================================
 
+What two of the flags do: they make other words of the one they are written in.
+------------------------------------------------------------------------------
+c for hooks
+    #include "def/flags.c"
+
 `HTML is a word`: HTML is part of the phrase, though it is in capitals, and not a place, as in `def VALUE as HTML`.
 -------------------------------------------------------------------------------------------------------------------
 statement NAMES is a word
@@ -16,6 +21,8 @@ statement NAMES is a word
 statement for each NAMES in ITEMS
     hook define WORD
         WORD["one for each"] is "NAMES in ITEMS".
+    hook define
+        one_for_each(self, self->args[0], self->args[1]);
 
 `NAME is set`: NAME is the name of a variable, and the variable gets what the word gives: of `machine
 ask for NAME`, `ask for weight` sets `weight`. A C word gets the name as a text, or sets the variable itself
@@ -46,6 +53,8 @@ pounds REST`, both `2 pounds` and `2 pounds 50` are said.
 statement NAME is VALUE when left out
     hook define WORD
         WORD["left out"] is "NAME is VALUE".
+    hook define
+        left_out(self, self->args[0], self->args[1]);
 
 `only in this chapter`: only the files of the word's own chapter see it. It is a step of the chapter's other
 words, so a program that uses the chapter cannot say it, and `find` does not show it.
@@ -134,3 +143,6 @@ values.
 statement c calls it NAME
     hook define WORD
         WORD["c name"] is "NAME".
+
+resources
+    statements

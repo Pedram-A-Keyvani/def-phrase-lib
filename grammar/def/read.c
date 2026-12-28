@@ -444,7 +444,20 @@ static bool has_fact(const Word *word, const char *name) {
         if (!strcmp(((const FactKept *)word->facts.at[i])->name, name) && strcmp(((const FactKept *)word->facts.at[i])->value, "0")) return true;
     return false;
 }
-/* the facts of words this reader knows, beside the kernel's */
+/* Whether the file that sets the fact NAME reads it too, in its C or in `self`: it is said there other than to be set */
+static bool read_where_set(const char *path, const char *name) {
+    FILE *file = fopen(path, "rb");
+    char line[4096];
+    const char *said = form("\"%s\"", name);
+    bool read = false;
+    while (file && !read && fgets(line, sizeof line, file)) {
+        const char *at = strstr(line, said), *after = at ? at + strlen(said) : "";
+        read = at && strncmp(after, "] is ", 5) && !(strncasecmp(line + strspn(line, " \t"), "add ", 4) == 0 && *after == ']');
+    }
+    if (file) fclose(file);
+    return read;
+}
+/* the facts of words this reader knows, beside the kernel's; one that nothing reads would do nothing, and not say so */
 static void check_facts(const Program *program) {
     static const Program *checked;
     static size_t among;
@@ -454,12 +467,13 @@ static void check_facts(const Program *program) {
         const Word *word = program->words.at[w];
         for (size_t i = 0; i < word->facts.length; i++) {
             const FactKept *fact = word->facts.at[i];
-            if (strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
+            if (strcmp(fact->name, "within") && !read_where_set(fact->line->file, fact->name))
+                fail(fact->line, "nothing reads the fact `%s`: a word has none, and the file that sets it says it nowhere else, in its C or in `self`", fact->name);
         }
         for (size_t i = 0; word->does == TREE && !word->promise_of && i < word->needs.length; i++) { /* a line that starts with a name in capitals speaks of a place */
             const Line *proof = word->needs.at[i];
             size_t length = strspn(proof->text, "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-            bool place = word->line->left_out || length < 2 || proof->text[length] != ' ' || !strncmp(proof->text + length, " of ", 4);
+            bool place = fact_in(&word->line->facts, "left out") || length < 2 || proof->text[length] != ' ' || !strncmp(proof->text + length, " of ", 4);
             for (int n = 0; n < word->takes; n++) place |= word->names[n] && strlen(word->names[n]) == length && !strncmp(word->names[n], proof->text, length);
             if (!place) fail(proof, "%.*s is no place of the phrase, so nothing is known of it", (int)length, proof->text);
         }
@@ -1719,7 +1733,7 @@ static const Alt *two_meanings(const Alt *a, const Alt *b) {
 }
 /* how many places the reading leaves out: `hello` where the phrase is `hello NAME` */
 static int left_out(const Alt *a) {
-    int count = a->word && a->word->line && a->word->line->left_out;
+    int count = a->word && a->word->line && !!fact_in(&a->word->line->facts, "left out");
     for (int i = 0; a->word && i < a->word->takes; i++) count += a->at[i] ? left_out(a->at[i]) : 0;
     return count;
 }
