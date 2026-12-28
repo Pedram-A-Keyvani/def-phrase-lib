@@ -1,7 +1,8 @@
-/* `def-phrase read FILE`: how each line of the file is read, for a tool to show.
- *   LINE \t = \t TEXT \t TEXT with the grouping in parentheses
- *   LINE \t OWN \t PARTS \t PHRASE      (one for each word of the line)
- * OWN are the word's own words and PARTS what fills it, each `from-to` columns of TEXT. */
+/* `def-phrase read FILE`: how each sentence of the file is read, for a tool to show.
+ *   LINE \t OWN \t PARTS \t PHRASE      (one for each word of the sentence)
+ *   LINE \t = \t TEXT \t TEXT with the grouping in parentheses \t PLACES
+ * OWN are the word's own words and PARTS what fills it, each `from-to` letters of TEXT. PLACES is where TEXT is in
+ * the file, each `FROM:LINE:AT`: from its letter FROM it is on LINE, at letter AT after its indentation. All count from 0, but a line from 1. */
 #include "def.h"
 #include <stdio.h>
 #include <string.h>
@@ -12,8 +13,21 @@ static void widen(Tokens tokens, const Node *inside, int *from, int *to) {
     *from = inside->from, *to = inside->to;
     while (*from > 0 && *to < tokens.length && mark(tokens, *from - 1, "(") && mark(tokens, *to, ")")) --*from, ++*to;
 }
-static void span(Text *out, Tokens tokens, int from, int to) {
-    add(out, "%s%d-%d", out->length ? "," : "", tokens.at[from].at, tokens.at[to - 1].at + tokens.at[to - 1].length);
+static int letters_to(const char *text, int at) {
+    int letters = 0;
+    for (int i = 0; i < at; i++) letters += (text[i] & 0xC0) != 0x80;
+    return letters;
+}
+static void span(Text *out, const char *text, Tokens tokens, int from, int to) {
+    add(out, "%s%d-%d", out->length ? "," : "", letters_to(text, tokens.at[from].at), letters_to(text, tokens.at[to - 1].at + tokens.at[to - 1].length));
+}
+static const char *where_of(const Line *line) {
+    Text said = {0};
+    for (size_t i = 0; i < line->pieces.length; i++) {
+        const Piece *piece = line->pieces.at[i];
+        add(&said, "%s%d:%d:%d", i ? "," : "", letters_to(line->text, piece->from), piece->number, letters_to(piece->of, piece->at));
+    }
+    return said.at ? said.at : "";
 }
 /* the word's phrase as written: the one whose fixed words are those the line has */
 static const char *phrase_of(const Word *word, Tokens tokens, const char *own) {
@@ -48,10 +62,10 @@ static void shown_phrases(const Program *program, const Line *line, Tokens token
             widen(tokens, inside, &from, &to);
             if (from < node->from || to > node->to) from = inside->from, to = inside->to;
             memset(own + from, 0, to - from);
-            span(&parts, tokens, from, to);
+            span(&parts, line->text, tokens, from, to);
         }
         for (int i = node->from; i < node->to; i++)
-            if (own[i]) span(&fixed, tokens, i, i + 1);
+            if (own[i]) span(&fixed, line->text, tokens, i, i + 1);
         if (print) printf("%d\t%s\t%s\t%s\n", line->number, fixed.length ? fixed.at : "", parts.length ? parts.at : "", phrase_of(node->word, tokens, own));
         if (!root && !(node->from > 0 && node->to < tokens.length && mark(tokens, node->from - 1, "(") && mark(tokens, node->to, ")")))
             opens[node->from]++, closes[node->to - 1]++;
@@ -87,7 +101,7 @@ static void lines_of(const Program *program, const List *statements) {
         const Line *line = statement->line;
         int groups;
         const char *both = line->source == program->top ? grouped(program, line, statement->node, true, &groups) : NULL;
-        if (both) printf("%d\t=\t%s\n", line->number, both);
+        if (both) printf("%d\t=\t%s\t%s\n", line->number, both, where_of(line));
         lines_of(program, &statement->block);
         if (statement->node) lines_of(program, &statement->node->block);
     }

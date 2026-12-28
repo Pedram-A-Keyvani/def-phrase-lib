@@ -2,10 +2,15 @@
  * with its dot, not with its line. After a `?` or a `:` comes what belongs to it: one sentence beside it, or several indented under
  * it. `;` is between rules. It is one walk over the file's letters, while compiling, so the app is the same as from such lines. */
 #include "def.h"
+#include <setjmp.h>
 
 /* where the walk is: the letter AT of the text of line L, one of LINES */
-typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles; } Page;
+typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles; jmp_buf *back; } Page;
 typedef enum { PAGE_DOT, PAGE_OPENS, PAGE_OR } PageEnd;
+
+/* A sentence that is not one, as a half typed one, is left for whoever reads it to say so: the rest of the file is read without it. */
+static Wrong page_said_wrong;
+#define PAGE_WRONG(page, line, help, ...) (page_said_wrong = (Wrong){line, form(__VA_ARGS__), help}, longjmp(*(page)->back, 1))
 
 static bool page_upper(char c) { return c >= 'A' && c <= 'Z'; }
 static bool page_lower(char c) { return c >= 'a' && c <= 'z'; }
@@ -101,7 +106,7 @@ static Line *page_words(Page *page, PageEnd *end) {
     for (;; s++) {
         if (*s == '"') {
             s = strchr(s + 1, '"');
-            if (!s) fail(line, "a text without its closing quote");
+            if (!s) PAGE_WRONG(page, line, NULL, "a text without its closing quote");
             continue;
         }
         if (strchr("([{", *s) && *s && !depth++) open = *s, opened = line, opened_at = (int)(s - line->text);
@@ -109,11 +114,11 @@ static Line *page_words(Page *page, PageEnd *end) {
         if (depth <= 0 && *s && strchr(".?:;", *s) && page_blank(s[1])) break;
         if (*s) continue;
         /* the line ends, and the sentence does not: it goes on in the next one */
-        if (line->below.length) fail(line, "what belongs to a sentence is under its `:`, or under a question's `?`, and this line ends with neither");
+        if (line->below.length) PAGE_WRONG(page, line, NULL, "what belongs to a sentence is under its `:`, or under a question's `?`, and this line ends with neither");
         const Line *next = page->l + 1 < page->lines->length ? page->lines->at[page->l + 1] : NULL;
         if (!next || next->number != line->number + 1 || page_starts(page, next->text)) {
-            if (depth > 0) FAIL_AT(opened, ((Token){MARK, form("%c", open), opened_at, 1}), "a `%c` without its `%c`", open, open == '(' ? ')' : open == '[' ? ']' : '}');
-            fail(line, "this sentence has no end: put a `.` after it, or a `:` when something belongs to it");
+            if (depth > 0) PAGE_WRONG(page, opened, under(opened, (Token){MARK, form("%c", open), opened_at, 1}), "a `%c` without its `%c`", open, open == '(' ? ')' : open == '[' ? ']' : '}');
+            PAGE_WRONG(page, line, NULL, "this sentence has no end: put a `.` after it, or a `:` when something belongs to it");
         }
         add(&joined, "%s%s", start, *start ? " " : "");
         line = next, page->l++, start = line->text, s = start - 1;
@@ -125,7 +130,7 @@ static Line *page_words(Page *page, PageEnd *end) {
     else add(&joined, "%.*s", (int)length, start);
     char *text = joined.at ? joined.at : "";
     if (page_starts(page, text)) *text += 'a' - 'A';
-    if (!*text || (*text == ';' && !text[1]) || (*text == '?' && !text[1])) fail(line, "there is no sentence before this `%c`", *s);
+    if (!*text || (*text == ';' && !text[1]) || (*text == '?' && !text[1])) PAGE_WRONG(page, line, NULL, "there is no sentence before this `%c`", *s);
     *end = *s == '.' ? PAGE_DOT : *s == ';' ? PAGE_OR : PAGE_OPENS;
     page->at = page_skip(s + 1);
     Line *made = page_line(first, text);
@@ -140,21 +145,21 @@ static bool page_next(Page *page) {
     return true;
 }
 static void page_no_more_under(const Page *page, const Line *line) {
-    if (!*page->at && line->below.length) fail(line->below.at[0], "this is under a sentence that has ended: end that one with `:` when this belongs to it");
+    if (!*page->at && line->below.length) PAGE_WRONG(page, line->below.at[0], NULL, "this is under a sentence that has ended: end that one with `:` when this belongs to it");
 }
 /* one sentence, with what belongs to it under it */
 static Line *page_sentence(Page *page) {
     PageEnd end;
     const Line *line = page->lines->at[page->l];
-    if (line->about && line->about < line->below.length) fail(line->below.at[line->about], "this indentation matches no line above");
+    if (line->about && line->about < line->below.length) PAGE_WRONG(page, line->below.at[line->about], NULL, "this indentation matches no line above");
     Line *made = page_words(page, &end), *last = made;
     line = page->lines->at[page->l];
     while (end == PAGE_OR) { /* what comes after `;` is under the rule before it */
         page_no_more_under(page, line);
-        if (!page_next(page)) fail(line, "after a `;` comes another rule, or `otherwise`");
+        if (!page_next(page)) PAGE_WRONG(page, line, NULL, "after a `;` comes another rule, or `otherwise`");
         Line *rule = page_words(page, &end);
         line = page->lines->at[page->l];
-        if (end == PAGE_OPENS) fail(line, "a rule takes no lines under it: say what it does before its `when`");
+        if (end == PAGE_OPENS) PAGE_WRONG(page, line, NULL, "a rule takes no lines under it: say what it does before its `when`");
         if (end == PAGE_DOT) rule->text = form("%s;", rule->text);
         push(&last->below, rule), last = rule;
     }
@@ -166,7 +171,13 @@ static Line *page_sentence(Page *page) {
     }
     if (*page->at) push(&made->below, page_sentence(page));
     else if (line->below.length) made->below = page_sentences(*page, &line->below);
-    else fail(line, "nothing comes after this sentence, and its `%s` says that something does", made->text[strlen(made->text) - 1] == '?' ? "?" : ":");
+    else PAGE_WRONG(page, line, NULL, "nothing comes after this sentence, and its `%s` says that something does", made->text[strlen(made->text) - 1] == '?' ? "?" : ":");
+    return made;
+}
+/* LINE in the place of what was wrong in it */
+static Line *page_wrong(const Line *line) {
+    Line *made = page_line(line, "");
+    *(made->wrong = take(sizeof *made->wrong)) = page_said_wrong;
     return made;
 }
 static bool page_ruled(const char *text) { return text[strlen(text) - 1] == ';'; }
@@ -233,14 +244,45 @@ static Line *page_header(Page page, const Line *line, bool body_said) {
     for (size_t i = 0; i < rest.length; i++) push(&made->below, rest.at[i]);
     return made;
 }
+/* sentences read as a whole: what is wrong in one takes the place of them all */
+static List page_whole(Page page, const Line *line, const List *lines) {
+    jmp_buf back;
+    page.back = &back;
+    if (!setjmp(back)) return page_sentences(page, lines);
+    List wrong = {0};
+    push(&wrong, page_wrong(line));
+    return wrong;
+}
 /* what a library declares is the kernel's to read, but for a hook written in def-phrase, `hook define WORD` */
 static Line *page_entry(Page page, Line *line) {
     for (size_t i = 0; i < line->below.length; i++) {
         Line *hook = line->below.at[i];
         const char *name = strrchr(hook->text, ' ');
-        if (page_begins(hook->text, "hook") && page_upper(name[1])) hook->below = page_sentences(page, &hook->below);
+        if (page_begins(hook->text, "hook") && page_upper(name[1])) hook->below = page_whole(page, hook, &hook->below);
     }
     return line;
+}
+/* the header with what is wrong under it for its body: the word is known, and its body does not read */
+static Line *page_header_or_wrong(Page page, const Line *line, bool body_said) {
+    jmp_buf back;
+    page.back = &back;
+    if (!setjmp(back)) return page_header(page, line, body_said);
+    Line *made = page_line(line, line->text);
+    push(&made->below, page_wrong(line));
+    return made;
+}
+/* the sentences of the program: one that is wrong takes its line with it, and the next line starts another */
+static void page_program(Page around, const List *lines, List *made) {
+    if (!lines->length) return;
+    Page *page = take(sizeof *page);
+    jmp_buf back;
+    *page = around, page->back = &back, page->lines = lines, page->at = ((Line *)lines->at[0])->text;
+    if (setjmp(back)) {
+        push(made, page_wrong(lines->at[page->l < lines->length ? page->l : lines->length - 1]));
+        page->at = "";
+        if (!page_next(page)) return;
+    }
+    do push(made, page_sentence(page)); while (page_next(page));
 }
 static void page_of(Program *program, List *lines) {
     List made = {0}, said = {0}, capitals = page_capitals(program), own = page_own(lines, false), titles = page_own(lines, true);
@@ -250,10 +292,9 @@ static void page_of(Program *program, List *lines) {
         Line *line = i < lines->length ? lines->at[i] : NULL;
         PageKind kind = line ? page_kind(program, &own, line->text) : PAGE_RAW;
         if (kind == PAGE_SAID) { push(&said, line); continue; }
-        List sentences = page_sentences(page, &said);
-        for (size_t s = 0; s < sentences.length; s++) push(&made, sentences.at[s]);
+        page_program(page, &said, &made);
         said = (List){0};
-        if (line) push(&made, kind == PAGE_RAW ? page_entry(page, line) : page_header(page, line, kind == PAGE_DEF));
+        if (line) push(&made, kind == PAGE_RAW ? page_entry(page, line) : page_header_or_wrong(page, line, kind == PAGE_DEF));
     }
     *lines = made;
 }

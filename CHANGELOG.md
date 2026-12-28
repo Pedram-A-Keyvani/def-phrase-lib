@@ -14,6 +14,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   | `for each n in names`, lines | `For each n in names:`, sentences |
   | `0 when N < 1.`, more lines | `Finish with 0 when N < 1.` |
   | `"a" when N < 1.` / `otherwise "b".` | `"a" when N < 1; otherwise "b".` |
+- A sentence still being written stops only what reads it: `find`, `index` and `words` go on. `read` says where in the file each part of a
+  sentence is.
 - A value that a later sentence takes the place of is an error, and so is what comes after a sentence that always ends the word.
 - The flag `comes after rules` is gone, and `from FILES` without a colon.
 - The chapter `language` is called `grammar`, as it holds statements too, and `language` is a word of the kernel. In an app, write

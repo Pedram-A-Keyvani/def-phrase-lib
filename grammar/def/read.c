@@ -2839,6 +2839,7 @@ static List statements(Program *program, List *lines, Scope *scope) {
     Choice *before = preferred; /* a `prefer` reaches the lines after it in its block, and what is below them */
     for (size_t i = 0; i < lines->length; i++) {
         Line *line = lines->at[i];
+        if (line->wrong) note(line->wrong->help), fail(line->wrong->line, "%s", line->wrong->said);
         Reading said = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
         check_parts(program, line, &said.tokens);
         bool below = false;
