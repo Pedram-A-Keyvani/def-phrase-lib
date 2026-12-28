@@ -1,11 +1,12 @@
-The flags: what is said of a word's phrase, or of one of its places, each in a short sentence. A def has them
-under `Phrase:`, one on a line; a word of C has them in brackets, `machine[NAME is set] ask for NAME`.
+The flags, statements about a word: what is said of its phrase, or of one of its places, each in a short
+sentence. A def has them under `Phrase:`, one on a line; a word of C has them in brackets,
+`machine[NAME is set] ask for NAME`.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 ============================================================================================================
 
 `HTML is a word`: HTML is part of the phrase, though it is in capitals, and not a place, as in `def VALUE as HTML`.
 ---------------------------------------------------------------------------------------------------------------
-flag NAMES is a word
+statement NAMES is a word
     hook define WORD
         add "NAMES" to WORD["literal"]
 
@@ -13,7 +14,7 @@ flag NAMES is a word
 `A > B`. SIGN is written as that value in the phrase and in the body. Several names take several words of each:
 `for each X Y in [a b, c d]`.
 ---------------------------------------------------------------------------------------------------------------
-flag for each NAMES in ITEMS
+statement for each NAMES in ITEMS
     hook define WORD
         WORD["one for each"] is "NAMES in ITEMS"
 
@@ -21,7 +22,7 @@ flag for each NAMES in ITEMS
 set] ask for NAME`, `ask for weight` sets `weight`. A C word gets the name as a text, or sets the variable itself
 with SET(NAME, x).
 -----------------------------------------------------------------------------------------------------------------
-flag NAME is set
+statement NAME is set
     hook define WORD
         WORD["has its name"] is "NAME"
 
@@ -29,28 +30,28 @@ flag NAME is set
 name: in `def ITEM goes up by STEP`, with the body `ITEM is ITEM + STEP`, `x goes up by 3` adds 3 to `x`. It is
 given a name, never a value.
 ----------------------------------------------------------------------------------------------------------------
-flag NAMES is changed
+statement NAMES is changed
     hook define WORD
         add "NAMES" to WORD["is changed"]
 
 `ITEM is taken as written`: ITEM is the word written in its place, as a text, and not the value of that name:
 in `def ITEM of TABLE`, `x of point` has the text "x" for ITEM.
 ---------------------------------------------------------------------------------------------------------------
-flag NAMES is taken as written
+statement NAMES is taken as written
     hook define WORD
         add "NAMES" to WORD["is its name"]
 
 `REST is 0 when left out`: a line may say the phrase without REST, and REST is 0 then: of `def AMOUNT
 pounds REST`, both `2 pounds` and `2 pounds 50` are said.
 ------------------------------------------------------------------------------------------------------------
-flag NAME is VALUE when left out
+statement NAME is VALUE when left out
     hook define WORD
         WORD["left out"] is "NAME is VALUE"
 
 `only in this chapter`: only the files of the word's own chapter see it. It is a step of the chapter's other
 words, so a program that uses the chapter cannot say it, and `find` does not show it.
 --------------------------------------------------------------------------------------------------------------
-flag only in this chapter
+statement only in this chapter
     hook define WORD
         WORD["own"] is true
 
@@ -59,7 +60,7 @@ where its phrase has `is`. So `NAME is not known` is `not (NAME is known)`. Capi
 that comes right after a place: with `VERBs → does not VERB`, `TEXT does not contain PART` is
 `not (TEXT contains PART)`.
 ------------------------------------------------------------------------------------------------------------------
-flag SAID → OTHER
+statement SAID → OTHER
     hook define WORD
         WORD["within"] is "SAID → OTHER"
 
@@ -68,35 +69,35 @@ name `n`, N in small letters: `def NUMBERⁿ` reads `xⁿ` with NUMBER `x` and N
 sign is part of the phrase, as `²` is in `def NUMBER²`.
 It comes after `SAID → OTHER`, which is asked first: `is → is not` could be either.
 --------------------------------------------------------------------------------------------------------------
-flag SIGN is NAME
+statement SIGN is NAME
     hook define WORD
         add "SIGN NAME" to WORD["signs"]
 
 `BODY is under it`: BODY is the lines indented under the line that says the word, and its C puts them where they
 run: `machine[BODY is under it] repeat COUNT times BODY`.
 ------------------------------------------------------------------------------------------------------------------
-flag NAMES is under it
+statement NAMES is under it
     hook define WORD
         add "NAMES" to WORD["indented"]
 
 `QUESTION is worked out later`: QUESTION is worked out where the word's C uses it, not before the word runs, so
 `repeat while QUESTION` asks it each time, and `VALUE when QUESTION` works out VALUE only when it is needed.
 -----------------------------------------------------------------------------------------------------------------
-flag NAMES is worked out later
+statement NAMES is worked out later
     hook define WORD
         add "NAMES" to WORD["later"]
 
 `QUESTION decides`: when the answer to QUESTION is known while compiling, only the first of the places worked out
 later (yes) or the second (no) is written.
 -------------------------------------------------------------------------------------------------------------------
-flag NAME decides
+statement NAME decides
     hook define WORD
         WORD["decides"] is "NAME"
 
 `ends the word`: the word's C may end the word it is said in, with END(PLACE), and that place's value is what
 that word gives, as `finish with VALUE` does.
 ---------------------------------------------------------------------------------------------------------------
-flag ends the word
+statement ends the word
     hook define WORD
         WORD["ends"] is true
 
@@ -104,13 +105,13 @@ flag ends the word
 them ends the word it is in when it holds, as over `otherwise VALUE.` The reader of def-phrase refuses it elsewhere,
 and under a rule that does not end the word.
 --------------------------------------------------------------------------------------------------------------------
-flag comes after rules
+statement comes after rules
     hook define WORD
         WORD["follows rules"] is true
 
 `is what a def gives`: a line under the `Proofs:` of a def says the word for what that def gives. No other line can say it.
 ------------------------------------------------------------------------------------------------------------------------
-flag is what a def gives
+statement is what a def gives
     hook define WORD
         WORD["is the result"] is true
 
@@ -118,7 +119,7 @@ flag is what a def gives
 person types. The compiler keeps what lines said while compiling, and says it again when nothing changed; lines
 that run such a word run again each time.
 -----------------------------------------------------------------------------------------------------------------
-flag can differ each time
+statement can differ each time
     hook define WORD
         WORD["outside"] is true
 
@@ -126,6 +127,6 @@ flag can differ each time
 the left and then `where`: `dl_tidy(f, where)`. With one `given` line it takes and gives those kinds; with more,
 values.
 --------------------------------------------------------------------------------------------------------------------
-flag c calls it NAME
+statement c calls it NAME
     hook define WORD
         WORD["c name"] is "NAME"

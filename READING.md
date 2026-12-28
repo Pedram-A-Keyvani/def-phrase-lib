@@ -31,7 +31,7 @@ too: a file that names `shapes` still names `lib/math` to write `2 * 3`. A line 
 
 - The top of an app is the nearest folder with a `package.txt`.
 - A folder brings in all of its `.def` files, but not the file the app starts in.
-- A name found twice is an error, as is a flag, modifier, statement or language declared twice.
+- A name found twice is an error, as is a statement or language declared twice.
 
 ## How a line is grouped
 
@@ -204,9 +204,9 @@ compiler knows:
 | In `self` | What it is | Changing it |
 |---|---|---|
 | `["words"][PHRASE]` | every word: `has its name`, `language` | changes the first |
-| `["modifiers"]`, `["languages"]`, `["statements"]`, `["flags"]` | the entries, by name | a new name set to an existing one is another name for it |
+| `["languages"]`, `["statements"]`, `["flags"]` | the entries, by name (a flag is a statement about a word) | a new name set to an existing one is another name for it |
 | `["last word"]` | the word defined last | no effect |
-| `["definition"]` | in a modifier, the word being made (its argument) | changes it |
+| `["definition"]` | in a def written before a definition, the word being made (its argument) | changes it |
 | anything else | yours: any key | kept from one run to the next |
 
 For example, units that are looked up while compiling, so that the app only multiplies by 1000:
@@ -231,7 +231,7 @@ say 5 km in meters
   for your lines only.
 - **A change to a word** reaches the lines above it too, as the program's lines are read after every definition.
 
-A def like `def NAME DEFINITION`, with `DEFINITION is taken as written`, that speaks of `self` is a modifier: written before a definition, it runs
+A def like `def NAME DEFINITION`, with `DEFINITION is taken as written`, that speaks of `self`, may be written before a definition: it runs then,
 with DEFINITION the table of what is being made.
 
 ```
