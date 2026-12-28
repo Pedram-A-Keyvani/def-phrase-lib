@@ -65,7 +65,7 @@ machine A < B
 True if A is more than B, said in words.
 Example: 30 is more than 25
          → True
------------------------------------------
+----------------------------------------
 def A is more than B
     A > B.
     Proofs:
@@ -76,7 +76,7 @@ def A is more than B
 True if A is less than B, said in words.
 Example: 20 is less than 25
          → True
------------------------------------------
+----------------------------------------
 def A is less than B
     A < B.
     Proofs:
@@ -147,13 +147,15 @@ def VALUE holds a number
 
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------
 def the values A and B are alike
         Only in this chapter.
     The numbers A and B are equal when both (A holds a number) and (B holds a number);
     the texts A and B are equal when both (A is a text) and (B is a text);
-    the numbers (the count of A) and (the count of B) are equal when both (A is a list) and (B is a list);
-    the numbers (the count of A) and (the count of B) are equal when both (A is a table) and (B is a table);
+    the numbers (the count of A) and (the count of B) are equal
+    when both (A is a list) and (B is a list);
+    the numbers (the count of A) and (the count of B) are equal
+    when both (A is a table) and (B is a table);
     otherwise both (A is nothing) and (B is nothing).
 
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
@@ -161,7 +163,7 @@ same texts, items or names and values. The items of lists and tables are compare
 time, from a list of the pairs left to compare.
 Example: [1, "a"] is the same as [1.0, "a"]
          → True
-------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
 def A is the same as B
         Only in this chapter.
     Finish with the numbers A and B are equal when both (A is a number) and (B is a number).

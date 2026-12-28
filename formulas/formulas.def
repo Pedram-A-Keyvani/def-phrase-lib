@@ -49,7 +49,7 @@ def NUMBERⁿ
 The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
 Example: √((3 - 0)² + (4 - 0)²)
          → 5
-----------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------
 def √NUMBER
         NUMBER is at least 0.
     The square root of NUMBER.

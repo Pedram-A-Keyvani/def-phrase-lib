@@ -1,6 +1,6 @@
 Lists: an empty list, adding and removing items, an item by its place, the first and the last, and
 their count, sum, average, largest and smallest.
-====================================================================================================
+==================================================================================================
 
 A list with no items in it yet, as [] is.
 Example: an empty list
@@ -87,7 +87,7 @@ def the largest of NUMBERS
 The item at position PLACE of LIST, counting from 1.
 Example: item 2 of [10, 20]
          → 20
-------------------------------------------------------
+----------------------------------------------------
 machine item PLACE of LIST
     given int, list of int, gives int
         if (PLACE < 1 || (uint64_t)PLACE > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)PLACE, LIST->length);
@@ -112,14 +112,14 @@ def the average of NUMBERS
 The first item of a list.
 Example: the first item of [3, 9, 2]
          → 3
----------------------------
+------------------------------------
 def the first item of LIST
     Item 1 of LIST.
 
 The last item of a list.
 Example: the last item of [3, 9, 2]
          → 2
---------------------------
+-----------------------------------
 def the last item of LIST
     Item (the count of LIST) of LIST.
 
@@ -156,7 +156,7 @@ def remove the last item of LIST
 The smallest number in a list.
 Example: the smallest of [3, 9, 2]
          → 2
-------------------------------
+----------------------------------
 def the smallest of NUMBERS
     Best is item 1 of NUMBERS.
     For each n in NUMBERS:

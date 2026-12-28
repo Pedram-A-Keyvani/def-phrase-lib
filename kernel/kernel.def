@@ -131,7 +131,8 @@ Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is
 -------------------------------------------------------------------------------------------
 def keep the record of VALUE named NAME at DEPTH in LINES
         Only in this chapter.
-    Record is [DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE] joined with a tab.
+    Record is [DEPTH, NAME for a record, the record kind of VALUE, the record text of VALUE]
+    joined with a tab.
     Add [record, a line break] put together to LINES.
     VALUE is a table?
         For each name in the names of VALUE:
@@ -161,10 +162,11 @@ def tell the compiler STATE
 
 How lines that run while compiling start and end: the compiler puts the lines under these two
 around them, in each file with the resource `lib/kernel`, with SELF as that file's name for the kernel.
------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------
 statement before lines run while compiling with SELF
     hook line LINE
         LINE["runs first"] is "SELF".
+
 statement after lines run while compiling with SELF
     hook line LINE
         LINE["runs last"] is "SELF".

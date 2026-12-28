@@ -50,7 +50,8 @@ def add the four hex digits of CODE to the end of OUT
         Only in this chapter.
     Digits is "0123456789abcdef".
     For each shift in [4096, 256, 16, 1]:
-        d is the remainder of ((CODE - the remainder of CODE divided by shift) / shift) divided by 16.
+        d is the remainder of ((CODE - the remainder of CODE divided by shift) / shift)
+        divided by 16.
         Copy bytes (d + 1) to (d + 1) of digits to the end of OUT.
 
 The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
@@ -179,7 +180,8 @@ AT is moved to the byte after it.
 def the json value at byte AT of TEXT at depth DEPTH
         AT is changed.
         Only in this chapter.
-    Give up because (the json mistake "lists and tables more than 1000 deep" at byte AT) when DEPTH > 1000.
+    Give up because (the json mistake "lists and tables more than 1000 deep" at byte AT)
+    when DEPTH > 1000.
     Move AT past the json space of TEXT.
     Give up because (the json mistake "nothing" at byte AT) when AT > bytes in TEXT.
     b is byte AT of TEXT.
@@ -201,15 +203,17 @@ def the json value at byte AT of TEXT at depth DEPTH
         To is to + 1.
     Give up because (the json mistake "a value was expected" at byte AT) when to = AT.
     Digits is bytes AT to (to - 1) of TEXT.
-    Fraction is either (digits contains ".") or either (digits contains "e") or (digits contains "E").
+    Fraction is either (digits contains ".") or either (digits contains "e")
+    or (digits contains "E").
     Number is the number digits holds.
     Number is the fraction digits holds when either fraction or (number is a text).
-    Give up because (the json mistake "a number written wrong" at byte to) when number is not a number.
+    Give up because (the json mistake "a number written wrong" at byte to)
+    when number is not a number.
     AT is to.
     Number.
 
 The JSON array at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 def the json list at byte AT of TEXT at depth DEPTH
         AT is changed.
         Only in this chapter.
@@ -225,10 +229,11 @@ def the json list at byte AT of TEXT at depth DEPTH
         b is the json byte AT of TEXT.
         AT is AT + 1.
         Finish with items when b = 93.
-        Give up because (the json mistake "a , or ] was expected" at byte (AT - 1)) when not (b = 44).
+        Give up because (the json mistake "a , or ] was expected" at byte (AT - 1))
+        when not (b = 44).
 
 The JSON object at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
-----------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
 def the json table at byte AT of TEXT at depth DEPTH
         AT is changed.
         Only in this chapter.
@@ -240,17 +245,20 @@ def the json table at byte AT of TEXT at depth DEPTH
         Finish with table.
     Repeat while true:
         Move AT past the json space of TEXT.
-        Give up because (the json mistake "a name in quotes was expected" at byte AT) when not ((the json byte AT of TEXT) = 34).
+        Give up because (the json mistake "a name in quotes was expected" at byte AT)
+        when not ((the json byte AT of TEXT) = 34).
         Name is the json text at byte AT of TEXT.
         Move AT past the json space of TEXT.
-        Give up because (the json mistake "a : was expected" at byte AT) when not ((the json byte AT of TEXT) = 58).
+        Give up because (the json mistake "a : was expected" at byte AT)
+        when not ((the json byte AT of TEXT) = 58).
         AT is AT + 1.
         Put (the json value at byte AT of TEXT at depth (DEPTH + 1)) in table at name.
         Move AT past the json space of TEXT.
         b is the json byte AT of TEXT.
         AT is AT + 1.
         Finish with table when b = 125.
-        Give up because (the json mistake "a , or } was expected" at byte (AT - 1)) when not (b = 44).
+        Give up because (the json mistake "a , or } was expected" at byte (AT - 1))
+        when not (b = 44).
 
 The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it.
 The bytes between escapes go in one piece.
@@ -281,7 +289,8 @@ byte after the escape.
 def the json escape at byte AT of TEXT
         AT is changed.
         Only in this chapter.
-    Give up because (the json mistake ("a " "\ at the end") at byte (AT + 1)) when AT >= bytes in TEXT.
+    Give up because (the json mistake ("a " "\ at the end") at byte (AT + 1))
+    when AT >= bytes in TEXT.
     e is byte (AT + 1) of TEXT.
     AT is AT + 2.
     Finish with the text of byte e when either e = 34 or either e = 92 or e = 47.
@@ -296,7 +305,8 @@ def the json escape at byte AT of TEXT
     Halves is both (code is between 55296 and 56319) and ((bytes AT to (AT + 1) of TEXT) = "\u").
     Halves?
         Low is the json hex at byte (AT + 2) of TEXT.
-        Give up because (the json mistake "half a letter" at byte (AT + 6)) when low is not between 56320 and 57343.
+        Give up because (the json mistake "half a letter" at byte (AT + 6))
+        when low is not between 56320 and 57343.
         Code is 65536 + (code - 55296) * 1024 + (low - 56320).
         AT is AT + 6.
     (the text of byte code) if code < 128 otherwise (the letter with code code).
@@ -309,7 +319,8 @@ def the json hex at byte AT of TEXT
     For each place in numbers from AT to (AT + 3):
         b is the json byte place of TEXT.
         Digit is the hex digit of byte b.
-        Give up because (the json mistake ("a " "\u needs four hex digits") at byte place) when digit < 0.
+        Give up because (the json mistake ("a " "\u needs four hex digits") at byte place)
+        when digit < 0.
         Code is code * 16 + digit.
     Code.
 

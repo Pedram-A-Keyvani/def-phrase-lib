@@ -1,6 +1,6 @@
 Numbers: `+ - * /`, squared, square roots and powers, half and percent, rounding, a range of whole
 numbers.
-===================================================================================================
+==================================================================================================
 
 NUMBER rounded to PLACES decimal places.
 Example: 22.857 rounded to 1 place
@@ -9,7 +9,8 @@ Example: 22.857 rounded to 1 place
 def NUMBER rounded to PLACES places
 def NUMBER rounded to PLACES place
     Places is PLACES as a number.
-    Give up because "round to 0 up to 20 places" when not (both (places is a whole number) and (places is between 0 and 20)).
+    Give up because "round to 0 up to 20 places"
+    when not (both (places is a whole number) and (places is between 0 and 20)).
     Scale is 10 to the power of places.
     ((NUMBER * scale) rounded) / scale.
 
@@ -155,7 +156,7 @@ machine A / B
 The remainder of A divided by B, for whole numbers: it has the sign of A.
 Example: the remainder of 7 divided by 3
          → 1
-------------------------------------------------------------------------
+-------------------------------------------------------------------------
 machine the remainder of A divided by B
         Not (B = 0).
     answers %
@@ -181,7 +182,7 @@ def NUMBER squared
 The number that, times itself, is NUMBER: NUMBER is 0 or more.
 Example: the square root of 25
          → 5
----------------------------------------------------------------
+--------------------------------------------------------------
 machine the square root of NUMBER
         NUMBER >= 0.
     given value, gives int or float
@@ -222,7 +223,7 @@ NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube roo
 stay exact, and a result too big for 64 bits stops with an error.
 Example: 2 to the power of 10
          → 1024
------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------
 machine NUMBER to the power of POWER
     given value, value, gives int or float
         dl_value number = dl_number(NUMBER, where), power = dl_number(POWER, where);
@@ -240,7 +241,7 @@ machine NUMBER to the power of POWER
 
 How these are written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).
----------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
 mistake sqrt VALUE
     write the square root of VALUE
     because a square root is `the square root of VALUE`

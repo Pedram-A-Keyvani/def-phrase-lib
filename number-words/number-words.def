@@ -45,7 +45,8 @@ def nineteen
 twenty, or twenty one
 ---------------------
 def TENS UNITS
-        For each TENS VALUE in [twenty 20, thirty 30, forty 40, fifty 50, sixty 60, seventy 70, eighty 80, ninety 90].
+        For each TENS VALUE in [twenty 20, thirty 30, forty 40, fifty 50, sixty 60, seventy 70,
+        eighty 80, ninety 90].
         UNITS is 0 when left out.
         UNITS is less than 10.
     VALUE + UNITS.

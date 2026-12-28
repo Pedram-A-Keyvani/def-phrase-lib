@@ -94,7 +94,7 @@ machine wait COUNT
 
 How a line is written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).
---------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
 mistake print VALUE
     write say VALUE
     because a value is shown with `say`

@@ -141,13 +141,13 @@ machine VALUE as a text
 
 the letters of a text, read from its bytes below. A letter is a character of
 UTF-8; places count from 1.
------------------------------------------------------------------------------
+----------------------------------------------------------------------------
 
 The text of the one byte CODE, a number from 0 to 255, the same text each time: the program holds
 it to the end.
 Example: the text of byte 97
          → "a"
------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
 machine the text of byte CODE
     given int, gives text
         static dl_text known[256];
@@ -176,7 +176,7 @@ True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such
 up to 191.
 Example: byte 2 of "é" continues a letter
          → True
--------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------
 def byte PLACE of TEXT continues a letter
         Only in this chapter.
     (byte PLACE of TEXT) is between 128 and 191.
@@ -192,14 +192,14 @@ def byte PLACE of TEXT starts a letter
 How many letters TEXT has.
 Example: the length of "héllo"
          → 5
--------------------------------------
+------------------------------
 def the length of TEXT
     The count of (TEXT as a text).
 
 The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
 Example: where in "héllo" letter 2 starts
          → 3
-----------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------
 def where in TEXT letter PLACE starts
     All is TEXT as a text.
     Left is PLACE.
@@ -215,7 +215,7 @@ def where in TEXT letter PLACE starts
 The place where the letter that starts at byte FROM of TEXT ends.
 Example: the end of the letter at byte 2 of "héllo"
          → 3
-------------------------------------------------------------------
+-----------------------------------------------------------------
 def the end of the letter at byte FROM of TEXT
     Last is bytes in TEXT.
     To is FROM.
@@ -242,7 +242,8 @@ def letter PLACE of TEXT
     n is PLACE as a place in a text.
     Last is bytes in all.
     From is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1.
-    Give up because ("there is no letter " n ": the text has " (the length of all)) when from > last.
+    Give up because ("there is no letter " n ": the text has " (the length of all))
+    when from > last.
     To is the end of the letter at byte from of all.
     First is byte from of all.
     The text of byte first when both from = to and first < 128;
@@ -260,7 +261,8 @@ def the part of TEXT from FIRST to LAST
     From is 1 if from < 1 otherwise from.
     To is last if to > last otherwise to.
     An empty text when from > to;
-    otherwise bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts) of all.
+    otherwise bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts)
+    of all.
 
 The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the
 letter where the text PART first starts. 0 if it is not in it.
@@ -292,7 +294,8 @@ def the code of LETTER
     First is (byte 1 of one) if size > 0 otherwise 0.
     Finish with first when both size = 1 and first < 128.
     Give up because "only one letter has a code" when not ((the length of one) = 1).
-    Code is the remainder of first divided by (32 if first < 224 otherwise (16 if first < 240 otherwise 8)).
+    Code is the remainder of first divided by
+    (32 if first < 224 otherwise (16 if first < 240 otherwise 8)).
     Place is 2.
     Repeat while place <= size:
         Code is code * 64 + the remainder of (byte place of one) divided by 64.
@@ -303,7 +306,7 @@ The letter that has the number CODE, written in UTF-8: one byte below 128, else 
 says how many follow, and six bits of CODE in each byte after it.
 Example: the letter with code 97
          → "a"
----------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
 def the letter with code CODE
     Code is CODE as a place in a text.
     Give up because ("no letter has the code " code) when either code < 1 or code > 1114111.
@@ -395,7 +398,7 @@ machine where PART is in TEXT from byte FROM
 
 PIECE added to the end of the text TEXT, a number or any other value written as `say` writes it.
 The text grows where it is, with room to grow more, when TEXT is the only name that has it.
--------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------
 shared c
     /* PIECE at the end of the text *NOW: where it is when only *NOW has it and it grows, else in a
      * new text that grows, given back for the name to have */
@@ -452,7 +455,7 @@ machine add PIECE to the end of TEXT
 
 Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text,
 with no text made for them on the way. Bytes past either end of TEXT are left out.
----------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
 machine copy bytes FROM to TO of TEXT to the end of OUT
         OUT is set.
     given int, int, text, value
@@ -471,7 +474,7 @@ machine copy bytes FROM to TO of TEXT to the end of OUT
 
 Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
---------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
 machine keep bytes FROM to TO of TEXT in LIST
         Only in this chapter.
         LIST is changed.
@@ -505,8 +508,11 @@ def wide space bytes at PLACE of TEXT
     b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0.
     c is (byte (PLACE + 2) of TEXT) if left >= 2 otherwise 0.
     2 when both a = 194 and (either b = 133 or b = 160);
-    3 when both (both a = 226 and b = 128) and (either (c is between 128 and 138) or either (c is between 168 and 169) or c = 175);
-    3 when either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128));
+    3 when both (both a = 226 and b = 128) and
+    (either (c is between 128 and 138) or either (c is between 168 and 169) or c = 175);
+    3 when either (both a = 225 and (both b = 154 and c = 128))
+    or either (both a = 226 and (both b = 129 and c = 159))
+    or (both a = 227 and (both b = 128 and c = 128));
     otherwise 0.
 
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.

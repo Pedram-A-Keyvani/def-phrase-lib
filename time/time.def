@@ -8,7 +8,7 @@ The time now where the program runs, written as FORMAT says, as C's strftime wri
 is like 14:05.
 Example: the time now as "%H:%M"
          → "14:05", the time now (not checked)
-------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
 machine the time now as FORMAT
         c calls it dl_now.
         Can differ each time.

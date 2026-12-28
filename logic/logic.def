@@ -23,7 +23,7 @@ True if QUESTION is false, and false if it is true. It is said inside the questi
 and `TEXT does not contain PART`: the lines under it say what a word of the question becomes.
 Example: not 1 > 2
          → True
-----------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------
 machine not QUESTION
         Is → is not.
         Are → are not.

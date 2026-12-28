@@ -81,7 +81,7 @@ c for hooks
 `a size with width 3 and height 2` is one, and `the width of floor` is a part of it, which
 `the width of floor is 4` sets. A thing has up to eight parts, each said without `a`:
 `a card has rank, suit and back color`. Two things may have a part of the same name.
--------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------
 statement a THING has PARTS
     hook line
         thing_introduced(self);
@@ -91,7 +91,7 @@ statement an THING has PARTS
         thing_introduced(self);
 
 Stops because THING has no part KEY. A text of the runtime has its length, and no zero at its end.
-------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
 shared c
     static _Noreturn void dl_no_part(const dl_site *where, dl_text key, dl_value thing) {
         dl_text shown = dl_shown(thing);
