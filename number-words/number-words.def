@@ -91,6 +91,6 @@ def COUNT billion REST
     COUNT * 1000000000 + REST
 
 resources
-    language
+    grammar
     math
     comparison

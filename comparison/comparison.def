@@ -245,7 +245,7 @@ def ITEM is one of ITEMS
     ITEMS contains ITEM when ITEM is one of ITEMS
 
 resources
-    language
+    grammar
     logic
     numbers
     forms

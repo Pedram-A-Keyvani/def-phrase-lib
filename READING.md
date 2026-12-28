@@ -9,8 +9,8 @@ The exact rules, for who wants to know why a line reads as it does, or writes wo
 | Words that hold lines | [how they are made](#words-that-hold-lines), [rules](#rules), [`until it`](#until-it), [`it did not work?`](#it-did-not-work), [`each`](#each), [things](#things) |
 | Writing words | [clean words](#clean-words), [questions answered while compiling](#questions-answered-while-compiling), [lines that run while compiling](#lines-that-run-while-compiling) |
 
-def-phrase is itself a word of this library: `language def`, in [def.def](language/def.def), with its reader in
-[language/def/](language/def).
+def-phrase is itself a word of this library: `language def`, in [def.def](grammar/def.def), with its reader in
+[grammar/def/](grammar/def).
 
 ## Lines and blocks
 
@@ -19,7 +19,7 @@ tabs in one and spaces in the next is an error.
 
 ## What a file can see
 
-A file reads with its own words and those of its `resources`, **not** with what those use in turn. That goes for `lib/language`
+A file reads with its own words and those of its `resources`, **not** with what those use in turn. That goes for `lib/grammar`
 too: a file that names `shapes` still names `lib/math` to write `2 * 3`. A line that needs a word from elsewhere says so:
 ``cannot read this line without the resource `lib/math` ``.
 
@@ -82,7 +82,7 @@ repeat 3 times       `repeat COUNT times` runs the lines under it: indent them b
 x is 1 y is 2        this line is two steps, `x is 1` and `y is 2`: put each on a line of its own
 say 1 +              `+` needs something after it: `A + B`
 say (1 + 2           a `(` without its `)`
-def double A0        `def` is a language of lib/language, which this file does not use: it needs the resource `lib/language`
+def double A0        `def` is a language of lib/grammar, which this file does not use: it needs the resource `lib/grammar`
 ```
 
 It also says when a place is written in small letters (`def twice x`), a question has no `?`, or a def has nothing under it.

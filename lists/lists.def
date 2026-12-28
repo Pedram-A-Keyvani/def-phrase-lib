@@ -189,7 +189,7 @@ machine ITEMS joined with BETWEEN
         return all;
 
 resources
-    language
+    grammar
     comparison
     errors
     forms

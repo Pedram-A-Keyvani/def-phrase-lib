@@ -270,7 +270,7 @@ def PERCENT percent of WHOLE
     the result is at least 0 when both PERCENT is at least 0 and WHOLE is at least 0
 
 resources
-    language
+    grammar
     numbers
     forms
     logic

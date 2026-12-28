@@ -145,7 +145,7 @@ def ITEM ∉ LIST
     LIST does not contain ITEM
 
 resources
-    language
+    grammar
     logic
     forms
     comparison

@@ -76,6 +76,6 @@ machine no value
         return dl_nothing();
 
 resources
-    language
+    grammar
     forms
     logic

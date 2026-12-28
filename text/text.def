@@ -726,7 +726,7 @@ def the small letter of LETTER
     otherwise the letter with code (code + 32).
 
 resources
-    language
+    grammar
     comparison
     forms
     joined

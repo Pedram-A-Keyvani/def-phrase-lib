@@ -54,4 +54,4 @@ machine false
     not false
 
 resources
-    language
+    grammar

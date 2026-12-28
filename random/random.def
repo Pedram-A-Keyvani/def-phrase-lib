@@ -80,7 +80,7 @@ def a random item of LIST
     item (a random number between 1 and the count of LIST) of LIST
 
 resources
-    language
+    grammar
     lists
     numbers
     forms

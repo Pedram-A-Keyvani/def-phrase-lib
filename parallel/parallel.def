@@ -452,5 +452,5 @@ machine find ITEM in ITEMS in parallel where QUESTION
         }
 
 resources
-    language
+    grammar
     random

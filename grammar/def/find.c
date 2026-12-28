@@ -2457,7 +2457,7 @@ void index_words(Program *program, bool for_models) {
     const char *from = program->top->path, *group = NULL;
     Text out = {0};
     if (for_models) page_into(&out, form("%s/KERNEL.md", kernel_home())); /* what every language shares */
-    for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, in language/def.def */
+    for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, in grammar/def.def */
         const Declared *entry = program->declared.at[i];
         if (strcmp(entry->kind, "language") || strcmp(entry->name, "def") || !entry->home) continue;
         const char *path = entry->home->path, *slash = strrchr(path, '/');

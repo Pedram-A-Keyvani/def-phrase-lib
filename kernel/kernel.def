@@ -176,7 +176,7 @@ after lines run while compiling with SELF
     tell the compiler SELF
 
 resources
-    language
+    grammar
     forms
     comparison
     tables

@@ -4,6 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- The chapter `language` is called `grammar`, as it holds statements too, and `language` is a word of the kernel. In an app, write
+  `grammar` and its version in `package.txt`, and `lib/grammar` under each `resources`. The new version of any chapter needs it.
 - `A × B` and `A ÷ B` can stand in a proof, as `A * B` and `A / B` can.
 
 ## v0.3.0: `comparison`, `forms`, `language` and `things`; `kinds` v0.2.0

@@ -1,5 +1,5 @@
 say "Hello world!"
 
 resources
-    lib/language
+    lib/grammar
     lib/console

@@ -318,6 +318,6 @@ mistake until QUESTION
     because `until` alone does the line before it again, and says so with `it`; the lines under a loop are repeated by `repeat until`
 
 resources
-    language
+    grammar
     comparison
     logic

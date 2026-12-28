@@ -19,7 +19,7 @@ language template
         add ([quote, said, quote] put together) to WORD["lines"]
 
 resources
-    language
+    grammar
     kernel as self
     forms
     text

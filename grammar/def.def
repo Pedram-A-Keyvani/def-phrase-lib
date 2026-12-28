@@ -1,9 +1,9 @@
 The language `def`: a word whose body is lines of def-phrase. Its reader, its commands and the
-errors that know it are the C in language/def/.
+errors that know it are the C in grammar/def/.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 ==============================================================================================
 
-def-phrase's reader, its commands and the errors that know it (language/def/).
+def-phrase's reader, its commands and the errors that know it (grammar/def/).
 -------------------------------------------------------------------------------
 c for hooks
     #include "def/read.c"

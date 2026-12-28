@@ -34,4 +34,4 @@ def today
     the time now as "%Y-%m-%d"
 
 resources
-    language
+    grammar

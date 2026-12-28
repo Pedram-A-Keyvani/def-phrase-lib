@@ -7,7 +7,7 @@ For who adds or changes a word of the library.
 1. **Write it in def-phrase**, unless it cannot be. C is for what def-phrase is built on (arithmetic, text and list access, the
    clock, chance) and for the few words whose speed matters.
 2. **One meaning has one phrase.** No `biggest of` beside `the largest of`. Other words someone may ask with are `alias` words in the
-   chapter's [find.index](language/def/INDEX.md).
+   chapter's [find.index](grammar/def/INDEX.md).
 3. **One phrase says one thing**, whatever it is given: `the place of PART in WHOLE` is for a list and for a text.
 4. **A phrase that names a value starts with its article:** `the sum of NUMBERS`, `an empty list`.
 5. **A def tells what it does**, step by step, not how its letters or items move. A step of a few lines is a word of its own.

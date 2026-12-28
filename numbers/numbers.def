@@ -108,4 +108,4 @@ machine A compared with B
         return (p > q) - (p < q);
 
 resources
-    language
+    grammar

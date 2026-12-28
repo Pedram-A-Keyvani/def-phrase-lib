@@ -62,7 +62,7 @@ until it is at least 1
 say "Each pays " the share of bill for people
 
 resources
-    lib/language
+    lib/grammar
     lib/console
     lib/forms
     lib/comparison
@@ -98,7 +98,7 @@ def the share of BILL for PEOPLE
     the result is at least 0
 
 resources
-    lib/language
+    lib/grammar
     lib/comparison
     lib/math
 ```
@@ -119,7 +119,7 @@ resources
 
 How the lines are written:
 
-- A file ends with `resources`, the files it uses, a name on each line under it, `lib/language`
+- A file ends with `resources`, the files it uses, a name on each line under it, `lib/grammar`
   first. A phrase needs the resource it is listed under.
 - `ask for NAME` asks the user for a value and names it; a number typed is a number. A thing of
   several numbers, like a point, is asked for a number at a time: `ask for x1`, `ask for y1`. `say VALUE`
@@ -323,7 +323,7 @@ bmi is body mass index of weight and height
 say "Your BMI is: " bmi
 
 resources
-    lib/language
+    lib/grammar
     lib/console
     lib/math
     lib/forms
@@ -342,7 +342,7 @@ say "Their average is " the average of numbers
 say "The largest is " the largest of numbers
 
 resources
-    lib/language
+    lib/grammar
     lib/console
     lib/forms
     lib/lists
@@ -369,7 +369,7 @@ for each item in basket that is over 4
 say "Together: " the sum of the price of each item in basket
 
 resources
-    lib/language
+    lib/grammar
     lib/things
     lib/console
     lib/forms
@@ -396,7 +396,7 @@ until it is between 0 and 130
 say "You are: " age group of age
 
 resources
-    lib/language
+    lib/grammar
     lib/console
     lib/forms
     lib/comparison

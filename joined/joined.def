@@ -38,4 +38,4 @@ machine VALUE "TEXT"
         return dl_joined(2, (dl_value[]){VALUE, dl_of_text(TEXT)});
 
 resources
-    language
+    grammar

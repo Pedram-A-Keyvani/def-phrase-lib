@@ -119,7 +119,7 @@ machine part KEY of THING
     THING has KEY when the result is not nothing
 
 resources
-    language
+    grammar
     forms
     kinds
     logic

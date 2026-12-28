@@ -1,4 +1,4 @@
-/* def-phrase: its reader, and the commands and errors that know it. Hooks of language/def.def
+/* def-phrase: its reader, and the commands and errors that know it. Hooks of grammar/def.def
  * include these files; they are written against the kernel's def-phrase.h. */
 #ifndef DEF_H
 #define DEF_H
@@ -9,7 +9,7 @@
  * fact `prefer` for the lines after it in its block, `prefer below` for the lines under it, and
  * `prefer within` for the words `part` takes, in brackets. `files` names them, first the one
  * taken first; it and `part` are as the hook wrote them, the names of `words` in them. The
- * statements are declared in language/statements.def; def-phrase knows them by these facts. */
+ * statements are declared in grammar/statements.def; def-phrase knows them by these facts. */
 typedef enum { PREFER_AFTER, PREFER_BELOW, PREFER_WITHIN } Prefers;
 typedef struct { Tokens words; const char *const *names; Prefers prefers; const char *files, *part; struct Source *home; } Chooser;
 
