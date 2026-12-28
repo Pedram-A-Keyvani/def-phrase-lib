@@ -24,6 +24,9 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   compiler leaves out each check it can prove. A file that says `is less than` there needs `comparison` among its resources.
 - `the result`, under `Proofs:`, is what the def gives: `the result is at least 0`. It is asked once, as the def ends, and lines that
   use the def rely on it. `def-phrase proofs FILE` says which lines are proved, and which are checked while running.
+- The titles `Phrase:`, `Body:` and `Proofs:` are statements of the library, so another library can declare its own.
+- A limit may be said in any words: `REST is at most 99`, or a question of your own, decides how a line is grouped as
+  `REST is less than 100` does.
 - Fixed: a line of the program that gives a value, with `it did not work?` under it, did not compile.
 
 ## The chapters, each v0.1.0

@@ -1,5 +1,5 @@
 The statements: lines of a file that are not a word and not a step of the program: names a file shares, which
-file's word to take where two are written alike, and C that words or hooks share.
+file's word to take where two are written alike, C that words or hooks share, and the titles in a word's body.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 =============================================================================================================
 
@@ -137,3 +137,22 @@ statement ( PART from FILES )
     hook line LINE
         LINE["prefer within"] is "FILES"
         LINE["part"] is "PART"
+
+What is said of the phrase, a flag on each line. The title of the body goes over its lines then.
+------------------------------------------------------------------------------------------------
+statement Phrase:
+    hook line LINE
+        LINE["title of"] is "flags"
+
+The lines of the word. The title is needed only after that of its flags.
+------------------------------------------------------------------------
+statement Body:
+    hook line LINE
+        LINE["title of"] is "body"
+
+What always holds, a question on each line: of the places, like `REST is less than 100`, or of what the word gives, like
+`the result is at least 0`. A line that does not hold stops the program; one that the compiler can prove costs nothing.
+------------------------------------------------------------------------------------------------------------------------
+statement Proofs:
+    hook line LINE
+        LINE["title of"] is "promises"

@@ -126,6 +126,7 @@ machine A * B
 A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
 machine A / B
+    answers /
     given value, value, gives int or float
         return dl_arithmetic(A, B, '/', where);
 

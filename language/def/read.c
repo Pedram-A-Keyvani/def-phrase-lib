@@ -315,10 +315,11 @@ static bool between_places(const Word *word) {
 }
 /* what sign_under found for each word of a program: a line tries a word many times */
 static struct { const Program *of; size_t count; const Word **under; bool *looked; } signs;
-/* the C sign WORD is, or is written over: `A * B` for `def A × B` with the body `A * B`; NULL for another word */
+/* the word that WORD is written over, or itself, one whose C `answers` a sign: `A * B` for `def A × B` with the body
+ * `A * B`; NULL for another word */
 static const Word *sign_under(const Program *program, const Word *word) {
     if (!between_places(word)) return NULL;
-    if (word->does == CCODE) return word;
+    if (word->does == CCODE) return word->as_c ? word : NULL;
     if (word->does != TREE || !word->line || word->line->below.length != 1) return NULL;
     if (signs.of != program || signs.count != program->words.length) {
         signs.of = program, signs.count = program->words.length;
@@ -332,7 +333,7 @@ static const Word *sign_under(const Program *program, const Word *word) {
     if (t.length == 3 && !line->below.length && is(t.at[0], word->names[0]) && is(t.at[2], word->names[1]))
         for (size_t w = 0; w < program->words.length && !under; w++) {
             const Word *other = program->words.at[w];
-            if (other->does == CCODE && between_places(other) && is(t.at[1], ((const Tokens *)other->patterns.at[0])->at[1].text)) under = other;
+            if (other->does == CCODE && other->as_c && between_places(other) && is(t.at[1], ((const Tokens *)other->patterns.at[0])->at[1].text)) under = other;
         }
     if (kept) signs.looked[word->number] = true, signs.under[word->number] = under;
     return under;
@@ -340,9 +341,7 @@ static const Word *sign_under(const Program *program, const Word *word) {
 /* '*' for a sign that joins as `*` and `/` do, '+' for one that joins as `+` and `-` do, else 0 */
 static char sign_of(const Program *program, const Word *word) {
     const Word *under = sign_under(program, word);
-    if (!under) return 0;
-    const char *s = ((const Tokens *)under->patterns.at[0])->at[1].text;
-    return !strcmp(s, "+") || !strcmp(s, "-") ? '+' : !strcmp(s, "*") || !strcmp(s, "/") ? '*' : 0;
+    return !under ? 0 : strchr("+-", *under->as_c) ? '+' : strchr("*/%", *under->as_c) ? '*' : 0;
 }
 static bool symbol(const Word *word) {
     for (size_t k = 0; k < word->patterns.length; k++) {
@@ -609,47 +608,21 @@ static bool takes_many(const Word *word, int n) {
     for (size_t v = 0; v < word->versions.length; v++) list &= !strncmp(((const Version *)word->versions.at[v])->given[n], "list", 4);
     return list;
 }
-/* ---- limits: `REST is less than 100`. A grouping that puts a larger number there is none, when the number is
- * known while compiling: one written in the line, or what a def of one line works out from such numbers. */
-/* what a line of `Proofs:` limits, `REST` of `REST is less than 100`: the letters of the place, and the number; 0 when it is no limit */
-static size_t limit_said(const Line *proof, double *limit) {
-    static const char *const said[] = {" is less than ", " < "};
-    const char *is = NULL, *number = NULL;
-    for (size_t i = 0; i < 2 && !is; i++)
-        if ((is = strstr(proof->text, said[i]))) number = is + strlen(said[i]);
-    if (!is) return 0;
-    char *end;
-    *limit = strtod(number, &end);
-    return end == number || *end ? 0 : (size_t)(is - proof->text);
-}
-/* whether WORD has a limit at place N, and which */
-static bool limit_at(const Word *word, int n, double *limit) {
-    for (size_t p = 0; p < word->proofs.length; p++) {
-        const Line *proof = word->proofs.at[p];
-        double said;
-        size_t length = limit_said(proof, &said);
-        if (!length || !word->names[n] || strlen(word->names[n]) != length || strncmp(word->names[n], proof->text, length)) continue;
-        if (limit) *limit = said;
-        return true;
-    }
-    return false;
-}
+/* ---- limits: a line that always holds, of one place and a number, as `REST is less than 100` or `REST is at most 99`.
+ * A grouping that puts a number there of which the line does not hold is none, when the number is known while
+ * compiling: one written in the line, or what a def of one line works out from such numbers. */
 /* the body of each def of one line, as it reads: it is asked for again and again */
 static struct { const Program *of; size_t count; Node **body; bool *looked; } bodies;
 static Node *body_read(Program *program, const Word *word);
+static Node *line_alone(Program *program, const Word *word, Line *line);
 static bool number_from(Program *program, const Word *word, const double *given, const bool *known, const Node *body, int *steps, double *out);
 /* what WORD gives for these numbers, each known or not */
 static bool number_given(Program *program, const Word *word, const double *given, const bool *known, const Node *body, int *steps, double *out) {
     if (--*steps < 0) return false;
-    const Word *under = sign_under(program, word);
-    if (under) {
-        if (!known[0] || !known[1]) return false;
-        const char *sign = ((const Tokens *)under->patterns.at[0])->at[1].text;
-        if (!strcmp(sign, "+")) *out = given[0] + given[1];
-        else if (!strcmp(sign, "-")) *out = given[0] - given[1];
-        else if (!strcmp(sign, "*")) *out = given[0] * given[1];
-        else if (!strcmp(sign, "/") && given[1] != 0) *out = given[0] / given[1];
-        else return false;
+    if (word->as_c) return known[0] && known[1] && worked_out(word->as_c, given[0], given[1], out);
+    if (logic(word)) { /* a question is 1 or 0 */
+        if (!known[0] || (word->takes > 1 && !known[1])) return false;
+        *out = word->answers == ASKS_NOT ? !given[0] : word->answers == ASKS_AND ? given[0] && given[1] : given[0] || given[1];
         return true;
     }
     if (!body) body = body_read(program, word);
@@ -675,27 +648,74 @@ static bool number_of(Program *program, const Alt *alt, int *steps, double *out)
 }
 enum { MOST_STEPS = 1000 }; /* past these, a number is not known while compiling */
 static bool limits_off; /* a line that no grouping within the limits reads is read without them, to say which one it is over */
-/* the first place of WORD given a number that is not under its limit, or -1 */
-static int over_limit(Program *program, const Word *word, Alt *const *args, double *number, double *limit) {
-    for (int n = 0; word->proofs.length && n < word->takes; n++) {
-        int steps = MOST_STEPS;
-        if (args[n] && limit_at(word, n, limit) && number_of(program, args[n], &steps, number) && *number >= *limit) return n;
-    }
-    return -1;
+/* the limits of each word: the lines that hold of one place, and not of a number past any limit */
+typedef struct { const Line *proof; const Node *asks; int place; } Limit;
+static struct { const Program *of; size_t count; List *limits; bool *looked; } limited;
+/* the one place NODE is about, -1 for none so far, -2 for more */
+static int about_place(const Node *node, int so_far) {
+    if (node->what == VARIABLE) return so_far == -1 || so_far == node->variable ? node->variable : -2;
+    for (int n = 0; so_far != -2 && node->what == CALL && n < node->word->takes; n++) if (node->at[n]) so_far = about_place(node->at[n], so_far);
+    return so_far;
 }
-static _Noreturn void say_over(const Line *line, const Word *word, int n, double number, double limit) {
-    fail(line, "%s of `%s` is less than %.15g, and here it is %.15g", word->names[n], phrase_text(word, 0), limit, number);
+static bool holds_of(Program *program, const Word *word, const Limit *limit, double number) {
+    double given[8] = {0}, answer;
+    bool known[8] = {0};
+    int steps = MOST_STEPS;
+    given[limit->place] = number, known[limit->place] = true;
+    return !number_from(program, word, given, known, limit->asks, &steps, &answer) || answer != 0;
+}
+static const List *limits_of(Program *program, const Word *word) {
+    static const List none;
+    if (!word->proofs.length || word->number < 0 || (size_t)word->number >= program->words.length) return &none;
+    if (limited.of != program || limited.count != program->words.length) {
+        limited.of = program, limited.count = program->words.length;
+        limited.limits = take(limited.count * sizeof *limited.limits), limited.looked = take(limited.count * sizeof *limited.looked);
+    }
+    int at = word->number;
+    if (limited.looked[at]) return &limited.limits[at];
+    limited.looked[at] = true; /* a line that says its own word is read without its limits */
+    List found = {0};
+    for (size_t p = 0; p < word->proofs.length; p++) {
+        Limit limit = {word->proofs.at[p], line_alone(program, word, word->proofs.at[p]), -1};
+        if (!limit.asks || (limit.place = about_place(limit.asks, -1)) < 0 || limit.place >= word->takes || holds_of(program, word, &limit, 1e300)) continue;
+        Limit *kept = take(sizeof *kept);
+        *kept = limit, push(&found, kept);
+    }
+    if (limited.of == program && limited.count == program->words.length) limited.limits[at] = found;
+    const List *kept = memcpy(take(sizeof found), &found, sizeof found);
+    return kept;
+}
+static bool limit_at(Program *program, const Word *word, int n) {
+    const List *limits = limits_of(program, word);
+    for (size_t i = 0; i < limits->length; i++) if (((const Limit *)limits->at[i])->place == n) return true;
+    return false;
+}
+/* the first limit of WORD that does not hold of the number it is given, or NULL */
+static const Limit *over_limit(Program *program, const Word *word, Alt *const *args, double *number) {
+    const List *limits = word->proofs.length ? limits_of(program, word) : NULL;
+    for (size_t i = 0; limits && i < limits->length; i++) {
+        const Limit *limit = limits->at[i];
+        int steps = MOST_STEPS;
+        if (args[limit->place] && number_of(program, args[limit->place], &steps, number) && !holds_of(program, word, limit, *number)) return limit;
+    }
+    return NULL;
+}
+static _Noreturn void say_over(const Line *line, const Word *word, const Limit *limit, double number) {
+    const char *name = word->names[limit->place], *said = limit->proof->text;
+    size_t length = strlen(name);
+    if (!strncmp(said, name, length) && said[length] == ' ') fail(line, "%s of `%s`%s, and here it is %.15g", name, phrase_text(word, 0), said + length, number);
+    fail(line, "in `%s`, %s, and here %s is %.15g", phrase_text(word, 0), said, name, number);
 }
 static void check_limits(Program *program, const Line *line, const Alt *alt) {
-    double number, limit;
+    double number;
     if (!alt->word) return;
     for (int i = 0; i < alt->word->takes; i++)
         if (alt->at[i]) check_limits(program, line, alt->at[i]);
-    int n = over_limit(program, alt->word, alt->at, &number, &limit);
-    if (n >= 0) say_over(line, alt->word, n, number, limit);
+    const Limit *limit = over_limit(program, alt->word, alt->at, &number);
+    if (limit) say_over(line, alt->word, limit, number);
 }
 /* the shape of the words: see the top of this part */
-static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Alt **args, char role) {
+static bool shaped(Reading *r, const Word *word, const Tokens *pattern, Alt **args, char role) {
     int first = -1, last = -1, n;
     if (open_place(pattern->at[0], &n)) first = n;
     if (open_place(pattern->at[pattern->length - 1], &n)) last = n;
@@ -717,7 +737,7 @@ static bool shaped(const Reading *r, const Word *word, const Tokens *pattern, Al
         int inner = -1, outer = i;
         const Tokens *in = a->word->patterns.at[0];
         if (!is_slot(in->at[i == first ? in->length - 1 : 0].text, &inner)) inner = -1;
-        if (limit_at(word, outer, NULL) || (inner >= 0 && limit_at(a->word, inner, NULL))) continue;
+        if (limit_at(r->program, word, outer) || (inner >= 0 && limit_at(r->program, a->word, inner))) continue;
         if (phrase && i == first && a->role == 'p' && a->open_right && !a->open_left) return false;
         if (phrase && first >= 0 && last >= 0 && first != last && i == last && (a->role == 'p' || a->role == 'q') && a->open_left && a->open_right) return false;
     }
@@ -1045,8 +1065,8 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                     Alt made = {0};
                     if (fits(r->program, &shape, args, at->special, &made) && (!within || (!made.step && made.gives & BOOL))) {
                         char role = role_of(word, &made);
-                        double number, limit;
-                        if (shaped(r, word, &pattern, args, role) && (limits_off || over_limit(r->program, word, args, &number, &limit) < 0)) {
+                        double number;
+                        if (shaped(r, word, &pattern, args, role) && (limits_off || !over_limit(r->program, word, args, &number))) {
                             Text canon = {0}, pretty = {0};
                             bool join = joins(word);
                             add(&canon, join ? "J{" : "w%d{", word->number);
@@ -1978,16 +1998,9 @@ static void wanted(Program *program, const Scope *scope, Line *line, Text *neede
  * run only when a line has failed, so nothing here costs the app or a good build anything. */
 
 
-static Node *body_read(Program *program, const Word *word) {
-    if (word->does != TREE || !word->line || word->line->below.length != 1 || word->number < 0 || (size_t)word->number >= program->words.length) return NULL;
-    Line *line = word->line->below.at[0];
+/* LINE, of the word whose places it names, read by itself; NULL when it is a question with lines under it */
+static Node *line_alone(Program *program, const Word *word, Line *line) {
     if (line->below.length || !line->source) return NULL;
-    if (bodies.of != program || bodies.count != program->words.length) {
-        bodies.of = program, bodies.count = program->words.length;
-        bodies.body = take(bodies.count * sizeof *bodies.body), bodies.looked = take(bodies.count * sizeof *bodies.looked);
-    }
-    if (bodies.looked[word->number]) return bodies.body[word->number];
-    bodies.looked[word->number] = true; /* a body that says its own word finds none: its number is not known */
     Choice *around = preferred;
     int was_loose = loose;
     bool was_joined = joined, was_off = limits_off;
@@ -1998,14 +2011,24 @@ static Node *body_read(Program *program, const Word *word) {
     Statement statement = {0};
     read_whole(program, &places, line, &statement);
     preferred = around, loose = was_loose, joined = was_joined, limits_off = was_off;
-    return bodies.body[word->number] = statement.question ? NULL : statement.node;
+    return statement.question ? NULL : statement.node;
+}
+static Node *body_read(Program *program, const Word *word) {
+    if (word->does != TREE || !word->line || word->line->below.length != 1 || word->number < 0 || (size_t)word->number >= program->words.length) return NULL;
+    if (bodies.of != program || bodies.count != program->words.length) {
+        bodies.of = program, bodies.count = program->words.length;
+        bodies.body = take(bodies.count * sizeof *bodies.body), bodies.looked = take(bodies.count * sizeof *bodies.looked);
+    }
+    if (bodies.looked[word->number]) return bodies.body[word->number];
+    bodies.looked[word->number] = true; /* a body that says its own word finds none: its number is not known */
+    return bodies.body[word->number] = line_alone(program, word, word->line->below.at[0]);
 }
 static List names_known; /* of Source: those whose names with signs in them are known, see own_names */
 /* What reading lines changes outside the compiler's memory, put back after something is tried */
 static void reading_remembers(void) {
     remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
-    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&bodies, sizeof bodies), remember(&limits_off, sizeof limits_off), remember(&choosing, sizeof choosing);
+    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&bodies, sizeof bodies), remember(&limited, sizeof limited), remember(&limits_off, sizeof limits_off), remember(&choosing, sizeof choosing);
 }
 typedef struct { Program *program; const Scope *scope; const Line *line; const char *text; bool block; } Trying;
 static const char *read_line(void *given) {

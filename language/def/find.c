@@ -2207,18 +2207,28 @@ static size_t letters_in(const char *text) {
     for (const unsigned char *s = (const unsigned char *)text; *s; s++) letters += (*s & 0xC0) != 0x80;
     return letters;
 }
-static const char *draft_of(const List *steps, const List *uses, const char *from) {
+/* the lines over the body of a new word: its words in capitals that are no places, each said by a flag, and the titles */
+static List over_body(const Program *program, const Planned *step) {
+    List over = {0};
+    for (const char *word = step->literal; word && *word;) {
+        size_t n = strcspn(word, " ");
+        const char *flag = literal_flag(program, NULL, copy(word, n));
+        if (flag && !over.length) push(&over, (void *)title_of(program, PHRASE));
+        if (flag) push(&over, (void *)flag);
+        word += n + strspn(word + n, " ");
+    }
+    if (over.length) push(&over, (void *)title_of(program, BODY));
+    return over;
+}
+static const char *draft_of(const Program *program, const List *steps, const List *uses, const char *from) {
     Text out = {0};
     for (size_t i = 0; i < steps->length; i++) { /* the new words first, their bodies saying what to describe */
         const Planned *step = steps->at[i];
         if (!step->define || !step->describe) continue;
-        add(&out, "def %s\n%s", step->define, step->literal ? form("    %s\n", titles[PHRASE]) : "");
-        for (const char *word = step->literal; word && *word;) { /* `BMI is a word` */
-            size_t n = strcspn(word, " ");
-            add(&out, "    %.*s is a word\n", (int)n, word);
-            word += n + strspn(word + n, " ");
-        }
-        add(&out, "%s    %s\n    ", step->literal ? form("    %s\n", titles[BODY]) : "", step->describe);
+        add(&out, "def %s\n", step->define);
+        List over = over_body(program, step);
+        for (size_t l = 0; l < over.length; l++) add(&out, "    %s\n", (const char *)over.at[l]);
+        add(&out, "    %s\n    ", step->describe);
         for (size_t l = letters_in(step->describe); l; l--) add(&out, "-");
         add(&out, "\n\n");
     }
@@ -2266,7 +2276,7 @@ void plan_words(Program *program, const char *text, bool json) {
     asking.source = program->top;
     asking.file = program->top->path;
     List steps = plan_of(program, &asking, text), uses = plan_uses(&steps);
-    const char *from = program->top->path, *draft = draft_of(&steps, &uses, from);
+    const char *from = program->top->path, *draft = draft_of(program, &steps, &uses, from);
     if (!json) {
         fputs(draft, stdout);
         return;
@@ -2290,7 +2300,8 @@ void plan_words(Program *program, const char *text, bool json) {
         if (step->said) add(&out, ", \"said\": "), json_text(&out, step->said);
         if (step->define) add(&out, ", \"define\": "), json_text(&out, step->define), add(&out, ", \"line_for\": "), json_text(&out, step->line_for),
                           add(&out, ", \"line_uses\": "), json_uses(&out, &step->line_uses);
-        if (step->literal) add(&out, ", \"literal\": "), json_text(&out, step->literal);
+        List over = over_body(program, step);
+        for (size_t l = 0; l < over.length; l++) add(&out, l ? ", " : ", \"over_body\": ["), json_text(&out, over.at[l]), add(&out, l + 1 < over.length ? "" : "]");
         if (step->describe) add(&out, ", \"describe\": "), json_text(&out, step->describe);
         add(&out, ", \"phrases\": [");
         for (size_t p = 0; p < step->phrases.length; p++) add(&out, "%s", p ? ", " : ""), json_hit(&out, step->phrases.at[p], from);
