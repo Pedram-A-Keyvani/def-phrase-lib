@@ -5,7 +5,11 @@ The letter LETTER as a JSON text writes it, added to the end of the text OUT: af
 or by its code in four hex digits, a letter past 65535 in two halves of 1024.
 Example: add the json escape of a line break to the end of out
 ------------------------------------------------------------------------------------------------
-def[OUT is changed, only in this chapter] add the json escape of LETTER to the end of OUT
+def add the json escape of LETTER to the end of OUT
+    Phrase:
+    OUT is changed
+    only in this chapter
+    Body:
     code is the code of LETTER
     short is the short json escape of code
     add "\" to the end of OUT
@@ -29,7 +33,10 @@ code is written in four hex digits after a backslash and u.
 Example: the short json escape of 10
          → "n"
 -----------------------------------------------------------------------------------------------
-def[only in this chapter] the short json escape of CODE
+def the short json escape of CODE
+    Phrase:
+    only in this chapter
+    Body:
     a quotation mark when CODE = 34.
     "\" when CODE = 92.
     "n" when CODE = 10.
@@ -42,7 +49,11 @@ def[only in this chapter] the short json escape of CODE
 CODE in four hex digits, small letters for 10 to 15, added to the end of the text OUT.
 Example: add the four hex digits of 233 to the end of out
 --------------------------------------------------------------------------------------
-def[OUT is changed, only in this chapter] add the four hex digits of CODE to the end of OUT
+def add the four hex digits of CODE to the end of OUT
+    Phrase:
+    OUT is changed
+    only in this chapter
+    Body:
     digits is "0123456789abcdef"
     for each shift in [4096, 256, 16, 1]
         d is the remainder of ((CODE - the remainder of CODE divided by shift) / shift) divided by 16
@@ -73,7 +84,11 @@ def VALUE as json
 VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same
 text.
 ---------------------------------------------------------------------------------------------
-def[OUT is changed, only in this chapter] add the json of VALUE to the end of OUT
+def add the json of VALUE to the end of OUT
+    Phrase:
+    OUT is changed
+    only in this chapter
+    Body:
     VALUE is a text?
         all is VALUE as a text
         add a quotation mark to the end of OUT
@@ -125,7 +140,10 @@ quotation mark and a backslash.
 Example: byte 1 of "a" is written as it is in json
          → True
 --------------------------------------------------------------------------------------------------
-def[only in this chapter] byte PLACE of TEXT is written as it is in json
+def byte PLACE of TEXT is written as it is in json
+    Phrase:
+    only in this chapter
+    Body:
     b is byte PLACE of TEXT
     both (b is between 32 and 126) and not (either b = 34 or b = 92)
 
@@ -144,18 +162,28 @@ def TEXT read as json
 
 The error for a text that is not JSON: what is wrong, and the byte where.
 -------------------------------------------------------------------------
-def[only in this chapter] the json mistake WHAT at byte AT
+def the json mistake WHAT at byte AT
+    Phrase:
+    only in this chapter
+    Body:
     "this text is not JSON: " WHAT " at letter " AT
 
 Byte AT of TEXT, or 0 past its end.
 -----------------------------------
-def[only in this chapter] the json byte AT of TEXT
+def the json byte AT of TEXT
+    Phrase:
+    only in this chapter
+    Body:
     (byte AT of TEXT) if AT <= bytes in TEXT otherwise 0
 
 AT moved to the first byte of TEXT from AT on that is not a space, a tab or a line break, or one
 past the end.
 ------------------------------------------------------------------------------------------------
-def[AT is changed, only in this chapter] move AT past the json space of TEXT
+def move AT past the json space of TEXT
+    Phrase:
+    AT is changed
+    only in this chapter
+    Body:
     b is the json byte AT of TEXT
     repeat while either b = 32 or either b = 9 or either b = 10 or b = 13
         AT is AT + 1
@@ -164,7 +192,11 @@ def[AT is changed, only in this chapter] move AT past the json space of TEXT
 The JSON value that starts at byte AT of TEXT, or after spaces there, DEPTH lists and tables deep.
 AT is moved to the byte after it.
 --------------------------------------------------------------------------------------------------
-def[AT is changed, only in this chapter] the json value at byte AT of TEXT at depth DEPTH
+def the json value at byte AT of TEXT at depth DEPTH
+    Phrase:
+    AT is changed
+    only in this chapter
+    Body:
     give up because (the json mistake "lists and tables more than 1000 deep" at byte AT) when DEPTH > 1000
     move AT past the json space of TEXT
     give up because (the json mistake "nothing" at byte AT) when AT > bytes in TEXT
@@ -196,7 +228,11 @@ def[AT is changed, only in this chapter] the json value at byte AT of TEXT at de
 
 The JSON array at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
 ---------------------------------------------------------------------------------
-def[AT is changed, only in this chapter] the json list at byte AT of TEXT at depth DEPTH
+def the json list at byte AT of TEXT at depth DEPTH
+    Phrase:
+    AT is changed
+    only in this chapter
+    Body:
     items is an empty list
     AT is AT + 1
     move AT past the json space of TEXT
@@ -213,7 +249,11 @@ def[AT is changed, only in this chapter] the json list at byte AT of TEXT at dep
 
 The JSON object at byte AT of TEXT, DEPTH deep. AT is moved to the byte after it.
 ----------------------------------------------------------------------------------
-def[AT is changed, only in this chapter] the json table at byte AT of TEXT at depth DEPTH
+def the json table at byte AT of TEXT at depth DEPTH
+    Phrase:
+    AT is changed
+    only in this chapter
+    Body:
     table is a new table
     AT is AT + 1
     move AT past the json space of TEXT
@@ -237,7 +277,11 @@ def[AT is changed, only in this chapter] the json table at byte AT of TEXT at de
 The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it.
 The bytes between escapes go in one piece.
 -----------------------------------------------------------------------------------------------
-def[AT is changed, only in this chapter] the json text at byte AT of TEXT
+def the json text at byte AT of TEXT
+    Phrase:
+    AT is changed
+    only in this chapter
+    Body:
     out is an empty text
     last is bytes in TEXT
     AT is AT + 1
@@ -258,7 +302,11 @@ def[AT is changed, only in this chapter] the json text at byte AT of TEXT
 The letter a JSON escape at byte AT of TEXT stands for, after its backslash. AT is moved to the
 byte after the escape.
 -----------------------------------------------------------------------------------------------
-def[AT is changed, only in this chapter] the json escape at byte AT of TEXT
+def the json escape at byte AT of TEXT
+    Phrase:
+    AT is changed
+    only in this chapter
+    Body:
     give up because (the json mistake ("a " "\ at the end") at byte (AT + 1)) when AT >= bytes in TEXT
     e is byte (AT + 1) of TEXT
     AT is AT + 2
@@ -281,7 +329,10 @@ def[AT is changed, only in this chapter] the json escape at byte AT of TEXT
 
 The number the four hex digits at byte AT of TEXT write.
 --------------------------------------------------------
-def[only in this chapter] the json hex at byte AT of TEXT
+def the json hex at byte AT of TEXT
+    Phrase:
+    only in this chapter
+    Body:
     code is 0
     for each place in numbers from AT to (AT + 3)
         b is the json byte place of TEXT
@@ -294,7 +345,10 @@ What the hex digit with the byte B is worth: 0 to 15, or -1 if B is not one.
 Example: the hex digit of byte 98
          → 11
 ----------------------------------------------------------------------------
-def[only in this chapter] the hex digit of byte B
+def the hex digit of byte B
+    Phrase:
+    only in this chapter
+    Body:
     B - 48 when B is between 48 and 57.
     B - 87 when B is between 97 and 102.
     B - 55 when B is between 65 and 70.

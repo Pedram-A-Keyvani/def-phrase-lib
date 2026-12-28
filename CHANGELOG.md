@@ -2,6 +2,23 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
+## Next
+
+- A def has its flags and limits on lines of their own, under `Phrase:` and `Proofs:`, and `def[...]` is no more:
+
+  ```
+  def COUNT thousand REST
+      Phrase:
+      REST is 0 when left out
+      Body:
+      COUNT × 1000 + REST
+      Proofs:
+      COUNT is less than 1000
+      REST is less than 1000
+  ```
+
+  `Body:` is needed only after `Phrase:`. A word in C keeps its flags in brackets, `machine[NAME is set] ask for NAME`.
+
 ## The chapters, each v0.1.0
 
 The library is a book: each chapter has versions of its own, and an app takes the ones it needs. It needs def-phrase v0.56.0.

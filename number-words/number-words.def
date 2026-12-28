@@ -44,29 +44,68 @@ def nineteen
 
 twenty, or twenty one
 ---------------------
-def[for each TENS VALUE in [twenty 20, thirty 30, forty 40, fifty 50, sixty 60, seventy 70, eighty 80, ninety 90], UNITS is less than 10, UNITS is 0 when left out] TENS UNITS
+def TENS UNITS
+    Phrase:
+    for each TENS VALUE in [twenty 20, thirty 30, forty 40, fifty 50, sixty 60, seventy 70, eighty 80, ninety 90]
+    UNITS is 0 when left out
+    Body:
     VALUE + UNITS
+    Proofs:
+    UNITS is less than 10
 
 one hundred, one hundred five, or one hundred and five
 ------------------------------------------------------
-def[COUNT is less than 100, REST is less than 100, REST is 0 when left out] COUNT hundred REST
+def COUNT hundred REST
+    Phrase:
+    REST is 0 when left out
+    Body:
     COUNT * 100 + REST
-def[COUNT is less than 100, REST is less than 100] COUNT hundred and REST
+    Proofs:
+    COUNT is less than 100
+    REST is less than 100
+
+def COUNT hundred and REST
     COUNT * 100 + REST
+    Proofs:
+    COUNT is less than 100
+    REST is less than 100
 
 two thousand, or two thousand three hundred
 -------------------------------------------
-def[COUNT is less than 1000, REST is less than 1000, REST is 0 when left out] COUNT thousand REST
+def COUNT thousand REST
+    Phrase:
+    REST is 0 when left out
+    Body:
     COUNT * 1000 + REST
-def[COUNT is less than 1000, REST is less than 1000] COUNT thousand and REST
+    Proofs:
+    COUNT is less than 1000
+    REST is less than 1000
+
+def COUNT thousand and REST
     COUNT * 1000 + REST
+    Proofs:
+    COUNT is less than 1000
+    REST is less than 1000
 
 one million, or one million two hundred thousand
 ------------------------------------------------
-def[COUNT is less than 1000, REST is less than 1000000, REST is 0 when left out] COUNT million REST
+def COUNT million REST
+    Phrase:
+    REST is 0 when left out
+    Body:
     COUNT * 1000000 + REST
-def[COUNT is less than 1000, REST is less than 1000000000, REST is 0 when left out] COUNT billion REST
+    Proofs:
+    COUNT is less than 1000
+    REST is less than 1000000
+
+def COUNT billion REST
+    Phrase:
+    REST is 0 when left out
+    Body:
     COUNT * 1000000000 + REST
+    Proofs:
+    COUNT is less than 1000
+    REST is less than 1000000000
 
 resources
     language

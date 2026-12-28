@@ -11,7 +11,7 @@ For who adds or changes a word of the library.
 3. **One phrase says one thing**, whatever it is given: `the place of PART in WHOLE` is for a list and for a text.
 4. **A phrase that names a value starts with its article:** `the sum of NUMBERS`, `an empty list`.
 5. **A def tells what it does**, step by step, not how its letters or items move. A step of a few lines is a word of its own.
-   One that only its chapter needs is `[only in this chapter]`.
+   One that only its chapter needs is `only in this chapter`.
 6. **C that words share** is a word with a C name, `[c calls it dl_number]`, so it is written once.
 7. **Name only the resources** a file's own bodies and C need.
 
@@ -27,7 +27,7 @@ chapter that changed, and to no other. The tags without a name, up to `v0.53.1`,
 | Do | Why |
 |---|---|
 | grow a text with `add PIECE to the end of TEXT` | it is not copied while no one else has it |
-| take the caller's name with `[OUT is changed]` | the pieces go straight into its text, with none made for them |
+| take the caller's name with `OUT is changed` | the pieces go straight into its text, with none made for them |
 | say `given list of int` where it helps | the loop reads plain C numbers |
 | say `given int, int` for a sign | without it a loop took 7 times as many instructions |
 | say `kept` for a value a C word keeps | the value is not copied when it is read for the last time: 20% fewer on `json` |
@@ -52,7 +52,7 @@ In def-phrase now:
 | `with ... replaced by` | `replace` | 2.1 | 1.20 | a text that grows, not pieces joined |
 | `split by` | `text` | 2.2 | 1.23 | each part kept as where it is in the text |
 | `as json` | `json` | 8.5 | 1.9 | writing into the caller's text |
-| `read as json` | 19,667 rows | 5 | 1.7 | moving the caller's place, with `[AT is changed]` |
+| `read as json` | 19,667 rows | 5 | 1.7 | moving the caller's place, with `AT is changed` |
 | `the length of` | its loop | 3 | 1.24 | `answers +` |
 
 Still in C:

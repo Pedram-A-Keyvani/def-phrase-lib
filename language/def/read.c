@@ -433,7 +433,7 @@ static bool has_fact(const Word *word, const char *name) {
         if (!strcmp(((const FactKept *)word->facts.at[i])->name, name) && strcmp(((const FactKept *)word->facts.at[i])->value, "0")) return true;
     return false;
 }
-static void check_limit(const Word *word, const FactKept *fact);
+static void check_proof(const Word *word, const Line *proof);
 /* the facts of words this reader knows, beside the kernel's */
 static void check_facts(const Program *program) {
     static const Program *checked;
@@ -444,9 +444,9 @@ static void check_facts(const Program *program) {
         const Word *word = program->words.at[w];
         for (size_t i = 0; i < word->facts.length; i++) {
             const FactKept *fact = word->facts.at[i];
-            if (strcmp(fact->name, "follows rules") && strcmp(fact->name, "within") && strcmp(fact->name, "less than")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
-            if (!strcmp(fact->name, "less than")) check_limit(word, fact);
+            if (strcmp(fact->name, "follows rules") && strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
         }
+        for (size_t i = 0; i < word->proofs.length; i++) check_proof(word, word->proofs.at[i]);
     }
 }
 /* a rule: a word that does or gives its one later place, when its question holds (`RULE when QUESTION`) */
@@ -604,26 +604,35 @@ static bool takes_many(const Word *word, int n) {
 }
 /* ---- limits: `REST is less than 100`. A grouping that puts a larger number there is none, when the number is
  * known while compiling: one written in the line, or what a def of one line works out from such numbers. */
+/* what a line of `Proofs:` limits, `REST` of `REST is less than 100`: the letters of the place, and the number; 0 when it is no limit */
+static size_t limit_said(const Line *proof, double *limit) {
+    const char *is = strstr(proof->text, " is less than ");
+    if (!is) return 0;
+    const char *number = is + strlen(" is less than ");
+    char *end;
+    *limit = strtod(number, &end);
+    return end == number || *end ? 0 : (size_t)(is - proof->text);
+}
 /* whether WORD has a limit at place N, and which */
 static bool limit_at(const Word *word, int n, double *limit) {
-    for (size_t f = 0; f < word->facts.length; f++) {
-        const FactKept *fact = word->facts.at[f];
-        const char *space = strcmp(fact->name, "less than") ? NULL : strrchr(fact->value, ' ');
-        if (!space || !word->names[n] || strlen(word->names[n]) != (size_t)(space - fact->value) || strncmp(word->names[n], fact->value, space - fact->value)) continue;
-        if (limit) *limit = atof(space + 1);
+    for (size_t p = 0; p < word->proofs.length; p++) {
+        const Line *proof = word->proofs.at[p];
+        double said;
+        size_t length = limit_said(proof, &said);
+        if (!length || !word->names[n] || strlen(word->names[n]) != length || strncmp(word->names[n], proof->text, length)) continue;
+        if (limit) *limit = said;
         return true;
     }
     return false;
 }
-/* a limit names a place of the phrase and a number */
-static void check_limit(const Word *word, const FactKept *fact) {
-    const char *space = strrchr(fact->value, ' ');
-    char *end = NULL;
-    if (space) strtod(space + 1, &end);
-    if (!space || end == space + 1 || *end) fail(word->line, "`%s` is no limit: a place is less than a number, as `[REST is less than 100]` says", fact->value);
+/* a line of `Proofs:` names a place of the phrase and a number */
+static void check_proof(const Word *word, const Line *proof) {
+    double limit;
+    size_t length = proof->below.length ? 0 : limit_said(proof, &limit);
+    if (!length) fail(proof, "a line of `Proofs:` says that a place is less than a number, as `REST is less than 100` does");
     for (int n = 0; n < word->takes; n++)
-        if (word->names[n] && strlen(word->names[n]) == (size_t)(space - fact->value) && !strncmp(word->names[n], fact->value, space - fact->value)) return;
-    if (!word->line->left_out) fail(word->line, "%.*s is no place of the phrase, so it has no limit", (int)(space - fact->value), fact->value);
+        if (word->names[n] && strlen(word->names[n]) == length && !strncmp(word->names[n], proof->text, length)) return;
+    if (!word->line->left_out) fail(proof, "%.*s is no place of the phrase, so it has no limit", (int)length, proof->text);
 }
 /* the body of each def of one line, as it reads: it is asked for again and again */
 static struct { const Program *of; size_t count; Node **body; bool *looked; } bodies;
@@ -668,7 +677,7 @@ enum { MOST_STEPS = 1000 }; /* past these, a number is not known while compiling
 static bool limits_off; /* a line that no grouping within the limits reads is read without them, to say which one it is over */
 /* the first place of WORD given a number that is not under its limit, or -1 */
 static int over_limit(Program *program, const Word *word, Alt *const *args, double *number, double *limit) {
-    for (int n = 0; word->facts.length && n < word->takes; n++) {
+    for (int n = 0; word->proofs.length && n < word->takes; n++) {
         int steps = MOST_STEPS;
         if (args[n] && limit_at(word, n, limit) && number_of(program, args[n], &steps, number) && *number >= *limit) return n;
     }
@@ -775,7 +784,7 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
         places_of(r, word, pattern, p + 1, k, to, -1, s, found);
     }
 }
-/* What a sign that is a place says in a line: with `[ⁿ is N]`, `ⁿ` is the place N of the def the line is in, or
+/* What a sign that is a place says in a line: with `ⁿ is N`, `ⁿ` is the place N of the def the line is in, or
  * else the name `n`; NULL when neither is set. */
 static const char *named_by_sign(Reading *r, const char *name) {
     if (variable_of(r, name) >= 0) return name;

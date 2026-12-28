@@ -47,9 +47,9 @@ gets what it takes is kept:
 4. **A phrase that starts with a word** takes all that follows it: `twice 1 plus 2` is `twice (1 plus 2)`.
 5. **A phrase with places at both ends** reads from the left: `1 plus 2 minus 3` is `(1 plus 2) minus 3`.
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
-7. **A place that may be left out** is left out only where nothing is there for it: with `def[NAME is "friend" when left out] hello NAME`,
+7. **A place that may be left out** is left out only where nothing is there for it: with `NAME is "friend" when left out` for `def hello NAME`,
    `hello "Ada"` gives NAME "Ada", and `(hello) " and more"` leaves it out.
-8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `def[REST is less than 100] COUNT hundred REST`,
+8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `REST is less than 100` under `Proofs:` of `def COUNT hundred REST`,
    `two hundred three thousand` is `(two hundred three) thousand`, as three thousand is too much for REST. This takes numbers known while
    compiling: those in the line, and what defs of one line make of them with `+ - * /`.
 
@@ -215,7 +215,10 @@ For example, units that are looked up while compiling, so that the app only mult
 self["units"] is a new table
 self["units"]["km"] is 1000
 
-def[UNIT is taken as written] AMOUNT UNIT in meters
+def AMOUNT UNIT in meters
+    Phrase:
+    UNIT is taken as written
+    Body:
     AMOUNT * self["units"][UNIT]
 
 say 5 km in meters
@@ -228,10 +231,13 @@ say 5 km in meters
   for your lines only.
 - **A change to a word** reaches the lines above it too, as the program's lines are read after every definition.
 
-A def of the form `def[DEFINITION is taken as written] NAME DEFINITION` that speaks of `self` is a modifier: written before a definition, it runs
+A def like `def NAME DEFINITION`, with `DEFINITION is taken as written`, that speaks of `self` is a modifier: written before a definition, it runs
 with DEFINITION the table of what is being made.
 
 ```
-def[DEFINITION is taken as written] alongside DEFINITION
+def alongside DEFINITION
+    Phrase:
+    DEFINITION is taken as written
+    Body:
     DEFINITION["has its name"] is self["last word"]["has its name"]
 ```

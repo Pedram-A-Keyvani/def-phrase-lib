@@ -96,11 +96,18 @@ machine[for each SIGN CHECK in [+ add, - sub]] A SIGN B
 NUMBER, a name, gets AMOUNT more, or less.
 Example: count goes up by 1
 ------------------------------------------
-def[NUMBER is changed] NUMBER goes up by AMOUNT
+def NUMBER goes up by AMOUNT
 def NUMBER go up by AMOUNT
+    Phrase:
+    NUMBER is changed
+    Body:
     NUMBER is NUMBER + AMOUNT
-def[NUMBER is changed] NUMBER goes down by AMOUNT
+
+def NUMBER goes down by AMOUNT
 def NUMBER go down by AMOUNT
+    Phrase:
+    NUMBER is changed
+    Body:
     NUMBER is NUMBER - AMOUNT
 
 A times B.

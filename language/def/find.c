@@ -204,7 +204,7 @@ static const Package *package_at(const char *path) {
     if (package) map_put(&path_packages, copy(path, strlen(path)), (void *)package);
     return package;
 }
-/* a word only its own package sees (`[only in this chapter]`), and the line, when there is one, is in another package */
+/* a word only its own package sees (`only in this chapter`), and the line, when there is one, is in another package */
 static bool kept_from(const Line *asking, const Word *word) {
     return word->own && (!asking || !asking->source || package_at(asking->source->path) != package_at(word->line->source->path));
 }
@@ -1514,7 +1514,7 @@ typedef struct {
     Fit *asked, *asked_if; /* a question it starts with: `QUESTION?`, and `if QUESTION` when an `otherwise` follows */
     const char *said;   /* for a step no phrase says: what the comment says under it */
     const char *define, *line_for; /* and a new word that would say it, `the bmi of HEIGHT and WEIGHT`, with its line */
-    List line_uses;     /* of char: the resources its def and its line need: `NAME is` for `bmi is ...`, flags for `[BMI is a word]` */
+    List line_uses;     /* of char: the resources its def and its line need: `NAME is` for `bmi is ...`, flags for `BMI is a word` */
     const char *literal; /* the words in capitals its new word has, which are no places: `BMI` */
     const char *describe; /* what the new word's body says until it is written: `describe how you want to calculate BMI` */
 } Planned;
@@ -2083,7 +2083,7 @@ static List plan_of(Program *program, const Line *asking, const char *text) {
     plan_names = &names, plan_numbers = &numbers, plan_aliases = &aliases;
     List places = {0};
     const char *first = text + strspn(text, " \t\n");
-    if (!strncmp(first, "def ", 4) || !strncmp(first, "def[", 4)) { /* a plan of a def's body, under its line */
+    if (!strncmp(first, "def ", 4)) { /* a plan of a def's body, under its line */
         const char *end = strchr(first, '\n');
         const char *header = end ? copy(first, end - first) : first;
         for (const char *s = header; *s;) { /* its places as it writes them */
@@ -2212,13 +2212,13 @@ static const char *draft_of(const List *steps, const List *uses, const char *fro
     for (size_t i = 0; i < steps->length; i++) { /* the new words first, their bodies saying what to describe */
         const Planned *step = steps->at[i];
         if (!step->define || !step->describe) continue;
-        add(&out, "def");
-        for (const char *word = step->literal; word && *word;) { /* `[BMI is a word]` */
+        add(&out, "def %s\n%s", step->define, step->literal ? form("    %s\n", titles[PHRASE]) : "");
+        for (const char *word = step->literal; word && *word;) { /* `BMI is a word` */
             size_t n = strcspn(word, " ");
-            add(&out, "%s%.*s is a word", word == step->literal ? "[" : ", ", (int)n, word);
+            add(&out, "    %.*s is a word\n", (int)n, word);
             word += n + strspn(word + n, " ");
         }
-        add(&out, "%s %s\n    %s\n    ", step->literal ? "]" : "", step->define, step->describe);
+        add(&out, "%s    %s\n    ", step->literal ? form("    %s\n", titles[BODY]) : "", step->describe);
         for (size_t l = letters_in(step->describe); l; l--) add(&out, "-");
         add(&out, "\n\n");
     }

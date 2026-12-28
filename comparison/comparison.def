@@ -64,7 +64,10 @@ True if VALUE is a number, true or false, or a text that holds a number.
 Example: "42" holds a number
          → True
 ------------------------------------------------------------------------
-def[only in this chapter] VALUE holds a number
+def VALUE holds a number
+    Phrase:
+    only in this chapter
+    Body:
     false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing).
     true when VALUE is not a text.
     otherwise (the number (VALUE as a text) holds) is not nothing.
@@ -72,7 +75,10 @@ def[only in this chapter] VALUE holds a number
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
 -----------------------------------------------------------------------------------------------
-def[only in this chapter] the values A and B are alike
+def the values A and B are alike
+    Phrase:
+    only in this chapter
+    Body:
     the numbers A and B are equal when both (A holds a number) and (B holds a number).
     the texts A and B are equal when both (A is a text) and (B is a text).
     the numbers (the count of A) and (the count of B) are equal when both (A is a list) and (B is a list).
@@ -85,7 +91,10 @@ time, from a list of the pairs left to compare.
 Example: [1, "a"] is the same as [1.0, "a"]
          → True
 ------------------------------------------------------------------------------------------------
-def[only in this chapter] A is the same as B
+def A is the same as B
+    Phrase:
+    only in this chapter
+    Body:
     the numbers A and B are equal when both (A is a number) and (B is a number).
     the numbers A and B are equal when both (A holds a number) and (B holds a number).
     the texts A and B are equal when both (A is a text) and (B is a text).

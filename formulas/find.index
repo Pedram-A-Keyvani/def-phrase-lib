@@ -17,7 +17,7 @@ description NUMBER times itself, and times itself again, written as in mathemati
 example 2³ → 8
 
 phrase NUMBERⁿ
-description NUMBER to the power of the name `n`, written as in mathematics: with n 10, `2ⁿ` is 1024. Another power is said in words, `2 to the power of 10`, or given a sign of its own the same way: `def[ᵏ is K] NUMBERᵏ`.
+description NUMBER to the power of the name `n`, written as in mathematics: with n 10, `2ⁿ` is 1024. Another power is said in words, `2 to the power of 10`, or given a sign of its own the same way: `ᵏ is K` for `def NUMBERᵏ`.
 
 phrase √NUMBER
 description The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.

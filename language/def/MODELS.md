@@ -113,9 +113,18 @@ def age group of AGE
     "teenager" when AGE < 20.
     otherwise "adult".
 ```
-- A line of a new word is `def` and its phrase, nothing between them. Only a flag goes in brackets
-  after `def`: a word in capitals that is not a place, like `BMI`, is written `def[BMI is a word] BMI of
-  WEIGHT and HEIGHT` (resource `lib/language`). Every place is used in the body.
+- A line of a new word is `def` and its phrase, nothing between them. Every place is used in the body.
+- What is said of the phrase goes under `Phrase:`, a flag a line, and `Body:` goes over the body then; without flags
+  there is no title over the body. A word in capitals that is not a place, like `BMI`, is said so there. `Proofs:`,
+  last, says that a place is less than a number:
+
+```
+def the BMI of WEIGHT and HEIGHT
+    Phrase:
+    BMI is a word
+    Body:
+    WEIGHT / HEIGHT²
+```
 - One meaning has one phrase: `the largest of NUMBERS`, and no `biggest of` beside it. A phrase that
   names a value starts with `the` or `a`. Other words a person may ask for it with go in its comment,
   where `find` reads them.
@@ -153,15 +162,15 @@ Example: area of (a size with width 3 and height 2)
 def area of SIZE
     the width of SIZE * the height of SIZE
 ```
-- A word can name what it gives: the flag `[NAME is set]` (resource `lib/language`) makes NAME the
-  name of a variable, which gets what the word gives. With `def[NAME is set] keep VALUE as
+- A word can name what it gives: the flag `NAME is set` makes NAME the
+  name of a variable, which gets what the word gives. With `def keep VALUE as
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
 - A formula is written as in mathematics, with `× ÷ √ ∛ ∑ π ≤ ≥ ≠ ∈ ∉`, `n!`, `|x|`,
   `⌊x⌋`, `⌈x⌉`, `x²`, `x³`, and `xⁿ` for the power of the name `n` (resource `lib/formulas`, and `lib/math` for
   `+ -`); any other power is said in words, `2 to the power of 10`. Names and places take subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
-- A sign right beside a place, like `²` in `def NUMBER²`, is part of the phrase; with the flag `[ⁿ is N]`, `ⁿ` is the
-  place N, and a line says it with the name `n`: `def[ⁿ is N] NUMBERⁿ` reads `xⁿ`. A name may have any
+- A sign right beside a place, like `²` in `def NUMBER²`, is part of the phrase; with the flag `ⁿ is N`, `ⁿ` is the
+  place N, and a line says it with the name `n`: `def NUMBERⁿ` reads `xⁿ`. A name may have any
   sign in it: `x² is 3`. Where `x` is a name too, `x²` in a line can mean
   either, and is an error until the line says which: `(x² from lib/formulas)` is x squared, and `(x² from FILE)`, with
   this file's own name, is the name. Better, call the name something else.

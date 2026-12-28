@@ -177,14 +177,20 @@ up to 191.
 Example: byte 2 of "é" continues a letter
          → True
 -------------------------------------------------------------------------------------------------
-def[only in this chapter] byte PLACE of TEXT continues a letter
+def byte PLACE of TEXT continues a letter
+    Phrase:
+    only in this chapter
+    Body:
     (byte PLACE of TEXT) is between 128 and 191
 
 True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
 Example: byte 2 of "é" starts a letter
          → False
 -------------------------------------------------------------------------------
-def[only in this chapter] byte PLACE of TEXT starts a letter
+def byte PLACE of TEXT starts a letter
+    Phrase:
+    only in this chapter
+    Body:
     byte PLACE of TEXT does not continue a letter
 
 How many letters TEXT has.
@@ -492,7 +498,10 @@ def space bytes at PLACE of TEXT
 How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
 ------------------------------------------------------------------------------------------------
-def[only in this chapter] wide space bytes at PLACE of TEXT
+def wide space bytes at PLACE of TEXT
+    Phrase:
+    only in this chapter
+    Body:
     left is (bytes in TEXT) - PLACE
     a is byte PLACE of TEXT
     b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
@@ -504,7 +513,10 @@ def[only in this chapter] wide space bytes at PLACE of TEXT
 
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 ---------------------------------------------------------------------------------------------
-def[only in this chapter] space bytes before PLACE of TEXT
+def space bytes before PLACE of TEXT
+    Phrase:
+    only in this chapter
+    Body:
     space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128.
     1 when (space bytes at PLACE of TEXT) = 1.
     2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false.
@@ -540,7 +552,12 @@ def TEXT trimmed
 FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they
 meet.
 ------------------------------------------------------------------------------------------------
-def[FIRST is changed, LAST is changed, only in this chapter] trim FIRST to LAST in TEXT
+def trim FIRST to LAST in TEXT
+    Phrase:
+    FIRST is changed
+    LAST is changed
+    only in this chapter
+    Body:
     n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
     repeat while n > 0
         FIRST is FIRST + n
@@ -637,13 +654,19 @@ is not there.
 Example: where "," or the end is in "a,b" from byte 3
          → 4
 ------------------------------------------------------------------------------------------------
-def[only in this chapter] where PART or the end is in TEXT from byte FROM
+def where PART or the end is in TEXT from byte FROM
+    Phrase:
+    only in this chapter
+    Body:
     found is where PART is in TEXT from byte FROM
     (bytes in TEXT) + 1 if found = 0 otherwise found
 
 Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
 ------------------------------------------------------------------------------------
-def[only in this chapter] keep the trimmed bytes FROM to TO of TEXT in LIST
+def keep the trimmed bytes FROM to TO of TEXT in LIST
+    Phrase:
+    only in this chapter
+    Body:
     first is FROM
     last is TO
     trim first to last in TEXT
