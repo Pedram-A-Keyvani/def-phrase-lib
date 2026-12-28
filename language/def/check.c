@@ -5,7 +5,8 @@
  *   - a word used once that takes many things: a step carrying the state of the job around;
  *   - a phrase of many words;
  *   - lines that come again, in the same order, in two places: a word not written yet.
- *   - a file that lies beside the story of an app, where a chapter has a folder of its own.
+ *   - a word with no comment over it;
+ *   - a word told in the story of an app, and a file that lies beside it: a chapter has a folder of its own.
  * Each finding is a line `FILE:LINE: what`; the exit status is 1 when there is one. */
 #include "def.h"
 #include <stdio.h>
@@ -83,10 +84,14 @@ static void repeated(void) {
 }
 
 /* an app is its story, the file it starts in, and its chapters, each a folder of its own */
+static bool is_story(const Source *source) {
+    const char *slash = strrchr(source->path, '/'), *start = start_of(app_folder(source->path));
+    return start && !strcmp(start, slash ? slash + 1 : source->path);
+}
 static void files_beside(const Source *story) {
-    const char *slash = strrchr(story->path, '/'), *name = slash ? slash + 1 : story->path, *start = start_of(app_folder(story->path));
-    size_t folder = name - story->path;
-    if (!start || strcmp(start, name)) return;
+    const char *slash = strrchr(story->path, '/');
+    size_t folder = slash ? slash + 1 - story->path : 0;
+    if (!is_story(story)) return;
     List all = {0}; /* the files it uses, and those they use */
     push(&all, (void *)story);
     for (size_t i = 0; i < all.length; i++) {
@@ -105,6 +110,7 @@ static void files_beside(const Source *story) {
 }
 int check_program(Program *program) {
     Body *main = read_all(program);
+    const bool app = is_story(program->top);
     uses = take((program->words.length + 1) * sizeof *uses);
     count_uses(program, main, uses);
     for (size_t i = 0; i < program->words.length; i++)
@@ -120,6 +126,10 @@ int check_program(Program *program) {
                 found(header, form("`%s` has %d words: a shorter phrase is easier to say", said, pattern->length));
         }
         const char *said = phrase_said(word, word->patterns.at[0]);
+        if (!comment_over(word->line->source->path, word->line->number).length)
+            found(word->line, form("`%s` has no comment over it: one sentence that says what it gives or does, and an `Example:` with its value", said));
+        if (app && word->line->source == program->top)
+            found(word->line, form("`%s` is told in the story: its place is a chapter, a folder for its subject, `SUBJECT/SUBJECT.def`, and `SUBJECT` under `resources` here", said));
         if (!uses[i]) found(word->line, form("`%s` is not used", said));
         else if (uses[i] == 1 && word->takes > MOST_PLACES_ONCE)
             found(word->line, form("`%s` is used once and takes %d things: give it one table of them, or let it do less", said, word->takes));

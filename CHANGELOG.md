@@ -4,6 +4,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- `def-phrase check` finds a word with no comment over it, and a word told in the file an app starts in.
+- The page for models shows an app with its chapter, comments, needs and proofs, and says when a program is finished.
+
+## Most chapters, v0.2.0
+
 - A def has its flags and limits on lines of their own, further in than its body, and so does a word in C. `def[...]` and `machine[...]` are no more:
 
   ```

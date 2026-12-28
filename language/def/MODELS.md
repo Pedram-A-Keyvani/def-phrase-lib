@@ -34,29 +34,87 @@ program stops there and says why. What was done before the trouble stays done. T
 
 ## A program
 
+An app is a folder: the file it starts in is the story, with no `def` in it, and its words are in
+chapters, a folder for each subject.
+
+```text
+dinner/
+    package.txt        start dinner.def, and the chapters of the library it uses
+    dinner.def         the story
+    bill/
+        bill.def       the words of a bill
 ```
-How heavy a person is for their height.
-=======================================
 
-The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
-Example: body mass index of 70 and 1.75
-         → 22.857142857142858
-----------------------------------------------------------------------
-def body mass index of WEIGHT and HEIGHT
-    WEIGHT / HEIGHT squared
+The story, `dinner.def`:
 
-ask for height
-ask for weight
-bmi is body mass index of weight and height
-say "Your BMI is: " bmi
+```
+What each person pays for a dinner, with a tip of 10 percent.
+=============================================================
+
+ask for bill
+ask for people
+say "Each pays " the share of bill for people
+it did not work?
+    say "Nobody can pay that: " the reason
 
 resources
     lib/language
     lib/console
-    lib/math
-    lib/forms
+    lib/errors
     lib/joined
+    bill
 ```
+
+The chapter, `bill/bill.def`:
+
+```
+The words of a bill: its tip, and what each one pays.
+=====================================================
+
+BILL with a tip of 10 percent added, in the money of BILL.
+Example: 50 with its tip
+         → 55
+----------------------------------------------------------
+def BILL with its tip
+        BILL is at least 0
+    BILL + BILL / 10
+    Proofs:
+    the result is at least 0
+
+What each of PEOPLE pays of BILL, with its tip.
+Example: the share of 50 for 4
+         → 13.75
+-----------------------------------------------
+def the share of BILL for PEOPLE
+    give up because "a bill is 0 or more" when BILL < 0
+    give up because "somebody has to pay" when PEOPLE < 1
+    (BILL with its tip) / PEOPLE
+    Proofs:
+    the result is at least 0
+
+resources
+    lib/language
+    lib/comparison
+    lib/errors
+    lib/forms
+    lib/math
+```
+
+**A program is finished when it has all of these**, not when it runs:
+
+1. **Chapters.** The story has no `def`. Each word is in the chapter of its subject, and the story names the
+   chapter under `resources`: `bill`. A chapter has its own `resources`.
+2. **Comments.** At the top of each file, what it is, with `===` under it. Over each `def`, one sentence
+   and an `Example:`, with `---` under them.
+3. **Needs and proofs.** A word that does not work for every value says so: a need over its body
+   (`BILL is at least 0`), or a rule that gives up. What always holds of what it gives goes under
+   `Proofs:`. Look for one in each word that works out a number or chooses. A line that `def-phrase proofs`
+   cannot show is taken out, and said to the person; never write one that says nothing.
+4. **Small words.** A word does one thing. One that finds, chooses and says is three.
+5. **The checks.** `def-phrase check` has 0 findings, `def-phrase proofs` says `all proven`, and each
+   `Example:` gives what it says.
+
+How the lines are written:
 
 - A file ends with `resources`, the files it uses, a name on each line under it, `lib/language`
   first. A phrase needs the resource it is listed under.
@@ -95,7 +153,7 @@ FILE` says the kinds the compiler worked out for each name and each new word, as
 
 ## A new word
 
-When no phrase works out what the program needs, write a new word for it, over the program's lines:
+When no phrase works out what the program needs, write a new word for it, in the chapter of its subject:
 
 - `def PHRASE` and its body indented four spaces under it. Its places are words in CAPITALS; in the
   body they are what the word was given, and lower-case names are the body's own.
@@ -122,6 +180,10 @@ def age group of AGE
   The BMI below has a flag only:
 
 ```
+The body mass index for a WEIGHT in kilograms and a HEIGHT in meters.
+Example: the BMI of 70 and 1.75
+         → 22.857142857142858
+---------------------------------------------------------------------
 def the BMI of WEIGHT and HEIGHT
         BMI is a word
     WEIGHT / HEIGHT²
@@ -239,7 +301,8 @@ A comment is on lines of its own, never at the end of a line, and nowhere else.
 ## Requests, and what is written for them
 
 Each request below is said as a person says it, and the program under it is what is written for it:
-what is asked for, what is worked out, and what is said.
+what is asked for, what is worked out, and what is said. Each is a single file, with no app around it, so its
+words are over its lines. In an app they go in a chapter, as in **A program**.
 
 Request: i give my height and my weight, and i want to know my BMI
 
