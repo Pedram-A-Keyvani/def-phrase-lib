@@ -12,6 +12,7 @@ typedef struct Choice {
     List sources;               /* of Source, the first preferred */
     const struct Choice *outer; /* the choice around this one */
     const Source *seen_from;    /* the file whose lines `hidden` was worked out for */
+    const Word *seen_within;    /* and the word they are in, which may have words of its own */
     char *hidden;               /* for each word: another word written alike comes first */
 } Choice;
 typedef struct { int open, start, end; Choice *choice; } Chosen; /* a bracket that chooses: where it opens, and the part read in it */
@@ -1030,6 +1031,13 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                 bool empty = false;
                 for (int a = 0; a < n && !empty; a++) {
                     if (skip & 1u << a) continue; /* lines below */
+                    if (word->around & 1u << a) { /* a place of the word that both are in */
+                        Alt *one = simple_alt(r, from, from, VARIABLE, ANY);
+                        one->text = one->canon = one->pretty = word->names[a];
+                        each[a] = take(sizeof(List));
+                        push(each[a], one);
+                        continue;
+                    }
                     if (word->sign[a]) {
                         const char *name = named_by_sign(r, word->names[a]);
                         if ((empty = !name)) continue;
@@ -1403,9 +1411,9 @@ static bool hidden(Reading *r, size_t number, int from, int to) {
     Choice *choice = choice_for(r, from, to);
     if (!choice) return false;
     const List *words = &r->program->words;
-    if (choice->seen_from != r->line->source || !choice->hidden) {
+    if (choice->seen_from != r->line->source || choice->seen_within != r->line->within || !choice->hidden) {
         choice->hidden = take(words->length + 1);
-        choice->seen_from = r->line->source;
+        choice->seen_from = r->line->source, choice->seen_within = r->line->within;
         for (size_t i = 0; i < words->length; i++) {
             const Word *one = words->at[i];
             if (!sees(r->line, one)) continue;

@@ -16,6 +16,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   | `"a" when N < 1.` / `otherwise "b".` | `"a" when N < 1; otherwise "b".` |
 - A sentence still being written stops only what reads it: `find`, `index` and `words` go on. `read` says where in the file each part of a
   sentence is.
+- A word may be written inside another, in any language: a `template`, a `def`, a `machine`. Only that word says it, and it has that word's
+  places. See [a word inside a word](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md#a-word-inside-a-word).
 - A value that a later sentence takes the place of is an error, and so is what comes after a sentence that always ends the word.
 - The flag `comes after rules` is gone, and `from FILES` without a colon.
 - The chapter `language` is called `grammar`, as it holds statements too, and `language` is a word of the kernel. In an app, write

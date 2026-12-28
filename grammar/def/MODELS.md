@@ -216,6 +216,18 @@ Example: an empty list
 def an empty list
     [].
 ```
+- A text of several lines, or a step that only one word needs, may be a word inside that word, four spaces in. Only that word says it,
+  and it has that word's places, except in a `machine`. It needs no comment of its own:
+
+```
+What NAME is sent about EVENT.
+------------------------------
+def invite NAME to EVENT
+    template the letter
+        Dear NAME,
+          come to EVENT!
+    Say the letter.
+```
 - Put a word between two places: `distance from A to B`, not `distance A B`.
 - Over it, a comment: one sentence saying what it gives, with the units of its values; then `Example:`
   with values in its places, and under it `         → ` and the value it gives; then a line of `---`

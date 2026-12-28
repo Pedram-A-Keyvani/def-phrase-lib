@@ -46,6 +46,9 @@ too: a file that names `shapes` still names `lib/math` to write `2 * 3`. A sente
 | `BOOK/CHAPTER` | a chapter that `package.txt` lists: `lib/math` |
 | `PACKAGE`, `PACKAGE/FILE` | every file of a package without chapters, or one |
 
+A word written [inside another](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md#a-word-inside-a-word) is seen by
+that word alone.
+
 - The top of an app is the nearest folder with a `package.txt`.
 - A folder brings in all of its `.def` files, but not the file the app starts in.
 - A name found twice is an error, as is a statement or language declared twice.

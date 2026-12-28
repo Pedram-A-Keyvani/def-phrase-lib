@@ -126,13 +126,14 @@ int check_program(Program *program) {
                 found(header, form("`%s` has %d words: a shorter phrase is easier to say", said, pattern->length));
         }
         const char *said = phrase_said(word, word->patterns.at[0]);
-        if (!comment_over(word->line->source->path, word->line->number).length)
+        if (!word->within && !comment_over(word->line->source->path, word->line->number).length) /* one inside another is a step of that one's story */
             found(word->line, form("`%s` has no comment over it: one sentence that says what it gives or does, and an `Example:` with its value", said));
-        if (app && word->line->source == program->top)
+        if (app && !word->within && word->line->source == program->top)
             found(word->line, form("`%s` is told in the story: its place is a chapter, a folder for its subject, `SUBJECT/SUBJECT.def`, and `SUBJECT` under `resources` here", said));
+        const int places = word->takes - __builtin_popcount(word->around); /* of its own */
         if (!uses[i]) found(word->line, form("`%s` is not used", said));
-        else if (uses[i] == 1 && word->takes > MOST_PLACES_ONCE)
-            found(word->line, form("`%s` is used once and takes %d things: give it one table of them, or let it do less", said, word->takes));
+        else if (uses[i] == 1 && places > MOST_PLACES_ONCE)
+            found(word->line, form("`%s` is used once and takes %d things: give it one table of them, or let it do less", said, places));
         if (word->does == TREE) runs_of(&word->line->below);
     }
     List top = {0};

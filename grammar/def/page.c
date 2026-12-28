@@ -5,7 +5,7 @@
 #include <setjmp.h>
 
 /* where the walk is: the letter AT of the text of line L, one of LINES */
-typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles; jmp_buf *back; } Page;
+typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles, *own; jmp_buf *back; bool nests; } Page; /* nests: these are the lines of a word's body, which may have words of its own */
 typedef enum { PAGE_DOT, PAGE_OPENS, PAGE_OR } PageEnd;
 
 /* A sentence that is not one, as a half typed one, is left for whoever reads it to say so: the rest of the file is read without it. */
@@ -86,6 +86,8 @@ static Line *page_line(const Line *from, const char *text) {
     return line;
 }
 static List page_sentences(Page around, const List *lines);
+/* what a line of the file is: the start of a word, with a body of sentences or of another language; lines of the kernel's or of C; or a sentence */
+typedef enum { PAGE_SAID, PAGE_DEF, PAGE_OTHER, PAGE_RAW } PageKind;
 
 static void page_piece(List *pieces, const Line *line, const char *start, int from) {
     Piece *piece = take(sizeof *piece);
@@ -192,12 +194,39 @@ static void page_last(List *lines) {
         push(lines, page_line(rule, form("%.*s.", (int)strlen(rule->text) - 1, rule->text)));
     }
 }
+static PageKind page_kind(const Program *program, const List *own, const char *text);
+static Line *page_header(Page page, const Line *line, bool body_said);
+/* whether line L of the page is the start of a word: no sign ends it, and lines are under it, or under the one after it that shares them */
+static bool page_starts_word(const Page *page, size_t l) {
+    for (; l < page->lines->length; l++) {
+        const Line *line = page->lines->at[l];
+        if (strchr(".?:;", line->text[strlen(line->text) - 1])) return false;
+        PageKind kind = page_kind(page->program, page->own, line->text);
+        if (kind != PAGE_DEF && kind != PAGE_OTHER) return false;
+        if (line->below.length) return true;
+    }
+    return false;
+}
+/* a word written where a sentence is, HERE if one may be; NULL when there is none */
+static Line *page_nested(const Page *page, bool here) {
+    const Line *line = page->lines->at[page->l];
+    if (page->at != line->text || !page_starts_word(page, page->l)) return NULL;
+    if (!here) PAGE_WRONG(page, line, NULL, "a word starts at the margin, or right in the body of another word, no further in");
+    Line *made = page_header(*page, line, page_kind(page->program, page->own, line->text) == PAGE_DEF);
+    made->nested = true;
+    return made;
+}
 static List page_sentences(Page around, const List *lines) {
     List made = {0};
     if (!lines->length) return made;
     Page page = around;
-    page.lines = lines, page.l = 0, page.at = ((Line *)lines->at[0])->text;
-    do push(&made, page_sentence(&page)); while (page_next(&page));
+    bool nests = page.nests;
+    page.lines = lines, page.l = 0, page.at = ((Line *)lines->at[0])->text, page.nests = false;
+    do {
+        Line *word = page_nested(&page, nests);
+        if (word) page.at = "";
+        push(&made, word ? word : page_sentence(&page));
+    } while (page_next(&page));
     return made;
 }
 
@@ -205,8 +234,6 @@ static const char *page_fact(const Declared *entry, const char *fact) {
     for (size_t f = 0; f + 1 < entry->facts.length; f += 2) if (!strcmp(entry->facts.at[f], fact)) return entry->facts.at[f + 1];
     return NULL;
 }
-/* what a line of the file is: the start of a word, with a body of sentences or of another language; lines of the kernel's or of C; or a sentence */
-typedef enum { PAGE_SAID, PAGE_DEF, PAGE_OTHER, PAGE_RAW } PageKind;
 static PageKind page_kind(const Program *program, const List *own, const char *text) {
     size_t length;
     if (page_begins(text, "language") || page_begins(text, "statement") || page_begins(text, "mistake")) return PAGE_RAW;
@@ -228,7 +255,7 @@ static PageKind page_kind(const Program *program, const List *own, const char *t
 /* the lines under a word: what is said of it, its body, and what always holds */
 static Line *page_header(Page page, const Line *line, bool body_said) {
     Line *made = page_line(line, line->text);
-    page.header = line->text;
+    page.header = page.header ? form("%s %s", page.header, line->text) : line->text;
     List about = {0}, body = {0}, holds = {0};
     bool title = false;
     for (size_t i = 0; i < line->below.length; i++) {
@@ -237,8 +264,15 @@ static Line *page_header(Page page, const Line *line, bool body_said) {
         push(i < line->about ? &about : !title ? &body : &holds, one);
     }
     made->below = page_sentences(page, &about), made->about = made->below.length;
-    List rest = body_said ? page_sentences(page, &body) : body;
-    if (body_said) page_last(&rest);
+    Page in = page;
+    in.nests = true;
+    List rest = body_said ? page_sentences(in, &body) : body, words = {0};
+    if (body_said) { /* the words in it are no part of what it says */
+        List said = {0};
+        for (size_t i = 0; i < rest.length; i++) push(((Line *)rest.at[i])->nested ? &words : &said, rest.at[i]);
+        page_last(&said), rest = said;
+    }
+    for (size_t i = 0; i < words.length; i++) push(&rest, words.at[i]);
     for (size_t i = 0; i < rest.length; i++) push(&made->below, rest.at[i]);
     rest = page_sentences(page, &holds);
     for (size_t i = 0; i < rest.length; i++) push(&made->below, rest.at[i]);
@@ -282,12 +316,15 @@ static void page_program(Page around, const List *lines, List *made) {
         page->at = "";
         if (!page_next(page)) return;
     }
-    do push(made, page_sentence(page)); while (page_next(page));
+    do {
+        page_nested(page, false);
+        push(made, page_sentence(page));
+    } while (page_next(page));
 }
 static void page_of(Program *program, List *lines) {
     List made = {0}, said = {0}, capitals = page_capitals(program), own = page_own(lines, false), titles = page_own(lines, true);
     push(&titles, (void *)title_of(program));
-    Page page = {.program = program, .capitals = &capitals, .titles = &titles};
+    Page page = {.program = program, .capitals = &capitals, .titles = &titles, .own = &own};
     for (size_t i = 0; i <= lines->length; i++) {
         Line *line = i < lines->length ? lines->at[i] : NULL;
         PageKind kind = line ? page_kind(program, &own, line->text) : PAGE_RAW;
