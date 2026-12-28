@@ -6,6 +6,10 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 - `def-phrase check` finds a word with no comment over it, and a word told in the file an app starts in.
 - The page for models shows an app with its chapter, comments, needs and proofs, and says when a program is finished.
+- What a loop asked is known after it: `until it is at least 1` shows what `the share of BILL for PEOPLE` needs. A loop says so under
+  its `Proofs:`, with a new phrase, `QUESTION when it ends`.
+- `WHOLE contains PART`, `ITEM is one of ITEMS` and the parts of a thing (`the name of WAY`) can stand in a proof: a def can prove that
+  what it chooses is allowed.
 
 ## Most chapters, v0.2.0
 

@@ -52,15 +52,20 @@ What each person pays for a dinner, with a tip of 10 percent.
 =============================================================
 
 ask for bill
+until it is at least 0
+    say "A bill is 0 or more."
+
 ask for people
+until it is at least 1
+    say "Somebody has to pay."
+
 say "Each pays " the share of bill for people
-it did not work?
-    say "Nobody can pay that: " the reason
 
 resources
     lib/language
     lib/console
-    lib/errors
+    lib/forms
+    lib/comparison
     lib/joined
     bill
 ```
@@ -86,8 +91,8 @@ Example: the share of 50 for 4
          → 13.75
 -----------------------------------------------
 def the share of BILL for PEOPLE
-    give up because "a bill is 0 or more" when BILL < 0
-    give up because "somebody has to pay" when PEOPLE < 1
+        BILL is at least 0
+        PEOPLE is at least 1
     (BILL with its tip) / PEOPLE
     Proofs:
     the result is at least 0
@@ -95,8 +100,6 @@ def the share of BILL for PEOPLE
 resources
     lib/language
     lib/comparison
-    lib/errors
-    lib/forms
     lib/math
 ```
 
@@ -107,7 +110,7 @@ resources
 2. **Comments.** At the top of each file, what it is, with `===` under it. Over each `def`, one sentence
    and an `Example:`, with `---` under them.
 3. **Needs and proofs.** A word that does not work for every value says so: a need over its body
-   (`BILL is at least 0`), or a rule that gives up. What always holds of what it gives goes under
+   (`BILL is at least 0`). Whoever uses it shows it: `until it is at least 0` after asking, or a rule before the line. What always holds of what it gives goes under
    `Proofs:`. Look for one in each word that works out a number or chooses. A line that `def-phrase proofs`
    cannot show is taken out, and said to the person; never write one that says nothing.
 4. **Small words.** A word does one thing. One that finds, chooses and says is three.

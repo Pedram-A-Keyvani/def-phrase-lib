@@ -224,6 +224,8 @@ def WHOLE contains PART
     for each item in WHOLE
         true when item is the same as PART.
     false
+    Proofs:
+    WHOLE has PART when both WHOLE is a table and the result
 
 How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).
 ----------------------------------------------------------------------------------------------------------
@@ -239,6 +241,8 @@ True if ITEM is an item of ITEMS.
 ---------------------------------
 def ITEM is one of ITEMS
     ITEMS contains ITEM
+    Proofs:
+    ITEMS contains ITEM when ITEM is one of ITEMS
 
 resources
     language

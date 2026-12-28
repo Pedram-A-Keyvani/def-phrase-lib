@@ -120,6 +120,13 @@ statement is what a def gives
     hook define WORD
         WORD["is the result"] is true
 
+`is when a word ends`: a line under the `Proofs:` of a word that holds lines says the word for the time it is done, as
+`QUESTION when it ends`. No other line can say it.
+------------------------------------------------------------------------------------------------------------------------
+statement is when a word ends
+    hook define WORD
+        WORD["is the end"] is true
+
 `can differ each time`: what the word gives or changes is outside the program, like a file, the clock or what a
 person types. The compiler keeps what lines said while compiling, and says it again when nothing changed; lines
 that run such a word run again each time.

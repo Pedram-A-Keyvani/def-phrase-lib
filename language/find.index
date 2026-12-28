@@ -2,3 +2,6 @@ def-phrase index v1
 
 phrase the result
 description What a def gives, said in the lines under its `Proofs:`, as `the result is at least 0`.
+
+phrase it ends
+description When a word that holds lines is done, said under its `Proofs:`, as `QUESTION when it ends` under `repeat until QUESTION`: the lines after it can rest on that. Without it, a line there holds in the lines under the word.

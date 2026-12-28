@@ -65,12 +65,14 @@ c for hooks
             bool again = false;
             for (size_t w = 0; w < self->program->words.length && !again; w++) {
                 const Word *word = self->program->words.at[w];
-                again = word->line && word->line->source == self->line->source && word->line->below.length == 1
+                again = word->line && word->line->source == self->line->source && word->line->below.length == 3
                      && !strncmp(((const Line *)word->line->below.at[0])->text, "part \"", 6) && !strncmp(phrase_text(word, 0), said, strlen(said));
             }
             if (again) continue;
             Line *part = thing_line(self, form("def %s%s", said, thing_place(thing)), NULL, home);
             thing_line(self, form("part \"%s\" of %s", parts[i], thing_place(thing)), &part->below, home);
+            thing_line(self, "Proofs:", &part->below, home);
+            thing_line(self, form("%s has \"%s\" when the result is not nothing", thing_place(thing), parts[i]), &part->below, home);
             push(&self->replace, part);
         }
     }
@@ -113,8 +115,12 @@ machine part KEY of THING
         return dl_keep(*found);
     given text, value, gives value
         dl_no_part(where, KEY, THING);
+    Proofs:
+    THING has KEY when the result is not nothing
 
 resources
     language
     forms
+    kinds
+    logic
     tables

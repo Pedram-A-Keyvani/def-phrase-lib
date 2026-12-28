@@ -173,6 +173,7 @@ machine repeat while QUESTION BODY
         while (QUESTION) BODY
     Proofs:
     QUESTION
+    not QUESTION when it ends
 
 Runs the lines below until QUESTION is true: it is asked before each time.
 --------------------------------------------------------------------------
@@ -183,6 +184,7 @@ machine repeat until QUESTION BODY
         while (!(QUESTION)) BODY
     Proofs:
     not QUESTION
+    QUESTION when it ends
 
 Does the line before this one, STEP, again and again until QUESTION is true of `it`: what that line
 names. The lines below, if there are any, run between: when QUESTION is not true yet.
@@ -200,6 +202,9 @@ machine STEP until QUESTION BODY
             if (QUESTION) break;
             BODY
         }
+    Proofs:
+    not QUESTION
+    QUESTION when it ends
 
 Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
 Example: if the count of letters > 80
