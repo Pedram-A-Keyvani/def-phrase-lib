@@ -7,7 +7,7 @@ Example: an empty text
          → ""
 ---------------------------------------
 def an empty text
-    ""
+    "".
 
 shared c
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
@@ -160,17 +160,17 @@ machine the text of byte CODE
 A tab: the letter that moves on to the next column.
 ---------------------------------------------------
 def a tab
-    the text of byte 9
+    The text of byte 9.
 
 A line break: the letter that ends a line.
 ------------------------------------------
 def a line break
-    the text of byte 10
+    The text of byte 10.
 
 A quotation mark: the letter `"`, which a text in quotes cannot hold.
 ---------------------------------------------------------------------
 def a quotation mark
-    the text of byte 34
+    The text of byte 34.
 
 True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128
 up to 191.
@@ -178,74 +178,74 @@ Example: byte 2 of "é" continues a letter
          → True
 -------------------------------------------------------------------------------------------------
 def byte PLACE of TEXT continues a letter
-        only in this chapter
-    (byte PLACE of TEXT) is between 128 and 191
+        Only in this chapter.
+    (byte PLACE of TEXT) is between 128 and 191.
 
 True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
 Example: byte 2 of "é" starts a letter
          → False
 -------------------------------------------------------------------------------
 def byte PLACE of TEXT starts a letter
-        only in this chapter
-    byte PLACE of TEXT does not continue a letter
+        Only in this chapter.
+    Byte PLACE of TEXT does not continue a letter.
 
 How many letters TEXT has.
 Example: the length of "héllo"
          → 5
 -------------------------------------
 def the length of TEXT
-    the count of (TEXT as a text)
+    The count of (TEXT as a text).
 
 The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
 Example: where in "héllo" letter 2 starts
          → 3
 ----------------------------------------------------------------------------------
 def where in TEXT letter PLACE starts
-    all is TEXT as a text
-    left is PLACE
-    last is bytes in all
-    place is 1
-    repeat while place <= last
-        starts is byte place of all starts a letter
-        place - 1 when both starts and left = 0.
-        left is left - 1 when starts
-        place is place + 1
-    last
+    All is TEXT as a text.
+    Left is PLACE.
+    Last is bytes in all.
+    Place is 1.
+    Repeat while place <= last:
+        Starts is byte place of all starts a letter.
+        Finish with place - 1 when both starts and left = 0.
+        Left is left - 1 when starts.
+        Place is place + 1.
+    Last.
 
 The place where the letter that starts at byte FROM of TEXT ends.
 Example: the end of the letter at byte 2 of "héllo"
          → 3
 ------------------------------------------------------------------
 def the end of the letter at byte FROM of TEXT
-    last is bytes in TEXT
-    to is FROM
-    repeat while (byte (to + 1) of TEXT continues a letter) if to < last otherwise false
-        to is to + 1
-    to
+    Last is bytes in TEXT.
+    To is FROM.
+    Repeat while (byte (to + 1) of TEXT continues a letter) if to < last otherwise false:
+        To is to + 1.
+    To.
 
 PLACE as a place in a text: a whole number, or an error.
 Example: "2" as a place in a text
          → 2
 --------------------------------------------------------
 def PLACE as a place in a text
-    PLACE when PLACE is a whole number.
-    n is PLACE as a number
-    give up because "a place in a text is a whole number" when n is not a whole number
-    n
+    Finish with PLACE when PLACE is a whole number.
+    n is PLACE as a number.
+    Give up because "a place in a text is a whole number" when n is not a whole number.
+    n.
 
 The letter at place PLACE of a text.
 Example: letter 2 of "abc"
          → "b"
 ------------------------------------
 def letter PLACE of TEXT
-    all is TEXT as a text
-    n is PLACE as a place in a text
-    last is bytes in all
-    from is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1
-    give up because ("there is no letter " n ": the text has " (the length of all)) when from > last
-    to is the end of the letter at byte from of all
-    first is byte from of all
-    the text of byte first when both from = to and first < 128.
+    All is TEXT as a text.
+    n is PLACE as a place in a text.
+    Last is bytes in all.
+    From is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1.
+    Give up because ("there is no letter " n ": the text has " (the length of all)) when from > last.
+    To is the end of the letter at byte from of all.
+    First is byte from of all.
+    The text of byte first when both from = to and first < 128;
     otherwise bytes from to to of all.
 
 The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
@@ -253,13 +253,13 @@ Example: the part of "hello" from 2 to 4
          → "ell"
 ------------------------------------------------------------------------------------------------------------
 def the part of TEXT from FIRST to LAST
-    all is TEXT as a text
-    from is FIRST as a place in a text
-    to is LAST as a place in a text
-    last is the length of all
-    from is 1 if from < 1 otherwise from
-    to is last if to > last otherwise to
-    an empty text when from > to.
+    All is TEXT as a text.
+    From is FIRST as a place in a text.
+    To is LAST as a place in a text.
+    Last is the length of all.
+    From is 1 if from < 1 otherwise from.
+    To is last if to > last otherwise to.
+    An empty text when from > to;
     otherwise bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts) of all.
 
 The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the
@@ -271,14 +271,14 @@ Example: the place of "eggs" in ["milk", "eggs"]
 ----------------------------------------------------------------------------------------------
 def the place of PART in WHOLE
     WHOLE is a list?
-        0 when WHOLE is empty.
-        for each place in numbers from 1 to the count of WHOLE
-            place when item place of WHOLE = PART.
-        finish with 0
-    all is WHOLE as a text
-    found is where (PART as a text) is in all from byte 1
-    0 when found = 0.
-    (the length of all) + 1 when found > bytes in all.
+        Finish with 0 when WHOLE is empty.
+        For each place in numbers from 1 to the count of WHOLE:
+            Finish with place when item place of WHOLE = PART.
+        Finish with 0.
+    All is WHOLE as a text.
+    Found is where (PART as a text) is in all from byte 1.
+    0 when found = 0;
+    (the length of all) + 1 when found > bytes in all;
     otherwise the length of (bytes 1 to found of all).
 
 The number of a letter, as Unicode gives it: the bits of its first byte past those that say how
@@ -287,17 +287,17 @@ Example: the code of "a"
          → 97
 -----------------------------------------------------------------------------------------------
 def the code of LETTER
-    one is LETTER as a text
-    size is bytes in one
-    first is (byte 1 of one) if size > 0 otherwise 0
-    first when both size = 1 and first < 128.
-    give up because "only one letter has a code" when not ((the length of one) = 1)
-    code is the remainder of first divided by (32 if first < 224 otherwise (16 if first < 240 otherwise 8))
-    place is 2
-    repeat while place <= size
-        code is code * 64 + the remainder of (byte place of one) divided by 64
-        place is place + 1
-    code
+    One is LETTER as a text.
+    Size is bytes in one.
+    First is (byte 1 of one) if size > 0 otherwise 0.
+    Finish with first when both size = 1 and first < 128.
+    Give up because "only one letter has a code" when not ((the length of one) = 1).
+    Code is the remainder of first divided by (32 if first < 224 otherwise (16 if first < 240 otherwise 8)).
+    Place is 2.
+    Repeat while place <= size:
+        Code is code * 64 + the remainder of (byte place of one) divided by 64.
+        Place is place + 1.
+    Code.
 
 The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that
 says how many follow, and six bits of CODE in each byte after it.
@@ -305,20 +305,20 @@ Example: the letter with code 97
          → "a"
 ---------------------------------------------------------------------------------------------------
 def the letter with code CODE
-    code is CODE as a place in a text
-    give up because ("no letter has the code " code) when either code < 1 or code > 1114111
-    the text of byte code when code < 128.
-    low is the remainder of code divided by 64
-    rest is (code - low) / 64
-    after is the text of byte (128 + low)
-    (the text of byte (192 + rest)) "" after when code < 2048.
-    low is the remainder of rest divided by 64
-    rest is (rest - low) / 64
-    after is (the text of byte (128 + low)) "" after
-    (the text of byte (224 + rest)) "" after when code < 65536.
-    low is the remainder of rest divided by 64
-    rest is (rest - low) / 64
-    (the text of byte (240 + rest)) "" ((the text of byte (128 + low)) "" after)
+    Code is CODE as a place in a text.
+    Give up because ("no letter has the code " code) when either code < 1 or code > 1114111.
+    Finish with the text of byte code when code < 128.
+    Low is the remainder of code divided by 64.
+    Rest is (code - low) / 64.
+    After is the text of byte (128 + low).
+    Finish with (the text of byte (192 + rest)) "" after when code < 2048.
+    Low is the remainder of rest divided by 64.
+    Rest is (rest - low) / 64.
+    After is (the text of byte (128 + low)) "" after.
+    Finish with (the text of byte (224 + rest)) "" after when code < 65536.
+    Low is the remainder of rest divided by 64.
+    Rest is (rest - low) / 64.
+    (the text of byte (240 + rest)) "" ((the text of byte (128 + low)) "" after).
 
 the bytes of a text, for def-phrase that reads UTF-8 itself. Places count from 1.
 ---------------------------------------------------------------------------------
@@ -440,7 +440,7 @@ shared c
     }
 
 machine add PIECE to the end of TEXT
-        TEXT is set
+        TEXT is set.
     given text, value
         dl_text grown = dl_grown(TEXT, PIECE->at, PIECE->length);
         if (grown) SET(TEXT, dl_of_text(grown));
@@ -454,7 +454,7 @@ Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the e
 with no text made for them on the way. Bytes past either end of TEXT are left out.
 ---------------------------------------------------------------------------------------------------
 machine copy bytes FROM to TO of TEXT to the end of OUT
-        OUT is set
+        OUT is set.
     given int, int, text, value
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_text grown = dl_grown(OUT, TEXT->at + from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -473,8 +473,8 @@ Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
 --------------------------------------------------------------------------------------------------
 machine keep bytes FROM to TO of TEXT in LIST
-        only in this chapter
-        LIST is changed
+        Only in this chapter.
+        LIST is changed.
     given int, int, text kept, list
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -489,34 +489,34 @@ Example: space bytes at 2 of "a b"
          → 1
 --------------------------------------------------------------------------------------------------
 def space bytes at PLACE of TEXT
-    a is byte PLACE of TEXT
-    0 when both a > 32 and a < 128.
-    wide space bytes at PLACE of TEXT when a >= 128.
-    1 when either a = 32 or either (a is between 9 and 13) or (a is between 28 and 31).
+    A is byte PLACE of TEXT.
+    0 when both a > 32 and a < 128;
+    wide space bytes at PLACE of TEXT when a >= 128;
+    1 when either a = 32 or either (a is between 9 and 13) or (a is between 28 and 31);
     otherwise 0.
 
 How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
 ------------------------------------------------------------------------------------------------
 def wide space bytes at PLACE of TEXT
-        only in this chapter
-    left is (bytes in TEXT) - PLACE
-    a is byte PLACE of TEXT
-    b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
-    c is (byte (PLACE + 2) of TEXT) if left >= 2 otherwise 0
-    2 when both a = 194 and (either b = 133 or b = 160).
-    3 when both (both a = 226 and b = 128) and (either (c is between 128 and 138) or either (c is between 168 and 169) or c = 175).
-    3 when either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128)).
+        Only in this chapter.
+    Left is (bytes in TEXT) - PLACE.
+    A is byte PLACE of TEXT.
+    b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0.
+    c is (byte (PLACE + 2) of TEXT) if left >= 2 otherwise 0.
+    2 when both a = 194 and (either b = 133 or b = 160);
+    3 when both (both a = 226 and b = 128) and (either (c is between 128 and 138) or either (c is between 168 and 169) or c = 175);
+    3 when either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128));
     otherwise 0.
 
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 ---------------------------------------------------------------------------------------------
 def space bytes before PLACE of TEXT
-        only in this chapter
-    space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128.
-    1 when (space bytes at PLACE of TEXT) = 1.
-    2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false.
-    3 when ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false.
+        Only in this chapter.
+    Space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128;
+    1 when (space bytes at PLACE of TEXT) = 1;
+    2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false;
+    3 when ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false;
     otherwise 0.
 
 True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
@@ -524,8 +524,8 @@ Example: " " is blank
          → True
 ---------------------------------------------------------------------------------------
 def LETTER is blank
-    n is bytes in LETTER
-    false when n = 0.
+    n is bytes in LETTER.
+    False when n = 0;
     otherwise (space bytes at 1 of LETTER) = n.
 
 The text TEXT without the spaces around it. Only the spaces are read, from both ends.
@@ -533,49 +533,49 @@ Example: "  hi " trimmed
          → "hi"
 -------------------------------------------------------------------------------------
 def TEXT trimmed
-    first is 1
-    last is bytes in TEXT
-    n is (space bytes at first of TEXT) if first <= last otherwise 0
-    repeat while n > 0
-        first is first + n
-        n is (space bytes at first of TEXT) if first <= last otherwise 0
-    n is (space bytes before last of TEXT) if last >= first otherwise 0
-    repeat while n > 0
-        last is last - n
-        n is (space bytes before last of TEXT) if last >= first otherwise 0
-    bytes first to last of TEXT
+    First is 1.
+    Last is bytes in TEXT.
+    n is (space bytes at first of TEXT) if first <= last otherwise 0.
+    Repeat while n > 0:
+        First is first + n.
+        n is (space bytes at first of TEXT) if first <= last otherwise 0.
+    n is (space bytes before last of TEXT) if last >= first otherwise 0.
+    Repeat while n > 0:
+        Last is last - n.
+        n is (space bytes before last of TEXT) if last >= first otherwise 0.
+    Bytes first to last of TEXT.
 
 FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they
 meet.
 ------------------------------------------------------------------------------------------------
 def trim FIRST to LAST in TEXT
-        FIRST is changed
-        LAST is changed
-        only in this chapter
-    n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
-    repeat while n > 0
-        FIRST is FIRST + n
-        n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
-    n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0
-    repeat while n > 0
-        LAST is LAST - n
-        n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0
+        FIRST is changed.
+        LAST is changed.
+        Only in this chapter.
+    n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0.
+    Repeat while n > 0:
+        FIRST is FIRST + n.
+        n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0.
+    n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0.
+    Repeat while n > 0:
+        LAST is LAST - n.
+        n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0.
 
 True if the text TEXT starts with START.
 Example: "/admin/users" starts with "/admin/"
          → True
 ---------------------------------------------
 def TEXT starts with START
-    the place of START in (the part of TEXT from 1 to the length of START) = 1
+    The place of START in (the part of TEXT from 1 to the length of START) = 1.
 
 True if the text TEXT ends with ENDING.
 Example: "/admin/" ends with "/"
          → True
 ---------------------------------------
 def TEXT ends with ENDING
-    size is the length of TEXT
-    n is the length of ENDING
-    false when n > size.
+    Size is the length of TEXT.
+    n is the length of ENDING.
+    False when n > size;
     otherwise the place of ENDING in (the part of TEXT from (size - n + 1) to size) = 1.
 
 The text TEXT without ENDING at its end, as often as it is there.
@@ -583,25 +583,25 @@ Example: "/admin//" without "/" at the end
          → "/admin"
 -----------------------------------------------------------------
 def TEXT without ENDING at the end
-    rest is TEXT as a text
-    repeat while both the length of ENDING > 0 and rest ends with ENDING
-        rest is the part of rest from 1 to (the length of rest - the length of ENDING)
-    rest
+    Rest is TEXT as a text.
+    Repeat while both the length of ENDING > 0 and rest ends with ENDING:
+        Rest is the part of rest from 1 to (the length of rest - the length of ENDING).
+    Rest.
 
 The letters of a text, one by one.
 Example: the letters of "abc"
          → ["a", "b", "c"]
 ----------------------------------
 def the letters of TEXT
-    all is TEXT as a text
-    letters is an empty list
-    last is bytes in all
-    from is 1
-    repeat while from <= last
-        to is the end of the letter at byte from of all
-        add (bytes from to to of all) to letters
-        from is to + 1
-    letters
+    All is TEXT as a text.
+    Letters is an empty list.
+    Last is bytes in all.
+    From is 1.
+    Repeat while from <= last:
+        To is the end of the letter at byte from of all.
+        Add (bytes from to to of all) to letters.
+        From is to + 1.
+    Letters.
 
 The text TEXT with every OLD in it written as NEW.
 A text without OLD is given as it is.
@@ -609,39 +609,39 @@ Example: "a-b-c" with "-" replaced by "+"
          → "a+b+c"
 --------------------------------------------------
 def TEXT with OLD replaced by NEW
-    all is TEXT as a text
-    old is OLD as a text
-    size is bytes in old
-    found is (where old is in all from byte 1) if size > 0 otherwise 0
-    all when found = 0.
-    new is NEW as a text
-    out is an empty text
-    from is 1
-    repeat while found > 0
-        copy bytes from to (found - 1) of all to the end of out
-        add new to the end of out
-        from is found + size
-        found is where old is in all from byte from
-    copy bytes from to (bytes in all) of all to the end of out
-    out
+    All is TEXT as a text.
+    Old is OLD as a text.
+    Size is bytes in old.
+    Found is (where old is in all from byte 1) if size > 0 otherwise 0.
+    Finish with all when found = 0.
+    New is NEW as a text.
+    Out is an empty text.
+    From is 1.
+    Repeat while found > 0:
+        Copy bytes from to (found - 1) of all to the end of out.
+        Add new to the end of out.
+        From is found + size.
+        Found is where old is in all from byte from.
+    Copy bytes from to (bytes in all) of all to the end of out.
+    Out.
 
 The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 Example: "visits, time" split by ","
          → ["visits", "time"]
 ----------------------------------------------------------------------------------
 def TEXT split by SEPARATOR
-    all is TEXT as a text
-    by is SEPARATOR as a text
-    size is bytes in by
-    give up because "a text cannot be split by nothing" when size = 0
-    parts is an empty list
-    from is 1
-    end is (bytes in all) + 1
-    repeat while from <= end
-        next is where by or the end is in all from byte from
-        keep the trimmed bytes from to (next - 1) of all in parts
-        from is next + size
-    parts
+    All is TEXT as a text.
+    By is SEPARATOR as a text.
+    Size is bytes in by.
+    Give up because "a text cannot be split by nothing" when size = 0.
+    Parts is an empty list.
+    From is 1.
+    End is (bytes in all) + 1.
+    Repeat while from <= end:
+        Next is where by or the end is in all from byte from.
+        Keep the trimmed bytes from to (next - 1) of all in parts.
+        From is next + size.
+    Parts.
 
 The byte of TEXT where PART is, from byte FROM on, or the byte just past the end of TEXT when it
 is not there.
@@ -649,61 +649,61 @@ Example: where "," or the end is in "a,b" from byte 3
          → 4
 ------------------------------------------------------------------------------------------------
 def where PART or the end is in TEXT from byte FROM
-        only in this chapter
-    found is where PART is in TEXT from byte FROM
-    (bytes in TEXT) + 1 if found = 0 otherwise found
+        Only in this chapter.
+    Found is where PART is in TEXT from byte FROM.
+    (bytes in TEXT) + 1 if found = 0 otherwise found.
 
 Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
 ------------------------------------------------------------------------------------
 def keep the trimmed bytes FROM to TO of TEXT in LIST
-        only in this chapter
-    first is FROM
-    last is TO
-    trim first to last in TEXT
-    keep bytes first to last of TEXT in LIST
+        Only in this chapter.
+    First is FROM.
+    Last is TO.
+    Trim first to last in TEXT.
+    Keep bytes first to last of TEXT in LIST.
 
 The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
 Example: "visits, time" split exactly by ","
          → ["visits", " time"]
 --------------------------------------------------------------------------------------------
 def TEXT split exactly by SEPARATOR
-    all is TEXT as a text
-    by is SEPARATOR as a text
-    size is bytes in by
-    give up because "a text cannot be cut at nothing" when size = 0
-    parts is an empty list
-    from is 1
-    end is (bytes in all) + 1
-    repeat while from <= end
-        next is where by or the end is in all from byte from
-        keep bytes from to (next - 1) of all in parts
-        from is next + size
-    parts
+    All is TEXT as a text.
+    By is SEPARATOR as a text.
+    Size is bytes in by.
+    Give up because "a text cannot be cut at nothing" when size = 0.
+    Parts is an empty list.
+    From is 1.
+    End is (bytes in all) + 1.
+    Repeat while from <= end:
+        Next is where by or the end is in all from byte from.
+        Keep bytes from to (next - 1) of all in parts.
+        From is next + size.
+    Parts.
 
 The items of a list as one text, one right after another.
 Example: ["milk", "eggs"] put together
          → "milkeggs"
 ---------------------------------------------------------
 def ITEMS put together
-    ITEMS joined with an empty text
+    ITEMS joined with an empty text.
 
 The text in capital letters (English letters only).
 Example: "hi" in upper case
          → "HI"
 ---------------------------------------------------
 def TEXT in upper case
-    done is an empty text
-    for each letter in the letters of TEXT
-        add the capital of letter to the end of done
-    done
+    Done is an empty text.
+    For each letter in the letters of TEXT:
+        Add the capital of letter to the end of done.
+    Done.
 
 The capital of an English small letter, from a to z; any other letter as it is.
 Example: the capital of "a"
          → "A"
 -------------------------------------------------------------------------------
 def the capital of LETTER
-    code is the code of LETTER
-    LETTER when code is not between 97 and 122.
+    Code is the code of LETTER.
+    LETTER when code is not between 97 and 122;
     otherwise the letter with code (code - 32).
 
 The text in small letters (English letters only).
@@ -711,18 +711,18 @@ Example: "HI" in lower case
          → "hi"
 -------------------------------------------------
 def TEXT in lower case
-    done is an empty text
-    for each letter in the letters of TEXT
-        add the small letter of letter to the end of done
-    done
+    Done is an empty text.
+    For each letter in the letters of TEXT:
+        Add the small letter of letter to the end of done.
+    Done.
 
 The small letter of an English capital, from A to Z; any other letter as it is.
 Example: the small letter of "A"
          → "a"
 -------------------------------------------------------------------------------
 def the small letter of LETTER
-    code is the code of LETTER
-    LETTER when code is not between 65 and 90.
+    Code is the code of LETTER.
+    LETTER when code is not between 65 and 90;
     otherwise the letter with code (code + 32).
 
 resources

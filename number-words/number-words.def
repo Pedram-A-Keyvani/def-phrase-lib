@@ -2,93 +2,93 @@ Numbers written in words: twenty one, one hundred and five, two thousand twenty 
 ====================================================================================
 
 def zero
-    0
+    0.
 def one
-    1
+    1.
 def two
-    2
+    2.
 def three
-    3
+    3.
 def four
-    4
+    4.
 def five
-    5
+    5.
 def six
-    6
+    6.
 def seven
-    7
+    7.
 def eight
-    8
+    8.
 def nine
-    9
+    9.
 def ten
-    10
+    10.
 def eleven
-    11
+    11.
 def twelve
-    12
+    12.
 def thirteen
-    13
+    13.
 def fourteen
-    14
+    14.
 def fifteen
-    15
+    15.
 def sixteen
-    16
+    16.
 def seventeen
-    17
+    17.
 def eighteen
-    18
+    18.
 def nineteen
-    19
+    19.
 
 twenty, or twenty one
 ---------------------
 def TENS UNITS
-        for each TENS VALUE in [twenty 20, thirty 30, forty 40, fifty 50, sixty 60, seventy 70, eighty 80, ninety 90]
-        UNITS is 0 when left out
-        UNITS is less than 10
-    VALUE + UNITS
+        For each TENS VALUE in [twenty 20, thirty 30, forty 40, fifty 50, sixty 60, seventy 70, eighty 80, ninety 90].
+        UNITS is 0 when left out.
+        UNITS is less than 10.
+    VALUE + UNITS.
 
 one hundred, one hundred five, or one hundred and five
 ------------------------------------------------------
 def COUNT hundred REST
-        REST is 0 when left out
-        COUNT is less than 100
-        REST is less than 100
-    COUNT * 100 + REST
+        REST is 0 when left out.
+        COUNT is less than 100.
+        REST is less than 100.
+    COUNT * 100 + REST.
 
 def COUNT hundred and REST
-        COUNT is less than 100
-        REST is less than 100
-    COUNT * 100 + REST
+        COUNT is less than 100.
+        REST is less than 100.
+    COUNT * 100 + REST.
 
 two thousand, or two thousand three hundred
 -------------------------------------------
 def COUNT thousand REST
-        REST is 0 when left out
-        COUNT is less than 1000
-        REST is less than 1000
-    COUNT * 1000 + REST
+        REST is 0 when left out.
+        COUNT is less than 1000.
+        REST is less than 1000.
+    COUNT * 1000 + REST.
 
 def COUNT thousand and REST
-        COUNT is less than 1000
-        REST is less than 1000
-    COUNT * 1000 + REST
+        COUNT is less than 1000.
+        REST is less than 1000.
+    COUNT * 1000 + REST.
 
 one million, or one million two hundred thousand
 ------------------------------------------------
 def COUNT million REST
-        REST is 0 when left out
-        COUNT is less than 1000
-        REST is less than 1000000
-    COUNT * 1000000 + REST
+        REST is 0 when left out.
+        COUNT is less than 1000.
+        REST is less than 1000000.
+    COUNT * 1000000 + REST.
 
 def COUNT billion REST
-        REST is 0 when left out
-        COUNT is less than 1000
-        REST is less than 1000000000
-    COUNT * 1000000000 + REST
+        REST is 0 when left out.
+        COUNT is less than 1000.
+        REST is less than 1000000000.
+    COUNT * 1000000000 + REST.
 
 resources
     grammar

@@ -1,13 +1,13 @@
 The flags, statements about a word: what is said of its phrase, or of one of its places, each in a short
-sentence. They go right under the word's line, further in than its body, one on a line.
+sentence. They go right under the word's line, further in than its body.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-============================================================================================================
+========================================================================================================
 
 `HTML is a word`: HTML is part of the phrase, though it is in capitals, and not a place, as in `def VALUE as HTML`.
----------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------
 statement NAMES is a word
     hook define WORD
-        add "NAMES" to WORD["literal"]
+        add "NAMES" to WORD["literal"].
 
 `for each SIGN in [<, >]` makes one word for each: `machine A SIGN B` with it is `A < B` and
 `A > B`. SIGN is written as that value in the phrase and in the body. Several names take several words of each:
@@ -15,130 +15,122 @@ statement NAMES is a word
 ---------------------------------------------------------------------------------------------------------------
 statement for each NAMES in ITEMS
     hook define WORD
-        WORD["one for each"] is "NAMES in ITEMS"
+        WORD["one for each"] is "NAMES in ITEMS".
 
 `NAME is set`: NAME is the name of a variable, and the variable gets what the word gives: of `machine
 ask for NAME`, `ask for weight` sets `weight`. A C word gets the name as a text, or sets the variable itself
 with SET(NAME, x).
------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------
 statement NAME is set
     hook define WORD
-        WORD["has its name"] is "NAME"
+        WORD["has its name"] is "NAME".
 
-`ITEM is changed`, for a def: ITEM is a name, which has a value already, and a line that sets ITEM sets that
+`ITEM is changed`, for a def: ITEM is a name, which has a value already, and a sentence that sets ITEM sets that
 name: in `def ITEM goes up by STEP`, with the body `ITEM is ITEM + STEP`, `x goes up by 3` adds 3 to `x`. It is
 given a name, never a value. For a `machine`, ITEM is a list or a table, and its C changes what is in it.
 ----------------------------------------------------------------------------------------------------------------
 statement NAMES is changed
     hook define WORD
-        add "NAMES" to WORD["is changed"]
+        add "NAMES" to WORD["is changed"].
 
 `ITEM is taken as written`: ITEM is the word written in its place, as a text, and not the value of that name:
 in `def ITEM of TABLE`, `x of point` has the text "x" for ITEM.
----------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 statement NAMES is taken as written
     hook define WORD
-        add "NAMES" to WORD["is its name"]
+        add "NAMES" to WORD["is its name"].
 
-`REST is 0 when left out`: a line may say the phrase without REST, and REST is 0 then: of `def AMOUNT
+`REST is 0 when left out`: a sentence may say the phrase without REST, and REST is 0 then: of `def AMOUNT
 pounds REST`, both `2 pounds` and `2 pounds 50` are said.
-------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------
 statement NAME is VALUE when left out
     hook define WORD
-        WORD["left out"] is "NAME is VALUE"
+        WORD["left out"] is "NAME is VALUE".
 
 `only in this chapter`: only the files of the word's own chapter see it. It is a step of the chapter's other
 words, so a program that uses the chapter cannot say it, and `find` does not show it.
---------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------
 statement only in this chapter
     hook define WORD
-        WORD["own"] is true
+        WORD["own"] is true.
 
-`is → is not`, for a word with one place, a question: a line may say the word inside the question, with `is not`
+`is → is not`, for a word with one place, a question: a sentence may say the word inside the question, with `is not`
 where its phrase has `is`. So `NAME is not known` is `not (NAME is known)`. Capitals stand for the rest of a word
 that comes right after a place: with `VERBs → does not VERB`, `TEXT does not contain PART` is
 `not (TEXT contains PART)`.
-------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------
 statement SAID → OTHER
     hook define WORD
-        WORD["within"] is "SAID → OTHER"
+        WORD["within"] is "SAID → OTHER".
 
-`ⁿ is N`: in the phrase, `ⁿ` is a place, and the body calls it N. In a line that says the phrase, `ⁿ` is the
+`ⁿ is N`: in the phrase, `ⁿ` is a place, and the body calls it N. In a sentence that says the phrase, `ⁿ` is the
 name `n`, N in small letters: `def NUMBERⁿ` reads `xⁿ` with NUMBER `x` and N `n`. Without the flag, a
 sign is part of the phrase, as `²` is in `def NUMBER²`.
 It comes after `SAID → OTHER`, which is asked first: `is → is not` could be either.
---------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------
 statement SIGN is NAME
     hook define WORD
-        add "SIGN NAME" to WORD["signs"]
+        add "SIGN NAME" to WORD["signs"].
 
-`BODY is under it`: BODY is the lines indented under the line that says the word, and its C puts them where they
-run, as those under `repeat 3 times`.
-------------------------------------------------------------------------------------------------------------------
+`BODY is under it`: BODY is what is under the sentence that says the word, and its C puts it where it
+is done, as what is under `repeat 3 times`.
+-----------------------------------------------------------------------------------------------------
 statement NAMES is under it
     hook define WORD
-        add "NAMES" to WORD["indented"]
+        add "NAMES" to WORD["indented"].
 
 `QUESTION is worked out later`: QUESTION is worked out where the word's C uses it, not before the word runs, so
 `repeat while QUESTION` asks it each time, and `VALUE when QUESTION` works out VALUE only when it is needed.
------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
 statement NAMES is worked out later
     hook define WORD
-        add "NAMES" to WORD["later"]
+        add "NAMES" to WORD["later"].
 
 `QUESTION decides`: when the answer to QUESTION is known while compiling, only the first of the places worked out
 later (yes) or the second (no) is written.
--------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------
 statement NAME decides
     hook define WORD
-        WORD["decides"] is "NAME"
+        WORD["decides"] is "NAME".
 
 `ends the word`: the word's C may end the word it is said in, with END(PLACE), and that place's value is what
 that word gives, as `finish with VALUE` does.
----------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------
 statement ends the word
     hook define WORD
-        WORD["ends"] is true
+        WORD["ends"] is true.
 
-`never goes on`: the word never comes back, so no line after it runs, as after `give up because MESSAGE`.
---------------------------------------------------------------------------------------------------------
+`never goes on`: the word never comes back, so nothing after it is done, as after `give up because MESSAGE`.
+------------------------------------------------------------------------------------------------------------
 statement never goes on
     hook define WORD
-        WORD["stops"] is true
+        WORD["stops"] is true.
 
-`comes after rules`: a line with the word goes right under rules, lines like `VALUE when QUESTION.`, and each of
-them ends the word it is in when it holds, as over `otherwise VALUE.` The reader of def-phrase refuses it elsewhere,
-and under a rule that does not end the word.
---------------------------------------------------------------------------------------------------------------------
-statement comes after rules
-    hook define WORD
-        WORD["follows rules"] is true
-
-`is what a def gives`: a line under the `Proofs:` of a def says the word for what that def gives. No other line can say it.
-------------------------------------------------------------------------------------------------------------------------
+`is what a def gives`: a sentence under the `Proofs:` of a def says the word for what that def gives. No other can say it.
+--------------------------------------------------------------------------------------------------------------------------
 statement is what a def gives
     hook define WORD
-        WORD["is the result"] is true
+        WORD["is the result"] is true.
 
-`is when a word ends`: a line under the `Proofs:` of a word that holds lines says the word for the time it is done, as
-`QUESTION when it ends`. No other line can say it.
-------------------------------------------------------------------------------------------------------------------------
+`is when a word ends`: a sentence under the `Proofs:` of a word that holds others says the word for the time it is done, as
+`QUESTION when it ends`. No other can say it.
+---------------------------------------------------------------------------------------------------------------------------
 statement is when a word ends
     hook define WORD
-        WORD["is the end"] is true
+        WORD["is the end"] is true.
 
 `can differ each time`: what the word gives or changes is outside the program, like a file, the clock or what a
 person types. The compiler keeps what lines said while compiling, and says it again when nothing changed; lines
 that run such a word run again each time.
------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
 statement can differ each time
     hook define WORD
-        WORD["outside"] is true
+        WORD["outside"] is true.
 
 `c calls it dl_tidy`, after `machine`: C anywhere in the program calls the word by that name, with its places from
 the left and then `where`: `dl_tidy(f, where)`. With one `given` line it takes and gives those kinds; with more,
 values.
---------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------
 statement c calls it NAME
     hook define WORD
-        WORD["c name"] is "NAME"
+        WORD["c name"] is "NAME".

@@ -1,8 +1,8 @@
 def-phrase index v1
 
 phrase for each ITEM in ITEMS in parallel BODY
-description Runs the lines below once for each item of ITEMS, as `for each` does, with the items cut into parts that run at the same time, each in a process of its own. Setting ITEM in the lines puts the new value in the list, in the place of the item; anything else the lines change stays in their part. What the lines say comes out in the order of the list. Worth it when each item takes long, a millisecond or more: starting a part takes about a tenth of one.
-example for each page in pages in parallel page is the page made from page
+description Does what is under it once for each item of ITEMS, as `for each` does, with the items cut into parts that run at the same time, each in a process of its own. Setting ITEM there puts the new value in the list, in the place of the item; anything else they change stays in their part. What they say comes out in the order of the list. Worth it when each item takes long, a millisecond or more: starting a part takes about a tenth of one.
+example For each page in pages in parallel: page is the page made from page.
 
 phrase find ITEM in ITEMS in parallel where QUESTION
 description Sets ITEM to the first item of ITEMS for which QUESTION is true, or to nothing if there is none: the items are cut into parts that look at the same time, each in a process of its own, and the parts after the one that finds it are stopped. What the questions say comes out in the order of the list, up to the item found.

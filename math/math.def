@@ -8,10 +8,10 @@ Example: 22.857 rounded to 1 place
 ----------------------------------------
 def NUMBER rounded to PLACES places
 def NUMBER rounded to PLACES place
-    places is PLACES as a number
-    give up because "round to 0 up to 20 places" when not (both (places is a whole number) and (places is between 0 and 20))
-    scale is 10 to the power of places
-    ((NUMBER * scale) rounded) / scale
+    Places is PLACES as a number.
+    Give up because "round to 0 up to 20 places" when not (both (places is a whole number) and (places is between 0 and 20)).
+    Scale is 10 to the power of places.
+    ((NUMBER * scale) rounded) / scale.
 
 machine NUMBER rounded
     given int, gives int
@@ -44,8 +44,8 @@ Example: the absolute value of (3 - 5)
          → 2
 ----------------------------------------------
 def the absolute value of NUMBER
-    0 - NUMBER when NUMBER < 0.
-    NUMBER
+    0 - NUMBER when NUMBER < 0;
+    otherwise NUMBER.
 
 The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 -----------------------------------------------------------------------
@@ -57,8 +57,8 @@ machine numbers from FIRST to LAST
         if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "only whole numbers can be counted through");
         return dl_range(first.as.i, last.as.i);
     Proofs:
-    ITEM >= LOW when both ITEM is one of (numbers from FIRST to LAST) and (both FIRST >= LOW and LAST >= LOW)
-    HIGH >= ITEM when both ITEM is one of (numbers from FIRST to LAST) and (both HIGH >= FIRST and HIGH >= LAST)
+    ITEM >= LOW when both ITEM is one of (numbers from FIRST to LAST) and (both FIRST >= LOW and LAST >= LOW).
+    HIGH >= ITEM when both ITEM is one of (numbers from FIRST to LAST) and (both HIGH >= FIRST and HIGH >= LAST).
 
 shared c
     /* whether A OP B does not fit in 64 bits, with RESULT set to A OP B: OP is add, sub or mul */
@@ -70,8 +70,8 @@ Example: 7 and 2 worked out with the sign 47
          → 3.5
 -----------------------------------------------------------------------------------------------
 machine A and B worked out with the sign CODE
-        c calls it dl_arithmetic
-        only in this chapter
+        c calls it dl_arithmetic.
+        Only in this chapter.
     given value, value, int, gives int or float
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
@@ -97,9 +97,9 @@ machine A + B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '+', where);
     Proofs:
-    A + B >= 0 when both A >= 0 and B >= 0
-    A + B > 0 when both A > 0 and B >= 0
-    A + B > 0 when both A >= 0 and B > 0
+    A + B >= 0 when both A >= 0 and B >= 0.
+    A + B > 0 when both A > 0 and B >= 0.
+    A + B > 0 when both A >= 0 and B > 0.
 
 A minus B, in the same way.
 ---------------------------
@@ -112,21 +112,21 @@ machine A - B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '-', where);
     Proofs:
-    A - B >= 0 when A >= B
-    A - B > 0 when A > B
+    A - B >= 0 when A >= B.
+    A - B > 0 when A > B.
 
 NUMBER, a name, gets AMOUNT more, or less.
 Example: count goes up by 1
 ------------------------------------------
 def NUMBER goes up by AMOUNT
 def NUMBER go up by AMOUNT
-        NUMBER is changed
-    NUMBER is NUMBER + AMOUNT
+        NUMBER is changed.
+    NUMBER is NUMBER + AMOUNT.
 
 def NUMBER goes down by AMOUNT
 def NUMBER go down by AMOUNT
-        NUMBER is changed
-    NUMBER is NUMBER - AMOUNT
+        NUMBER is changed.
+    NUMBER is NUMBER - AMOUNT.
 
 A times B.
 ----------
@@ -139,25 +139,25 @@ machine A * B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '*', where);
     Proofs:
-    A * B >= 0 when both A >= 0 and B >= 0
-    A * B >= 0 when both 0 >= A and 0 >= B
+    A * B >= 0 when both A >= 0 and B >= 0.
+    A * B >= 0 when both 0 >= A and 0 >= B.
 
 A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
 machine A / B
-        not (B = 0)
+        Not (B = 0).
     answers /
     given value, value, gives int or float
         return dl_arithmetic(A, B, '/', where);
     Proofs:
-    A / B >= 0 when both A >= 0 and B > 0
+    A / B >= 0 when both A >= 0 and B > 0.
 
 The remainder of A divided by B, for whole numbers: it has the sign of A.
 Example: the remainder of 7 divided by 3
          → 1
 ------------------------------------------------------------------------
 machine the remainder of A divided by B
-        not (B = 0)
+        Not (B = 0).
     answers %
     given int, int, gives int
         if (!B) dl_error(where, "cannot divide by zero");
@@ -168,29 +168,29 @@ machine the remainder of A divided by B
         if (!y.as.i) dl_error(where, "cannot divide by zero");
         return y.as.i == -1 ? 0 : x.as.i % y.as.i;
     Proofs:
-    the remainder of A divided by B >= 0 when A >= 0
-    B > the remainder of A divided by B when B > 0
+    The remainder of A divided by B >= 0 when A >= 0.
+    B > the remainder of A divided by B when B > 0.
 
 NUMBER times itself.
 --------------------
 def NUMBER squared
-    NUMBER * NUMBER
+    NUMBER * NUMBER.
     Proofs:
-    the result is at least 0
+    The result is at least 0.
 
 The number that, times itself, is NUMBER: NUMBER is 0 or more.
 Example: the square root of 25
          → 5
 ---------------------------------------------------------------
 machine the square root of NUMBER
-        NUMBER >= 0
+        NUMBER >= 0.
     given value, gives int or float
         double f = dl_real(NUMBER, where);
         if (f < 0) dl_error(where, "a number below 0 has no square root");
         return dl_tidy(sqrt(f), where);
     Proofs:
-    the square root of NUMBER >= 0
-    the square root of NUMBER > 0 when NUMBER > 0
+    The square root of NUMBER >= 0.
+    The square root of NUMBER > 0 when NUMBER > 0.
 
 The number that, times itself and times itself again, is NUMBER.
 Example: the cube root of 27
@@ -207,7 +207,7 @@ Example: the factorial of 5
          → 120
 -----------------------------------------------------------------------------------------------
 machine the factorial of NUMBER
-        NUMBER >= 0
+        NUMBER >= 0.
     given value, gives int
         dl_value number = dl_number(NUMBER, where);
         if (number.tag != DL_INT || number.as.i < 0) dl_error(where, "only a whole number, 0 or more, has a factorial");
@@ -216,7 +216,7 @@ machine the factorial of NUMBER
         for (int64_t i = 2; i <= number.as.i; i++) out *= i;
         return out;
     Proofs:
-    the factorial of NUMBER > 0
+    The factorial of NUMBER > 0.
 
 NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers
 stay exact, and a result too big for 64 bits stops with an error.
@@ -236,7 +236,7 @@ machine NUMBER to the power of POWER
         }
         return dl_int(out);
     Proofs:
-    NUMBER to the power of POWER >= 1 when both NUMBER >= 1 and POWER >= 0
+    NUMBER to the power of POWER >= 1 when both NUMBER >= 1 and POWER >= 0.
 
 How these are written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).
@@ -256,18 +256,18 @@ mistake A ^ B
 NUMBER divided by 2.
 --------------------
 def half of NUMBER
-    NUMBER / 2
+    NUMBER / 2.
     Proofs:
-    the result is at least 0 when NUMBER is at least 0
+    The result is at least 0 when NUMBER is at least 0.
 
 PERCENT hundredths of WHOLE: a percentage of a number.
 Example: 15 percent of 80
          → 12
 ------------------------------------------------------
 def PERCENT percent of WHOLE
-    PERCENT * WHOLE / 100
+    PERCENT * WHOLE / 100.
     Proofs:
-    the result is at least 0 when both PERCENT is at least 0 and WHOLE is at least 0
+    The result is at least 0 when both PERCENT is at least 0 and WHOLE is at least 0.
 
 resources
     grammar

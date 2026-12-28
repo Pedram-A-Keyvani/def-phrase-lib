@@ -108,7 +108,7 @@ shared c
 What THING has as its part KEY; a thing without that part is an error.
 ----------------------------------------------------------------------
 machine part KEY of THING
-        only in this chapter
+        Only in this chapter.
     given text, table, gives value
         const dl_value *found = dl_table_find(THING, KEY);
         if (!found) dl_no_part(where, KEY, dl_of_table(THING));
@@ -116,7 +116,7 @@ machine part KEY of THING
     given text, value, gives value
         dl_no_part(where, KEY, THING);
     Proofs:
-    THING has KEY when the result is not nothing
+    THING has KEY when the result is not nothing.
 
 resources
     grammar

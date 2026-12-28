@@ -10,7 +10,7 @@ For who adds or changes a word of the library.
    chapter's [find.index](grammar/def/INDEX.md).
 3. **One phrase says one thing**, whatever it is given: `the place of PART in WHOLE` is for a list and for a text.
 4. **A phrase that names a value starts with its article:** `the sum of NUMBERS`, `an empty list`.
-5. **A def tells what it does**, step by step, not how its letters or items move. A step of a few lines is a word of its own.
+5. **A def tells what it does**, in sentences, not how its letters or items move. A step of a few lines is a word of its own.
    One that only its chapter needs is `only in this chapter`.
 6. **C that words share** is a word with a C name, the flag `c calls it dl_number`, so it is written once.
 7. **Name only the resources** a file's own bodies and C need.

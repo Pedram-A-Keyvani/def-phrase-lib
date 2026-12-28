@@ -1,16 +1,16 @@
 The forms of a program: `for each`, `repeat`, `if ... otherwise`, `when`, `finish with`, and `is`
-for a name. The compiler does these itself, because only part of the line may run, or a name is
+for a name. The compiler does these itself, because only part of a sentence may run, or a name is
 set.
 =================================================================================================
 
-Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range,
+Does what is under it once for each item of ITEMS, with the item in ITEM: each number of a range,
 each text of a stream as it is made, each letter of a text, each name of a table, each item of a
-list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
-------------------------------------------------------------------------------------------------
+list. Setting ITEM there puts the new value in the list, in the place of the item.
+-------------------------------------------------------------------------------------------------
 machine for each ITEM in ITEMS BODY
-        BODY is under it
-        ITEM is set
-        ITEMS is changed
+        BODY is under it.
+        ITEM is set.
+        ITEMS is changed.
     given int, range
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
             SET(ITEM, item);
@@ -63,17 +63,17 @@ machine for each ITEM in ITEMS BODY
             if (SETS(ITEM)) dl_replace(ITEMS, at - 1, ITEM);
         }
     Proofs:
-    ITEM is one of ITEMS
+    ITEM is one of ITEMS.
 
 A list with one MADE for each item of ITEMS, in their order. MADE is what is before `each` in the
-line, as far as phrases take one thing: `the sum of the value of each card in hand` is the sum of
+sentence, as far as phrases take one thing: `the sum of the value of each card in hand` is the sum of
 the values.
 Example: the length of each word in ["a", "bcd"]
          → [1, 3]
-------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------
 machine MADE of each ITEM in ITEMS
-        MADE is worked out later
-        ITEM is set
+        MADE is worked out later.
+        ITEM is set.
     given value, int, range, gives list
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
             SET(ITEM, item);
@@ -103,11 +103,11 @@ machine MADE of each ITEM in ITEMS
 The same, for each item of ITEMS that QUESTION is true of.
 Example: the length of each word in ["a", "bcd"] that starts with "b"
          → [3]
-------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------
 machine MADE of each ITEM in ITEMS that QUESTION
-        MADE is worked out later
-        QUESTION is worked out later
-        ITEM is set
+        MADE is worked out later.
+        QUESTION is worked out later.
+        ITEM is set.
     given value, int, range, bool, gives list
         for (int64_t first = ITEMS.as.range->first, last = ITEMS.as.range->last, item = first;; item += last >= first ? 1 : -1) {
             SET(ITEM, item);
@@ -137,7 +137,7 @@ machine MADE of each ITEM in ITEMS that QUESTION
 NAME names the value of VALUE. A list or table is kept as a copy of its own.
 ----------------------------------------------------------------------------
 machine NAME is VALUE
-        NAME is set
+        NAME is set.
     given value, value
         SET(NAME, VALUE);
 
@@ -145,57 +145,55 @@ VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs,
 answer is known while compiling, only that part is written.
 ---------------------------------------------------------------------------------------------
 machine VALUE if QUESTION otherwise OTHER
-        VALUE is worked out later
-        OTHER is worked out later
-        QUESTION decides
+        VALUE is worked out later.
+        OTHER is worked out later.
+        QUESTION decides.
     given value, bool, value gives VALUE or OTHER
         if (QUESTION) GIVE(VALUE); else GIVE(OTHER);
     Proofs:
-    the result >= LOW when both VALUE >= LOW and OTHER >= LOW
-    the result > LOW when both VALUE > LOW and OTHER > LOW
-    HIGH >= the result when both HIGH >= VALUE and HIGH >= OTHER
+    The result >= LOW when both VALUE >= LOW and OTHER >= LOW.
+    The result > LOW when both VALUE > LOW and OTHER > LOW.
+    HIGH >= the result when both HIGH >= VALUE and HIGH >= OTHER.
 
-Runs the lines below COUNT times. COUNT is worked out once.
------------------------------------------------------------
+Does what is under it COUNT times. COUNT is worked out once.
+------------------------------------------------------------
 machine repeat COUNT times BODY
-        BODY is under it
+        BODY is under it.
     given int
         for (int64_t again = 0, count = COUNT; again < count; again++) BODY
     given value
         for (int64_t again = 0, count = dl_times(COUNT, where); again < count; again++) BODY
 
-Runs the lines below as long as QUESTION is true: it is asked before each time.
--------------------------------------------------------------------------------
+Does what is under it as long as QUESTION is true: it is asked before each time.
+--------------------------------------------------------------------------------
 machine repeat while QUESTION BODY
-        BODY is under it
-        QUESTION is worked out later
+        BODY is under it.
+        QUESTION is worked out later.
     given bool
         while (QUESTION) BODY
     Proofs:
-    QUESTION
-    not QUESTION when it ends
+    QUESTION.
+    Not QUESTION when it ends.
 
-Runs the lines below until QUESTION is true: it is asked before each time.
---------------------------------------------------------------------------
+Does what is under it until QUESTION is true: it is asked before each time.
+---------------------------------------------------------------------------
 machine repeat until QUESTION BODY
-        BODY is under it
-        QUESTION is worked out later
+        BODY is under it.
+        QUESTION is worked out later.
     given bool
         while (!(QUESTION)) BODY
     Proofs:
-    not QUESTION
-    QUESTION when it ends
+    Not QUESTION.
+    QUESTION when it ends.
 
-Does the line before this one, STEP, again and again until QUESTION is true of `it`: what that line
-names. The lines below, if there are any, run between: when QUESTION is not true yet.
-Example: ask for number
-         until it equals 0
-             add number to numbers
----------------------------------------------------------------------------------------------------
+Does the sentence before this one, STEP, again and again until QUESTION is true of `it`: what that one
+names. What is under it, if anything, is done between: when QUESTION is not true yet.
+Example: Ask for number. Until it equals 0: add number to numbers.
+------------------------------------------------------------------------------------------------------
 machine STEP until QUESTION BODY
-        STEP is worked out later
-        QUESTION is worked out later
-        BODY is under it
+        STEP is worked out later.
+        QUESTION is worked out later.
+        BODY is under it.
     given nothing, bool
         for (;;) {
             STEP;
@@ -203,45 +201,39 @@ machine STEP until QUESTION BODY
             BODY
         }
     Proofs:
-    not QUESTION
-    QUESTION when it ends
+    Not QUESTION.
+    QUESTION when it ends.
 
-Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
-Example: if the count of letters > 80
-             say "long"
-         otherwise
-             say "short"
------------------------------------------------------------------------------------------
+Does what is under it when QUESTION is true, and what is under `otherwise` when it is not.
+Example: If the count of letters > 80: say "long". Otherwise: say "short".
+------------------------------------------------------------------------------------------
 machine if QUESTION THEN otherwise ELSE
-        THEN is under it
-        ELSE is under it
-        QUESTION decides
+        THEN is under it.
+        ELSE is under it.
+        QUESTION decides.
     given bool
         if (QUESTION) THEN else ELSE
 
-Runs the step RULE, or says the value RULE, only when QUESTION is true. The lines after it are read
-too: in a word, the value said last is what the word gives. With a `.` at its end, it is the last word
-on the matter: when QUESTION is true, the word it is in ends there.
+Runs the step RULE, or says the value RULE, only when QUESTION is true. The sentences after it are read
+either way: in a word, the value said last is what the word gives.
 Example: add word to long when the count of letters > 8
------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------
 machine RULE when QUESTION
-        RULE is worked out later
-        QUESTION decides
+        RULE is worked out later.
+        QUESTION decides.
     given nothing, bool
         if (QUESTION) RULE;
     given value, bool, gives RULE or nothing
         if (QUESTION) GIVE(RULE);
 
-A rule: RULE is done, or is what the word gives, when QUESTION is true, and the word ends there. When
-it is not, the next line is read.
-Example: "child" when age < 13.
-         "teenager" when age < 20.
-         otherwise "adult".
------------------------------------------------------------------------------------------------------
+One of some rules with `;` between them, at the end of a word: the first whose question holds is what the word gives, or is
+done, and the word ends there. The reader makes each of them a line of its own, with a dot.
+Example: "child" when age < 13; "teenager" when age < 20; otherwise "adult"
+---------------------------------------------------------------------------------------------------------------------------
 machine RULE when QUESTION.
-        RULE is worked out later
-        QUESTION decides
-        ends the word
+        RULE is worked out later.
+        QUESTION decides.
+        Ends the word.
     given nothing, bool
         if (QUESTION) {
             RULE;
@@ -250,44 +242,68 @@ machine RULE when QUESTION.
     given value, bool
         if (QUESTION) END(RULE);
 
-The last of some rules: RULE is done, or is what the word gives, when none over it held, and the word
-ends there. It follows rules, and each of them ends the word too: `comes after rules` has that checked.
-Example: otherwise "adult".
------------------------------------------------------------------------------------------------------
+The last of those: what the word gives, or does, when none before it held.
+Example: otherwise "adult"
+--------------------------------------------------------------------------
 machine otherwise RULE.
-        RULE is worked out later
-        ends the word
-        comes after rules
+        RULE is worked out later.
+        Ends the word.
     given nothing
         RULE;
         END();
     given value
         END(RULE);
 
-Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
+One of some rules where more of the word, or of the program, comes after them: the first whose question holds is done. REST is
+the rules after this one.
+Example: say "won" when bet > 0; otherwise say "lost"
+------------------------------------------------------------------------------------------------------------------------------
+machine RULE when QUESTION; REST
+        RULE is worked out later.
+        REST is under it.
+        QUESTION decides.
+    given nothing, bool
+        if (QUESTION) { RULE; } else REST
+
+The last of those, when it has a question too.
+----------------------------------------------
+machine RULE when QUESTION;
+        RULE is worked out later.
+        QUESTION decides.
+    given nothing, bool
+        if (QUESTION) RULE;
+
+The last of those: what is done when none before it held.
+---------------------------------------------------------
+machine otherwise RULE;
+        RULE is worked out later.
+    given nothing
+        RULE;
+
+Ends the word it is in: VALUE is what that word gives, and what comes after this sentence is not done.
 Example: finish with "empty" when TEXT = ""
-------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------
 machine finish with VALUE
-        VALUE is worked out later
-        ends the word
+        VALUE is worked out later.
+        Ends the word.
     given value
         END(VALUE);
 
-Ends the word it is in, which gives nothing more: its lines after this one are not run.
+Ends the word it is in, which gives nothing more: what comes after this sentence is not done.
 Example: finish
----------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
 machine finish
-        ends the word
+        Ends the word.
     given nothing
         END();
 
-How these are written wrong, by someone used to another language: when a line that cannot be
+How these are written wrong, by someone used to another language: when a sentence that cannot be
 read is written so, the compiler says what is meant, if that reads (see `mistake` in the
 compiler's KERNEL.md).
---------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------
 mistake if QUESTION
     write QUESTION?
-    because lines run only when a question is true go under the question, with a `?` at its end; `if` needs an `otherwise`
+    because what is done only when a question is true goes after the question and its `?`; `if` needs an `otherwise`
 
 mistake let NAME = VALUE
     write NAME is VALUE
@@ -302,8 +318,8 @@ mistake set NAME is VALUE
     because a name is set with `is`, with no `set`
 
 mistake otherwise RULE
-    write otherwise RULE.
-    because the last of some rules ends with `.`, as each rule over it does
+    write "child" when age < 13; otherwise "adult"
+    because `otherwise` is the last of some rules, with a `;` before it
 
 mistake while QUESTION
     write repeat while QUESTION
@@ -315,7 +331,7 @@ mistake until it is VALUE
 
 mistake until QUESTION
     write repeat until QUESTION
-    because `until` alone does the line before it again, and says so with `it`; the lines under a loop are repeated by `repeat until`
+    because `until` alone does the sentence before it again, and says so with `it`; `repeat until` does what is under it again
 
 resources
     grammar

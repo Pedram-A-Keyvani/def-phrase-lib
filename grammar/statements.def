@@ -1,14 +1,14 @@
-The statements: lines of a file that are not a word and not a step of the program: names a file shares, which
+The statements: sentences of a file that are not a word and not a step of the program: names a file shares, which
 file's word to take where two are written alike, C that words or hooks share, and the titles in a word's body.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
-=============================================================================================================
+=================================================================================================================
 
 C that every word of the library shares (includes, types, helpers): the lines below it are
 written at the top of the C file.
 ------------------------------------------------------------------------------------------
 statement shared c
     hook line LINE
-        LINE["shared c"] is true
+        LINE["shared c"] is true.
 
 C that the hooks of this file share: types, helpers, or files from this folder with
 `#include "NAME"`. The lines below it are written before the hooks when they are compiled,
@@ -16,13 +16,13 @@ so write it above the entries whose hooks use it.
 ------------------------------------------------------------------------------------------
 statement c for hooks
     hook line LINE
-        LINE["hook c"] is true
+        LINE["hook c"] is true.
 
 `shared total is 0` makes a name that words share while the app runs. The words of this file
 read and set that one `total`; another file takes it with the resource `total from FILE`, or under its
-own name with `total as OTHER from FILE`. The line runs where it is written in a program,
+own name with `total as OTHER from FILE`. It is done where it is written in a program,
 and before the program in a library.
----------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------
 statement shared NAME
     hook line
         Tokens said = tokens_of(self->line, self->line->text);
@@ -59,25 +59,25 @@ statement shared NAME
         first->text = self->line->text + start;
         push(&program->main, first);
 
-How it is written wrong: in a word, or under another line, it would be set each time those lines run.
------------------------------------------------------------------------------------------------------
+How it is written wrong: in a word, or under another sentence, it would be set each time those are done.
+--------------------------------------------------------------------------------------------------------
 mistake shared NAME is VALUE
     write NAME is VALUE
-    because `shared` makes a name for the whole file, so its line goes under no other; here, leave out `shared`
+    because `shared` makes a name for the whole file, so it goes under no other; here, leave out `shared`
 
 mistake shared NAME is VALUE
     write shared total is 0
-    because `shared` makes a name for the whole file, so its line goes under no other, and the name is one word
+    because `shared` makes a name for the whole file, so it goes under no other, and the name is one word
 
 mistake shared NAME
     write shared total is 0
     because `shared` gives the name its first value, after `is`
 
-`buy-in is always 100` names a number, a text or a truth once and for all: a line that sets
+`buy-in is always 100` names a number, a text or a truth once and for all: a sentence that sets
 `buy-in` again, anywhere, is an error. As with a `shared` name, the words of this file read it, and
 another file takes it with the resource `buy-in from FILE`. It is not for a list or a table, as what is in
 one can change. It is written at the level of the program, not in a word.
----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------
 statement always
     words NAME is always VALUE
     hook line
@@ -99,48 +99,43 @@ statement always
         push(&program->globals, global);
         push(&program->main, first);
 
-How it is written wrong: in a word, or under another line, it would be set each time those lines run.
------------------------------------------------------------------------------------------------------
+How it is written wrong: in a word, or under another sentence, it would be set each time those are done.
+--------------------------------------------------------------------------------------------------------
 mistake NAME is always VALUE
     write NAME is VALUE
-    because `is always` fixes a name for the whole file, so its line goes under no other; here, leave out `always`
+    because `is always` fixes a name for the whole file, so it goes under no other; here, leave out `always`
 
 mistake NAME is always VALUE
     write limit is always 17
-    because `is always` fixes a name for the whole file, so its line goes under no other, and the name is one word
+    because `is always` fixes a name for the whole file, so it goes under no other, and the name is one word
 
 mistake NAME is always
     write limit is always 17
     because `is always` needs a value after it
 
-`prefer lib/math, lib/vectors`: where two words are written alike, the lines after this one at
-its indent take lib/math's, else lib/vectors'. A `prefer` later at the same indent takes its place.
----------------------------------------------------------------------------------------------------
+`prefer lib/math, lib/vectors`: where two words are written alike, what comes after this at
+its indent takes lib/math's, else lib/vectors'. A `prefer` later at the same indent takes its place.
+----------------------------------------------------------------------------------------------------
 statement prefer FILES
     hook line LINE
-        LINE["prefer"] is "FILES"
+        LINE["prefer"] is "FILES".
 
-`from lib/vectors` the lines under it take lib/vectors' word where two are written alike;
-`from lib/vectors:` says the same.
+`From lib/vectors:` what is under it takes lib/vectors' word where two are written alike.
 -----------------------------------------------------------------------------------------
 statement from FILES
     hook line LINE
-        LINE["prefer below"] is "FILES"
-
-statement from FILES :
-    hook line LINE
-        LINE["prefer below"] is "FILES"
+        LINE["prefer below"] is "FILES".
 
 `say (2 + 5 from lib/math)`: the words in the brackets take lib/math's.
 -----------------------------------------------------------------------
 statement ( PART from FILES )
     hook line LINE
-        LINE["prefer within"] is "FILES"
-        LINE["part"] is "PART"
+        LINE["prefer within"] is "FILES".
+        LINE["part"] is "PART".
 
-What always holds once the word ends, a question on each line: `the result is at least 0`. The compiler proves each line
+What always holds once the word ends, a question each: `The result is at least 0.`. The compiler proves each line
 from the body, the needs, and what the phrases in them prove of themselves.
-------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------
 statement Proofs:
     hook line LINE
-        LINE["title of"] is "proofs"
+        LINE["title of"] is "proofs".

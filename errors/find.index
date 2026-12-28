@@ -1,13 +1,13 @@
 def-phrase index v1
 
 phrase give up because MESSAGE
-description Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not go on, nor the words that asked for it, until a line asks whether `it did not work?`; when none does, the program stops and says MESSAGE.
+description Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not go on, nor the words that asked for it, until a sentence asks whether `it did not work?`; when none does, the program stops and says MESSAGE.
 example give up because "no " 1 + 1 → error: no 2
 
 phrase it did not work?
 defined STEP it did not work
-description Asks about the line before this one, STEP, with all the lines under it: the lines under the question run when STEP could not be done. What it did before it went wrong stays done.
-example notes is the text of file "notes.txt" it did not work? notes is "none, because " the reason
+description Asks about the sentence before this one, STEP, with all that is under it: what is under the question is done when STEP could not be. What it did before it went wrong stays done.
+example Notes is the text of file "notes.txt". It did not work? Notes is "none, because " the reason.
 
 phrase the reason
-description Why it did not work: what went wrong in the last line that a question found so.
+description Why it did not work: what went wrong in the last sentence that a question found so.

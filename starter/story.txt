@@ -1,4 +1,4 @@
-say "Hello world!"
+Say "Hello world!".
 
 resources
     lib/grammar

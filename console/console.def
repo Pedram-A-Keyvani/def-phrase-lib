@@ -41,8 +41,8 @@ Example: ask for weight
 ----------------------------------------------------------------------------------------------
 machine give NAME
 machine ask for NAME
-        NAME is set
-        can differ each time
+        NAME is set.
+        Can differ each time.
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);
@@ -62,7 +62,7 @@ What the environment variable NAME holds, or nothing when it is not set.
 Example: port is the environment "PORT"
 ------------------------------------------------------------------------
 machine the environment NAME
-        can differ each time
+        Can differ each time.
     given text, gives value
         char *key = dl_c_text(NAME->at, NAME->length);
         const char *found = getenv(key);
@@ -73,8 +73,8 @@ What the environment variable NAME holds, or ELSE when it is not set.
 Example: port is the environment "PORT" or else "8000"
 ---------------------------------------------------------------------
 def the environment NAME or else ELSE
-    found is the environment NAME
-    ELSE when found is nothing.
+    Found is the environment NAME.
+    ELSE when found is nothing;
     otherwise found.
 
 Waits until the person has pressed enter COUNT times.
@@ -83,7 +83,7 @@ Example: wait until enter is pressed 2 times
 machine wait until enter is pressed COUNT times
 machine wait COUNT times
 machine wait COUNT
-        can differ each time
+        Can differ each time.
     given value
         dl_value n = dl_number(COUNT, where);
         if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");

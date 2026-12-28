@@ -757,7 +757,7 @@ static Fit *place_fit(Clause *c, int from, int to) {
         }
     }
     Fit *phrase = best_phrase(c, from, to), *written = as_written(c, from, to);
-    if (phrase && phrase->shape->word->naming) phrase = NULL; /* a name is not set in the middle of a line */
+    if (phrase && phrase->shape->word->naming) phrase = NULL; /* a name is not set in the middle of a sentence */
     return phrase && phrase->score > written->score ? phrase : written;
 }
 /* how well one phrase covers the words from..to: its words in order, a place taking one or more words */
@@ -1269,6 +1269,23 @@ static List lines_for(Program *program, const Line *asking, const char *text) {
     }
     return out;
 }
+static bool gives_value(const Fit *fit);
+/* TEXT as a sentence of a program: with a capital, and its end, a `:` when what comes next is under it (DEEPER) */
+static const char *as_sentence(const char *text, bool deeper) {
+    if (!strncmp(text, "def ", 4)) return text; /* the header of a word */
+    size_t in = strspn(text, " "), length = strlen(text);
+    char *said = copy(text, length);
+    if (islower((unsigned char)said[in]) && (islower((unsigned char)said[in + 1]) || said[in + 1] == '-' || !strncmp(said + in, "a ", 2))) said[in] = (char)toupper((unsigned char)said[in]);
+    return length && strchr("?:.", said[length - 1]) ? said : form("%s%c", said, deeper ? ':' : '.');
+}
+/* what is asked for as a sentence of a program, without the capital it starts with and its dot: `Say 1.` is `say 1` */
+static const char *as_asked_for(const char *text) {
+    size_t length = strlen(text);
+    if (length > 1 && text[length - 1] == '.' && text[length - 2] != '.') length--;
+    char *said = copy(text, length);
+    if (isupper((unsigned char)*said) && islower((unsigned char)said[1])) *said = (char)tolower((unsigned char)*said);
+    return said;
+}
 /* the best whole lines for a line that does not read, as phrases would say it: at most MOST */
 List rewrites_of(Program *program, const Line *line, size_t most) {
     List shapes = shapes_for(program, line), found = {0};
@@ -1424,7 +1441,7 @@ static const char *as_equals(const char *text) {
     return form("%.*suntil it equals %s", (int)(at - text), text, value);
 }
 void find_words(Program *program, const char *text, bool json) {
-    text = as_equals(text);
+    text = as_equals(as_asked_for(text));
     List all = words_of(text, NULL);
     if (!all.length) fail(NULL, "find needs words to look for: def-phrase find \"add to a list\"");
     Line asking = {0};
@@ -1439,6 +1456,14 @@ void find_words(Program *program, const char *text, bool json) {
         if (use) push(&fit->uses, (void *)use);
         push(&lines, fit);
     } else if (!formula) lines = lines_for(program, &asking, text);
+    for (size_t i = 0; i < lines.length; i++) { /* a value alone is a part of a sentence, and is told as it is */
+        Fit *said = take(sizeof *said);
+        *said = *(Fit *)lines.at[i];
+        const Fit *next = i + 1 < lines.length ? lines.at[i + 1] : NULL;
+        if (lines.length == 1 && (gives_value(said) || reads_as_written(program, form("x is %s", said->text)))) break;
+        said->text = as_sentence(said->text, next && strspn(next->text, " ") > strspn(said->text, " "));
+        lines.at[i] = said;
+    }
     if (!parts.length) push(&parts, (void *)text);
     /* each part's phrases: those that have half its words, or one when it has one or two. A word of a
      * long request alone (`split` of `split between people`) is too little to go by */
@@ -1933,6 +1958,7 @@ static bool paired(const char *text) {
     return !depth;
 }
 static Planned *plan_step(Program *program, const Line *asking, List shapes, const char *sentence, int depth, const char **name) {
+    sentence = as_asked_for(sentence);
     Planned *planned = take(sizeof *planned);
     *planned = (Planned){sentence, depth, {0}, {0}, true, {0}, NULL, NULL, NULL, NULL, NULL};
     if (remark(sentence)) { /* kept as a comment: it says how the values are */
@@ -2218,6 +2244,17 @@ static List over_body(const Program *program, const Planned *step) {
     }
     return over;
 }
+/* how far in the line after line L of step I is written, or 0 at the end */
+static size_t in_after(const List *steps, size_t i, size_t l) {
+    const Planned *step = steps->at[i];
+    if (l + 1 < step->lines.length) return 4 * step->depth + strspn(((Fit *)step->lines.at[l + 1])->text, " ");
+    return i + 1 < steps->length ? 4 * ((Planned *)steps->at[i + 1])->depth : 0;
+}
+static const char *told(const List *steps, size_t i, size_t l) {
+    const Planned *step = steps->at[i];
+    const char *text = ((Fit *)step->lines.at[l])->text;
+    return as_sentence(text, in_after(steps, i, l) > 4 * step->depth + strspn(text, " "));
+}
 static const char *draft_of(const Program *program, const List *steps, const List *uses, const char *from) {
     Text out = {0};
     for (size_t i = 0; i < steps->length; i++) { /* the new words first, their bodies saying what to describe */
@@ -2225,7 +2262,7 @@ static const char *draft_of(const Program *program, const List *steps, const Lis
         if (!step->define || !step->describe) continue;
         add(&out, "def %s\n", step->define);
         List over = over_body(program, step);
-        for (size_t l = 0; l < over.length; l++) add(&out, "        %s\n", (const char *)over.at[l]);
+        for (size_t l = 0; l < over.length; l++) add(&out, "        %s\n", as_sentence(over.at[l], false));
         add(&out, "    %s\n    ", step->describe);
         for (size_t l = letters_in(step->describe); l; l--) add(&out, "-");
         add(&out, "\n\n");
@@ -2234,11 +2271,11 @@ static const char *draft_of(const Program *program, const List *steps, const Lis
         const Planned *step = steps->at[i];
         int in = 4 * step->depth;
         if (step->define && step->describe) {
-            add(&out, "%*s%s\n", in, "", step->line_for);
+            add(&out, "%*s%s\n", in, "", as_sentence(step->line_for, false));
             continue;
         }
         if (step->found) {
-            for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", ((Fit *)step->lines.at[l])->text);
+            for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", told(steps, i, l));
             continue;
         }
         List said = {0};
@@ -2246,7 +2283,7 @@ static const char *draft_of(const Program *program, const List *steps, const Lis
         push(&said, (void *)step->said);
         if (step->define) {
             push(&said, (void *)form("    def %s", step->define));
-            push(&said, (void *)form("    %s", step->line_for));
+            push(&said, (void *)form("    %s", as_sentence(step->line_for, false)));
             if (step->phrases.length) push(&said, "or the closest:");
         }
         for (size_t p = 0; p < step->phrases.length; p++) {
@@ -2291,15 +2328,15 @@ void plan_words(Program *program, const char *text, bool json) {
         add(&out, ", \"depth\": %d, \"found\": %s, \"lines\": [", step->depth, step->found ? "true" : "false");
         for (size_t l = 0; l < step->lines.length; l++) {
             const Fit *fit = step->lines.at[l];
-            add(&out, "%s{\"line\": ", l ? ", " : ""), json_text(&out, fit->text);
+            add(&out, "%s{\"line\": ", l ? ", " : ""), json_text(&out, told(&steps, i, l));
             add(&out, ", \"uses\": "), json_uses(&out, &fit->uses), add(&out, "}");
         }
         add(&out, "], \"left\": "), json_uses(&out, &step->left);
         if (step->said) add(&out, ", \"said\": "), json_text(&out, step->said);
-        if (step->define) add(&out, ", \"define\": "), json_text(&out, step->define), add(&out, ", \"line_for\": "), json_text(&out, step->line_for),
+        if (step->define) add(&out, ", \"define\": "), json_text(&out, step->define), add(&out, ", \"line_for\": "), json_text(&out, as_sentence(step->line_for, false)),
                           add(&out, ", \"line_uses\": "), json_uses(&out, &step->line_uses);
         List over = over_body(program, step);
-        for (size_t l = 0; l < over.length; l++) add(&out, l ? ", " : ", \"over_body\": ["), json_text(&out, over.at[l]), add(&out, l + 1 < over.length ? "" : "]");
+        for (size_t l = 0; l < over.length; l++) add(&out, l ? ", " : ", \"over_body\": ["), json_text(&out, as_sentence(over.at[l], false)), add(&out, l + 1 < over.length ? "" : "]");
         if (step->describe) add(&out, ", \"describe\": "), json_text(&out, step->describe);
         add(&out, ", \"phrases\": [");
         for (size_t p = 0; p < step->phrases.length; p++) add(&out, "%s", p ? ", " : ""), json_hit(&out, step->phrases.at[p], from);

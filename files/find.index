@@ -6,7 +6,7 @@ example the text of file "notes.txt"
 
 phrase the lines of file PATH
 description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
-example for each line in the lines of file "notes.txt"
+example For each line in the lines of file "notes.txt": say line.
 
 phrase write TEXT to file PATH
 description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.

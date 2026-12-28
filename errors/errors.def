@@ -1,30 +1,28 @@
-When something goes wrong: a word gives up, and the next line says what happens then.
-====================================================================================
+When something goes wrong: a word gives up, and the next sentence says what happens then.
+=========================================================================================
 
 Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not
-go on, nor the words that asked for it, until a line asks whether `it did not work?`; when none
+go on, nor the words that asked for it, until a sentence asks whether `it did not work?`; when none
 does, the program stops and says MESSAGE.
 Example: give up because "no " 1 + 1
          → error: no 2
---------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------
 machine give up because MESSAGE
-        never goes on
+        Never goes on.
     given value
         dl_fail(where, dl_shown(MESSAGE));
 
-Asks about the line before this one, STEP, with all the lines under it: the lines under the
-question run when STEP could not be done. What it did before it went wrong stays done.
-Example: notes is the text of file "notes.txt"
-         it did not work?
-             notes is "none, because " the reason
---------------------------------------------------------------------------------------------
+Asks about the sentence before this one, STEP, with all that is under it: what is under the
+question is done when STEP could not be. What it did before it went wrong stays done.
+Example: Notes is the text of file "notes.txt". It did not work? Notes is "none, because " the reason.
+------------------------------------------------------------------------------------------------------
 machine STEP it did not work
-        STEP is worked out later
+        STEP is worked out later.
     given nothing, gives bool
         GIVE(!TRY(STEP));
 
-Why it did not work: what went wrong in the last line that a question found so.
--------------------------------------------------------------------------------
+Why it did not work: what went wrong in the last sentence that a question found so.
+-----------------------------------------------------------------------------------
 machine the reason
     given nothing, gives text
         return dl_reason();
@@ -33,15 +31,15 @@ How these are written wrong, by someone used to another language or to other wor
 -----------------------------------------------------------------------------------
 mistake it didn't work?
     write it did not work?
-    because the next line asks whether a line went wrong
+    because the next sentence asks whether one went wrong
 
 mistake it failed?
     write it did not work?
-    because the next line asks whether a line went wrong
+    because the next sentence asks whether one went wrong
 
 mistake it went wrong?
     write it did not work?
-    because the next line asks whether a line went wrong
+    because the next sentence asks whether one went wrong
 
 mistake fail with MESSAGE
     write give up because MESSAGE

@@ -25,12 +25,12 @@ Example: not 1 > 2
          → True
 ----------------------------------------------------------------------------------------------------------
 machine not QUESTION
-        is → is not
-        are → are not
-        has → does not have
-        VERBs → does not VERB
-        VERBes → does not VERB
-        VERBies → does not VERBy
+        Is → is not.
+        Are → are not.
+        Has → does not have.
+        VERBs → does not VERB.
+        VERBes → does not VERB.
+        VERBies → does not VERBy.
     answers not
     given value, gives bool
         return !dl_truth(QUESTION);
@@ -43,7 +43,7 @@ machine true
     given nothing, gives bool
         return true;
     Proofs:
-    true
+    True.
 
 The answer no.
 --------------
@@ -51,7 +51,7 @@ machine false
     given nothing, gives bool
         return false;
     Proofs:
-    not false
+    Not false.
 
 resources
     grammar

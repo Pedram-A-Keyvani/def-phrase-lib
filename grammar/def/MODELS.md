@@ -5,30 +5,43 @@ The page before this one, the kernel's, says how every language of def-phrase re
 that declare entries, the facts of a word, and how a word becomes C. This page says how a program is
 written in the language `def`. Read both, then write only with the phrases listed under **Phrases**,
 exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language
-reads: there are no semicolons, braces, `let`, `set`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`,
+reads: there are no braces, `let`, `set`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`,
 `point.x`, `{x: 1}`, `//` or `#` comments, `return` or `import`, and texts are not joined with `+`.
 
 ## Code like a story
 
-A program is a story of how a job is done, told in order. Write what happens, one thing a line, as
-a person would tell it; not how a machine does it.
+A program is a story of how a job is done, told in order, in sentences. Write what happens, as a person would tell it; not how a
+machine does it.
 
-- Say what a thing is before using it: `bmi is body mass index of weight and height`.
+**How a sentence is written:**
+
+- It starts with a capital and ends with a dot: `Total is 0.` The end of a line ends nothing. Sentences that belong together may
+  share a line, and a long one may go on in the next line, no further in.
+- `?` or `:` opens what belongs to a sentence: one sentence beside it, `Total > 21? Say "Too many.".`, or several under it, four
+  spaces in.
+- `;` means "or else", between rules: `"child" when AGE < 13; "teenager" when AGE < 20; otherwise "adult".` The first that holds
+  is the one, and `otherwise` is the last.
+- Inside a sentence, everything is as each phrase is listed: a name keeps its small letters, `Say total.`
+- `def` lines, comments and the names under `resources` are no sentences: they have no dot.
+
+**How a story is told:**
+
+- Say what a thing is before using it: `Bmi is body mass index of weight and height.`
 - A part with a name of its own, like dealing a hand, is a new word, so the lines that use it stay
   the story and its details are told once, elsewhere.
 - What may turn out one way or another is a question after it, `total > 21?`, with what happens
-  then under it.
-- Trouble is a part of the story too. It is not planned for inside a line; the next line tells it:
+  then beside or under it.
+- Trouble is a part of the story too. It is not planned for inside a sentence; the next one tells it:
 
 ```
-notes is the text of file "notes.txt"
-it did not work?
-    say "I have no notes yet, because " the reason
-    notes is ""
+Notes is the text of file "notes.txt".
+It did not work?
+    Say "I have no notes yet, because " the reason.
+    Notes is "".
 ```
 
-`it` is the whole line before, with the lines under it: after a loop, the loop. A word that cannot
-go on says `give up because "there is nobody to share with" when people = 0`. When no line asks, the
+`it` is the whole sentence before, with what is under it: after a loop, the loop. A word that cannot
+go on says `Give up because "there is nobody to share with" when people = 0.` When no sentence asks, the
 program stops there and says why. What was done before the trouble stays done. There is no `try`,
 `catch` or `throw`.
 
@@ -51,15 +64,15 @@ The story, `dinner.def`:
 What each person pays for a dinner, with a tip of 10 percent.
 =============================================================
 
-ask for bill
-until it is at least 0
-    say "A bill is 0 or more."
+Ask for bill.
+Until it is at least 0:
+    Say "A bill is 0 or more.".
 
-ask for people
-until it is at least 1
-    say "Somebody has to pay."
+Ask for people.
+Until it is at least 1:
+    Say "Somebody has to pay.".
 
-say "Each pays " the share of bill for people
+Say "Each pays " the share of bill for people.
 
 resources
     lib/grammar
@@ -81,21 +94,21 @@ Example: 50 with its tip
          → 55
 ----------------------------------------------------------
 def BILL with its tip
-        BILL is at least 0
-    BILL + BILL / 10
+        BILL is at least 0.
+    BILL + BILL / 10.
     Proofs:
-    the result is at least 0
+    The result is at least 0.
 
 What each of PEOPLE pays of BILL, with its tip.
 Example: the share of 50 for 4
          → 13.75
 -----------------------------------------------
 def the share of BILL for PEOPLE
-        BILL is at least 0
-        PEOPLE is at least 1
-    (BILL with its tip) / PEOPLE
+        BILL is at least 0.
+        PEOPLE is at least 1.
+    (BILL with its tip) / PEOPLE.
     Proofs:
-    the result is at least 0
+    The result is at least 0.
 
 resources
     lib/grammar
@@ -110,14 +123,14 @@ resources
 2. **Comments.** At the top of each file, what it is, with `===` under it. Over each `def`, one sentence
    and an `Example:`, with `---` under them.
 3. **Needs and proofs.** A word that does not work for every value says so: a need over its body
-   (`BILL is at least 0`). Whoever uses it shows it: `until it is at least 0` after asking, or a rule before the line. What always holds of what it gives goes under
+   (`BILL is at least 0.`). Whoever uses it shows it: `Until it is at least 0:` after asking, or a rule before. What always holds of what it gives goes under
    `Proofs:`. Look for one in each word that works out a number or chooses. A line that `def-phrase proofs`
    cannot show is taken out, and said to the person; never write one that says nothing.
 4. **Small words.** A word does one thing. One that finds, chooses and says is three.
 5. **The checks.** `def-phrase check` has 0 findings, `def-phrase proofs` says `all proven`, and each
    `Example:` gives what it says.
 
-How the lines are written:
+How the sentences are written:
 
 - A file ends with `resources`, the files it uses, a name on each line under it, `lib/grammar`
   first. A phrase needs the resource it is listed under.
@@ -128,7 +141,7 @@ How the lines are written:
 - `NAME is VALUE` (resource `lib/forms`) names a value, and names it again later. A name is its
   exact non-whitespace spelling and may include punctuation, as in `a+b`, `a/b`, or `a!~;b`.
   `a+b` is one name, never addition; write `a + b` for addition.
-- The program's lines run from the top. A line says one thing.
+- The program runs from the top. A sentence says one thing.
 
 ## Values and their kinds
 
@@ -160,9 +173,9 @@ When no phrase works out what the program needs, write a new word for it, in the
 
 - `def PHRASE` and its body indented four spaces under it. Its places are words in CAPITALS; in the
   body they are what the word was given, and lower-case names are the body's own.
-- The value of the body's last line is what the word gives. A word that chooses is told as rules,
-  `VALUE when QUESTION.` and at the end `otherwise VALUE.`: the full stop ends the word there. Without it
-  the next line is read too.
+- The value of the body's last sentence is what the word gives. A word that chooses says rules last, with `;` between them.
+- Only `finish` leaves a word before its end: `Finish with 0 when CHIPS <= 0.` A value that a later one would take the place of is
+  an error.
 
 ```
 What a person of AGE is called.
@@ -170,16 +183,16 @@ Example: age group of 15
          → "teenager"
 -------------------------------
 def age group of AGE
-    "child" when AGE < 13.
-    "teenager" when AGE < 20.
+    "child" when AGE < 13;
+    "teenager" when AGE < 20;
     otherwise "adult".
 ```
 - A line of a new word is `def` and its phrase, nothing between them. Every place is used in the body.
-- What is said of the word goes right under its line, eight spaces in, over the body: a flag (`BMI is a word`, for a word
-  in capitals that is not a place), or a question that whoever uses the word shows first (`REST is less than 100`).
-- What always holds once it ends goes last, under `Proofs:`, a question a line (`the result is at least 0`).
+- What is said of the word goes right under its line, eight spaces in, over the body: a flag (`BMI is a word.`, for a word
+  in capitals that is not a place), or a question that whoever uses the word shows first (`REST is less than 100.`).
+- What always holds once it ends goes last, under `Proofs:`, a sentence each (`The result is at least 0.`).
   `def-phrase proofs FILE` says what is not shown, and a program is built only when all is. A question or a rule before
-  the line shows it: `0 when PEOPLE = 0.`
+  the sentence shows it: `Finish with 0 when PEOPLE = 0.`
   The BMI below has a flag only:
 
 ```
@@ -188,8 +201,8 @@ Example: the BMI of 70 and 1.75
          → 22.857142857142858
 ---------------------------------------------------------------------
 def the BMI of WEIGHT and HEIGHT
-        BMI is a word
-    WEIGHT / HEIGHT²
+        BMI is a word.
+    WEIGHT / HEIGHT².
 ```
 - One meaning has one phrase: `the largest of NUMBERS`, and no `biggest of` beside it. A phrase that
   names a value starts with `the` or `a`. Other words a person may ask for it with go in its comment,
@@ -201,7 +214,7 @@ Example: an empty list
          → []
 -----------------------------------------
 def an empty list
-    []
+    [].
 ```
 - Put a word between two places: `distance from A to B`, not `distance A B`.
 - Over it, a comment: one sentence saying what it gives, with the units of its values; then `Example:`
@@ -211,7 +224,7 @@ def an empty list
   anything that is not listed, with `repeat COUNT times` and names the body sets again. Look for a
   listed phrase first: `the square root of NUMBER`, `NUMBER to the power of POWER` and `NUMBER squared`
   are in `lib/math`.
-- A thing of several parts is said in one line, `a THING has PART and PART` (resource `lib/things`). It gives
+- A thing of several parts is said in one sentence, `a THING has PART and PART` (resource `lib/things`). It gives
   `a size with width W and height H`, which makes one, and `the width of SIZE` for each part, which also
   sets it: `the width of size is 4`, `the width of size goes up by 1`. The parts are joined with `and`, and
   a value of more than one word goes in brackets:
@@ -219,14 +232,14 @@ def an empty list
 ```
 The size of a floor, in meters.
 -------------------------------
-a size has width and height
+A size has width and height.
 
 The area of SIZE, in square meters.
 Example: area of (a size with width 3 and height 2)
          → 6
 ---------------------------------------------------
 def area of SIZE
-    the width of SIZE * the height of SIZE
+    The width of SIZE * the height of SIZE.
 ```
 - A word can name what it gives: the flag `NAME is set` makes NAME the
   name of a variable, which gets what the word gives. With `def keep VALUE as
@@ -241,24 +254,24 @@ def area of SIZE
   either, and is an error until the line says which: `(x² from lib/formulas)` is x squared, and `(x² from FILE)`, with
   this file's own name, is the name. Better, call the name something else.
 
-## Lines that hold lines
+## Sentences that hold others
 
-| Line | Says |
+| Sentence | Says |
 |---|---|
-| `QUESTION?` | the lines indented under it run when it holds: `total > 21?` |
-| `if QUESTION`, lines, `otherwise`, lines | the lines under `if` when it holds, else those under `otherwise` |
+| `QUESTION?` | what is beside or under it is done when it holds: `Total > 21? Say "Too many.".` |
+| `If QUESTION: … Otherwise: …` | what is under `If` when it holds, else what is under `Otherwise` |
 | `VALUE if QUESTION otherwise OTHER` | one of two values |
-| `VALUE when QUESTION.` | a rule: when it holds, the word gives VALUE and ends there; a step is said the same way, `say "none" when N = 0.` |
+| `VALUE when QUESTION; VALUE when QUESTION; otherwise VALUE.` | rules, last in a word: it gives the first whose question holds |
+| `STEP when QUESTION; otherwise STEP.` | the same with steps, anywhere |
+| `STEP when QUESTION.` | the step only when it holds; what comes after is read all the same |
 | `A is not known`, `TEXT does not contain PART` | a question denied in its own words, for any question with `is`, `are`, or a verb after its first place (`HAND beats OTHER`: `HAND does not beat OTHER`); it is `not` of the question, resource `lib/logic`, where `not` says how |
-| `otherwise VALUE.` | the last of some rules |
-| `STEP when QUESTION` | with no full stop, the next line is read all the same |
-| `for each ITEM in ITEMS` | the lines indented under it, for each item |
-| `repeat COUNT times`, `repeat while QUESTION`, `repeat until QUESTION` | the lines indented under it, again and again |
-| `until it QUESTION` | does the line before it again, until what that line names is so; lines indented under it run in between |
+| `For each ITEM in ITEMS:` | what is under it, for each item |
+| `Repeat COUNT times:`, `Repeat while QUESTION:`, `Repeat until QUESTION:` | what is under it, again and again |
+| `Until it QUESTION.` | does the sentence before it again, until what that names is so; with a `:`, what is under it is done in between |
 | `SAID of each ITEM in ITEMS` | a list of what is said of each: `the price of each item in basket`; `each item in basket that is cheap` keeps some |
 | `NAME goes up by AMOUNT` | a number changes; `goes down by` too (resource `lib/math`) |
-| `it did not work?` | the lines indented under it run when the line before it could not be done; `the reason` says why |
-| `give up because MESSAGE` | stops, and says the message, unless a line asks `it did not work?` |
+| `It did not work?` | what is beside or under it is done when the sentence before could not be; `the reason` says why |
+| `give up because MESSAGE` | stops, and says the message, unless a sentence asks `It did not work?` |
 
 ## How a line is grouped
 
@@ -286,7 +299,7 @@ Example: cost of 3 at 10 with 20 percent tax
          → 36
 ----------------------------------------------------------------------
 def cost of COUNT at PRICE with RATE percent tax
-    COUNT * PRICE * (1 + RATE / 100)
+    COUNT * PRICE * (1 + RATE / 100).
 ```
 
 - Where a line is needed that no listed phrase says and no new word you can write works out: a
@@ -315,12 +328,12 @@ Example: body mass index of 70 and 1.75
          → 22.857142857142858
 ----------------------------------------------------------------------
 def body mass index of WEIGHT and HEIGHT
-    WEIGHT / HEIGHT squared
+    WEIGHT / HEIGHT squared.
 
-ask for height
-ask for weight
-bmi is body mass index of weight and height
-say "Your BMI is: " bmi
+Ask for height.
+Ask for weight.
+Bmi is body mass index of weight and height.
+Say "Your BMI is: " bmi.
 
 resources
     lib/grammar
@@ -333,13 +346,13 @@ resources
 Request: let me type numbers until i type 0, then tell me how many there were, their average and the largest
 
 ```def
-numbers is []
-ask for number
-until it equals zero
-    add number to numbers
-say "You gave " (the count of numbers) " numbers."
-say "Their average is " the average of numbers
-say "The largest is " the largest of numbers
+Numbers is [].
+Ask for number.
+Until it equals zero:
+    Add number to numbers.
+Say "You gave " (the count of numbers) " numbers.".
+Say "Their average is " the average of numbers.
+Say "The largest is " the largest of numbers.
 
 resources
     lib/grammar
@@ -354,19 +367,19 @@ resources
 Request: i have a basket with tea for 3 and jam for 5, tell me what is over 4 and what it all costs
 
 ```def
-an item has name and price
+An item has name and price.
 
 True if ITEM costs more than PRICE.
 Example: (an item with name "jam" and price 5) is over 4
          → True
 --------------------------------------------------------
 def ITEM is over PRICE
-    the price of ITEM > PRICE
+    The price of ITEM > PRICE.
 
-basket is [an item with name "tea" and price 3, an item with name "jam" and price 5]
-for each item in basket that is over 4
-    say the name of item " costs " the price of item
-say "Together: " the sum of the price of each item in basket
+Basket is [an item with name "tea" and price 3, an item with name "jam" and price 5].
+For each item in basket that is over 4:
+    Say the name of item " costs " the price of item.
+Say "Together: " the sum of the price of each item in basket.
 
 resources
     lib/grammar
@@ -386,14 +399,14 @@ Example: age group of 15
          → "teenager"
 -------------------------------
 def age group of AGE
-    "child" when AGE < 13.
-    "teenager" when AGE < 20.
+    "child" when AGE < 13;
+    "teenager" when AGE < 20;
     otherwise "adult".
 
-ask for age
-until it is between 0 and 130
-    say "An age is a number from 0 to 130."
-say "You are: " age group of age
+Ask for age.
+Until it is between 0 and 130:
+    Say "An age is a number from 0 to 130.".
+Say "You are: " age group of age.
 
 resources
     lib/grammar

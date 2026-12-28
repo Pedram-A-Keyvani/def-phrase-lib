@@ -46,7 +46,7 @@ static const char *first_said(const Word *word) {
         if (parts.length != (size_t)alike) return NULL;
         said = parts.at[mine];
     }
-    if (isupper((unsigned char)said[0]) && islower((unsigned char)said[1])) { /* `The item at ...`, in the middle of a line */
+    if (isupper((unsigned char)said[0]) && islower((unsigned char)said[1])) { /* `The item at ...`, in the middle of a sentence */
         char *lowered = copy(said, strlen(said));
         lowered[0] = (char)tolower((unsigned char)lowered[0]);
         said = lowered;

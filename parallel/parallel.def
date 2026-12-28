@@ -1,7 +1,7 @@
 Work in parallel: the items of a list in parts, each part in a process of its own, one for each
-core of the computer. What the lines say comes out in the order of the list, as if the items
+core of the computer. What they say comes out in the order of the list, as if the items
 were gone through one after another. On Windows they are: no process can be copied there, so all
-the items are done in the program itself, and what else the lines change stays changed.
+the items are done in the program itself, and what else they change stays changed.
 ================================================================================================
 
 shared c
@@ -396,18 +396,17 @@ shared c
         return place;
     }
 
-Runs the lines below once for each item of ITEMS, as `for each` does, with the items cut into
-parts that run at the same time, each in a process of its own. Setting ITEM in the lines puts the
-new value in the list, in the place of the item; anything else the lines change stays in their
-part. What the lines say comes out in the order of the list. Worth it when each item takes long,
+Does what is under it once for each item of ITEMS, as `for each` does, with the items cut into
+parts that run at the same time, each in a process of its own. Setting ITEM there puts the
+new value in the list, in the place of the item; anything else they change stays in their
+part. What they say comes out in the order of the list. Worth it when each item takes long,
 a millisecond or more: starting a part takes about a tenth of one.
-Example: for each page in pages in parallel
-             page is the page made from page
--------------------------------------------------------------------------------------------------
+Example: For each page in pages in parallel: page is the page made from page.
+----------------------------------------------------------------------------------------------
 machine for each ITEM in ITEMS in parallel BODY
-        BODY is under it
-        ITEM is set
-        ITEMS is changed
+        BODY is under it.
+        ITEM is set.
+        ITEMS is changed.
     given value, list
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);
@@ -430,10 +429,10 @@ the items are cut into parts that look at the same time, each in a process of it
 parts after the one that finds it are stopped. What the questions say comes out in the order of
 the list, up to the item found.
 Example: find request in requests in parallel where request is answered
--------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------
 machine find ITEM in ITEMS in parallel where QUESTION
-        QUESTION is worked out later
-        ITEM is set
+        QUESTION is worked out later.
+        ITEM is set.
     given value, list, bool
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);

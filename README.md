@@ -23,7 +23,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 
 | To tell a story | |
 |---|---|
-| `grammar` | how lines are written: `def` and `machine`, the flags, `shared`, `is always`, `prefer`, `Proofs:`; in every file |
+| `grammar` | how sentences are written: `def` and `machine`, the flags, `shared`, `is always`, `prefer`, `Proofs:`; in every file |
 | `forms` | `is`, `when`, `otherwise`, `if`, `for each`, `each ... in`, `repeat`, `until it`, `finish with` |
 | `things` | a thing and its parts: `a size has width and height` |
 | `errors` | `it did not work?`, `give up because` |
@@ -67,7 +67,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 
 | Page | Is about |
 |---|---|
-| [READING.md](READING.md) | the exact rules a line is read by |
+| [READING.md](READING.md) | the exact rules a sentence is read by |
 | [MAKING.md](MAKING.md) | adding or changing a word of the library |
 | [INDEX.md](grammar/def/INDEX.md) | `find.index`, which `find` ranks phrases with |
 | [CHANGELOG.md](CHANGELOG.md) | what changed |

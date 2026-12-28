@@ -7,12 +7,12 @@ Example: an empty list
          → []
 -----------------------------------------
 def an empty list
-    []
+    [].
 
 Adds ITEM to the end of the list LIST.
 --------------------------------------
 machine add ITEM to LIST
-        LIST is changed
+        LIST is changed.
     given value kept, list
         dl_list_add(LIST, dl_kept(ITEM));
 
@@ -52,7 +52,7 @@ machine the count of ITEMS
     given text, gives int
         return dl_letters(ITEMS);
     Proofs:
-    the count of ITEMS >= 0
+    The count of ITEMS >= 0.
 
 True if VALUE has nothing in it: an empty text, list or table.
 Example: [] is empty
@@ -60,29 +60,29 @@ Example: [] is empty
 --------------------------------------------------------------
 def VALUE is empty
 def VALUE empty
-    the count of VALUE <= 0
+    The count of VALUE <= 0.
     Proofs:
-    the count of VALUE > 0 when VALUE is not empty
-    the count of VALUE <= 0 when VALUE is empty
+    The count of VALUE > 0 when VALUE is not empty.
+    The count of VALUE <= 0 when VALUE is empty.
 
 Adds up the numbers in a list.
 Example: the sum of [1, 2, 3]
          → 6
 ------------------------------
 def the sum of NUMBERS
-    total is 0
-    for each n in NUMBERS
-        total is total + n
-    total
+    Total is 0.
+    For each n in NUMBERS:
+        Total is total + n.
+    Total.
 
 The largest number in a list.
 -----------------------------
 def the largest of NUMBERS
-    give up because "an empty list has no largest number" when (the count of NUMBERS) = 0
-    best is item 1 of NUMBERS
-    for each n in NUMBERS
-        best is n when n > best
-    best
+    Give up because "an empty list has no largest number" when (the count of NUMBERS) = 0.
+    Best is item 1 of NUMBERS.
+    For each n in NUMBERS:
+        Best is n when n > best.
+    Best.
 
 The item at position PLACE of LIST, counting from 1.
 Example: item 2 of [10, 20]
@@ -106,27 +106,27 @@ Example: the average of [2, 4, 9]
          → 5
 -------------------------------------
 def the average of NUMBERS
-    give up because "an empty list has no average" when the count of NUMBERS <= 0
-    the sum of NUMBERS / the count of NUMBERS
+    Give up because "an empty list has no average" when the count of NUMBERS <= 0.
+    The sum of NUMBERS / the count of NUMBERS.
 
 The first item of a list.
 Example: the first item of [3, 9, 2]
          → 3
 ---------------------------
 def the first item of LIST
-    item 1 of LIST
+    Item 1 of LIST.
 
 The last item of a list.
 Example: the last item of [3, 9, 2]
          → 2
 --------------------------
 def the last item of LIST
-    item (the count of LIST) of LIST
+    Item (the count of LIST) of LIST.
 
 Removes the item at place PLACE of the list LIST.
 -------------------------------------------------
 machine remove item PLACE of LIST
-        LIST is changed
+        LIST is changed.
     given value, list
         dl_value place = dl_number(PLACE, where);
         if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > LIST->length) dl_error(where, "there is no item to remove there");
@@ -142,26 +142,26 @@ Example: remove "milk" from list
          → list is ["eggs"], when it was ["milk", "eggs"]
 ------------------------------------------------------------
 def remove ITEM from LIST
-    place is the place of ITEM in LIST
-    give up because ITEM " is not in the list" when place = 0
-    remove item place of LIST
+    Place is the place of ITEM in LIST.
+    Give up because ITEM " is not in the list" when place = 0.
+    Remove item place of LIST.
 
 Removes the last item of the list LIST.
 Example: remove the last item of list
          → list is ["milk"], when it was ["milk", "eggs"]
 ---------------------------------------------------------
 def remove the last item of LIST
-    remove item (the count of LIST) of LIST
+    Remove item (the count of LIST) of LIST.
 
 The smallest number in a list.
 Example: the smallest of [3, 9, 2]
          → 2
 ------------------------------
 def the smallest of NUMBERS
-    best is item 1 of NUMBERS
-    for each n in NUMBERS
-        best is n when n < best
-    best
+    Best is item 1 of NUMBERS.
+    For each n in NUMBERS:
+        Best is n when n < best.
+    Best.
 
 The items of a list as one text, with BETWEEN between them, built in one go.
 Example: ["milk", "eggs"] joined with ", "

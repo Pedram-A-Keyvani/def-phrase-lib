@@ -1,11 +1,11 @@
 def-phrase index v1
 
 phrase for each ITEM in ITEMS BODY
-description Runs the lines below once for each item of ITEMS, with the item in ITEM: each number of a range, each text of a stream as it is made, each letter of a text, each name of a table, each item of a list. Setting ITEM in the lines puts the new value in the list, in the place of the item.
+description Does what is under it once for each item of ITEMS, with the item in ITEM: each number of a range, each text of a stream as it is made, each letter of a text, each name of a table, each item of a list. Setting ITEM there puts the new value in the list, in the place of the item.
 
 phrase MADE each ITEM in ITEMS
 defined MADE of each ITEM in ITEMS
-description A list with one MADE for each item of ITEMS, in their order. MADE is what is before `each` in the line, as far as phrases take one thing: `the sum of the value of each card in hand` is the sum of the values.
+description A list with one MADE for each item of ITEMS, in their order. MADE is what is before `each` in the sentence, as far as phrases take one thing: `the sum of the value of each card in hand` is the sum of the values.
 example the length of each word in ["a", "bcd"] → [1, 3]
 
 phrase MADE each ITEM in ITEMS that QUESTION
@@ -20,39 +20,49 @@ phrase VALUE if QUESTION otherwise OTHER
 description VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs, and when the answer is known while compiling, only that part is written.
 
 phrase repeat COUNT times BODY
-description Runs the lines below COUNT times. COUNT is worked out once.
+description Does what is under it COUNT times. COUNT is worked out once.
 
 phrase repeat while QUESTION BODY
-description Runs the lines below as long as QUESTION is true: it is asked before each time.
+description Does what is under it as long as QUESTION is true: it is asked before each time.
 
 phrase repeat until QUESTION BODY
-description Runs the lines below until QUESTION is true: it is asked before each time.
+description Does what is under it until QUESTION is true: it is asked before each time.
 
 phrase until it QUESTION BODY
 defined STEP until QUESTION BODY
-description Does the line before this one, STEP, again and again until QUESTION is true of `it`: what that line names. The lines below, if there are any, run between: when QUESTION is not true yet.
-example ask for number until it equals 0 add number to numbers
+description Does the sentence before this one, STEP, again and again until QUESTION is true of `it`: what that one names. What is under it, if anything, is done between: when QUESTION is not true yet.
+example Ask for number. Until it equals 0: add number to numbers.
 
 phrase if QUESTION THEN otherwise ELSE
-description Runs the lines under it when QUESTION is true, and otherwise the lines under `otherwise`.
-example if the count of letters > 80 say "long" otherwise say "short"
+description Does what is under it when QUESTION is true, and what is under `otherwise` when it is not.
+example If the count of letters > 80: say "long". Otherwise: say "short".
 
 phrase RULE when QUESTION
-description Runs the step RULE, or says the value RULE, only when QUESTION is true. The lines after it are read too: in a word, the value said last is what the word gives. With a `.` at its end, it is the last word on the matter: when QUESTION is true, the word it is in ends there.
+description Runs the step RULE, or says the value RULE, only when QUESTION is true. The sentences after it are read either way: in a word, the value said last is what the word gives.
 example add word to long when the count of letters > 8
 
 phrase RULE when QUESTION.
-description A rule: RULE is done, or is what the word gives, when QUESTION is true, and the word ends there. When it is not, the next line is read.
-example "child" when age < 13. "teenager" when age < 20. otherwise "adult".
+description One of some rules with `;` between them, at the end of a word: the first whose question holds is what the word gives, or is done, and the word ends there. The reader makes each of them a line of its own, with a dot.
+example "child" when age < 13; "teenager" when age < 20; otherwise "adult"
 
 phrase otherwise RULE.
-description The last of some rules: RULE is done, or is what the word gives, when none over it held, and the word ends there. It follows rules, and each of them ends the word too: `comes after rules` has that checked.
-example otherwise "adult".
+description The last of those: what the word gives, or does, when none before it held.
+example otherwise "adult"
+
+phrase RULE when QUESTION ; REST
+description One of some rules where more of the word, or of the program, comes after them: the first whose question holds is done. REST is the rules after this one.
+example say "won" when bet > 0; otherwise say "lost"
+
+phrase RULE when QUESTION ;
+description The last of those, when it has a question too.
+
+phrase otherwise RULE ;
+description The last of those: what is done when none before it held.
 
 phrase finish with VALUE
-description Ends the word it is in: VALUE is what that word gives, and its lines after this one are not run.
+description Ends the word it is in: VALUE is what that word gives, and what comes after this sentence is not done.
 example finish with "empty" when TEXT = ""
 
 phrase finish
-description Ends the word it is in, which gives nothing more: its lines after this one are not run.
+description Ends the word it is in, which gives nothing more: what comes after this sentence is not done.
 example finish

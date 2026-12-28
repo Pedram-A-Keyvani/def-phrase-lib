@@ -13,10 +13,10 @@ machine A >= B
     given value, value, gives bool
         return dl_compare(A, B, where) >= 0;
     Proofs:
-    A >= A
-    A >= B when not (B > A)
-    not (B > A) when A >= B
-    A >= B when both A >= MIDDLE and MIDDLE >= B
+    A >= A.
+    A >= B when not (B > A).
+    Not (B > A) when A >= B.
+    A >= B when both A >= MIDDLE and MIDDLE >= B.
 
 True if A is more than B.
 -------------------------
@@ -29,10 +29,10 @@ machine A > B
     given value, value, gives bool
         return dl_compare(A, B, where) > 0;
     Proofs:
-    not (A > B) when B > A
-    both (A holds a number) and (B holds a number) when A > B
-    A > B when both A >= MIDDLE and MIDDLE > B
-    A > B when both A > MIDDLE and MIDDLE >= B
+    Not (A > B) when B > A.
+    Both (A holds a number) and (B holds a number) when A > B.
+    A > B when both A >= MIDDLE and MIDDLE > B.
+    A > B when both A > MIDDLE and MIDDLE >= B.
 
 True if A is B or less.
 -----------------------
@@ -45,8 +45,8 @@ machine A <= B
     given value, value, gives bool
         return dl_compare(A, B, where) <= 0;
     Proofs:
-    A <= B when B >= A
-    B >= A when A <= B
+    A <= B when B >= A.
+    B >= A when A <= B.
 
 True if A is less than B.
 -------------------------
@@ -59,60 +59,60 @@ machine A < B
     given value, value, gives bool
         return dl_compare(A, B, where) < 0;
     Proofs:
-    A < B when B > A
-    B > A when A < B
+    A < B when B > A.
+    B > A when A < B.
 
 True if A is more than B, said in words.
 Example: 30 is more than 25
          → True
 -----------------------------------------
 def A is more than B
-    A > B
+    A > B.
     Proofs:
-    A is more than B when A > B
-    A > B when A is more than B
-    A is not more than B when B is more than A
+    A is more than B when A > B.
+    A > B when A is more than B.
+    A is not more than B when B is more than A.
 
 True if A is less than B, said in words.
 Example: 20 is less than 25
          → True
 -----------------------------------------
 def A is less than B
-    A < B
+    A < B.
     Proofs:
-    A is less than B when B > A
-    B > A when A is less than B
+    A is less than B when B > A.
+    B > A when A is less than B.
 
 True if A is B or more, said in words.
 Example: 25 is at least 25
          → True
 --------------------------------------
 def A is at least B
-    A >= B
+    A >= B.
     Proofs:
-    A is at least A
-    A is at least B when A >= B
-    A >= B when A is at least B
-    A is at least B when B is not more than A
-    B is not more than A when A is at least B
-    A is at least B when both A is at least MIDDLE and MIDDLE is at least B
+    A is at least A.
+    A is at least B when A >= B.
+    A >= B when A is at least B.
+    A is at least B when B is not more than A.
+    B is not more than A when A is at least B.
+    A is at least B when both A is at least MIDDLE and MIDDLE is at least B.
 
 True if A is B or less, said in words.
 Example: 25 is at most 20
          → False
 --------------------------------------
 def A is at most B
-    A <= B
+    A <= B.
     Proofs:
-    A is at most B when B >= A
-    B >= A when A is at most B
+    A is at most B when B >= A.
+    B >= A when A is at most B.
 
 True if A and B are equal numbers: whole numbers and fractions are compared as numbers.
 Example: the numbers 2 and 2.0 are equal
          → True
 ---------------------------------------------------------------------------------------
 machine the numbers A and B are equal
-        only in this chapter
+        Only in this chapter.
     given int, int, gives bool
         return A == B;
     given float, float, gives bool
@@ -120,16 +120,16 @@ machine the numbers A and B are equal
     given value, value, gives bool
         return !dl_compare(A, B, where);
     Proofs:
-    not (the numbers A and B are equal) when A > B
-    not (the numbers A and B are equal) when B > A
-    the numbers A and B are equal when both A >= B and B >= A
+    Not (the numbers A and B are equal) when A > B.
+    Not (the numbers A and B are equal) when B > A.
+    The numbers A and B are equal when both A >= B and B >= A.
 
 True if the texts A and B have the same letters, one by one.
 Example: the texts "ab" and "ab" are equal
          → True
 ------------------------------------------------------------
 machine the texts A and B are equal
-        only in this chapter
+        Only in this chapter.
     given text, text, gives bool
         return A->length == B->length && !memcmp(A->at, B->at, A->length);
 
@@ -138,22 +138,22 @@ Example: "42" holds a number
          → True
 ------------------------------------------------------------------------
 def VALUE holds a number
-        only in this chapter
-    false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing).
-    true when VALUE is not a text.
+        Only in this chapter.
+    False when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing);
+    true when VALUE is not a text;
     otherwise (the number (VALUE as a text) holds) is not nothing.
     Proofs:
-    VALUE does not hold a number when VALUE is nothing
+    VALUE does not hold a number when VALUE is nothing.
 
 True if A and B are alike on their own, without what is in them: equal numbers, the same text,
 lists or tables of the same count, or both nothing.
 -----------------------------------------------------------------------------------------------
 def the values A and B are alike
-        only in this chapter
-    the numbers A and B are equal when both (A holds a number) and (B holds a number).
-    the texts A and B are equal when both (A is a text) and (B is a text).
-    the numbers (the count of A) and (the count of B) are equal when both (A is a list) and (B is a list).
-    the numbers (the count of A) and (the count of B) are equal when both (A is a table) and (B is a table).
+        Only in this chapter.
+    The numbers A and B are equal when both (A holds a number) and (B holds a number);
+    the texts A and B are equal when both (A is a text) and (B is a text);
+    the numbers (the count of A) and (the count of B) are equal when both (A is a list) and (B is a list);
+    the numbers (the count of A) and (the count of B) are equal when both (A is a table) and (B is a table);
     otherwise both (A is nothing) and (B is nothing).
 
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
@@ -163,41 +163,41 @@ Example: [1, "a"] is the same as [1.0, "a"]
          → True
 ------------------------------------------------------------------------------------------------
 def A is the same as B
-        only in this chapter
-    the numbers A and B are equal when both (A is a number) and (B is a number).
-    the numbers A and B are equal when both (A holds a number) and (B holds a number).
-    the texts A and B are equal when both (A is a text) and (B is a text).
-    lefts is [A]
-    rights is [B]
-    repeat while the count of lefts > 0
-        left is the last item of lefts
-        right is the last item of rights
-        remove the last item of lefts
-        remove the last item of rights
-        false when the values left and right are not alike.
-        left is a list?
-            for each item in left
-                add item to lefts
-            for each item in right
-                add item to rights
-        left is a table?
-            for each name in left
-                false when right does not have name.
-                add (left at name) to lefts
-                add (right at name) to rights
-    true
+        Only in this chapter.
+    Finish with the numbers A and B are equal when both (A is a number) and (B is a number).
+    Finish with the numbers A and B are equal when both (A holds a number) and (B holds a number).
+    Finish with the texts A and B are equal when both (A is a text) and (B is a text).
+    Lefts is [A].
+    Rights is [B].
+    Repeat while the count of lefts > 0:
+        Left is the last item of lefts.
+        Right is the last item of rights.
+        Remove the last item of lefts.
+        Remove the last item of rights.
+        Finish with false when the values left and right are not alike.
+        Left is a list?
+            For each item in left:
+                Add item to lefts.
+            For each item in right:
+                Add item to rights.
+        Left is a table?
+            For each name in left:
+                Finish with false when right does not have name.
+                Add (left at name) to lefts.
+                Add (right at name) to rights.
+    True.
     Proofs:
-    A is not the same as B when A > B
-    A is not the same as B when B > A
+    A is not the same as B when A > B.
+    A is not the same as B when B > A.
 
 True if A and B are equal: as numbers when both are numbers.
 ------------------------------------------------------------
 def A = B
 def A equals B
-    A is the same as B
+    A is the same as B.
     Proofs:
-    not (A = B) when A > B
-    not (A = B) when B > A
+    Not (A = B) when A > B.
+    Not (A = B) when B > A.
 
 True if VALUE is LOW, HIGH or anything in between.
 True if VALUE is LOW, HIGH or a number from one to the other.
@@ -208,24 +208,24 @@ Example: 10 is between 1 and 10
 -------------------------------------------------------------
 def VALUE is between LOW and HIGH
 def VALUE between LOW and HIGH
-    both VALUE >= LOW and VALUE <= HIGH
+    Both VALUE >= LOW and VALUE <= HIGH.
     Proofs:
-    VALUE is between LOW and HIGH when both VALUE >= LOW and HIGH >= VALUE
-    VALUE >= LOW when VALUE is between LOW and HIGH
-    HIGH >= VALUE when VALUE is between LOW and HIGH
+    VALUE is between LOW and HIGH when both VALUE >= LOW and HIGH >= VALUE.
+    VALUE >= LOW when VALUE is between LOW and HIGH.
+    HIGH >= VALUE when VALUE is between LOW and HIGH.
 
 True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 Example: "hello" contains "ell"
          → True
 ----------------------------------------------------------------------------------------------------------------
 def WHOLE contains PART
-    (where (PART as a text) is in WHOLE from byte 1) > 0 when WHOLE is a text.
-    WHOLE has PART when WHOLE is a table.
-    for each item in WHOLE
-        true when item is the same as PART.
-    false
+    Finish with (where (PART as a text) is in WHOLE from byte 1) > 0 when WHOLE is a text.
+    Finish with WHOLE has PART when WHOLE is a table.
+    For each item in WHOLE:
+        Finish with true when item is the same as PART.
+    False.
     Proofs:
-    WHOLE has PART when both WHOLE is a table and the result
+    WHOLE has PART when both WHOLE is a table and the result.
 
 How `=` is written wrong, by someone used to another language (see `mistake` in the compiler's KERNEL.md).
 ----------------------------------------------------------------------------------------------------------
@@ -240,9 +240,9 @@ mistake NAME = VALUE
 True if ITEM is an item of ITEMS.
 ---------------------------------
 def ITEM is one of ITEMS
-    ITEMS contains ITEM
+    ITEMS contains ITEM.
     Proofs:
-    ITEMS contains ITEM when ITEM is one of ITEMS
+    ITEMS contains ITEM when ITEM is one of ITEMS.
 
 resources
     grammar

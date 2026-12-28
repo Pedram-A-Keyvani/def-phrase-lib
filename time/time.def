@@ -10,8 +10,8 @@ Example: the time now as "%H:%M"
          → "14:05", the time now (not checked)
 ------------------------------------------------------------------------------------------------
 machine the time now as FORMAT
-        c calls it dl_now
-        can differ each time
+        c calls it dl_now.
+        Can differ each time.
     given text, gives text
         char format[64], shown[256];
         if (FORMAT->length >= sizeof format) dl_error(where, "a format for the time is shorter than 64 letters");
@@ -24,14 +24,14 @@ Example: the time
          → "14:05", the time now (not checked)
 ----------------------------------------------
 def the time
-    the time now as "%H:%M"
+    The time now as "%H:%M".
 
 Today's date, like 2026-11-21.
 Example: today
          → "2026-11-21", today's date (not checked)
 ---------------------------------------------------
 def today
-    the time now as "%Y-%m-%d"
+    The time now as "%Y-%m-%d".
 
 resources
     grammar

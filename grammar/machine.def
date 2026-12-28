@@ -10,9 +10,9 @@ between). The C lines below it are the function body, where the arguments go by 
 An `answers` line lets the compiler answer a question while compiling, when it knows the
 kinds: `answers int or float` says the word is true exactly when its argument is one of those;
 `answers and`, `answers or` and `answers not` say it joins or turns such questions. `answers <`, or another
-sign, says that it is C's sign for two numbers. What it needs, and the lines under `Proofs:`, say what else always
+sign, says that it is C's sign for two numbers. What it needs, and what is under `Proofs:`, say what else always
 holds of the word: the compiler takes the word's own word for it, as it does not read C.
-----------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------
 language machine
     hook define WORD
-        WORD["reads"] is "c"
+        WORD["reads"] is "c".

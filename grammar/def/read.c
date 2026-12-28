@@ -306,7 +306,7 @@ static void keep(Reading *r, List *list, Alt *alt) {
         if (a > b) list->at[i] = alt;
         return;
     }
-    if (list->length == MOST_READINGS) fail(r->line, "the line is too tangled to read: add brackets or a comma");
+    if (list->length == MOST_READINGS) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
     push(list, alt);
 }
 /* whether the phrase of WORD is a sign between two places: `A * B`, `A × B` */
@@ -388,6 +388,13 @@ static bool steps_at(const Word *word, int n) {
         if (!strcmp(((const Version *)word->versions.at[v])->given[n], "nothing")) return true;
     return false;
 }
+/* a def's call can be a step too, whatever it gives, where a word takes nothing but steps: `tell N when N > 2; ...` */
+static bool may_do(const Word *word, int n, const Alt *alt) {
+    if (alt->step || !alt->word || alt->word->does != TREE || symbol(alt->word)) return alt->step;
+    for (size_t v = 0; v < word->versions.length; v++)
+        if (strcmp(((const Version *)word->versions.at[v])->given[n], "nothing")) return false;
+    return true;
+}
 /* what a def gives whose body is one phrase of another word, its places and what is in brackets
  * filling that word's places: what that word gives (`def A ≥ B` over `A >= B`: a truth); else any */
 static Kinds def_gives(const Program *program, const Word *word, int depth);
@@ -446,7 +453,7 @@ static void check_facts(const Program *program) {
         const Word *word = program->words.at[w];
         for (size_t i = 0; i < word->facts.length; i++) {
             const FactKept *fact = word->facts.at[i];
-            if (strcmp(fact->name, "follows rules") && strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
+            if (strcmp(fact->name, "within")) fail(fact->line, "a word has no fact `%s` that can be set to `%s`", fact->name, fact->value);
         }
         for (size_t i = 0; word->does == TREE && !word->promise_of && i < word->needs.length; i++) { /* a line that starts with a name in capitals speaks of a place */
             const Line *proof = word->needs.at[i];
@@ -558,7 +565,7 @@ static bool fits(const Program *program, Word *word, Alt **args, const bool *spe
             for (int i = 0; i < n && can; i++)
                 if (args[i] && later & 1u << i) { /* worked out where the C uses it: any value, a step, or a question however loose */
                     if (!strcmp(version->given[i], "bool") && !(args[i]->gives & BOOL)) can = false;
-                    if (loose != 2 && !strcmp(version->given[i], "nothing") != args[i]->step) can = false;
+                    if (loose != 2 && !strcmp(version->given[i], "nothing") != may_do(word, i, args[i])) can = false;
                 } else if (args[i] && !special[i] && !given_fits(args[i]->gives, place_takes(program, word, version->given[i], step), args[i])) can = false;
             if (!can) continue;
             any = true;
@@ -746,7 +753,7 @@ static bool shaped(Reading *r, const Word *word, const Tokens *pattern, Alt **ar
 /* every way pattern[p..] covers tokens[t..to): where each place is; `group` ends a first place that a comma closed */
 typedef struct { int from[8], to[8]; bool special[8]; int split; } Places;
 static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int t, int to, int group, Places *s, List *found) {
-    if (++r->steps > 4000000) fail(r->line, "the line is too tangled to read: add brackets or a comma");
+    if (++r->steps > 4000000) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
     if (p == pattern->length) {
         if (t == to) { Places *copy = take(sizeof *copy); *copy = *s; push(found, copy); }
         return;
@@ -1058,7 +1065,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                 if (empty) continue;
                 int pick[8] = {0};
                 for (long combos = 0;; combos++) {
-                    if (combos > 100000) fail(r->line, "the line is too tangled to read: add brackets or a comma");
+                    if (combos > 100000) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
                     Alt *args[8] = {0};
                     for (int a = 0; a < n; a++) args[a] = each[a] ? each[a]->at[pick[a]] : NULL;
                     Alt made = {0};
@@ -1555,7 +1562,7 @@ static void find_chosen(Reading *r) {
             for (int n = 0; n < 8 && chooser->names[n]; n++)
                 if (!strcmp(chooser->names[n], chooser->part)) part = n;
             if (!choice || part < 0 || !balanced(r, ends[2 * part], ends[2 * part + 1])) continue;
-            if (r->chosen_count == MOST_CHOSEN) fail(r->line, "too many choices on one line: put some of it on lines of its own");
+            if (r->chosen_count == MOST_CHOSEN) fail(r->line, "too many choices in one sentence: say some of it in a sentence of its own");
             r->chosen[r->chosen_count++] = (Chosen){open, ends[2 * part], ends[2 * part + 1], choice};
             break;
         }
@@ -1737,7 +1744,7 @@ static Node *chosen(Reading *r, List *all) {
             program_of_tie = r->program, two_alike(r->line, a->word, b->word, part_text(r, a->from, a->to));
         if (!strcmp(a->pretty, b->pretty) && a->word && b->word && a->word != b->word)
             fail(r->line, "two words read this equally well: %s:%d and %s:%d", a->word->line->file, a->word->line->number, b->word->line->file, b->word->line->number);
-        fail(r->line, "this line reads two ways: %s, and %s. Say which with brackets, a comma, or a name for a part", a->pretty, b->pretty);
+        fail(r->line, "this sentence reads two ways: %s, and %s. Say which with brackets, a comma, or a name for a part", a->pretty, b->pretty);
     }
     return built(r, found->at[0]);
 }
@@ -1832,12 +1839,12 @@ static void names(Program *program, List *lines, Scope *scope) {
     }
 }
 
-/* Setting a name is a line's own work, or the work of a step place: in the middle of a line
+/* Setting a name is a line's own work, or the work of a step place: in the middle of a sentence
  * it could free a value the line is still using. */
 static const char *shown(const Word *word);
 static void in_place(Line *line, Node *node, bool alone) {
-    if (node->what == CALL && node->naming && !alone && !reads_each(node->word)) fail(line, "a name cannot be set in the middle of a line");
-    if (node->what == CALL && node->word->ends && !alone) fail(line, "`%s` ends the word it is in, so it is a line of its own", shown(node->word));
+    if (node->what == CALL && node->naming && !alone && !reads_each(node->word)) fail(line, "a name cannot be set in the middle of a sentence");
+    if (node->what == CALL && node->word->ends && !alone) fail(line, "`%s` ends the word it is in, so it is a sentence of its own", shown(node->word));
     for (int i = 0; i < node->length; i++)
         if (node->at[i]) in_place(line, node->at[i], alone && node->what == CALL && steps_at(node->word, i)); /* a step place is the line's own step */
 }
@@ -1923,7 +1930,7 @@ static Word *about_before(const Program *program, const Line *line, const Tokens
             bool same = true;
             for (int t = 0; same && t < length; t++) same = is(tokens->at[t], pattern->at[t + 1].text);
             if (!same) continue;
-            if (!sees(line, word)) fail(line, "cannot read this line without the resource `%s`", use_name(line->file, word->line->source->path));
+            if (!sees(line, word)) fail(line, "cannot read this sentence without the resource `%s`", use_name(line->file, word->line->source->path));
             return word;
         }
     }
@@ -2308,7 +2315,7 @@ static void check_two_steps(const Reading *r) {
         if (r->tokens.at[k].kind != WORD) continue;
         const char *first = tokens_text(r, 0, k), *second = tokens_text(r, k, r->tokens.length);
         if (reading_of(r->program, r->scope, r->line, first, false) && reading_of(r->program, r->scope, r->line, second, false))
-            FAIL_AT(r->line, r->tokens.at[k], "this line is two steps, `%s` and `%s`: put each on a line of its own", first, second);
+            FAIL_AT(r->line, r->tokens.at[k], "this sentence is two steps, `%s` and `%s`: put a `.` between them", first, second);
     }
 }
 
@@ -2317,7 +2324,7 @@ static void check_question(const Reading *r) {
     const Line *line = r->line;
     if (!r->tokens.length || is(r->tokens.at[r->tokens.length - 1], "?") || !line->below.length) return;
     if (reading_of(r->program, r->scope, line, form("%s?", line->text), false))
-        fail(line, "this is a question: end it with `?` (`%s?`), and the lines under it run when it is true", line->text);
+        fail(line, "this is a question: end it with `?` (`%s?`), and what comes after it is done when it is true", line->text);
 }
 
 /* whether the capitals of a mistake's words are a name of it, and which */
@@ -2389,7 +2396,7 @@ static void check_mistakes(const Reading *r) { check_written(r, false), check_wr
 static void check_block(const Reading *r) {
     if (r->line->below.length) return;
     const char *word = reading_of(r->program, r->scope, r->line, r->line->text, true);
-    if (word) fail(r->line, "`%s` runs the lines under it: indent them below this line", *word ? word : r->line->text);
+    if (word) fail(r->line, "`%s` does what is under it: end it with a `:`, and say what after that", *word ? word : r->line->text);
 }
 
 /* the word whose body LINES hold LINE, among WORD's lines and below */
@@ -2452,8 +2459,16 @@ static void names_meant(const Word *word, const List *lines, const Program *prog
 static void rewrite_places(const Line *line, const List *names) {
     const char **all = take((names->length + 1) * sizeof *all);
     for (size_t n = 0; n < names->length; n++) all[n] = names->at[n];
-    const char *text = in_capitals(line->text, all);
-    if (strcmp(text, line->text)) rewrite(line, text);
+    static int last; /* a line of the file that holds several sentences is written once */
+    for (size_t p = 0; p < line->pieces.length || !p; p++) {
+        const Piece *piece = line->pieces.length ? line->pieces.at[p] : NULL;
+        Line *of = take(sizeof *of);
+        *of = *line;
+        if (piece) of->text = piece->of, of->number = piece->number;
+        const char *text = in_capitals(of->text, all);
+        if (of->number != last && strcmp(text, of->text)) rewrite(of, text);
+        last = of->number;
+    }
     for (size_t i = 0; i < line->below.length; i++) rewrite_places(line->below.at[i], names);
 }
 /* a name in small letters where its word's argument is meant (`def twice x`), a word no phrase
@@ -2467,7 +2482,7 @@ static void check_words(const Reading *r) {
         if (sign && *sign->place && !named_by_sign((Reading *)r, sign->place)) { /* `2ⁿ` */
             char *small = (char *)copy(sign->place, strlen(sign->place));
             for (char *c = small; *c; c++) *c = (char)tolower((unsigned char)*c);
-            FAIL_AT(line, token, "`%s` is %s here, and %s is not set before this line: set it on a line before (`%s is ...`)", token.text, small, small, small);
+            FAIL_AT(line, token, "`%s` is %s here, and %s is not set before this: set it before (`%s is ...`)", token.text, small, small, small);
         }
         if (token.kind != WORD || is(token, "is") || find(r->scope, token.text, NULL) >= 0) continue;
         /* is it a word of the phrase whose body this line is? */
@@ -2526,7 +2541,7 @@ static void check_words(const Reading *r) {
                 if (!has_word(word, token.text) || !word->line || !word->line->source) continue;
                 if (word->own && package_of(word->line->source->path) != package_of(line->file)) continue; /* a step of another package's words */
                 const char *name = use_name(line->file, word->line->source->path), *more = more_uses(line->file, line->number, form("the resource `%s`", name));
-                FAIL_AT(line, token, "%s is not set before this line, and no word this file uses has it: set it on a line before "
+                FAIL_AT(line, token, "%s is not set before this, and no word this file uses has it: set it before "
                         "(`%s is ...`), or for `%s`, the resource `%s`%s%s", token.text, token.text, shown(word), name, *more ? "; the file also needs " : "", more);
             }
         }
@@ -2544,8 +2559,8 @@ static void check_words(const Reading *r) {
             FAIL_AT(line, token, "no word here is written `%s(...)`: a word is a phrase of the listed words, with its values in its places and no "
                     "brackets around them", token.text);
         if (!t && r->tokens.length > 1) /* `set x is 4`: a line of another language */
-            FAIL_AT(line, token, "no word here starts with `%s`: a line is a phrase of the listed words, or `NAME is VALUE`", token.text);
-        FAIL_AT(line, token, "%s is not set before this line, and no word here has it: set it on a line before (`%s is ...`)",
+            FAIL_AT(line, token, "no word here starts with `%s`: a sentence is a phrase of the listed words, or `NAME is VALUE`", token.text);
+        FAIL_AT(line, token, "%s is not set before this, and no word here has it: set it before (`%s is ...`)",
                 token.text, token.text);
     }
 }
@@ -2564,7 +2579,7 @@ static void check_ends(const Reading *r) {
                 const Tokens *pattern = word->patterns.at[k];
                 int n, p = e ? 1 : pattern->length - 2; /* the word before its last place, or after its first */
                 if (p < 0 || p >= pattern->length || is_slot(pattern->at[p].text, &n) || strcmp(pattern->at[p].text, token.text)) continue;
-                if (!is_slot(pattern->at[e ? 0 : pattern->length - 1].text, &n)) continue;
+                if (!is_slot(pattern->at[e ? 0 : pattern->length - 1].text, &n) || block_places(word) & 1u << n) continue;
                 FAIL_AT(r->line, token, "`%s` needs something %s it: `%s`", token.text, e ? "before" : "after", phrase_text(word, k));
             }
         }
@@ -2729,9 +2744,9 @@ static void check_parts(const Program *program, const Line *line, const Tokens *
  * place, which the line leaves out: that place is the line before, with all that is under it. */
 static List statements(Program *program, List *lines, Scope *scope);
 static void ask_about_before(Program *program, Line *line, const Tokens *tokens, Word *word, List *read, Scope *scope) {
-    if (!is(tokens->at[tokens->length - 1], "?")) fail(line, "this is a question: end it with `?` (`%s?`), and the lines under it run when it is true", line->text);
-    if (!line->below.length) fail(line, "a question needs lines indented under it");
-    if (!read->length) fail(line, "`it` is the line before this one, and there is none: write this line after the one it asks about, as far in");
+    if (!is(tokens->at[tokens->length - 1], "?")) fail(line, "this is a question: end it with `?` (`%s?`), and what comes after it is done when it is true", line->text);
+    if (!line->below.length) fail(line, "a question needs what to do when it is true, beside it or indented under it");
+    if (!read->length) fail(line, "`it` is the sentence before this one, and there is none: write this after the one it asks about, as far in");
     Node *before = take(sizeof *before), *node = take(sizeof *node);
     before->what = BLOCK, before->id = node_numbered();
     push(&before->block, read->at[--read->length]);
@@ -2748,7 +2763,7 @@ static void ask_about_before(Program *program, Line *line, const Tokens *tokens,
 static void repeat_before(Program *program, Line *line, const Tokens *tokens, Word *word, int at, List *read, Scope *scope) {
     const char *start = tokens->at[0].text;
     if (is(tokens->at[tokens->length - 1], "?")) fail(line, "`%s` is no question: write it without the `?`", line->text);
-    if (!read->length) fail(line, "`it` is what the line before this one names, and there is none: write this line after the one that is done again, as far in");
+    if (!read->length) fail(line, "`it` is what the sentence before this one names, and there is none: write this after the one that is done again, as far in");
     const Node *done = ((Statement *)read->at[read->length - 1])->node;
     const char *name = done && done->what == CALL && done->naming ? scope->names.at[done->at[done->naming - 1]->variable] : NULL;
     Text asked = {0};
@@ -2757,11 +2772,11 @@ static void repeat_before(Program *program, Line *line, const Tokens *tokens, Wo
     for (int t = at; t < tokens->length; t++) { /* the question, with what `it` is in its place */
         if (tokens->at[t].kind != WORD || strcmp(tokens->at[t].text, "it")) continue;
         said = true;
-        if (!name) fail(line, "`it` is what the line before this one names, and that line names nothing");
+        if (!name) fail(line, "`it` is what the sentence before this one names, and that one names nothing");
         add(&asked, "%.*s%s", (int)(tokens->at[t].at - from), line->text + from, name);
         from = tokens->at[t].at + tokens->at[t].length;
     }
-    if (!said) fail(line, "the line before this one is done again until this holds, so say it of `it`, what that line names: `%s it ...`; to repeat only the lines under it, write `repeat %s ...`", start, start);
+    if (!said) fail(line, "the sentence before this one is done again until this holds, so say it of `it`, what that one names: `%s it ...`; to repeat only what is under it, write `repeat %s ...`", start, start);
     add(&asked, "%s?", line->text + from);
     Node *before = take(sizeof *before), *under = take(sizeof *under), *node = take(sizeof *node);
     Line *question = take(sizeof *question);
@@ -2781,26 +2796,6 @@ static void repeat_before(Program *program, Line *line, const Tokens *tokens, Wo
     push(read, statement);
 }
 
-/* the last of READ, when its word says `comes after rules`: it is what is so when no rule over it held, so each of those
- * ends the word it is in */
-static void check_follows(const Program *program, const List *read) {
-    const Statement *last = read->at[read->length - 1];
-    if (!last->node || last->node->what != CALL || !has_fact(last->node->word, "follows rules")) return;
-    const char *ending = ""; /* how a rule that ends the word is written */
-    for (size_t w = 0; w < program->words.length && !*ending; w++)
-        if (is_rule(program->words.at[w]) && ((const Word *)program->words.at[w])->ends) ending = shown(program->words.at[w]);
-    for (size_t k = read->length - 1; k-- > 0;) {
-        const Statement *over = read->at[k];
-        const Word *word = over->node && over->node->what == CALL && !over->question ? over->node->word : NULL;
-        if (!word || !is_rule(word)) {
-            if (k + 2 < read->length) return;
-            break;
-        }
-        if (!word->ends) fail(over->line, "`%s` comes after this rule, but the lines after a rule written so are read even when it holds: write it as `%s`, and the word ends there", last->line->text, ending);
-        if (!k) return;
-    }
-    fail(last->line, "`%s` follows the rules it is the last of: write it under a line like `%s`", shown(last->node->word), ending);
-}
 /* `the odds of horse goes up by 1`: a word changes a name, and this is a part of one. The part is given
  * a name for a moment, which the line changes, and is put back. */
 static bool change_part(Program *program, Line *line, const Tokens *tokens, List *read, Scope *scope) {
@@ -2850,12 +2845,12 @@ static List statements(Program *program, List *lines, Scope *scope) {
         Choice *choice = chosen_by_line(&said, before, &below); /* a line that says which word to take where two are alike */
         const char *said_files = unchosen;
         if (choice && !below) {
-            if (line->below.length) fail(line, "this line takes no lines under it: it chooses for the lines after it");
+            if (line->below.length) fail(line, "this takes nothing under it: it chooses for what comes after it");
             preferred = choice;
             continue;
         }
         if (choice) {
-            if (!line->below.length) fail(line, "this line chooses for the lines under it: indent them below it");
+            if (!line->below.length) fail(line, "this chooses for what is under it: end it with a `:`, and say what after that");
             Choice *around = preferred;
             choice->outer = around;
             preferred = choice;
@@ -2897,7 +2892,7 @@ static List statements(Program *program, List *lines, Scope *scope) {
             if (!needed.length) wanted(load_all(), scope, line, &needed);
             if (needed.length) {
                 const char *more = more_uses(line->file, line->number, needed.at);
-                fail(line, "cannot read this line without %s%s%s", needed.at, *more ? "; the file also needs " : "", more);
+                fail(line, "cannot read this sentence without %s%s%s", needed.at, *more ? "; the file also needs " : "", more);
             }
             for (int t = 0; t < r.tokens.length; t++) /* a name a used file shares, not taken here */
                 for (size_t g = 0; g < program->globals.length; g++) {
@@ -2906,7 +2901,7 @@ static List statements(Program *program, List *lines, Scope *scope) {
                     for (size_t u = 0; u < line->source->uses.length; u++) {
                         if (line->source->uses.at[u] != global->home) continue;
                         const char *file = strrchr(global->home->path, '/') + 1;
-                        fail(line, "cannot read this line without the resource `%s from %.*s`", global->name, (int)(strlen(file) - 4), file);
+                        fail(line, "cannot read this sentence without the resource `%s from %.*s`", global->name, (int)(strlen(file) - 4), file);
                     }
                 }
             bool meant = reaching(line->text, "self") || reaching(line->text, "kernel");
@@ -2917,8 +2912,8 @@ static List statements(Program *program, List *lines, Scope *scope) {
         int to = r.tokens.length - statement->question;
         if (!statement->node && !statement->question && line->below.length && expression(&r, 0, to)) {
             check_question(&r);
-            fail(line, "`%s` takes no lines under it, but the lines below are indented under it: indent them as far as this line, "
-                       "or put a loop or a question (`...?`) over them", line->text);
+            if (line->text[strlen(line->text) - 1] == ';') fail(line, "this is the last of some rules, so no other comes after it: end it with a `.`");
+            fail(line, "`%s` takes nothing under it: end it with a `.`, or put a loop or a question (`...?`) over what comes after", line->text);
         }
         for (loose = 1; !statement->node && loose <= 2; loose++) r = read_whole(program, scope, line, statement);
         if (loose == 3 && statement->node) in_place(line, statement->node, !statement->question), statement->node = NULL; /* says where steps go */
@@ -2927,12 +2922,14 @@ static List statements(Program *program, List *lines, Scope *scope) {
             if (said_files) choice_of(line, said_files, true); /* says which file it names that is not used here */
             const char *rewrite = rewritten(program, scope, line); /* what it may mean, said under any error */
             if (*rewrite) note(copy(rewrite, strlen(rewrite) - 1));
+            if (line->text[strlen(line->text) - 1] == ';')
+                fail(line, "cannot read this rule: no word fits it, or its value goes nowhere. Rules give a value only as the last sentence of a word; elsewhere each does something, as `say \"one\" when N = 1`");
             say_why(&r);
             const char *close = *rewrite ? "" : suggest(program, line);
             if (*close) note(copy(close, strlen(close) - 1));
             else if (!*rewrite && words_in(line->text) >= 3) /* a line that says something no phrase says */
-                note("    say what the line does in plain words, and `def-phrase plan \"...\"` writes it as phrases");
-            fail(line, "cannot read this line: no word fits it, or it uses a name that is never set");
+                note("    say what it does in plain words, and `def-phrase plan \"...\"` writes it as phrases");
+            fail(line, "cannot read this sentence: no word fits it, or it uses a name that is never set");
         }
         in_place(line, statement->node, !statement->question);
         if (line->below.length) {
@@ -2946,9 +2943,11 @@ static List statements(Program *program, List *lines, Scope *scope) {
                 node->at[tail] = lines;
             } else if (statement->question) statement->block = below;
             else statement->node->block = below;
-        } else if (statement->question && !bare) fail(line, "a question needs lines indented under it");
+        } else if (statement->question && !bare) fail(line, "a question needs what to do when it is true, beside it or indented under it");
+        const Statement *over = read.length ? read.at[read.length - 1] : NULL;
+        const Node *end = over && !over->question ? over->node : NULL;
+        if (end && end->what == CALL && end->word->ends && !end->word->decides) fail(line, "this is never reached: the sentence before it, `%s`, ends the word", over->line->text);
         push(&read, statement);
-        check_follows(program, &read);
     }
     preferred = before;
     return read;

@@ -38,7 +38,7 @@ machine VALUE is a text
     given value, gives bool
         return VALUE.tag == DL_TEXT;
     Proofs:
-    VALUE is not a table when VALUE is a text
+    VALUE is not a table when VALUE is a text.
 
 True if VALUE is a list: numbers counted through and texts made one at a time are lists too.
 Example: [1] is a list

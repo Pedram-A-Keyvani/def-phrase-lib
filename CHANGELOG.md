@@ -4,6 +4,18 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **A program is told in sentences.** A `.` ends one, not its line, so sentences can make a paragraph. `?` and `:` open what belongs to one,
+  beside it or under it. `;` is "or else" between rules, with `otherwise` last. A sentence may start with a capital. The dot no longer
+  means `finish with`: write that. See [how a sentence is read](READING.md#sentences).
+
+  | Was | Is |
+  |---|---|
+  | `say total` | `Say total.` |
+  | `for each n in names`, lines | `For each n in names:`, sentences |
+  | `0 when N < 1.`, more lines | `Finish with 0 when N < 1.` |
+  | `"a" when N < 1.` / `otherwise "b".` | `"a" when N < 1; otherwise "b".` |
+- A value that a later sentence takes the place of is an error, and so is what comes after a sentence that always ends the word.
+- The flag `comes after rules` is gone, and `from FILES` without a colon.
 - The chapter `language` is called `grammar`, as it holds statements too, and `language` is a word of the kernel. In an app, write
   `grammar` and its version in `package.txt`, and `lib/grammar` under each `resources`. The new version of any chapter needs it.
 - `A × B` and `A ÷ B` can stand in a proof, as `A * B` and `A / B` can.
