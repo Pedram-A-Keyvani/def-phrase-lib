@@ -7,7 +7,8 @@ does, the program stops and says MESSAGE.
 Example: give up because "no " 1 + 1
          → error: no 2
 --------------------------------------------------------------------------------------------------
-machine[never goes on] give up because MESSAGE
+machine give up because MESSAGE
+        never goes on
     given value
         dl_fail(where, dl_shown(MESSAGE));
 
@@ -17,7 +18,8 @@ Example: notes is the text of file "notes.txt"
          it did not work?
              notes is "none, because " the reason
 --------------------------------------------------------------------------------------------
-machine[STEP is worked out later] STEP it did not work
+machine STEP it did not work
+        STEP is worked out later
     given nothing, gives bool
         GIVE(!TRY(STEP));
 

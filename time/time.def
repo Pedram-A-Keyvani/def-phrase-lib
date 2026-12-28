@@ -9,7 +9,9 @@ is like 14:05.
 Example: the time now as "%H:%M"
          → "14:05", the time now (not checked)
 ------------------------------------------------------------------------------------------------
-machine[c calls it dl_now, can differ each time] the time now as FORMAT
+machine the time now as FORMAT
+        c calls it dl_now
+        can differ each time
     given text, gives text
         char format[64], shown[256];
         if (FORMAT->length >= sizeof format) dl_error(where, "a format for the time is shorter than 64 letters");

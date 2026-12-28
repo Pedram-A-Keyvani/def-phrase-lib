@@ -49,7 +49,7 @@ gets what it takes is kept:
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
 7. **A place that may be left out** is left out only where nothing is there for it: with `NAME is "friend" when left out` for `def hello NAME`,
    `hello "Ada"` gives NAME "Ada", and `(hello) " and more"` leaves it out.
-8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `REST is less than 100` under `Needs:` of `def COUNT hundred REST`,
+8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `REST is less than 100` over the body of `def COUNT hundred REST`,
    `two hundred three thousand` is `(two hundred three) thousand`, as three thousand is too much for REST. This takes numbers known while
    compiling: those in the line, and what defs of one line make of them with `+ - * /`.
 
@@ -105,11 +105,11 @@ costs, as it is written where they are used.
 
 | Flag | Says |
 |---|---|
-| `[BODY is under it]` | BODY is the lines indented under the line |
-| `[QUESTION is worked out later]` | QUESTION is worked out where the word's C uses it |
-| `[QUESTION decides]` | when the answer is known while compiling, only that side is written |
-| `[ends the word]` | the word may end the word it is in |
-| `[never goes on]` | the word never comes back: no line after it runs |
+| `BODY is under it` | BODY is the lines indented under the line |
+| `QUESTION is worked out later` | QUESTION is worked out where the word's C uses it |
+| `QUESTION decides` | when the answer is known while compiling, only that side is written |
+| `ends the word` | the word may end the word it is in |
+| `never goes on` | the word never comes back: no line after it runs |
 
 A place for lines can be in the middle of a phrase: in `if QUESTION THEN otherwise ELSE`, `THEN` is the lines under the first line, and
 `ELSE` those under `otherwise`.
@@ -206,8 +206,8 @@ compiler knows:
 |---|---|---|
 | `["words"][PHRASE]` | every word: `has its name`, `language` | changes the first |
 | `["languages"]`, `["statements"]`, `["flags"]` | the entries, by name (a flag is a statement about a word) | a new name set to an existing one is another name for it |
-| `["last word"]` | the word defined last | no effect |
-| `["definition"]` | in a def written before a definition, the word being made (its argument) | changes it |
+| `"last word"` | the word defined last | no effect |
+| `"definition"` | in a def written before a definition, the word being made (its argument) | changes it |
 | anything else | yours: any key | kept from one run to the next |
 
 For example, units that are looked up while compiling, so that the app only multiplies by 1000:
@@ -217,9 +217,7 @@ self["units"] is a new table
 self["units"]["km"] is 1000
 
 def AMOUNT UNIT in meters
-    Phrase:
-    UNIT is taken as written
-    Body:
+        UNIT is taken as written
     AMOUNT * self["units"][UNIT]
 
 say 5 km in meters
@@ -237,8 +235,6 @@ with DEFINITION the table of what is being made.
 
 ```
 def alongside DEFINITION
-    Phrase:
-    DEFINITION is taken as written
-    Body:
+        DEFINITION is taken as written
     DEFINITION["has its name"] is self["last word"]["has its name"]
 ```

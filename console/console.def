@@ -39,8 +39,10 @@ machine say VALUE
 Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
 Example: ask for weight
 ----------------------------------------------------------------------------------------------
-machine[NAME is set, can differ each time] give NAME
+machine give NAME
 machine ask for NAME
+        NAME is set
+        can differ each time
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);
@@ -59,7 +61,8 @@ machine ask for NAME
 What the environment variable NAME holds, or nothing when it is not set.
 Example: port is the environment "PORT"
 ------------------------------------------------------------------------
-machine[can differ each time] the environment NAME
+machine the environment NAME
+        can differ each time
     given text, gives value
         char *key = dl_c_text(NAME->at, NAME->length);
         const char *found = getenv(key);
@@ -77,9 +80,10 @@ def the environment NAME or else ELSE
 Waits until the person has pressed enter COUNT times.
 Example: wait until enter is pressed 2 times
 -----------------------------------------------------
-machine[can differ each time] wait until enter is pressed COUNT times
+machine wait until enter is pressed COUNT times
 machine wait COUNT times
 machine wait COUNT
+        can differ each time
     given value
         dl_value n = dl_number(COUNT, where);
         if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");

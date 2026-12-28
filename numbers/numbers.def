@@ -22,7 +22,8 @@ Example: the number "forty" holds
 Example: the number "99999999999999999999" holds
          → "99999999999999999999"
 ------------------------------------------------------------------------------------------------
-machine[c calls it dl_read_number] the number TEXT holds
+machine the number TEXT holds
+        c calls it dl_read_number
     given text, gives value
         size_t from = 0, to = TEXT->length;
         while (from < to && strchr(" \t\r\n", TEXT->at[from])) from++;
@@ -61,7 +62,9 @@ machine the fraction TEXT holds
 
 NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
 --------------------------------------------------------------------------------
-machine[c calls it dl_tidy, only in this chapter] NUMBER whole if it can be
+machine NUMBER whole if it can be
+        c calls it dl_tidy
+        only in this chapter
     given float, gives int or float
         if (!isfinite(NUMBER) || NUMBER != trunc(NUMBER)) return dl_float(NUMBER);
         if (!(NUMBER >= -0x1p63 && NUMBER < 0x1p63)) dl_error(where, "the result does not fit in 64 bits");
@@ -72,7 +75,8 @@ A text that does not hold a number is an error.
 Example: "8000" as a number
          → 8000
 --------------------------------------------------------------------------------------------
-machine[c calls it dl_number] VALUE as a number
+machine VALUE as a number
+        c calls it dl_number
     given value, gives int or float
         if (VALUE.tag == DL_INT || VALUE.tag == DL_BOOL) return dl_int(VALUE.as.i);
         if (VALUE.tag == DL_FLOAT) return dl_tidy(VALUE.as.f, where);
@@ -86,14 +90,17 @@ machine[c calls it dl_number] VALUE as a number
 
 VALUE read as a number, with a fraction: 2 is 2.0.
 --------------------------------------------------
-machine[c calls it dl_real] VALUE read as a number with a fraction
+machine VALUE read as a number with a fraction
+        c calls it dl_real
     given value, gives float
         dl_value n = dl_number(VALUE, where);
         return n.tag == DL_INT ? (double)n.as.i : n.as.f;
 
 Below 0, 0 or above 0 as A is smaller than, equal to or larger than B, both read as numbers.
 --------------------------------------------------------------------------------------------
-machine[c calls it dl_compare, only in this chapter] A compared with B
+machine A compared with B
+        c calls it dl_compare
+        only in this chapter
     given value, value, gives int
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         long double p = x.tag == DL_INT ? (long double)x.as.i : (long double)x.as.f;

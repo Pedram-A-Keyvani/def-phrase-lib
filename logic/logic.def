@@ -20,11 +20,17 @@ machine both QUESTION and OTHER
         return dl_truth(QUESTION) && dl_truth(OTHER);
 
 True if QUESTION is false, and false if it is true. It is said inside the question too, as `NAME is not known`
-and `TEXT does not contain PART`: the brackets say what a word of the question becomes.
+and `TEXT does not contain PART`: the lines under it say what a word of the question becomes.
 Example: not 1 > 2
          → True
 ----------------------------------------------------------------------------------------------------------
-machine[is → is not, are → are not, has → does not have, VERBs → does not VERB, VERBes → does not VERB, VERBies → does not VERBy] not QUESTION
+machine not QUESTION
+        is → is not
+        are → are not
+        has → does not have
+        VERBs → does not VERB
+        VERBes → does not VERB
+        VERBies → does not VERBy
     answers not
     given value, gives bool
         return !dl_truth(QUESTION);

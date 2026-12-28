@@ -18,7 +18,10 @@ shared c
 
 64 random bits, as a whole number: the first are seeded from the system.
 ------------------------------------------------------------------------
-machine[c calls it dl_chance, only in this chapter, can differ each time] random bits
+machine random bits
+        c calls it dl_chance
+        only in this chapter
+        can differ each time
     given nothing, gives int
         if (!dl_chance_state) {
             if (getentropy(&dl_chance_state, sizeof dl_chance_state)) dl_chance_state = (uint64_t)time(NULL) * 2654435761u;

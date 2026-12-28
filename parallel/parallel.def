@@ -404,7 +404,10 @@ a millisecond or more: starting a part takes about a tenth of one.
 Example: for each page in pages in parallel
              page is the page made from page
 -------------------------------------------------------------------------------------------------
-machine[BODY is under it, ITEM is set, ITEMS is changed] for each ITEM in ITEMS in parallel BODY
+machine for each ITEM in ITEMS in parallel BODY
+        BODY is under it
+        ITEM is set
+        ITEMS is changed
     given value, list
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);
@@ -428,7 +431,9 @@ parts after the one that finds it are stopped. What the questions say comes out 
 the list, up to the item found.
 Example: find request in requests in parallel where request is answered
 -------------------------------------------------------------------------------------------------
-machine[QUESTION is worked out later, ITEM is set] find ITEM in ITEMS in parallel where QUESTION
+machine find ITEM in ITEMS in parallel where QUESTION
+        QUESTION is worked out later
+        ITEM is set
     given value, list, bool
         {
             dl_parallel parallel = dl_parallel_start(ITEMS->length, where);

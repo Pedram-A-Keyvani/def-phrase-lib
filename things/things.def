@@ -105,7 +105,8 @@ shared c
 
 What THING has as its part KEY; a thing without that part is an error.
 ----------------------------------------------------------------------
-machine[only in this chapter] part KEY of THING
+machine part KEY of THING
+        only in this chapter
     given text, table, gives value
         const dl_value *found = dl_table_find(THING, KEY);
         if (!found) dl_no_part(where, KEY, dl_of_table(THING));

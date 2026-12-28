@@ -111,7 +111,8 @@ True if A and B are equal numbers: whole numbers and fractions are compared as n
 Example: the numbers 2 and 2.0 are equal
          → True
 ---------------------------------------------------------------------------------------
-machine[only in this chapter] the numbers A and B are equal
+machine the numbers A and B are equal
+        only in this chapter
     given int, int, gives bool
         return A == B;
     given float, float, gives bool
@@ -127,7 +128,8 @@ True if the texts A and B have the same letters, one by one.
 Example: the texts "ab" and "ab" are equal
          → True
 ------------------------------------------------------------
-machine[only in this chapter] the texts A and B are equal
+machine the texts A and B are equal
+        only in this chapter
     given text, text, gives bool
         return A->length == B->length && !memcmp(A->at, B->at, A->length);
 
@@ -136,9 +138,7 @@ Example: "42" holds a number
          → True
 ------------------------------------------------------------------------
 def VALUE holds a number
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     false when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing).
     true when VALUE is not a text.
     otherwise (the number (VALUE as a text) holds) is not nothing.
@@ -149,9 +149,7 @@ True if A and B are alike on their own, without what is in them: equal numbers, 
 lists or tables of the same count, or both nothing.
 -----------------------------------------------------------------------------------------------
 def the values A and B are alike
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     the numbers A and B are equal when both (A holds a number) and (B holds a number).
     the texts A and B are equal when both (A is a text) and (B is a text).
     the numbers (the count of A) and (the count of B) are equal when both (A is a list) and (B is a list).
@@ -165,9 +163,7 @@ Example: [1, "a"] is the same as [1.0, "a"]
          → True
 ------------------------------------------------------------------------------------------------
 def A is the same as B
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     the numbers A and B are equal when both (A is a number) and (B is a number).
     the numbers A and B are equal when both (A holds a number) and (B holds a number).
     the texts A and B are equal when both (A is a text) and (B is a text).

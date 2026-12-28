@@ -2207,17 +2207,15 @@ static size_t letters_in(const char *text) {
     for (const unsigned char *s = (const unsigned char *)text; *s; s++) letters += (*s & 0xC0) != 0x80;
     return letters;
 }
-/* the lines over the body of a new word: its words in capitals that are no places, each said by a flag, and the titles */
+/* the lines over the body of a new word: its words in capitals that are no places, each said by a flag */
 static List over_body(const Program *program, const Planned *step) {
     List over = {0};
     for (const char *word = step->literal; word && *word;) {
         size_t n = strcspn(word, " ");
         const char *flag = literal_flag(program, NULL, copy(word, n));
-        if (flag && !over.length) push(&over, (void *)title_of(program, PHRASE));
         if (flag) push(&over, (void *)flag);
         word += n + strspn(word + n, " ");
     }
-    if (over.length) push(&over, (void *)title_of(program, BODY));
     return over;
 }
 static const char *draft_of(const Program *program, const List *steps, const List *uses, const char *from) {
@@ -2227,7 +2225,7 @@ static const char *draft_of(const Program *program, const List *steps, const Lis
         if (!step->define || !step->describe) continue;
         add(&out, "def %s\n", step->define);
         List over = over_body(program, step);
-        for (size_t l = 0; l < over.length; l++) add(&out, "    %s\n", (const char *)over.at[l]);
+        for (size_t l = 0; l < over.length; l++) add(&out, "        %s\n", (const char *)over.at[l]);
         add(&out, "    %s\n    ", step->describe);
         for (size_t l = letters_in(step->describe); l; l--) add(&out, "-");
         add(&out, "\n\n");

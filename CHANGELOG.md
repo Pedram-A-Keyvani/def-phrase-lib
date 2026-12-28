@@ -4,28 +4,25 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
-- A def has its flags and limits on lines of their own, under `Phrase:` and `Needs:`, and `def[...]` is no more:
+- A def has its flags and limits on lines of their own, further in than its body, and so does a word in C. `def[...]` and `machine[...]` are no more:
 
   ```
   def COUNT thousand REST
-      Phrase:
-      REST is 0 when left out
-      Body:
+          REST is 0 when left out
+          COUNT is less than 1000
+          REST is less than 1000
       COUNT × 1000 + REST
-      Needs:
-      COUNT is less than 1000
-      REST is less than 1000
   ```
 
-  `Body:` is needed only after `Phrase:`. A word in C keeps its flags in brackets, `machine[NAME is set] ask for NAME`.
+  A line there that is no flag is a question, which whoever uses the word shows first: a need.
 
-- `Needs:` says what whoever uses the def shows first, and `Proofs:` what always holds once it ends, `the result` being what it gives.
+- `Proofs:`, after the body, says what always holds once the word ends, `the result` being what it gives.
   A line may use any phrase, and is shown by what the phrases in it prove of themselves: a chain of proven phrases.
 - `def-phrase proofs FILE` shows the chain and what is not proven. `def-phrase run` says how many are left and asks those needs as it
   runs; `def-phrase build` refuses until none is.
 - The arithmetic, comparison, list and choice phrases have needs and proofs: `A / B` needs `not (B = 0)`, and an average a list that is not empty.
-- `machine[never goes on]` is for a word that ends the program, and a word in C says the lists it changes: `machine[LIST is changed]`.
-- The titles are statements of the library, so another library can declare its own.
+- `never goes on` is for a word that ends the program, and a word in C says the lists it changes: `LIST is changed`.
+- The title `Proofs:` is a statement of the library, so another library can declare its own.
 - A flag is declared as a statement with `hook define`: `statement NAMES is changed`. There is no `flag` and no `modifier` entry.
 - A limit may be said in any words: `REST is at most 99`, or a question of your own, decides how a line is grouped as
   `REST is less than 100` does.
@@ -72,7 +69,7 @@ The library is a book: each chapter has versions of its own, and an app takes th
   | `[can differ each time]` | `[outside]` |
   | `[c calls it NAME]` | `[c NAME]` |
   | `shared c`, on a line of its own | `cshared` |
-- `[REST is 0 when left out]` lets a line leave a place out: `def[REST is 0 when left out] AMOUNT pounds REST` reads
+- `[REST is 0 when left out]` lets a line leave a place out: with it, `def AMOUNT pounds REST` reads
   `2 pounds` and `2 pounds 50`.
 - `[REST is less than 100]` gives a place a limit, which says how a line is read: `two hundred three thousand` is 203000. It takes
   the place of `[inside NAMES]`, which is gone.

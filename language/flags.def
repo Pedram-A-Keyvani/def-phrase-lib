@@ -1,6 +1,5 @@
 The flags, statements about a word: what is said of its phrase, or of one of its places, each in a short
-sentence. A def has them under `Phrase:`, one on a line; a word of C has them in brackets,
-`machine[NAME is set] ask for NAME`.
+sentence. They go right under the word's line, further in than its body, one on a line.
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 ============================================================================================================
 
@@ -10,7 +9,7 @@ statement NAMES is a word
     hook define WORD
         add "NAMES" to WORD["literal"]
 
-`[for each SIGN in [<, >]]` makes one word for each: `machine[for each SIGN in [<, >]] A SIGN B` is `A < B` and
+`for each SIGN in [<, >]` makes one word for each: `machine A SIGN B` with it is `A < B` and
 `A > B`. SIGN is written as that value in the phrase and in the body. Several names take several words of each:
 `for each X Y in [a b, c d]`.
 ---------------------------------------------------------------------------------------------------------------
@@ -18,8 +17,8 @@ statement for each NAMES in ITEMS
     hook define WORD
         WORD["one for each"] is "NAMES in ITEMS"
 
-`NAME is set`: NAME is the name of a variable, and the variable gets what the word gives: with `machine[NAME is
-set] ask for NAME`, `ask for weight` sets `weight`. A C word gets the name as a text, or sets the variable itself
+`NAME is set`: NAME is the name of a variable, and the variable gets what the word gives: of `machine
+ask for NAME`, `ask for weight` sets `weight`. A C word gets the name as a text, or sets the variable itself
 with SET(NAME, x).
 -----------------------------------------------------------------------------------------------------------------
 statement NAME is set
@@ -74,7 +73,7 @@ statement SIGN is NAME
         add "SIGN NAME" to WORD["signs"]
 
 `BODY is under it`: BODY is the lines indented under the line that says the word, and its C puts them where they
-run: `machine[BODY is under it] repeat COUNT times BODY`.
+run, as those under `repeat 3 times`.
 ------------------------------------------------------------------------------------------------------------------
 statement NAMES is under it
     hook define WORD

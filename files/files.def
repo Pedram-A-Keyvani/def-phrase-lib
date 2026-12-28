@@ -45,7 +45,9 @@ shared c
 Reads the text in the file at PATH.
 Example: the text of file "notes.txt"
 -----------------------------------
-machine[c calls it dl_file_text, can differ each time] the text of file PATH
+machine the text of file PATH
+        c calls it dl_file_text
+        can differ each time
     given value, gives text
         char *name = dl_path_of(PATH);
         FILE *file = dl_open(name, "rb", where);
@@ -67,7 +69,8 @@ machine[c calls it dl_file_text, can differ each time] the text of file PATH
 Reads the file at PATH: its lines, without their line ends, and none for an empty file.
 Example: for each line in the lines of file "notes.txt"
 ---------------------------------------------------------------------------------------
-machine[can differ each time] the lines of file PATH
+machine the lines of file PATH
+        can differ each time
     given value, gives list
         dl_text all = dl_file_text(PATH, where);
         dl_list lines = dl_list_new();
@@ -84,14 +87,16 @@ machine[can differ each time] the lines of file PATH
 Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 Example: write (books as json) to file "books.json"
 -------------------------------------------------------------------------------------------------
-machine[can differ each time] write TEXT to file PATH
+machine write TEXT to file PATH
+        can differ each time
     given value, value
         dl_file_put(TEXT, PATH, false, where);
 
 Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
 Example: append "read Dune" to file "log.txt"
 ---------------------------------------------------------------------------------
-machine[can differ each time] append TEXT to file PATH
+machine append TEXT to file PATH
+        can differ each time
     given value, value
         dl_file_put(TEXT, PATH, true, where);
 
@@ -99,7 +104,8 @@ True if there is a file (or a folder) at PATH.
 Example: file "no/such/file.txt" exists
          → False
 ----------------------------------------------
-machine[can differ each time] file PATH exists
+machine file PATH exists
+        can differ each time
     given value, gives bool
         char *name = dl_path_of(PATH);
         struct stat seen;

@@ -69,7 +69,9 @@ stay exact, and a result too big for 64 bits stops with an error.
 Example: 7 and 2 worked out with the sign 47
          → 3.5
 -----------------------------------------------------------------------------------------------
-machine[c calls it dl_arithmetic, only in this chapter] A and B worked out with the sign CODE
+machine A and B worked out with the sign CODE
+        c calls it dl_arithmetic
+        only in this chapter
     given value, value, int, gives int or float
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
@@ -118,16 +120,12 @@ Example: count goes up by 1
 ------------------------------------------
 def NUMBER goes up by AMOUNT
 def NUMBER go up by AMOUNT
-    Phrase:
-    NUMBER is changed
-    Body:
+        NUMBER is changed
     NUMBER is NUMBER + AMOUNT
 
 def NUMBER goes down by AMOUNT
 def NUMBER go down by AMOUNT
-    Phrase:
-    NUMBER is changed
-    Body:
+        NUMBER is changed
     NUMBER is NUMBER - AMOUNT
 
 A times B.
@@ -147,11 +145,10 @@ machine A * B
 A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
 machine A / B
+        not (B = 0)
     answers /
     given value, value, gives int or float
         return dl_arithmetic(A, B, '/', where);
-    Needs:
-    not (B = 0)
     Proofs:
     A / B >= 0 when both A >= 0 and B > 0
 
@@ -160,6 +157,7 @@ Example: the remainder of 7 divided by 3
          → 1
 ------------------------------------------------------------------------
 machine the remainder of A divided by B
+        not (B = 0)
     answers %
     given int, int, gives int
         if (!B) dl_error(where, "cannot divide by zero");
@@ -169,8 +167,6 @@ machine the remainder of A divided by B
         if (x.tag != DL_INT || y.tag != DL_INT) dl_error(where, "only whole numbers have a remainder");
         if (!y.as.i) dl_error(where, "cannot divide by zero");
         return y.as.i == -1 ? 0 : x.as.i % y.as.i;
-    Needs:
-    not (B = 0)
     Proofs:
     the remainder of A divided by B >= 0 when A >= 0
     B > the remainder of A divided by B when B > 0
@@ -187,12 +183,11 @@ Example: the square root of 25
          → 5
 ---------------------------------------------------------------
 machine the square root of NUMBER
+        NUMBER >= 0
     given value, gives int or float
         double f = dl_real(NUMBER, where);
         if (f < 0) dl_error(where, "a number below 0 has no square root");
         return dl_tidy(sqrt(f), where);
-    Needs:
-    NUMBER >= 0
     Proofs:
     the square root of NUMBER >= 0
     the square root of NUMBER > 0 when NUMBER > 0
@@ -212,6 +207,7 @@ Example: the factorial of 5
          → 120
 -----------------------------------------------------------------------------------------------
 machine the factorial of NUMBER
+        NUMBER >= 0
     given value, gives int
         dl_value number = dl_number(NUMBER, where);
         if (number.tag != DL_INT || number.as.i < 0) dl_error(where, "only a whole number, 0 or more, has a factorial");
@@ -219,8 +215,6 @@ machine the factorial of NUMBER
         int64_t out = 1;
         for (int64_t i = 2; i <= number.as.i; i++) out *= i;
         return out;
-    Needs:
-    NUMBER >= 0
     Proofs:
     the factorial of NUMBER > 0
 

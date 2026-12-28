@@ -178,9 +178,7 @@ Example: byte 2 of "é" continues a letter
          → True
 -------------------------------------------------------------------------------------------------
 def byte PLACE of TEXT continues a letter
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     (byte PLACE of TEXT) is between 128 and 191
 
 True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
@@ -188,9 +186,7 @@ Example: byte 2 of "é" starts a letter
          → False
 -------------------------------------------------------------------------------
 def byte PLACE of TEXT starts a letter
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     byte PLACE of TEXT does not continue a letter
 
 How many letters TEXT has.
@@ -443,7 +439,8 @@ shared c
         return dl_grown_more(now, piece, size);
     }
 
-machine[TEXT is set] add PIECE to the end of TEXT
+machine add PIECE to the end of TEXT
+        TEXT is set
     given text, value
         dl_text grown = dl_grown(TEXT, PIECE->at, PIECE->length);
         if (grown) SET(TEXT, dl_of_text(grown));
@@ -456,7 +453,8 @@ machine[TEXT is set] add PIECE to the end of TEXT
 Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text,
 with no text made for them on the way. Bytes past either end of TEXT are left out.
 ---------------------------------------------------------------------------------------------------
-machine[OUT is set] copy bytes FROM to TO of TEXT to the end of OUT
+machine copy bytes FROM to TO of TEXT to the end of OUT
+        OUT is set
     given int, int, text, value
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_text grown = dl_grown(OUT, TEXT->at + from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -474,7 +472,9 @@ machine[OUT is set] copy bytes FROM to TO of TEXT to the end of OUT
 Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
 --------------------------------------------------------------------------------------------------
-machine[only in this chapter, LIST is changed] keep bytes FROM to TO of TEXT in LIST
+machine keep bytes FROM to TO of TEXT in LIST
+        only in this chapter
+        LIST is changed
     given int, int, text kept, list
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);
@@ -499,9 +499,7 @@ How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. Th
 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
 ------------------------------------------------------------------------------------------------
 def wide space bytes at PLACE of TEXT
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     left is (bytes in TEXT) - PLACE
     a is byte PLACE of TEXT
     b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
@@ -514,9 +512,7 @@ def wide space bytes at PLACE of TEXT
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 ---------------------------------------------------------------------------------------------
 def space bytes before PLACE of TEXT
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     space bytes at PLACE of TEXT when (byte PLACE of TEXT) < 128.
     1 when (space bytes at PLACE of TEXT) = 1.
     2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false.
@@ -553,11 +549,9 @@ FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST 
 meet.
 ------------------------------------------------------------------------------------------------
 def trim FIRST to LAST in TEXT
-    Phrase:
-    FIRST is changed
-    LAST is changed
-    only in this chapter
-    Body:
+        FIRST is changed
+        LAST is changed
+        only in this chapter
     n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0
     repeat while n > 0
         FIRST is FIRST + n
@@ -655,18 +649,14 @@ Example: where "," or the end is in "a,b" from byte 3
          → 4
 ------------------------------------------------------------------------------------------------
 def where PART or the end is in TEXT from byte FROM
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     found is where PART is in TEXT from byte FROM
     (bytes in TEXT) + 1 if found = 0 otherwise found
 
 Keeps the bytes FROM to TO of TEXT in the list LIST, without the spaces around them.
 ------------------------------------------------------------------------------------
 def keep the trimmed bytes FROM to TO of TEXT in LIST
-    Phrase:
-    only in this chapter
-    Body:
+        only in this chapter
     first is FROM
     last is TO
     trim first to last in TEXT

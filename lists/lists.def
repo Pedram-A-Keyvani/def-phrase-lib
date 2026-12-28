@@ -11,7 +11,8 @@ def an empty list
 
 Adds ITEM to the end of the list LIST.
 --------------------------------------
-machine[LIST is changed] add ITEM to LIST
+machine add ITEM to LIST
+        LIST is changed
     given value kept, list
         dl_list_add(LIST, dl_kept(ITEM));
 
@@ -124,7 +125,8 @@ def the last item of LIST
 
 Removes the item at place PLACE of the list LIST.
 -------------------------------------------------
-machine[LIST is changed] remove item PLACE of LIST
+machine remove item PLACE of LIST
+        LIST is changed
     given value, list
         dl_value place = dl_number(PLACE, where);
         if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > LIST->length) dl_error(where, "there is no item to remove there");

@@ -114,18 +114,16 @@ def age group of AGE
     otherwise "adult".
 ```
 - A line of a new word is `def` and its phrase, nothing between them. Every place is used in the body.
-- What is said of the phrase goes under `Phrase:`, a flag a line, and `Body:` goes over the body then; without flags
-  there is no title over the body. A word in capitals that is not a place, like `BMI`, is said so there. `Needs:`
-  then says what whoever uses the word shows first (`REST is less than 100`), and `Proofs:`, last, what always holds
-  once it ends (`the result is at least 0`), a question a line. `def-phrase proofs FILE` says what is not shown, and a
-  program is built only when all is. A question or a rule before the line shows it: `0 when PEOPLE = 0.`
-  The BMI below has flags only:
+- What is said of the word goes right under its line, eight spaces in, over the body: a flag (`BMI is a word`, for a word
+  in capitals that is not a place), or a question that whoever uses the word shows first (`REST is less than 100`).
+- What always holds once it ends goes last, under `Proofs:`, a question a line (`the result is at least 0`).
+  `def-phrase proofs FILE` says what is not shown, and a program is built only when all is. A question or a rule before
+  the line shows it: `0 when PEOPLE = 0.`
+  The BMI below has a flag only:
 
 ```
 def the BMI of WEIGHT and HEIGHT
-    Phrase:
-    BMI is a word
-    Body:
+        BMI is a word
     WEIGHT / HEIGHT²
 ```
 - One meaning has one phrase: `the largest of NUMBERS`, and no `biggest of` beside it. A phrase that

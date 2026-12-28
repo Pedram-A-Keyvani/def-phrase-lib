@@ -15,9 +15,8 @@ Example: 7 ÷ 2
          → 3.5
 ------------------------------------------
 def A ÷ B
+        not (B = 0)
     A / B
-    Needs:
-    not (B = 0)
 
 NUMBER times itself, written as in mathematics.
 Example: 3²
@@ -39,9 +38,7 @@ NUMBER to the power of the name `n`, written as in mathematics: with n 10, `2ⁿ
 words, `2 to the power of 10`, or given a sign of its own the same way: `ᵏ is K` for `def NUMBERᵏ`.
 -----------------------------------------------------------------------------------------------------------------
 def NUMBERⁿ
-    Phrase:
-    ⁿ is N
-    Body:
+        ⁿ is N
     NUMBER to the power of N
 
 The number that, times itself, is NUMBER, written as in mathematics: NUMBER is 0 or more.
@@ -49,9 +46,8 @@ Example: √((3 - 0)² + (4 - 0)²)
          → 5
 ----------------------------------------------------------------------------------------
 def √NUMBER
+        NUMBER is at least 0
     the square root of NUMBER
-    Needs:
-    NUMBER is at least 0
     Proofs:
     the result is at least 0
     the result is more than 0 when NUMBER is more than 0
@@ -89,9 +85,8 @@ Example: 5!
          → 120
 --------------------------------------------------------------------------
 def NUMBER!
+        NUMBER is at least 0
     the factorial of NUMBER
-    Needs:
-    NUMBER is at least 0
     Proofs:
     the result is more than 0
 

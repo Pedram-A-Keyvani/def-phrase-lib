@@ -138,24 +138,6 @@ statement ( PART from FILES )
         LINE["prefer within"] is "FILES"
         LINE["part"] is "PART"
 
-What is said of the phrase, a flag on each line. The title of the body goes over its lines then.
-------------------------------------------------------------------------------------------------
-statement Phrase:
-    hook line LINE
-        LINE["title of"] is "flags"
-
-The lines of the word. The title is needed only after that of its flags.
-------------------------------------------------------------------------
-statement Body:
-    hook line LINE
-        LINE["title of"] is "body"
-
-What whoever uses the word shows first, a question on each line: `PEOPLE is at least 1`.
---------------------------------------------------------------------------------------
-statement Needs:
-    hook line LINE
-        LINE["title of"] is "needs"
-
 What always holds once the word ends, a question on each line: `the result is at least 0`. The compiler proves each line
 from the body, the needs, and what the phrases in them prove of themselves.
 ------------------------------------------------------------------------------------------------------------------------
