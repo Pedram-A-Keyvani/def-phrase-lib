@@ -20,7 +20,6 @@ lib from github.com/Pedram-A-Keyvani/def-phrase-lib
 ## The chapters
 
 To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.def` file has all of its words, with examples.
-**[See them in color](https://github.com/Pedram-A-Keyvani/def-phrase-lib/tree/colors)**, as the editor shows them.
 
 | To tell a story | |
 |---|---|
