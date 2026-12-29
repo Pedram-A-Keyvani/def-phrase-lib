@@ -140,8 +140,8 @@ Output: `8`, then `8`
   it over. A test fails when anything is left unfreed.
 - **Fail with** `dl_error(where, ...)`, after freeing what the C holds.
 - **Share C** as a word with a C name (`c calls it dl_number`), so it is written once. Small helpers go under `shared c`.
-- **Say what the compiler can count on:** `answers +` for a word that is C's `+`, `answers int` for a question about a kind, `LIST is changed`.
-  The lines under `Proofs:` of a word in C are taken as true, and tested with odd values: whole numbers past 2⁵³, fractions near 0, mixed
+- **Say what the compiler can count on:** under `Proofs:`, `Answers +.` for a word that is C's `+`, and `Answers int.` for a
+  question about a kind; over the C, `LIST is changed`. The lines under `Proofs:` of a word in C are taken as true, and tested with odd values: whole numbers past 2⁵³, fractions near 0, mixed
   kinds.
 - **A place is not called as a macro of C is**: `NULL`, `EOF`.
 
@@ -167,7 +167,7 @@ counts instructions, which do not change from run to run as times do.
 | say `given list of int` where it helps | the loop reads plain C numbers |
 | say `kept` for a value a C word keeps | it is not copied when it is read for the last time: 20% fewer on `json` |
 | give a stream, as `the words of` does | no list is made between: 12% fewer on `count`, and 28% less memory |
-| say `answers +` for a word that is C's `+` | the check for overflow goes where both numbers are small |
+| say `Answers +.` for a word that is C's `+` | the check for overflow goes where both numbers are small |
 | keep `for each ... in numbers from ... to ...` out of a word called for each letter | the range is made at every call: 57% more on `letter` |
 
 - A C word may put in a list it is given only the values it `kept`: the compiler counts on it to know what the list holds.

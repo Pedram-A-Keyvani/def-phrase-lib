@@ -209,18 +209,19 @@ Moving sentences into a word costs the app nothing, or close to it.
 
 ## Questions answered while compiling
 
-A C word that only asks what kind a value is says so with `answers`. When the compiler knows the kinds, only the chosen side of
+A C word that only asks what kind a value is says so with `answers`, under its `Proofs:`. When the compiler knows the kinds, only the chosen side of
 an `if` is in the app:
 
 ```
 machine VALUE is a number
-    answers int or float
     given value, gives bool
         return VALUE.tag == DL_INT || VALUE.tag == DL_FLOAT;
+    Proofs:
+    Answers int or float.
 ```
 
-- `answers and`, `answers or` and `answers not` are for words that join or turn such questions.
-- `answers +` and `answers -` say that the word is C's `+` or `-` with a check for overflow. The check is left out where both
+- `Answers and.`, `Answers or.` and `Answers not.` are for words that join or turn such questions.
+- `Answers +.` and `Answers -.` say that the word is C's `+` or `-` with a check for overflow. The check is left out where both
   numbers are sure to be small, as in a count that goes up by one, so GCC can run the loop several items at a time.
 
 ## Sentences that run while compiling

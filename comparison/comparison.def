@@ -5,7 +5,6 @@ text, list or table contains something.
 True if A is B or more: two numbers are compared.
 -------------------------------------------------
 machine A >= B
-    answers >=
     given int, int, gives bool
         return A >= B;
     given float, float, gives bool
@@ -13,6 +12,7 @@ machine A >= B
     given value, value, gives bool
         return dl_compare(A, B, where) >= 0;
     Proofs:
+    Answers >=.
     A >= A.
     A >= B when not (B > A).
     Not (B > A) when A >= B.
@@ -24,7 +24,6 @@ machine A >= B
 True if A is more than B.
 -------------------------
 machine A > B
-    answers >
     given int, int, gives bool
         return A > B;
     given float, float, gives bool
@@ -32,6 +31,7 @@ machine A > B
     given value, value, gives bool
         return dl_compare(A, B, where) > 0;
     Proofs:
+    Answers >.
     Not (A > B) when B > A.
     Both (A holds a number) and (B holds a number) when A > B.
     A > B when both A >= MIDDLE and MIDDLE > B.
@@ -40,7 +40,6 @@ machine A > B
 True if A is B or less.
 -----------------------
 machine A <= B
-    answers <=
     given int, int, gives bool
         return A <= B;
     given float, float, gives bool
@@ -48,13 +47,13 @@ machine A <= B
     given value, value, gives bool
         return dl_compare(A, B, where) <= 0;
     Proofs:
+    Answers <=.
     A <= B when B >= A.
     B >= A when A <= B.
 
 True if A is less than B.
 -------------------------
 machine A < B
-    answers <
     given int, int, gives bool
         return A < B;
     given float, float, gives bool
@@ -62,6 +61,7 @@ machine A < B
     given value, value, gives bool
         return dl_compare(A, B, where) < 0;
     Proofs:
+    Answers <.
     A < B when B > A.
     B > A when A < B.
 

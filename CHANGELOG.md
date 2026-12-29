@@ -4,6 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **What a word in C `answers` is under its `Proofs:`**, with the rest that it promises: `Answers int or float.` The compiler refuses one that its C
+  or another line contradicts, and a test compares each with what the C gives.
 - The words of `kinds` have no `Proofs:`: the compiler takes from `answers int or float` that a number is no text. It needs def-phrase v0.61.0.
 - **Most shared words say what always holds of them**, so more of what a program says of itself can be proven: `the average of ITEMS` is a number,
   `a random item of LIST` is one of it, `add ITEM to LIST` leaves it with something in it. 139 lines are proven, and those of words in C are

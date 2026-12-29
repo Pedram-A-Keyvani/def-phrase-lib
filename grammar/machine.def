@@ -7,7 +7,7 @@ for each argument, in order, then `gives` the kind of value it makes (or several
 between). The C lines below it are the function body, where the arguments go by their names.
 -------------------------------------------------------------------------------------------------
 
-An `answers` line lets the compiler answer a question while compiling, when it knows the
+Under `Proofs:`, an `answers` line lets the compiler answer a question while compiling, when it knows the
 kinds: `answers int or float` says the word is true exactly when its argument is one of those;
 `answers and`, `answers or` and `answers not` say it joins or turns such questions. `answers <`, or another
 sign, says that it is C's sign for two numbers. What it needs, and what is under `Proofs:`, say what else always

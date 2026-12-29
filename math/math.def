@@ -102,7 +102,6 @@ A plus B. Whole numbers stay exact; a result too big for 64 bits stops the progr
 compiler sees that it always fits (a count that goes up by one), it writes C's + with no check.
 -----------------------------------------------------------------------------------------------
 machine A + B
-    answers +
     given int, int, gives int
         int64_t r;
         if (dl_overflows(add, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
@@ -110,6 +109,7 @@ machine A + B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '+', where);
     Proofs:
+    Answers +.
     A + B >= 0 when both A >= 0 and B >= 0.
     A + B > 0 when both A > 0 and B >= 0.
     A + B > 0 when both A >= 0 and B > 0.
@@ -118,7 +118,6 @@ machine A + B
 A minus B, in the same way.
 ---------------------------
 machine A - B
-    answers -
     given int, int, gives int
         int64_t r;
         if (dl_overflows(sub, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
@@ -126,6 +125,7 @@ machine A - B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '-', where);
     Proofs:
+    Answers -.
     A - B >= 0 when A >= B.
     A - B > 0 when A > B.
 
@@ -149,7 +149,6 @@ def NUMBER go down by AMOUNT
 A times B.
 ----------
 machine A * B
-    answers *
     given int, int, gives int
         int64_t r;
         if (dl_overflows(mul, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
@@ -157,6 +156,7 @@ machine A * B
     given value, value, gives int or float
         return dl_arithmetic(A, B, '*', where);
     Proofs:
+    Answers *.
     A * B >= 0 when both A >= 0 and B >= 0.
     A * B >= 0 when both 0 >= A and 0 >= B.
     0 >= A * B when both A >= 0 and 0 >= B.
@@ -166,10 +166,10 @@ A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
 machine A / B
         Not (B = 0).
-    answers /
     given value, value, gives int or float
         return dl_arithmetic(A, B, '/', where);
     Proofs:
+    Answers /.
     A / B >= 0 when both A >= 0 and B > 0.
 
 The remainder of A divided by B, for whole numbers: it has the sign of A.
@@ -178,7 +178,6 @@ Example: the remainder of 7 divided by 3
 -------------------------------------------------------------------------
 machine the remainder of A divided by B
         Not (B = 0).
-    answers %
     given int, int, gives int
         if (!B) dl_error(where, "cannot divide by zero");
         return B == -1 ? 0 : A % B;
@@ -188,6 +187,7 @@ machine the remainder of A divided by B
         if (!y.as.i) dl_error(where, "cannot divide by zero");
         return y.as.i == -1 ? 0 : x.as.i % y.as.i;
     Proofs:
+    Answers %.
     The remainder of A divided by B >= 0 when A >= 0.
     B > the remainder of A divided by B when B > 0.
 

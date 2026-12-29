@@ -6,18 +6,20 @@ Example: either 1 > 2 or 3 > 2
          → True
 ---------------------------------------------------
 machine either QUESTION or OTHER
-    answers or
     given value, value, gives bool
         return dl_truth(QUESTION) || dl_truth(OTHER);
+    Proofs:
+    Answers or.
 
 True if QUESTION and OTHER are both true.
 Example: both 1 < 2 and 3 > 2
          → True
 -----------------------------------------
 machine both QUESTION and OTHER
-    answers and
     given value, value, gives bool
         return dl_truth(QUESTION) && dl_truth(OTHER);
+    Proofs:
+    Answers and.
 
 True if QUESTION is false, and false if it is true. It is said inside the question too, as `NAME is not known`
 and `TEXT does not contain PART`: the lines under it say what a word of the question becomes.
@@ -31,9 +33,10 @@ machine not QUESTION
         VERBs → does not VERB.
         VERBes → does not VERB.
         VERBies → does not VERBy.
-    answers not
     given value, gives bool
         return !dl_truth(QUESTION);
+    Proofs:
+    Answers not.
 
 The answer yes.
 Example: true
