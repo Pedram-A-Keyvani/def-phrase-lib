@@ -1,0 +1,2 @@
+# GitHub does not know def-phrase. VHDL, of the languages it knows, colors it closest: texts, numbers, `is`, `if`, `and`, lines of `---`.
+*.def linguist-language=VHDL linguist-detectable=false
