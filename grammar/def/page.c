@@ -2,7 +2,6 @@
  * with its dot, not with its line. After a `?` or a `:` comes what belongs to it: one sentence beside it, or several indented under
  * it. `;` is between rules. It is one walk over the file's letters, while compiling, so the app is the same as from such lines. */
 #include "def.h"
-#include <setjmp.h>
 
 /* where the walk is: the letter AT of the text of line L, one of LINES */
 typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles, *own; jmp_buf *back; bool nests; } Page; /* nests: these are the lines of a word's body, which may have words of its own */
@@ -282,7 +281,7 @@ static Line *page_header(Page page, const Line *line, bool body_said) {
 static List page_whole(Page page, const Line *line, const List *lines) {
     jmp_buf back;
     page.back = &back;
-    if (!setjmp(back)) return page_sentences(page, lines);
+    if (!mark_back(back)) return page_sentences(page, lines);
     List wrong = {0};
     push(&wrong, page_wrong(line));
     return wrong;
@@ -300,7 +299,7 @@ static Line *page_entry(Page page, Line *line) {
 static Line *page_header_or_wrong(Page page, const Line *line, bool body_said) {
     jmp_buf back;
     page.back = &back;
-    if (!setjmp(back)) return page_header(page, line, body_said);
+    if (!mark_back(back)) return page_header(page, line, body_said);
     Line *made = page_line(line, line->text);
     push(&made->below, page_wrong(line));
     return made;
@@ -311,7 +310,7 @@ static void page_program(Page around, const List *lines, List *made) {
     Page *page = take(sizeof *page);
     jmp_buf back;
     *page = around, page->back = &back, page->lines = lines, page->at = ((Line *)lines->at[0])->text;
-    if (setjmp(back)) {
+    if (mark_back(back)) {
         push(made, page_wrong(lines->at[page->l < lines->length ? page->l : lines->length - 1]));
         page->at = "";
         if (!page_next(page)) return;
