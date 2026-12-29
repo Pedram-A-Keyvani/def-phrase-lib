@@ -1,0 +1,14 @@
+A value to take, and no name for it
+===================================
+
+Bet is 10.
+Say the odds with bet and chips.
+
+def the odds with bet BET and chips CHIPS
+    BET + CHIPS.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

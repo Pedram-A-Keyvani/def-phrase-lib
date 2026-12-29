@@ -1,7 +1,8 @@
 /* `def-phrase read FILE`: how each sentence of the file is read, for a tool to show.
  *   LINE \t OWN \t PARTS \t PHRASE      (one for each word of the sentence)
  *   LINE \t = \t TEXT \t TEXT with the grouping in parentheses \t PLACES
- * OWN are the word's own words and PARTS what fills it, each `from-to` letters of TEXT. PLACES is where TEXT is in
+ * OWN are the word's own words and PARTS what fills it, each `from-to` letters of TEXT; a word that is both is in both (`with bet`, for
+ * `with bet BET`). PLACES is where TEXT is in
  * the file, each `FROM:LINE:AT`: from its letter FROM it is on LINE, at letter AT after its indentation. All count from 0, but a line from 1. */
 #include "def.h"
 #include <stdio.h>
@@ -76,7 +77,7 @@ static void shown_phrases(const Program *program, const Line *line, Tokens token
             widen(tokens, inside, &from, &to);
             if (to <= from) continue;
             if (from < node->from || to > node->to) from = inside->from, to = inside->to;
-            memset(own + from, 0, to - from);
+            if (times_said(node->word, tokens, node, i) != 1) memset(own + from, 0, to - from); /* `with bet` is a word of the phrase and its value */
             span(&parts, line->text, tokens, from, to);
         }
         for (int i = node->from; i < node->to; i++)

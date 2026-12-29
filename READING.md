@@ -72,6 +72,8 @@ gets what it takes is kept:
 8. **A limit of a place** says how far a phrase reaches, in place of 4 and 5. With `REST is less than 100` over the body of `def COUNT hundred REST`,
    `two hundred three thousand` is `(two hundred three) thousand`, as three thousand is too much for REST. This takes numbers known while
    compiling: those in the sentence, and what defs of one sentence make of them with `+ - * /`.
+9. **A place with the name of the word before it** can be left to that word: with `with bet BET`, `with bet` gives BET your `bet`. It is so only
+   where no value comes next, the name is set, and a word of the phrase or the end follows.
 
 A sentence that still reads two ways is an error that shows both, and brackets choose: `2 pounds x pence` could be `(2 pounds x) pence`,
 as `x` is known only when the program runs, so write `2 pounds (x pence)`. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
@@ -183,6 +185,9 @@ refused.
 `the height of SIZE`. A part can be set (`the width of size is 3`) and changed (`the width of size goes up by 1`). A thing is a table,
 so the words of `lib/tables` read it too.
 
+A value that has the name of its part is said once: `Player is a player with hand (two cards from deck) and bet and chips.` takes your
+`bet` and `chips`. `def-phrase check` finds `bet bet`.
+
 ## Clean words
 
 A word is one of two things, and short in both:
@@ -197,6 +202,7 @@ A word is one of two things, and short in both:
 | a word that is not used | nothing says it |
 | a word used once that takes more than 2 things | it carries the state of the job around: give it one thing with parts, or let it do less |
 | a phrase of more than 6 words | it is hard to say |
+| a value said twice, `with bet bet` | [once is enough](#how-a-sentence-is-grouped) |
 | 2 sentences or more that come again, in the same order | a word is missing |
 
 Moving sentences into a word costs the app nothing, or close to it.

@@ -4,6 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **A value is said once.** `a player with hand (two cards from deck) and bet and chips` takes your `bet` and `chips`; it was `bet bet and chips chips`.
+  It holds for any place that has the name of the word before it, as in `the letter with code CODE`. `def-phrase check` finds what is said twice.
 - `def-phrase read` says every sentence: those under `if`, `repeat`, `until` and `for each` were left out, and the words of `until it ...`,
   `(1 + 2 from lib/math)` and `the odds of horse is ... when ...` were told of the wrong place.
 - **`template` is in `grammar`**, with the other languages. Take `lib/template` out of `package.txt` and `resources`. A template needs no

@@ -238,7 +238,7 @@ struct Alt {
     Node *made;         /* NAME[K]..., read as it stands */
     Alt *twin;          /* for a name that a phrase reads too, as `x²`: the phrase, and for the phrase the name */
     const Word *says;   /* the word of that phrase */
-    int from, to, split;
+    int from, to, split, said_once;
     const char *canon, *pretty;
     Kinds gives;
     bool step, paren, join, open_left, open_right, each, bare; /* bare: `each card in hand` alone; each: `the value of each card in hand`, a list of one for each */
@@ -766,16 +766,44 @@ static bool shaped(Reading *r, const Word *word, const Tokens *pattern, Alt **ar
 }
 
 /* every way pattern[p..] covers tokens[t..to): where each place is; `group` ends a first place that a comma closed */
-typedef struct { int from[8], to[8]; bool special[8]; int split; } Places;
+typedef struct { int from[8], to[8]; bool special[8]; int split, said_once; } Places; /* said_once: how many places are left to the word before them */
+/* The place at P of PATTERN may be left to the word before it when both have the same name: of `a bet with odds ODDS and
+ * chips CHIPS`, a sentence may say `with odds and chips`, and ODDS is `odds`. */
+static bool named_before(const Word *word, const Tokens *pattern, int p) {
+    int n, next;
+    if (p < 1 || pattern->at[p].kind != WORD || !is_slot(pattern->at[p].text, &n) || is_slot(pattern->at[p - 1].text, &next)) return false;
+    if (p + 1 < pattern->length && is_slot(pattern->at[p + 1].text, &next)) return false; /* nothing would tell the next place from it */
+    return n != word->naming - 1 && !(word->written & 1u << n) && !word->sign[n] && word->names[n] && !strcasecmp(pattern->at[p - 1].text, word->names[n]);
+}
+/* How place I of what NODE says is written: 1 when the word before it stands for it, `with bet`, 2 when the same is said twice, `with bet bet` */
+static int times_said(const Word *word, Tokens tokens, const Node *node, int i) {
+    const Node *value = node->at[i];
+    if (!word || !value || value->what != VARIABLE || value->to != value->from + 1 || value->from < 1 || value->to > tokens.length) return 0;
+    const char *said = tokens.at[value->from].text, *before = tokens.at[value->from - 1].text;
+    for (size_t k = 0; k < word->patterns.length; k++) {
+        const Tokens *pattern = word->patterns.at[k];
+        for (int p = 1, n; p < pattern->length; p++)
+            if (named_before(word, pattern, p) && is_slot(pattern->at[p].text, &n) && n == i && !strcmp(pattern->at[p - 1].text, said))
+                return !strcmp(before, said) ? 2 : strcmp(before, "(") ? 1 : 0;
+    }
+    return 0;
+}
 static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int t, int to, int group, Places *s, List *found) {
     if (++r->steps > 4000000) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
     if (p == pattern->length) {
         if (t == to) { Places *copy = take(sizeof *copy); *copy = *s; push(found, copy); }
         return;
     }
+    int n;
+    if (named_before(word, pattern, p) && t > 0 && variable_of(r, r->tokens.at[t - 1].text) >= 0) {
+        is_slot(pattern->at[p].text, &n);
+        s->from[n] = t - 1, s->to[n] = t, s->special[n] = false;
+        s->said_once++;
+        places_of(r, word, pattern, p + 1, t, to, -1, s, found);
+        s->said_once--;
+    }
     if (t >= to) return;
     Token wanted = pattern->at[p], here = r->tokens.at[t];
-    int n;
     if (!is_slot(wanted.text, &n)) {
         if (!is(here, wanted.text)) return;
         if (pattern->length == 3 && p == 1 && wanted.kind == MARK && symbol(word) && !spaced_symbol(r, t)) return;
@@ -1112,7 +1140,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                             Alt *alt = take(sizeof *alt);
                             *alt = made;
                             alt->what = CALL;
-                            alt->word = word, alt->naming = shape.naming, alt->from = from, alt->to = to, alt->split = at->split;
+                            alt->word = word, alt->naming = shape.naming, alt->from = from, alt->to = to, alt->split = at->split, alt->said_once = at->said_once;
                             memcpy(alt->at, args, sizeof args);
                             alt->canon = canon.at, alt->pretty = pretty.at, alt->join = join, alt->role = role, alt->sign = sign_of(r->program, word);
                             /* a place at an end that takes one word as written takes nothing past it: `x of item_a of point` */
@@ -1731,9 +1759,10 @@ static const Alt *two_meanings(const Alt *a, const Alt *b) {
         if (a->at[i] && b->at[i]) found = two_meanings(a->at[i], b->at[i]);
     return found;
 }
-/* how many places the reading leaves out: `hello` where the phrase is `hello NAME` */
+/* how many places the reading leaves out: `hello` where the phrase is `hello NAME`, or to the word before them */
 static int left_out(const Alt *a) {
     int count = a->word && a->word->line && !!fact_in(&a->word->line->facts, "left out");
+    count += a->said_once;
     for (int i = 0; a->word && i < a->word->takes; i++) count += a->at[i] ? left_out(a->at[i]) : 0;
     return count;
 }
@@ -2601,9 +2630,31 @@ static void check_words(const Reading *r) {
     }
 }
 
+/* a word that would give the place after it its value, `with bet and chips`, when no such name is set */
+static void check_said_once(const Reading *r) {
+    for (int t = 1; t <= r->tokens.length; t++) {
+        Token token = r->tokens.at[t - 1];
+        if (token.kind != WORD || variable_of(r, token.text) >= 0) continue;
+        for (size_t w = 0; w < r->program->words.length; w++) {
+            const Word *word = r->program->words.at[w];
+            if (!sees(r->line, word)) continue;
+            for (size_t k = 0; k < word->patterns.length; k++) {
+                const Tokens *pattern = word->patterns.at[k];
+                for (int p = 1; p < pattern->length; p++) {
+                    if (strcmp(pattern->at[p - 1].text, token.text) || !named_before(word, pattern, p)) continue;
+                    if (p + 1 < pattern->length ? t == r->tokens.length || !is(r->tokens.at[t], pattern->at[p + 1].text) : t < r->tokens.length) continue;
+                    if (!has_words(r, pattern, 0)) continue;
+                    FAIL_AT(r->line, token, "`%s` needs a value: write one after it, as `%s 1`, or set `%s` before (`%s is ...`) and it is that: `%s`",
+                            token.text, token.text, token.text, token.text, phrase_text(word, k));
+                }
+            }
+        }
+    }
+}
 /* a word whose phrase goes on past the end of the line, or starts before it: `say 1 +` */
 static void check_ends(const Reading *r) {
     if (!r->tokens.length) return;
+    check_said_once(r);
     Token ends[2] = {r->tokens.at[r->tokens.length - 1], r->tokens.at[0]};
     for (int e = 0; e < 2; e++) {
         Token token = ends[e];
@@ -2616,6 +2667,7 @@ static void check_ends(const Reading *r) {
                 int n, p = e ? 1 : pattern->length - 2; /* the word before its last place, or after its first */
                 if (p < 0 || p >= pattern->length || is_slot(pattern->at[p].text, &n) || strcmp(pattern->at[p].text, token.text)) continue;
                 if (!is_slot(pattern->at[e ? 0 : pattern->length - 1].text, &n) || block_places(word) & 1u << n) continue;
+                if (!e && named_before(word, pattern, pattern->length - 1) && variable_of(r, token.text) >= 0) continue; /* it has one */
                 FAIL_AT(r->line, token, "`%s` needs something %s it: `%s`", token.text, e ? "before" : "after", phrase_text(word, k));
             }
         }

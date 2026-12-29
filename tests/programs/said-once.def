@@ -1,0 +1,28 @@
+A word said once, for a place that has the name of the word before it
+=====================================================================
+
+A player has hand, bet and chips.
+
+Bet is 10. Chips is 90. Hand is [1, 2].
+Player is a player with hand and bet and chips.
+Say the bet of player ", " the chips of player ", " the hand of player.
+Player is a player with hand [3] and bet bet * 2 and chips.
+Say the bet of player ", " the chips of player ", " the hand of player.
+Say the odds with bet.
+Say (the odds with bet) + 1.
+For each player in [a player with hand and bet and chips]: say the chips of player.
+Say the bet of a player with hand (3) and bet 5 and chips 7.
+
+def the odds with bet BET
+    BET * 3.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/joined
+    lib/things
+    lib/lists
+    lib/tables
+    lib/errors

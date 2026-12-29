@@ -5,6 +5,7 @@
  *   - a word used once that takes many things: a step carrying the state of the job around;
  *   - a phrase of many words;
  *   - lines that come again, in the same order, in two places: a word not written yet.
+ *   - a value said twice, `with bet bet`, where `with bet` says it;
  *   - a word with no comment over it;
  *   - a word told in the story of an app, and a file that lies beside it: a chapter has a folder of its own.
  * Each finding is a line `FILE:LINE: what`; the exit status is 1 when there is one. */
@@ -108,6 +109,26 @@ static void files_beside(const Source *story) {
         found(&top, form("`%s` lies beside the story: a chapter has a folder of its own, `%s/%s.def`, with all it needs, and `%s` still brings it", chapter, chapter, chapter, chapter));
     }
 }
+/* the sentences that say a value twice: `with bet bet` */
+static void twice_in(const List *statements);
+static void twice(const Line *line, Tokens tokens, const Node *node) {
+    if (!node) return;
+    twice_in(&node->block);
+    for (int i = 0; node->what == CALL && i < node->length; i++) {
+        if (times_said(node->word, tokens, node, i) == 2) {
+            const char *said = tokens.at[node->at[i]->from].text;
+            found(line, form("`%s %s`: say it once, `%s`, and it is the value of that name", said, said, said));
+        }
+        twice(line, tokens, node->at[i]);
+    }
+}
+static void twice_in(const List *statements) {
+    for (size_t i = 0; i < statements->length; i++) {
+        const Statement *statement = statements->at[i];
+        if (own(statement->line)) twice(statement->line, tokens_of(statement->line, statement->line->text), statement->node);
+        twice_in(&statement->block);
+    }
+}
 int check_program(Program *program) {
     Body *main = read_all(program);
     const bool app = is_story(program->top);
@@ -135,12 +156,14 @@ int check_program(Program *program) {
         else if (uses[i] == 1 && places > MOST_PLACES_ONCE)
             found(word->line, form("`%s` is used once and takes %d things: give it one table of them, or let it do less", said, places));
         if (word->does == TREE) runs_of(&word->line->below);
+        if (word->does == TREE && word->body) twice_in(&word->body->lines);
     }
     List top = {0};
     for (size_t i = 0; i < program->main.length; i++)
         if (own(program->main.at[i])) push(&top, program->main.at[i]);
     runs_of(&top);
     repeated();
+    twice_in(&main->lines);
     files_beside(program->top);
     if (findings.length) qsort(findings.at, findings.length, sizeof *findings.at, by_place);
     for (size_t i = 0; i < findings.length; i++) {

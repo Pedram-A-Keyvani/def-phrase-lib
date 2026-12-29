@@ -20,6 +20,8 @@ machine does it.
 - `;` means "or else", between rules: `"child" when AGE < 13; "teenager" when AGE < 20; otherwise "adult".` The first that holds
   is the one, and `otherwise` is the last.
 - Inside a sentence, everything is as each phrase is listed: a name keeps its small letters, `Say total.`
+- A value with the name of the word before it is said once: for `a size with width WIDTH and height HEIGHT`, write
+  `a size with width and height 2` when `width` is set, not `width width`.
 - `def` lines, comments and the names under `resources` are no sentences: they have no dot.
 
 **How a story is told:**

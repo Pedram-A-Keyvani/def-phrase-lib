@@ -1,0 +1,21 @@
+A value said twice, which `check` finds
+=======================================
+
+Bet is 10.
+Say the odds with bet bet and chips 1.
+For each chips in [1, 2]:
+    Say the odds with bet and chips chips.
+
+The odds.
+Example: the odds with bet 1 and chips 2
+         → 3
+----------------------------------------
+def the odds with bet BET and chips CHIPS
+    BET + CHIPS.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/lists
