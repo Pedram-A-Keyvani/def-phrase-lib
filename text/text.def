@@ -8,6 +8,8 @@ Example: an empty text
 ---------------------------------------
 def an empty text
     "".
+    Proofs:
+    The result is a text.
 
 shared c
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
@@ -161,16 +163,22 @@ A tab: the letter that moves on to the next column.
 ---------------------------------------------------
 def a tab
     The text of byte 9.
+    Proofs:
+    The result is a text.
 
 A line break: the letter that ends a line.
 ------------------------------------------
 def a line break
     The text of byte 10.
+    Proofs:
+    The result is a text.
 
 A quotation mark: the letter `"`, which a text in quotes cannot hold.
 ---------------------------------------------------------------------
 def a quotation mark
     The text of byte 34.
+    Proofs:
+    The result is a text.
 
 True if byte PLACE of TEXT goes on a letter that starts before it: in UTF-8 such a byte is from 128
 up to 191.
@@ -195,6 +203,8 @@ Example: the length of "héllo"
 ------------------------------
 def the length of TEXT
     The count of (TEXT as a text).
+    Proofs:
+    The result is at least 0.
 
 The byte of TEXT where the letter PLACE starts, counted from 0, or the end of TEXT.
 Example: where in "héllo" letter 2 starts
@@ -211,6 +221,9 @@ def where in TEXT letter PLACE starts
         Left is left - 1 when starts.
         Place is place + 1.
     Last.
+    Proofs:
+    Place >= 1.
+    The result is at least 0.
 
 The place where the letter that starts at byte FROM of TEXT ends.
 Example: the end of the letter at byte 2 of "héllo"
@@ -222,6 +235,8 @@ def the end of the letter at byte FROM of TEXT
     Repeat while (byte (to + 1) of TEXT continues a letter) if to < last otherwise false:
         To is to + 1.
     To.
+    Proofs:
+    The result is at least FROM.
 
 PLACE as a place in a text: a whole number, or an error.
 Example: "2" as a place in a text
@@ -232,6 +247,8 @@ def PLACE as a place in a text
     n is PLACE as a number.
     Give up because "a place in a text is a whole number" when n is not a whole number.
     n.
+    Proofs:
+    The result is a whole number.
 
 The letter at place PLACE of a text.
 Example: letter 2 of "abc"
@@ -248,6 +265,8 @@ def letter PLACE of TEXT
     First is byte from of all.
     The text of byte first when both from = to and first < 128;
     otherwise bytes from to to of all.
+    Proofs:
+    The result is a text.
 
 The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
 Example: the part of "hello" from 2 to 4
@@ -263,6 +282,8 @@ def the part of TEXT from FIRST to LAST
     An empty text when from > to;
     otherwise bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts)
     of all.
+    Proofs:
+    The result is a text.
 
 The place of PART in WHOLE: in a list, the first item that is the same as PART; in a text, the
 letter where the text PART first starts. 0 if it is not in it.
@@ -282,6 +303,8 @@ def the place of PART in WHOLE
     0 when found = 0;
     (the length of all) + 1 when found > bytes in all;
     otherwise the length of (bytes 1 to found of all).
+    Proofs:
+    The result is at least 0.
 
 The number of a letter, as Unicode gives it: the bits of its first byte past those that say how
 many bytes it has, then six bits of each byte after.
@@ -301,6 +324,8 @@ def the code of LETTER
         Code is code * 64 + the remainder of (byte place of one) divided by 64.
         Place is place + 1.
     Code.
+    Proofs:
+    The result is at least 0.
 
 The letter that has the number CODE, written in UTF-8: one byte below 128, else a first byte that
 says how many follow, and six bits of CODE in each byte after it.
@@ -322,6 +347,8 @@ def the letter with code CODE
     Low is the remainder of rest divided by 64.
     Rest is (rest - low) / 64.
     (the text of byte (240 + rest)) "" ((the text of byte (128 + low)) "" after).
+    Proofs:
+    The result is a text.
 
 the bytes of a text, for def-phrase that reads UTF-8 itself. Places count from 1.
 ---------------------------------------------------------------------------------
@@ -338,6 +365,8 @@ machine bytes in TEXT
         int64_t n = (int64_t)shown->length;
         dl_drop(dl_of_text(shown));
         return n;
+    Proofs:
+    Bytes in TEXT >= 0.
 
 The byte at place PLACE of a text, a number from 0 to 255.
 Example: byte 1 of "a"
@@ -354,6 +383,9 @@ machine byte PLACE of TEXT
         dl_drop(dl_of_text(shown));
         if (b < 0) dl_error(where, "there is no byte %lld: the text has %zu", (long long)PLACE, length);
         return b;
+    Proofs:
+    Byte PLACE of TEXT >= 0.
+    255 >= byte PLACE of TEXT.
 
 The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
 Example: bytes 2 to 3 of "abcd"
@@ -395,6 +427,8 @@ machine where PART is in TEXT from byte FROM
         const char *found = PART->length == 1 ? memchr(TEXT->at + at, PART->at[0], TEXT->length - at)
                                               : memmem(TEXT->at + at, TEXT->length - at, PART->at, PART->length);
         return found ? (int64_t)(found - TEXT->at) + 1 : 0;
+    Proofs:
+    Where PART is in TEXT from byte FROM >= 0.
 
 PIECE added to the end of the text TEXT, a number or any other value written as `say` writes it.
 The text grows where it is, with room to grow more, when TEXT is the only name that has it.
@@ -452,6 +486,8 @@ machine add PIECE to the end of TEXT
         dl_text grown = dl_grown(TEXT, piece->at, piece->length);
         dl_drop(dl_of_text(piece));
         if (grown) SET(TEXT, dl_of_text(grown));
+    Proofs:
+    TEXT is a text when it ends.
 
 Bytes FROM to TO of TEXT copied to the end of the text OUT, as `add … to the end of` adds a text,
 with no text made for them on the way. Bytes past either end of TEXT are left out.
@@ -471,6 +507,8 @@ machine copy bytes FROM to TO of TEXT to the end of OUT
         dl_text grown = dl_grown(OUT, text->at + from - 1, to >= from ? (size_t)(to - from + 1) : 0);
         dl_drop(dl_of_text(text));
         if (grown) SET(OUT, dl_of_text(grown));
+    Proofs:
+    OUT is a text when it ends.
 
 Bytes FROM to TO of TEXT added to the end of LIST as one text, with no text made for it while it
 is not taken out: the list keeps where it is in TEXT. Bytes past either end of TEXT are left out.
@@ -482,6 +520,8 @@ machine keep bytes FROM to TO of TEXT in LIST
         int64_t from = FROM < 1 ? 1 : FROM, to = TO > (int64_t)TEXT->length ? (int64_t)TEXT->length : TO;
         dl_list_add_piece(LIST, TEXT, (size_t)from - 1, to >= from ? (size_t)(to - from + 1) : 0);
         dl_drop(dl_of_text(TEXT));
+    Proofs:
+    LIST is a list when it ends.
 
 the rest is def-phrase
 ----------------------
@@ -497,6 +537,8 @@ def space bytes at PLACE of TEXT
     wide space bytes at PLACE of TEXT when a >= 128;
     1 when either a = 32 or either (a is between 9 and 13) or (a is between 28 and 31);
     otherwise 0.
+    Proofs:
+    The result is at least 0.
 
 How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
@@ -514,6 +556,8 @@ def wide space bytes at PLACE of TEXT
     or either (both a = 226 and (both b = 129 and c = 159))
     or (both a = 227 and (both b = 128 and c = 128));
     otherwise 0.
+    Proofs:
+    The result is at least 0.
 
 How many bytes of space end at byte PLACE of TEXT: 0 for none. A wider space ends past ASCII.
 ---------------------------------------------------------------------------------------------
@@ -524,6 +568,8 @@ def space bytes before PLACE of TEXT
     2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false;
     3 when ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false;
     otherwise 0.
+    Proofs:
+    The result is at least 0.
 
 True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
 Example: " " is blank
@@ -533,6 +579,8 @@ def LETTER is blank
     n is bytes in LETTER.
     False when n = 0;
     otherwise (space bytes at 1 of LETTER) = n.
+    Proofs:
+    Not (the result) when (bytes in LETTER) = 0.
 
 The text TEXT without the spaces around it. Only the spaces are read, from both ends.
 Example: "  hi " trimmed
@@ -550,6 +598,8 @@ def TEXT trimmed
         Last is last - n.
         n is (space bytes before last of TEXT) if last >= first otherwise 0.
     Bytes first to last of TEXT.
+    Proofs:
+    The result is a text.
 
 FIRST and LAST, bytes of TEXT, moved past the spaces at them: FIRST on and LAST back, until they
 meet.
@@ -583,6 +633,8 @@ def TEXT ends with ENDING
     n is the length of ENDING.
     False when n > size;
     otherwise the place of ENDING in (the part of TEXT from (size - n + 1) to size) = 1.
+    Proofs:
+    TEXT does not end with ENDING when (the length of ENDING) > the length of TEXT.
 
 The text TEXT without ENDING at its end, as often as it is there.
 Example: "/admin//" without "/" at the end
@@ -593,6 +645,8 @@ def TEXT without ENDING at the end
     Repeat while both the length of ENDING > 0 and rest ends with ENDING:
         Rest is the part of rest from 1 to (the length of rest - the length of ENDING).
     Rest.
+    Proofs:
+    The result is a text.
 
 The letters of a text, one by one.
 Example: the letters of "abc"
@@ -608,6 +662,8 @@ def the letters of TEXT
         Add (bytes from to to of all) to letters.
         From is to + 1.
     Letters.
+    Proofs:
+    The result is a list.
 
 The text TEXT with every OLD in it written as NEW.
 A text without OLD is given as it is.
@@ -630,6 +686,8 @@ def TEXT with OLD replaced by NEW
         Found is where old is in all from byte from.
     Copy bytes from to (bytes in all) of all to the end of out.
     Out.
+    Proofs:
+    The result is a text.
 
 The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 Example: "visits, time" split by ","
@@ -648,6 +706,8 @@ def TEXT split by SEPARATOR
         Keep the trimmed bytes from to (next - 1) of all in parts.
         From is next + size.
     Parts.
+    Proofs:
+    The result is a list.
 
 The byte of TEXT where PART is, from byte FROM on, or the byte just past the end of TEXT when it
 is not there.
@@ -667,6 +727,8 @@ def keep the trimmed bytes FROM to TO of TEXT in LIST
     Last is TO.
     Trim first to last in TEXT.
     Keep bytes first to last of TEXT in LIST.
+    Proofs:
+    LIST is a list when it ends.
 
 The parts of the text TEXT between each SEPARATOR, as they are: the spaces around them stay.
 Example: "visits, time" split exactly by ","
@@ -685,6 +747,8 @@ def TEXT split exactly by SEPARATOR
         Keep bytes from to (next - 1) of all in parts.
         From is next + size.
     Parts.
+    Proofs:
+    The result is a list.
 
 The items of a list as one text, one right after another.
 Example: ["milk", "eggs"] put together
@@ -692,6 +756,8 @@ Example: ["milk", "eggs"] put together
 ---------------------------------------------------------
 def ITEMS put together
     ITEMS joined with an empty text.
+    Proofs:
+    The result is a text.
 
 The text in capital letters (English letters only).
 Example: "hi" in upper case
@@ -702,6 +768,8 @@ def TEXT in upper case
     For each letter in the letters of TEXT:
         Add the capital of letter to the end of done.
     Done.
+    Proofs:
+    The result is a text.
 
 The capital of an English small letter, from a to z; any other letter as it is.
 Example: the capital of "a"
@@ -711,6 +779,8 @@ def the capital of LETTER
     Code is the code of LETTER.
     LETTER when code is not between 97 and 122;
     otherwise the letter with code (code - 32).
+    Proofs:
+    The result is a text when LETTER is a text.
 
 The text in small letters (English letters only).
 Example: "HI" in lower case
@@ -721,6 +791,8 @@ def TEXT in lower case
     For each letter in the letters of TEXT:
         Add the small letter of letter to the end of done.
     Done.
+    Proofs:
+    The result is a text.
 
 The small letter of an English capital, from A to Z; any other letter as it is.
 Example: the small letter of "A"
@@ -730,6 +802,8 @@ def the small letter of LETTER
     Code is the code of LETTER.
     LETTER when code is not between 65 and 90;
     otherwise the letter with code (code + 32).
+    Proofs:
+    The result is a text when LETTER is a text.
 
 resources
     grammar

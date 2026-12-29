@@ -18,6 +18,9 @@ machine put VALUE in TABLE at KEY
         dl_text name = KEY.tag == DL_TEXT ? KEY.as.text : dl_shown(KEY); /* a text is only looked at */
         dl_table_set(TABLE, name, dl_kept(VALUE));
         if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
+    Proofs:
+    TABLE has KEY when it ends.
+    TABLE is a table when it ends.
 
 What is under the name KEY, or nothing.
 ---------------------------------------
@@ -27,6 +30,8 @@ machine TABLE at KEY
         const dl_value *found = dl_table_find(TABLE, name);
         if (KEY.tag != DL_TEXT) dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
+    Proofs:
+    TABLE has KEY when the result is not nothing.
 
 True if the table TABLE has the name KEY.
 -----------------------------------------
@@ -57,7 +62,11 @@ def TABLE filled in from DEFAULTS
     For each name in TABLE:
         Put (TABLE at name) in all at name.
     All.
+    Proofs:
+    The result is a table.
 
 resources
     grammar
     forms
+    kinds
+    logic

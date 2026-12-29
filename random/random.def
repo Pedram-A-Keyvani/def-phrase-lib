@@ -16,11 +16,10 @@ shared c
     #endif
     static uint64_t dl_chance_state;
 
-64 random bits, as a whole number: the first are seeded from the system.
-------------------------------------------------------------------------
-machine random bits
+A whole number from 0 to the largest whole number, each as likely as another: 63 random bits, the first seeded from the system.
+-------------------------------------------------------------------------------------------------------------------------------
+machine a random whole number
         c calls it dl_chance.
-        Only in this chapter.
         Can differ each time.
     given nothing, gives int
         if (!dl_chance_state) {
@@ -29,7 +28,9 @@ machine random bits
         }
         uint64_t x = dl_chance_state;
         x ^= x << 13, x ^= x >> 7, x ^= x << 17;
-        return (int64_t)(dl_chance_state = x);
+        return (int64_t)((dl_chance_state = x) >> 1);
+    Proofs:
+    A random whole number >= 0.
 
 The largest whole number there is: 9223372036854775807, 63 bits.
 Example: the largest whole number
@@ -37,13 +38,8 @@ Example: the largest whole number
 ----------------------------------------------------------------
 def the largest whole number
     9223372036854775807.
-
-A whole number from 0 to the largest whole number, each as likely as another: random bits without
-the one that makes them less than 0.
--------------------------------------------------------------------------------------------------
-def a random whole number
-    Bits is random bits.
-    (bits + the largest whole number) + 1 if bits < 0 otherwise bits.
+    Proofs:
+    The result is a whole number.
 
 A whole number from 0 to LAST, each as likely as another: LAST is 0 or more. It is what is left
 of a random whole number divided by LAST + 1; one in the last run of LAST + 1, which is cut short,
@@ -61,6 +57,9 @@ def a random number up to LAST
         Drawn is a random whole number.
         Left is the remainder of drawn divided by many.
         Finish with left when drawn - left <= the largest whole number - last.
+    Proofs:
+    The result >= 0.
+    The result is a whole number.
 
 A random whole number from LOW to HIGH.
 Example: a random number between 1 and 6
@@ -73,6 +72,8 @@ def a random number between LOW and HIGH
     when not (both (low is a whole number) and (high is a whole number)).
     Give up because ("no whole number lies between " low " and " high) when low > high.
     Low + a random number up to (high - low).
+    Proofs:
+    The result >= LOW.
 
 A random item of a list.
 Example: a random item of ["rock", "paper", "scissors"]
@@ -80,6 +81,8 @@ Example: a random item of ["rock", "paper", "scissors"]
 -------------------------------------------------------
 def a random item of LIST
     Item (a random number between 1 and the count of LIST) of LIST.
+    Proofs:
+    The result is one of LIST.
 
 resources
     grammar

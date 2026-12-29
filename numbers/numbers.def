@@ -87,6 +87,9 @@ machine VALUE as a number
             dl_error(where, "expected a number, got \"%.*s\"", (int)(VALUE.as.text->length < 60 ? VALUE.as.text->length : 60), VALUE.as.text->at);
         }
         dl_error(where, "expected a number, got %s", dl_kind(VALUE));
+    Proofs:
+    VALUE as a number >= VALUE.
+    VALUE >= VALUE as a number.
 
 VALUE read as a number, with a fraction: 2 is 2.0.
 --------------------------------------------------
@@ -109,3 +112,4 @@ machine A compared with B
 
 resources
     grammar
+    comparison

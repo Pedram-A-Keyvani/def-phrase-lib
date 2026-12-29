@@ -4,6 +4,10 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **Most shared words say what always holds of them**, so more of what a program says of itself can be proven: `the average of ITEMS` is a number,
+  `a random item of LIST` is one of it, `add ITEM to LIST` leaves it with something in it. 139 lines are proven, and those of words in C are
+  tested with odd values. It needs def-phrase v0.60.0.
+- `a random whole number` is made in one step. A game with a fixed seed draws other numbers than before.
 - **A value is said once.** `a player with hand (two cards from deck) and bet and chips` takes your `bet` and `chips`; it was `bet bet and chips chips`.
   It holds for any place that has the name of the word before it, as in `the letter with code CODE`. `def-phrase check` finds what is said twice.
 - `def-phrase read` says every sentence: those under `if`, `repeat`, `until` and `for each` were left out, and the words of `until it ...`,

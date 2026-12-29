@@ -50,7 +50,9 @@ Take the first that is enough:
    Say the gap between 3 and 10.
    ```
 
-4. **Prove it.** `def-phrase proofs FILE`. A line that is not shown is taken out, or its reason is found.
+4. **Prove it.** `def-phrase proofs FILE`. A line that is not shown is taken out, or its reason is found. Nearly every shared word has one:
+   the least or the most it gives, its kind, or what a place is afterwards (`The count of LIST > 0 when it ends`). Leave it out only when
+   nothing useful always holds, as of a word that prints.
 5. **Write the find index.** `def-phrase index --write PROGRAM`, with a program that lists the chapter.
 6. **[Test it](#tests)**, and [measure it](#speed) when it has a loop or C.
 7. **Say it** in [CHANGELOG.md](CHANGELOG.md), under **Next**.
@@ -139,7 +141,8 @@ Output: `8`, then `8`
 - **Fail with** `dl_error(where, ...)`, after freeing what the C holds.
 - **Share C** as a word with a C name (`c calls it dl_number`), so it is written once. Small helpers go under `shared c`.
 - **Say what the compiler can count on:** `answers +` for a word that is C's `+`, `answers int` for a question about a kind, `LIST is changed`.
-  The lines under `Proofs:` of a word in C are taken as true, and tested with odd values.
+  The lines under `Proofs:` of a word in C are taken as true, and tested with odd values: whole numbers past 2⁵³, fractions near 0, mixed
+  kinds.
 - **A place is not called as a macro of C is**: `NULL`, `EOF`.
 
 [KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md#the-c-of-a-word-that-holds-lines) says how C holds lines, and

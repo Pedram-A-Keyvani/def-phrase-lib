@@ -8,6 +8,8 @@ Example: an empty list
 -----------------------------------------
 def an empty list
     [].
+    Proofs:
+    The result is a list.
 
 Adds ITEM to the end of the list LIST.
 --------------------------------------
@@ -15,6 +17,9 @@ machine add ITEM to LIST
         LIST is changed.
     given value kept, list
         dl_list_add(LIST, dl_kept(ITEM));
+    Proofs:
+    The count of LIST > 0 when it ends.
+    LIST is a list when it ends.
 
 shared c
     /* how many letters a long text has: its bytes less those that go on a letter, 10xxxxxx. Read 8
@@ -74,6 +79,8 @@ def the sum of NUMBERS
     For each n in NUMBERS:
         Total is total + n.
     Total.
+    Proofs:
+    The result is a number.
 
 The largest number in a list.
 -----------------------------
@@ -83,6 +90,8 @@ def the largest of NUMBERS
     For each n in NUMBERS:
         Best is n when n > best.
     Best.
+    Proofs:
+    The result is one of NUMBERS.
 
 The item at position PLACE of LIST, counting from 1.
 Example: item 2 of [10, 20]
@@ -100,6 +109,8 @@ machine item PLACE of LIST
         if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
         if (n.as.i < 1 || (uint64_t)n.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, LIST->length);
         return dl_list_get(LIST, (size_t)n.as.i - 1);
+    Proofs:
+    (item PLACE of LIST) is one of LIST.
 
 The average of the numbers in a list.
 Example: the average of [2, 4, 9]
@@ -108,6 +119,8 @@ Example: the average of [2, 4, 9]
 def the average of NUMBERS
     Give up because "an empty list has no average" when the count of NUMBERS <= 0.
     The sum of NUMBERS / the count of NUMBERS.
+    Proofs:
+    The result is a number.
 
 The first item of a list.
 Example: the first item of [3, 9, 2]
@@ -115,6 +128,8 @@ Example: the first item of [3, 9, 2]
 ------------------------------------
 def the first item of LIST
     Item 1 of LIST.
+    Proofs:
+    The result is one of LIST.
 
 The last item of a list.
 Example: the last item of [3, 9, 2]
@@ -122,6 +137,8 @@ Example: the last item of [3, 9, 2]
 -----------------------------------
 def the last item of LIST
     Item (the count of LIST) of LIST.
+    Proofs:
+    The result is one of LIST.
 
 Removes the item at place PLACE of the list LIST.
 -------------------------------------------------
@@ -136,6 +153,8 @@ machine remove item PLACE of LIST
         else memmove(&LIST->items.same[at], &LIST->items.same[at + 1], (LIST->length - at - 1) * sizeof(dl_payload));
         LIST->length--;
         dl_drop(gone);
+    Proofs:
+    LIST is a list when it ends.
 
 Removes ITEM from the list LIST; an error if it isn't there.
 Example: remove "milk" from list
@@ -145,6 +164,8 @@ def remove ITEM from LIST
     Place is the place of ITEM in LIST.
     Give up because ITEM " is not in the list" when place = 0.
     Remove item place of LIST.
+    Proofs:
+    LIST is a list when it ends.
 
 Removes the last item of the list LIST.
 Example: remove the last item of list
@@ -152,6 +173,8 @@ Example: remove the last item of list
 ---------------------------------------------------------
 def remove the last item of LIST
     Remove item (the count of LIST) of LIST.
+    Proofs:
+    LIST is a list when it ends.
 
 The smallest number in a list.
 Example: the smallest of [3, 9, 2]
@@ -162,6 +185,8 @@ def the smallest of NUMBERS
     For each n in NUMBERS:
         Best is n when n < best.
     Best.
+    Proofs:
+    The result is one of NUMBERS.
 
 The items of a list as one text, with BETWEEN between them, built in one go.
 Example: ["milk", "eggs"] joined with ", "
@@ -198,3 +223,4 @@ resources
     math
     numbers
     text
+    kinds

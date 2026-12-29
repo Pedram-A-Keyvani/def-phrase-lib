@@ -17,6 +17,9 @@ machine A >= B
     A >= B when not (B > A).
     Not (B > A) when A >= B.
     A >= B when both A >= MIDDLE and MIDDLE >= B.
+    A is the same as B when both A >= B and B >= A.
+    A >= B when both A is the same as B and B is a number.
+    B >= A when both A is the same as B and B is a number.
 
 True if A is more than B.
 -------------------------
@@ -200,6 +203,9 @@ def A equals B
     Proofs:
     Not (A = B) when A > B.
     Not (A = B) when B > A.
+    A = B when both A >= B and B >= A.
+    A >= B when both A = B and B is a number.
+    B >= A when both A = B and B is a number.
 
 True if VALUE is LOW, HIGH or anything in between.
 True if VALUE is LOW, HIGH or a number from one to the other.

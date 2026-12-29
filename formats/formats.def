@@ -23,6 +23,8 @@ def add the json escape of LETTER to the end of OUT
     Add the four hex digits of (55296 + (code - low) / 1024) to the end of OUT.
     Add "\u" to the end of OUT.
     Add the four hex digits of (56320 + low) to the end of OUT.
+    Proofs:
+    OUT is a text when it ends.
 
 The letter a JSON text writes after a backslash for the letter with code CODE, when one letter
 says it: the letter itself for a quotation mark or a backslash, and n, r, t, b or f for a line
@@ -48,11 +50,24 @@ Example: add the four hex digits of 233 to the end of out
 def add the four hex digits of CODE to the end of OUT
         OUT is changed.
         Only in this chapter.
-    Digits is "0123456789abcdef".
-    For each shift in [4096, 256, 16, 1]:
-        d is the remainder of ((CODE - the remainder of CODE divided by shift) / shift)
-        divided by 16.
-        Copy bytes (d + 1) to (d + 1) of digits to the end of OUT.
+    Add the hex digit of CODE at 4096 to the end of OUT.
+    Add the hex digit of CODE at 256 to the end of OUT.
+    Add the hex digit of CODE at 16 to the end of OUT.
+    Add the hex digit of CODE at 1 to the end of OUT.
+    Proofs:
+    OUT is a text when it ends.
+
+The hex digit that says how many times SHIFT, a power of 16, is in CODE, added to the end of the text OUT.
+Example: add the hex digit of 233 at 16 to the end of out
+----------------------------------------------------------------------------------------------------------
+def add the hex digit of CODE at SHIFT to the end of OUT
+        OUT is changed.
+        Only in this chapter.
+        SHIFT > 0.
+    d is the remainder of ((CODE - the remainder of CODE divided by SHIFT) / SHIFT) divided by 16.
+    Copy bytes (d + 1) to (d + 1) of "0123456789abcdef" to the end of OUT.
+    Proofs:
+    OUT is a text when it ends.
 
 The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 Example: "<b>" as html
@@ -66,6 +81,8 @@ def TEXT as html
     Shown is shown with a quotation mark replaced by "&quot;".
     Shown is shown with "'" replaced by "&#x27;".
     Shown.
+    Proofs:
+    The result is a text.
 
 VALUE as JSON: a table is an object, a list an array, nothing is null.
 Example: [1, "a"] as json
@@ -75,6 +92,8 @@ def VALUE as json
     Out is an empty text.
     Add the json of VALUE to the end of out.
     Out.
+    Proofs:
+    The result is a text.
 
 VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same
 text.
@@ -127,6 +146,8 @@ def add the json of VALUE to the end of OUT
         Add "]" to the end of OUT.
         Finish.
     Add "null" to the end of OUT.
+    Proofs:
+    OUT is a text when it ends.
 
 True if a JSON text writes byte PLACE of TEXT as it is: a letter of ASCII that shows, other than a
 quotation mark and a backslash.

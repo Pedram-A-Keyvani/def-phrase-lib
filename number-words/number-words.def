@@ -50,6 +50,8 @@ def TENS UNITS
         UNITS is 0 when left out.
         UNITS is less than 10.
     VALUE + UNITS.
+    Proofs:
+    The result is at least 0 when UNITS is at least 0.
 
 one hundred, one hundred five, or one hundred and five
 ------------------------------------------------------
@@ -58,11 +60,15 @@ def COUNT hundred REST
         COUNT is less than 100.
         REST is less than 100.
     COUNT * 100 + REST.
+    Proofs:
+    The result is at least 0 when both COUNT is at least 0 and REST is at least 0.
 
 def COUNT hundred and REST
         COUNT is less than 100.
         REST is less than 100.
     COUNT * 100 + REST.
+    Proofs:
+    The result is at least 0 when both COUNT is at least 0 and REST is at least 0.
 
 two thousand, or two thousand three hundred
 -------------------------------------------
@@ -71,11 +77,15 @@ def COUNT thousand REST
         COUNT is less than 1000.
         REST is less than 1000.
     COUNT * 1000 + REST.
+    Proofs:
+    The result is at least 0 when both COUNT is at least 0 and REST is at least 0.
 
 def COUNT thousand and REST
         COUNT is less than 1000.
         REST is less than 1000.
     COUNT * 1000 + REST.
+    Proofs:
+    The result is at least 0 when both COUNT is at least 0 and REST is at least 0.
 
 one million, or one million two hundred thousand
 ------------------------------------------------
@@ -84,14 +94,20 @@ def COUNT million REST
         COUNT is less than 1000.
         REST is less than 1000000.
     COUNT * 1000000 + REST.
+    Proofs:
+    The result is at least 0 when both COUNT is at least 0 and REST is at least 0.
 
 def COUNT billion REST
         REST is 0 when left out.
         COUNT is less than 1000.
         REST is less than 1000000000.
     COUNT * 1000000000 + REST.
+    Proofs:
+    The result is at least 0 when both COUNT is at least 0 and REST is at least 0.
 
 resources
     grammar
     math
     comparison
+    logic
+    forms

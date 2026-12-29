@@ -8,9 +8,9 @@ machine the result
     given nothing, gives value
         return dl_nothing();
 
-When a word that holds sentences is done, said under its `Proofs:`, as `QUESTION when it ends` under `repeat until QUESTION`:
+When a word is done, said under its `Proofs:`, as `QUESTION when it ends` under `repeat until QUESTION`, of what its places are then:
 what comes after it can rest on that. Without it, a sentence there holds in what is under the word.
------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------
 machine it ends
         is when a word ends
     given nothing, gives bool

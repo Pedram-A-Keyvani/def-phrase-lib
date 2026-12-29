@@ -13,12 +13,17 @@ def NUMBER rounded to PLACES place
     when not (both (places is a whole number) and (places is between 0 and 20)).
     Scale is 10 to the power of places.
     ((NUMBER * scale) rounded) / scale.
+    Proofs:
+    The result >= 0 when NUMBER >= 0.
 
 machine NUMBER rounded
     given int, gives int
         return NUMBER;
     given value, gives int or float
         return dl_tidy(rint(dl_real(NUMBER, where)), where);
+    Proofs:
+    NUMBER rounded >= 0 when NUMBER >= 0.
+    0 >= NUMBER rounded when 0 >= NUMBER.
 
 NUMBER as the whole number just below it, or as it is when it is whole.
 Example: 3.7 rounded down
@@ -29,6 +34,8 @@ machine NUMBER rounded down
         return NUMBER;
     given value, gives int or float
         return dl_tidy(floor(dl_real(NUMBER, where)), where);
+    Proofs:
+    NUMBER rounded down >= 0 when NUMBER >= 0.
 
 NUMBER as the whole number just above it, or as it is when it is whole.
 Example: 3.2 rounded up
@@ -39,6 +46,9 @@ machine NUMBER rounded up
         return NUMBER;
     given value, gives int or float
         return dl_tidy(ceil(dl_real(NUMBER, where)), where);
+    Proofs:
+    NUMBER rounded up >= 0 when NUMBER >= 0.
+    0 >= NUMBER rounded up when 0 >= NUMBER.
 
 NUMBER without its sign: how far it is from 0.
 Example: the absolute value of (3 - 5)
@@ -47,6 +57,8 @@ Example: the absolute value of (3 - 5)
 def the absolute value of NUMBER
     0 - NUMBER when NUMBER < 0;
     otherwise NUMBER.
+    Proofs:
+    The result is at least 0.
 
 The whole numbers from FIRST to LAST, counting down if LAST is smaller.
 -----------------------------------------------------------------------
@@ -101,6 +113,7 @@ machine A + B
     A + B >= 0 when both A >= 0 and B >= 0.
     A + B > 0 when both A > 0 and B >= 0.
     A + B > 0 when both A >= 0 and B > 0.
+    A + B >= A when both B is a whole number and B >= 0.
 
 A minus B, in the same way.
 ---------------------------
@@ -123,11 +136,15 @@ def NUMBER goes up by AMOUNT
 def NUMBER go up by AMOUNT
         NUMBER is changed.
     NUMBER is NUMBER + AMOUNT.
+    Proofs:
+    NUMBER is a number when it ends.
 
 def NUMBER goes down by AMOUNT
 def NUMBER go down by AMOUNT
         NUMBER is changed.
     NUMBER is NUMBER - AMOUNT.
+    Proofs:
+    NUMBER is a number when it ends.
 
 A times B.
 ----------
@@ -142,6 +159,8 @@ machine A * B
     Proofs:
     A * B >= 0 when both A >= 0 and B >= 0.
     A * B >= 0 when both 0 >= A and 0 >= B.
+    0 >= A * B when both A >= 0 and 0 >= B.
+    0 >= A * B when both 0 >= A and B >= 0.
 
 A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
@@ -201,6 +220,9 @@ machine the cube root of NUMBER
     given value, gives int or float
         double number = dl_real(NUMBER, where), root = cbrt(number), whole = rint(root);
         return dl_tidy(whole * whole * whole == number ? whole : root, where);
+    Proofs:
+    The cube root of NUMBER >= 0 when NUMBER >= 0.
+    0 >= the cube root of NUMBER when 0 >= NUMBER.
 
 The whole numbers from 1 to NUMBER, multiplied: how many ways NUMBER things can stand in a row.
 NUMBER is a whole number, 0 or more; past 20, the result is too big.
@@ -238,6 +260,7 @@ machine NUMBER to the power of POWER
         return dl_int(out);
     Proofs:
     NUMBER to the power of POWER >= 1 when both NUMBER >= 1 and POWER >= 0.
+    NUMBER to the power of POWER >= 0 when NUMBER >= 0.
 
 How these are written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).

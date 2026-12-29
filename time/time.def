@@ -25,6 +25,8 @@ Example: the time
 ----------------------------------------------
 def the time
     The time now as "%H:%M".
+    Proofs:
+    The result is a text.
 
 Today's date, like 2026-11-21.
 Example: today
@@ -32,6 +34,9 @@ Example: today
 ---------------------------------------------------
 def today
     The time now as "%Y-%m-%d".
+    Proofs:
+    The result is a text.
 
 resources
     grammar
+    kinds
