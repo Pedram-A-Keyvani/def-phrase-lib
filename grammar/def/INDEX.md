@@ -22,7 +22,7 @@ any order:
 | `example WORDS` | words from an example of the word |
 | `alias WORDS` | extra words a request may use for it (`open a file` may lead to `the text of file PATH`) |
 
-The kernel reads the index of every library package in the app's dependency graph and uses its
+The language `def` reads the index of every library package in the app's dependency graph and uses its
 words to rank phrases for `find`, `plan`, the editor's suggestions and AI skills. Each result
 still names the phrase, where it is defined and the resource it needs, and a code line is
 suggested only when the phrases can write one. A missing, stale or mismatched index is reported

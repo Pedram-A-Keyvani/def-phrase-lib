@@ -1,7 +1,7 @@
 a text split by nothing
 =======================
 
-say "a b" split by "".
+Say "a b" split by "".
 
 resources
     lib/grammar

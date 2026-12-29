@@ -1,31 +1,31 @@
 The line before is done again until what it names is right.
 ===========================================================
 
-numbers is [].
-ask for number.
-until it equals 0:
-    add number to numbers.
-say "You gave " numbers.
+Numbers is [].
+Ask for number.
+Until it equals 0:
+    Add number to numbers.
+Say "You gave " numbers.
 
-say "Your bet, 1 to 10:".
-give bet.
-until it is between 1 and 10.
-say "You bet " bet.
+Say "Your bet, 1 to 10:".
+Give bet.
+Until it is between 1 and 10.
+Say "You bet " bet.
 
-count is 3.
-repeat until count = 0:
-    say count.
-    count goes down by 1.
-say "gone at " count.
+Count is 3.
+Repeat until count = 0:
+    Say count.
+    Count goes down by 1.
+Say "gone at " count.
 
 def the first power of N over LIMIT
-    power is 1.
-    power is power * N.
-    until it > LIMIT:
-        say power " is not enough".
-    power.
+    Power is 1.
+    Power is power * N.
+    Until it > LIMIT:
+        Say power " is not enough".
+    Power.
 
-say the first power of 3 over 20.
+Say the first power of 3 over 20.
 
 resources
     lib/grammar

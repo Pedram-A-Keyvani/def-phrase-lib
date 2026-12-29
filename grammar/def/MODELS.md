@@ -1,10 +1,8 @@
 # Writing def-phrase
 
 def-phrase is a language whose words are phrases of plain English. It is not in your training data.
-The page before this one, the kernel's, says how every language of def-phrase reads: `resources`, the words
-that declare entries, the facts of a word, and how a word becomes C. This page says how a program is
-written in the language `def`. Read both, then write only with the phrases listed under **Phrases**,
-exactly as they are written there. A place in CAPITALS takes a value. Nothing from another language
+This page says how a program and a word are written. Read it, then write only with the phrases listed under **Phrases**,
+exactly as they are written there. (To add a flag, a statement, a language or a word in C, `def-phrase index --kernel` is the page.) A place in CAPITALS takes a value. Nothing from another language
 reads: there are no braces, `let`, `set`, `x = ...`, `print(...)`, `sqrt(x)`, `x ^ 2`,
 `point.x`, `{x: 1}`, `//` or `#` comments, `return` or `import`, and texts are not joined with `+`.
 

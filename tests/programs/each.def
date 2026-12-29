@@ -1,45 +1,46 @@
 What is said of each is a list, as far out as phrases take one thing.
 =====================================================================
 
-an item has price and name.
-basket is [an item with price 3 and name "tea", an item with price 5 and name "jam", an item with price 8 and name "cake"].
-say the price of each item in basket.
-say the sum of the price of each item in basket.
-say the name of each item in basket that has "name".
-dear is each item in basket that is over 4.
-say the name of each item in dear.
-for each item in basket that is over 4:
-    the price of item goes down by 1.
-say the price of each item in basket.
+An item has price and name.
+Basket is [an item with price 3 and name "tea", an item with price 5 and name "jam",
+an item with price 8 and name "cake"].
+Say the price of each item in basket.
+Say the sum of the price of each item in basket.
+Say the name of each item in basket that has "name".
+Dear is each item in basket that is over 4.
+Say the name of each item in dear.
+For each item in basket that is over 4:
+    The price of item goes down by 1.
+Say the price of each item in basket.
 
-numbers is [3, 1, 2].
-say the double of each n in numbers.
-say the double of each n in numbers from 1 to 5.
-say the double of each n in [0.5, 1.5].
-say the largest of the length of each word in the words of "a bcd ef".
-say 10 * each n in numbers that is more than 1.
-say "all: " (the double of each n in numbers).
-rows is [numbers, [4, 5]].
-say the sum of each row in rows.
-for each n in numbers that is less than 3:
+Numbers is [3, 1, 2].
+Say the double of each n in numbers.
+Say the double of each n in numbers from 1 to 5.
+Say the double of each n in [0.5, 1.5].
+Say the largest of the length of each word in the words of "a bcd ef".
+Say 10 * each n in numbers that is more than 1.
+Say "all: " (the double of each n in numbers).
+Rows is [numbers, [4, 5]].
+Say the sum of each row in rows.
+For each n in numbers that is less than 3:
     n is 0.
-say numbers.
+Say numbers.
 
 n is 7.
-say the double of each n in numbers.
-say n.
-say the half of each n in [2, 3, 4].
-it did not work?
-    say the reason.
+Say the double of each n in numbers.
+Say n.
+Say the half of each n in [2, 3, 4].
+It did not work?
+    Say the reason.
 
 def ITEM is over PRICE
-    the price of ITEM > PRICE.
+    The price of ITEM > PRICE.
 
 def the double of N
     N * 2.
 
 def the half of N
-    give up because "odd: " N when N = 3.
+    Give up because "odd: " N when N = 3.
     N / 2.
 
 resources

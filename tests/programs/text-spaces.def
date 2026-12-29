@@ -1,38 +1,38 @@
 `trimmed`, and the spaces it takes off: ASCII, no-break and wide ones
 =====================================================================
 
-say "[" ("  hi " trimmed) "]".
-say "[" ("   " trimmed) "]".
-say "[" ("" trimmed) "]".
-say "[" ("é" trimmed) "]".
-say "[" (" é " trimmed) "]".
-say "[" (5 trimmed) "]".
-say (the letter with code 8203) "|" ((the letter with code 8203) trimmed).
-nb is the letter with code 160.
-ideo is the letter with code 12288.
-em is the letter with code 8195.
-thin is the letter with code 8201.
-zw is the letter with code 8203.
-hair is the letter with code 8200.
-ends is ideo "" em.
+Say "[" ("  hi " trimmed) "]".
+Say "[" ("   " trimmed) "]".
+Say "[" ("" trimmed) "]".
+Say "[" ("é" trimmed) "]".
+Say "[" (" é " trimmed) "]".
+Say "[" (5 trimmed) "]".
+Say (the letter with code 8203) "|" ((the letter with code 8203) trimmed).
+Nb is the letter with code 160.
+Ideo is the letter with code 12288.
+Em is the letter with code 8195.
+Thin is the letter with code 8201.
+Zw is the letter with code 8203.
+Hair is the letter with code 8200.
+Ends is ideo "" em.
 w is nb "a" ends.
-say "[" (w trimmed) "]".
+Say "[" (w trimmed) "]".
 w is "a" thin.
-say "[" (w trimmed) "]".
+Say "[" (w trimmed) "]".
 w is hair "" zw.
-say "[" (w trimmed) "]".
-say " " is blank.
-say "a" is blank.
-say "" is blank.
-say "  " is blank.
-say (the letter with code 160) is blank.
-say (the letter with code 8203) is blank.
-say (the letter with code 31) is blank.
-say bytes in "é".
-say byte 1 of "a".
-say bytes 2 to 3 of "abcd".
-say bytes 0 to 9 of "abcd".
-say space bytes at 2 of "a b".
+Say "[" (w trimmed) "]".
+Say " " is blank.
+Say "a" is blank.
+Say "" is blank.
+Say "  " is blank.
+Say (the letter with code 160) is blank.
+Say (the letter with code 8203) is blank.
+Say (the letter with code 31) is blank.
+Say bytes in "é".
+Say byte 1 of "a".
+Say bytes 2 to 3 of "abcd".
+Say bytes 0 to 9 of "abcd".
+Say space bytes at 2 of "a b".
 
 resources
     lib/grammar

@@ -4,7 +4,7 @@ the sign of a number, chosen by `if ... otherwise`
 def sign of A0
     "less" if A0 < 0 otherwise "more" if A0 > 0 otherwise "none".
 
-say sign of -4.
+Say sign of -4.
 
 resources
     lib/grammar

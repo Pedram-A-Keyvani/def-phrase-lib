@@ -1,27 +1,27 @@
 small words: the kinds of values, tables over tables, and texts
 ===============================================================
 
-say 8000 is a whole number.
-say 0.5 is a whole number.
-say 0.5 is a number.
-say "5" is a number.
-say (1 < 2) is true or false.
-mine is a new table.
-defaults is a new table.
-put 9000 in mine at "port".
-put 8000 in defaults at "port".
-put 0 in defaults at "watch".
-say the names of (mine filled in from defaults).
-say (mine filled in from defaults) at "port".
-say "<b>hi</b> & 'you'" as html.
-say [1, "a", 2.5] as json.
-say mine as json.
-say "tab é ü" as json.
-say one hundred and five.
-say two thousand twenty six.
-say twenty one + 1.
-say seven.
-say five hundred.
+Say 8000 is a whole number.
+Say 0.5 is a whole number.
+Say 0.5 is a number.
+Say "5" is a number.
+Say (1 < 2) is true or false.
+Mine is a new table.
+Defaults is a new table.
+Put 9000 in mine at "port".
+Put 8000 in defaults at "port".
+Put 0 in defaults at "watch".
+Say the names of (mine filled in from defaults).
+Say (mine filled in from defaults) at "port".
+Say "<b>hi</b> & 'you'" as html.
+Say [1, "a", 2.5] as json.
+Say mine as json.
+Say "tab é ü" as json.
+Say one hundred and five.
+Say two thousand twenty six.
+Say twenty one + 1.
+Say seven.
+Say five hundred.
 
 resources
     lib/grammar

@@ -1,47 +1,47 @@
 more words of the library: first, last, smallest, average, items by place, and texts
 ====================================================================================
 
-nums is [3, 9, 2].
-say the first item of nums.
-say the last item of nums.
-say the smallest of nums.
-say the largest of nums.
-say the average of [2, 4, 9].
-say the average of [1, 2].
-say item 2 of nums.
-say item 3 of nums.
-say nums joined with ", ".
-say ["milk", 5, "eggs"] joined with "-".
-items is ["milk", "eggs", "milk"].
-remove "milk" from items.
-say items.
-say "hello" contains "ell".
-say "hello" contains "xyz".
-say nums contains 9.
-say nums contains 4.
-say "Hi There 5" in upper case.
-say "Hi There 5" in lower case.
-say "/admin/users" starts with "/admin/".
-say "/admin/users" starts with "/user".
-say "visits, time ,  x" split by ",".
-say "/admin//" without "/" at the end.
-say the count of ("a,b,,c" split by ",").
-none is [].
-is none empty?
-    say "none is empty".
-nums is empty?
-    say "nums is empty".
-is nums empty?
-    say "nums is empty".
-none is empty?
-    say "again, none is empty".
-roll is a random number between 1 and 6.
-say both roll >= 1 and roll <= 6.
-say a random number between 5 and 5.
-pick is a random item of ["a", "b", "c"].
-say either pick = "a" or (either pick = "b" or pick = "c").
-say the count of today.
-say the count of the time.
+Nums is [3, 9, 2].
+Say the first item of nums.
+Say the last item of nums.
+Say the smallest of nums.
+Say the largest of nums.
+Say the average of [2, 4, 9].
+Say the average of [1, 2].
+Say item 2 of nums.
+Say item 3 of nums.
+Say nums joined with ", ".
+Say ["milk", 5, "eggs"] joined with "-".
+Items is ["milk", "eggs", "milk"].
+Remove "milk" from items.
+Say items.
+Say "hello" contains "ell".
+Say "hello" contains "xyz".
+Say nums contains 9.
+Say nums contains 4.
+Say "Hi There 5" in upper case.
+Say "Hi There 5" in lower case.
+Say "/admin/users" starts with "/admin/".
+Say "/admin/users" starts with "/user".
+Say "visits, time ,  x" split by ",".
+Say "/admin//" without "/" at the end.
+Say the count of ("a,b,,c" split by ",").
+None is [].
+Is none empty?
+    Say "none is empty".
+Nums is empty?
+    Say "nums is empty".
+Is nums empty?
+    Say "nums is empty".
+None is empty?
+    Say "again, none is empty".
+Roll is a random number between 1 and 6.
+Say both roll >= 1 and roll <= 6.
+Say a random number between 5 and 5.
+Pick is a random item of ["a", "b", "c"].
+Say either pick = "a" or (either pick = "b" or pick = "c").
+Say the count of today.
+Say the count of the time.
 
 resources
     lib/grammar

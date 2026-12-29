@@ -2,15 +2,15 @@ the words of a text, and how long they are
 ==========================================
 
 def measure A0
-    letters is 0.
-    found is the words of A0.
-    for each word in found:
-        letters is letters + the length of word.
-    say the count of found.
-    say letters.
+    Letters is 0.
+    Found is the words of A0.
+    For each word in found:
+        Letters is letters + the length of word.
+    Say the count of found.
+    Say letters.
 
-give data.
-measure data.
+Give data.
+Measure data.
 
 resources
     lib/grammar

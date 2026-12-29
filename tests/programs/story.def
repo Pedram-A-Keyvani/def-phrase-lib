@@ -2,33 +2,33 @@
 ==========================================================================================
 
 def share of TOTAL for PEOPLE
-    give up because "there is nobody to share " TOTAL " with" when PEOPLE = 0.
+    Give up because "there is nobody to share " TOTAL " with" when PEOPLE = 0.
     TOTAL / PEOPLE.
 
 def price of THING
-    share of 12 for THING.
-    it did not work?
+    Share of 12 for THING.
+    It did not work?
         0.
 
 def first big of LIST
-    for each item in LIST:
-        give up because "too small: " item when item < 3.
-        finish with "found " item when item > 5.
-    it did not work?
-        finish with "no, " the reason.
+    For each item in LIST:
+        Give up because "too small: " item when item < 3.
+        Finish with "found " item when item > 5.
+    It did not work?
+        Finish with "no, " the reason.
     "nothing big".
 
-notes is the text of file "none.txt".
-it did not work?
-    say "I have no notes yet, because " the reason.
-    notes is "".
-say "notes: " notes.
-say price of 3.
-say price of 0.
-say first big of [4, 9, 1].
-say first big of [4, 2, 9].
-say first big of [4, 5].
-say "end".
+Notes is the text of file "none.txt".
+It did not work?
+    Say "I have no notes yet, because " the reason.
+    Notes is "".
+Say "notes: " notes.
+Say price of 3.
+Say price of 0.
+Say first big of [4, 9, 1].
+Say first big of [4, 2, 9].
+Say first big of [4, 5].
+Say "end".
 
 resources
     lib/grammar

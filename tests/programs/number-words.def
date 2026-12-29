@@ -1,17 +1,17 @@
 Number words: limits say which part goes where (two hundred three thousand), and a part can be left out (two thousand).
-======================================================================================================================
+=======================================================================================================================
 
-say two thousand.
-say two thousand three hundred.
-say two hundred three thousand.
-say twenty one thousand.
-say twenty three hundred.
-say one million two hundred thousand five.
-say nine hundred ninety nine thousand nine hundred ninety nine.
-say three billion forty million six.
-say one thousand two hundred and five.
-say two thousand twenty six.
-say 2 thousand 3 hundred.
+Say two thousand.
+Say two thousand three hundred.
+Say two hundred three thousand.
+Say twenty one thousand.
+Say twenty three hundred.
+Say one million two hundred thousand five.
+Say nine hundred ninety nine thousand nine hundred ninety nine.
+Say three billion forty million six.
+Say one thousand two hundred and five.
+Say two thousand twenty six.
+Say 2 thousand 3 hundred.
 
 resources
     lib/grammar

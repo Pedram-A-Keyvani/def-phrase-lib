@@ -1,23 +1,23 @@
 a file kept from one run to the next: written, added to, read back as lines and as JSON
 =======================================================================================
 
-path is "files-test.json".
-book is a new table.
-put "Dune" in book at "title".
-put [412, 2.5] in book at "pages".
-write ([book] as json) to file path.
-say file path exists.
-books is (the text of file path) read as json.
-say "title: " ((the first item of books) at "title").
-say ((the first item of books) at "pages").
-log is "files-test.log".
-write "" to file log.
-append "one" to file log.
-append "two" to file log.
-say the lines of file log.
-blank is "files-test-empty.txt".
-write "" to file blank.
-say the count of (the lines of file blank).
+Path is "files-test.json".
+Book is a new table.
+Put "Dune" in book at "title".
+Put [412, 2.5] in book at "pages".
+Write ([book] as json) to file path.
+Say file path exists.
+Books is (the text of file path) read as json.
+Say "title: " ((the first item of books) at "title").
+Say ((the first item of books) at "pages").
+Log is "files-test.log".
+Write "" to file log.
+Append "one" to file log.
+Append "two" to file log.
+Say the lines of file log.
+Blank is "files-test-empty.txt".
+Write "" to file blank.
+Say the count of (the lines of file blank).
 
 resources
     lib/grammar

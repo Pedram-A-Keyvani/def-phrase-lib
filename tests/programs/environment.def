@@ -2,10 +2,10 @@ the environment the program runs in. DEF_PHRASE_TEST_VALUE is set by tests/run.s
 DEF_PHRASE_TEST_MISSING is not set.
 ==================================================================================
 
-say the environment "DEF_PHRASE_TEST_VALUE".
-say the environment "DEF_PHRASE_TEST_MISSING".
-say the environment "DEF_PHRASE_TEST_MISSING" or else "fallback".
-say the environment "DEF_PHRASE_TEST_VALUE" or else "fallback".
+Say the environment "DEF_PHRASE_TEST_VALUE".
+Say the environment "DEF_PHRASE_TEST_MISSING".
+Say the environment "DEF_PHRASE_TEST_MISSING" or else "fallback".
+Say the environment "DEF_PHRASE_TEST_VALUE" or else "fallback".
 
 resources
     lib/grammar

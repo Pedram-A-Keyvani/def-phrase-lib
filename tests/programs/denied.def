@@ -20,28 +20,28 @@ def the state of NAME
     "unknown" when NAME is not known;
     otherwise "known".
 
-say the state of "add".
-say the state of "fly".
+Say the state of "add".
+Say the state of "fly".
 n is 5.
-text is "a, b".
-say n is not a text.
-say n is not a number.
-say n is not at least 3 + 3.
-say n + 1 is not more than 6.
-say text does not contain "c".
-say text does not start with "a".
-say text does not end with "c".
-say 3 does not beat 2.
-say 3 does not match 2.
-say 3 does not carry 2.
-say (a new table) does not have "x".
-say the values 1 and 2 are not alike.
-say both n is not nothing and text is not empty.
-say "no file" when file "none.txt" does not exist.
-done is not text is a number.
-say done.
+Text is "a, b".
+Say n is not a text.
+Say n is not a number.
+Say n is not at least 3 + 3.
+Say n + 1 is not more than 6.
+Say text does not contain "c".
+Say text does not start with "a".
+Say text does not end with "c".
+Say 3 does not beat 2.
+Say 3 does not match 2.
+Say 3 does not carry 2.
+Say (a new table) does not have "x".
+Say the values 1 and 2 are not alike.
+Say both n is not nothing and text is not empty.
+Say "no file" when file "none.txt" does not exist.
+Done is not text is a number.
+Say done.
 n is not known?
-    say "n is not known".
+    Say "n is not known".
 
 resources
     lib/grammar

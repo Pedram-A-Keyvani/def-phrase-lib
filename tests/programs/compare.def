@@ -1,30 +1,30 @@
 comparisons: of numbers, of texts, of a text and a number, `between`, and in words (`is more than`),
 which compare whole phrases as the signs do
-=====================================================================================================
+====================================================================================================
 
-say 3 > 2.
-say 3 < 2.
-say 3 >= 3.
-say 2 <= 1.
-say 3 = 3.0.
-say "a" = "a".
-say "07" = 7.
-say 5 between 1 and 10.
-say 5 is between 6 and 10.
-say 6 is between 6 and 10.
-say 10 is between 6 and 10.
-say 10.5 is between 6 and 10.
-say either 1 > 2 or 3 > 2.
-say both 1 < 2 and 3 > 2.
-say not 1 > 2.
-say 30 is more than 25.
-say 20 is more than 25.
-say 20 is less than 25.
-say 25 is at least 25.
-say 25 is at most 20.
-say 100 / 2 is more than 40 + 5.
-say 50 / 2 is between 20 and 30.
-say "good" if 70 / 4 is more than 25 otherwise "bad".
+Say 3 > 2.
+Say 3 < 2.
+Say 3 >= 3.
+Say 2 <= 1.
+Say 3 = 3.0.
+Say "a" = "a".
+Say "07" = 7.
+Say 5 between 1 and 10.
+Say 5 is between 6 and 10.
+Say 6 is between 6 and 10.
+Say 10 is between 6 and 10.
+Say 10.5 is between 6 and 10.
+Say either 1 > 2 or 3 > 2.
+Say both 1 < 2 and 3 > 2.
+Say not 1 > 2.
+Say 30 is more than 25.
+Say 20 is more than 25.
+Say 20 is less than 25.
+Say 25 is at least 25.
+Say 25 is at most 20.
+Say 100 / 2 is more than 40 + 5.
+Say 50 / 2 is between 20 and 30.
+Say "good" if 70 / 4 is more than 25 otherwise "bad".
 
 resources
     lib/grammar

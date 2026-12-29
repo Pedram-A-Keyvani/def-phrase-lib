@@ -12,7 +12,7 @@ version:
 ```
 lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     grammar  v0.1.0
-    console   v0.1.0
+    console  v0.3.0
 ```
 
 `def-phrase add my-app lib/random` adds a chapter. A file that uses it has `lib/random` under its `resources`.
@@ -67,9 +67,11 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | Page | Is about |
 |---|---|
 | [READING.md](READING.md) | the exact rules a sentence is read by |
-| [MAKING.md](MAKING.md) | adding or changing a word of the library |
+| [MAKING.md](MAKING.md) | adding a word or a new behavior, here or in a library of your own |
 | [INDEX.md](grammar/def/INDEX.md) | `find.index`, which `find` ranks phrases with |
 | [CHANGELOG.md](CHANGELOG.md) | what changed |
+
+An AI agent starts at [AGENTS.md](AGENTS.md).
 
 ## License
 

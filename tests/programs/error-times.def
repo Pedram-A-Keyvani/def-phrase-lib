@@ -1,8 +1,8 @@
 `repeat` a number of times that is not a whole number
 =====================================================
 
-repeat "a" times:
-    say "x".
+Repeat "a" times:
+    Say "x".
 
 resources
     lib/grammar

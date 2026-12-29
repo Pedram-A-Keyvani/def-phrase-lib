@@ -2352,7 +2352,7 @@ void help_commands(void) {
         {"plan [--json] \"PLAN\" [PROGRAM]", "writes a program from what it does, in plain words: start here"},
         {"find [--json] \"WORDS\" [PROGRAM]", "writes one line, and lists the phrases that say or do something like it"},
         {"describe [--json] LINE [PROGRAM]", "says what the def at LINE does, as a comment to write over it"},
-        {"index [--models|--write] [PROGRAM]", "every phrase of every library, a line each, as a page to read; --models: how the language reads first; --write: write each library's find index"},
+        {"index [--models|--kernel|--write] [PROGRAM]", "every phrase of every library, a line each, as a page to read; --models: how a program is written first; --kernel: how a library adds to the language, and no phrases; --write: write each library's find index"},
         {"read PROGRAM", "how each line is grouped"},
         {"check PROGRAM", "what could be cleaner in the program's own words"},
     };
@@ -2486,14 +2486,16 @@ static void page_into(Text *out, const char *path) {
     const char *page = contents(path);
     if (*page) add(out, "%s\n", page);
 }
-/* every phrase of every library, a line each, as a page to read. For a model, the kernel's page (KERNEL.md)
- * and the page that says how the language reads (MODELS.md, beside this file) come first, and each phrase
- * says the kinds it takes */
+/* how a library adds to the language: the compiler's own page, KERNEL.md */
+void kernel_page(void) {
+    fputs(contents(form("%s/KERNEL.md", kernel_home())), stdout);
+}
+/* every phrase of every library, a line each, as a page to read. For a model, the page that says
+ * how a program is written (MODELS.md, beside this file) comes first, and each phrase says the kinds it takes */
 void index_words(Program *program, bool for_models) {
     Program *all = load_all();
     const char *from = program->top->path, *group = NULL;
     Text out = {0};
-    if (for_models) page_into(&out, form("%s/KERNEL.md", kernel_home())); /* what every language shares */
     for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, in grammar/def.def */
         const Declared *entry = program->declared.at[i];
         if (strcmp(entry->kind, "language") || strcmp(entry->name, "def") || !entry->home) continue;

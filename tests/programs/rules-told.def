@@ -11,30 +11,30 @@ def grade of N
     "B" when N > 5.
 
 def tell N
-    say "small" when N < 3;
+    Say "small" when N < 3;
     say "big " N when N > 100;
     otherwise say "middle".
 
 def first long word of WORDS
-    for each word in WORDS:
-        finish with word when the length of word > 3.
+    For each word in WORDS:
+        Finish with word when the length of word > 3.
     "none".
 
 def N lowered
-    count is N.
-    count goes down by 2 when count > 5.
-    count.
+    Count is N.
+    Count goes down by 2 when count > 5.
+    Count.
 
-for each n in [3, 13, 40]:
-    say age group of n.
-    say grade of n.
-    tell n.
-tell 2.
-tell 200.
-say first long word of ["a", "abc", "abcd", "abcde"].
-say first long word of ["a"].
-say 9 lowered.
-say 4 lowered.
+For each n in [3, 13, 40]:
+    Say age group of n.
+    Say grade of n.
+    Tell n.
+Tell 2.
+Tell 200.
+Say first long word of ["a", "abc", "abcd", "abcde"].
+Say first long word of ["a"].
+Say 9 lowered.
+Say 4 lowered.
 "a value on a line of the program is said" when 1 < 2.
 
 resources

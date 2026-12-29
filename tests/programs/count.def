@@ -2,20 +2,20 @@ counting words in a table
 =========================
 
 def seen A0 in A1
-    old is A1 at A0.
-    new is old + 1 if A1 has A0 otherwise 1.
-    put new in A1 at A0.
+    Old is A1 at A0.
+    New is old + 1 if A1 has A0 otherwise 1.
+    Put new in A1 at A0.
 
 def tally A0
-    counts is a new table.
-    for each word in the words of A0:
-        seen word in counts.
-    say the count of the names of counts.
-    say counts at "w7".
-    say counts at "w500".
+    Counts is a new table.
+    For each word in the words of A0:
+        Seen word in counts.
+    Say the count of the names of counts.
+    Say counts at "w7".
+    Say counts at "w500".
 
-give data.
-tally data.
+Give data.
+Tally data.
 
 resources
     lib/grammar

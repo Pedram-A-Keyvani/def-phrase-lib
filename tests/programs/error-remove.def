@@ -1,8 +1,8 @@
 removing what is not in the list
 ================================
 
-items is ["a"].
-remove "b" from items.
+Items is ["a"].
+Remove "b" from items.
 
 resources
     lib/grammar

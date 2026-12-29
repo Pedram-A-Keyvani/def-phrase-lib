@@ -1,10 +1,10 @@
 `give NAME` asks for a value: a number typed is a number, anything else a text
 ==============================================================================
 
-give weight.
-give name.
-say weight * 2.
-say "hi " name.
+Give weight.
+Give name.
+Say weight * 2.
+Say "hi " name.
 
 resources
     lib/grammar

@@ -4,6 +4,12 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **`template` is in `grammar`**, with the other languages. Take `lib/template` out of `package.txt` and `resources`. A template needs no
+  other chapter now, keeps its blank lines, and is filled in in a third of the time.
+- `for each NAMES in ITEMS` and `REST is 0 when left out` are made by the library's own C. The compiler has no flag left that is the library's.
+- A fact that nothing reads is an error.
+- The tests of the library's words are here, in `tests/programs`, and [MAKING.md](MAKING.md) says how to add to the library.
+- `package.txt` says which compiler the library needs: `needs def-phrase v0.59.0`.
 - **A program is told in sentences.** A `.` ends one, not its line, so sentences can make a paragraph. `?` and `:` open what belongs to one,
   beside it or under it. `;` is "or else" between rules, with `otherwise` last. A sentence may start with a capital. The dot no longer
   means `finish with`: write that. See [how a sentence is read](READING.md#sentences).
