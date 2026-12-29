@@ -49,6 +49,14 @@ jobs:
       # a checkout gives every file the time it was made; the find index must not look older than the words
       - run: touch def-phrase-lib/*/find.index
       - run: make -C def-phrase check
+      # as someone gets it: its newest version alone, with the versions that one uses, which are not all of now
+      - name: Each chapter works by itself, with the versions it would get
+        working-directory: def-phrase-lib
+        env:
+          UP: ${{ inputs.up }}
+        run: |
+          for tag in $(sh .github/chapters.sh "$UP"); do git tag "$tag"; done
+          sh .github/alone.sh ../def-phrase/def-phrase
 
   tag:
     needs: test
