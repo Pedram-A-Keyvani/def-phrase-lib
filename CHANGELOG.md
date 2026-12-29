@@ -7,7 +7,10 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - **`template` is in `grammar`**, with the other languages. Take `lib/template` out of `package.txt` and `resources`. A template needs no
   other chapter now, keeps its blank lines, and is filled in in a third of the time.
 - `for each NAMES in ITEMS` and `REST is 0 when left out` are made by the library's own C. The compiler has no flag left that is the library's.
+- A value under `if`, `for each` or `repeat`, which was dropped without a word, is an error. Say it as a rule.
 - A fact that nothing reads is an error.
+- `def-phrase index --models` is half as long: how to write a program, then the phrases. How to add to the language is
+  `def-phrase index --kernel`.
 - The tests of the library's words are here, in `tests/programs`, and [MAKING.md](MAKING.md) says how to add to the library.
 - `package.txt` says which compiler the library needs: `needs def-phrase v0.59.0`.
 - **A program is told in sentences.** A `.` ends one, not its line, so sentences can make a paragraph. `?` and `:` open what belongs to one,

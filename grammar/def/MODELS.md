@@ -269,7 +269,7 @@ def area of SIZE
 | Sentence | Says |
 |---|---|
 | `QUESTION?` | what is beside or under it is done when it holds: `Total > 21? Say "Too many.".` |
-| `If QUESTION: … Otherwise: …` | what is under `If` when it holds, else what is under `Otherwise` |
+| `If QUESTION: … Otherwise: …` | what is under `If` when it holds, else what is under `Otherwise`. They are steps: a value there is an error, so a word that chooses its value says rules |
 | `VALUE if QUESTION otherwise OTHER` | one of two values |
 | `VALUE when QUESTION; VALUE when QUESTION; otherwise VALUE.` | rules, last in a word: it gives the first whose question holds |
 | `STEP when QUESTION; otherwise STEP.` | the same with steps, anywhere |
