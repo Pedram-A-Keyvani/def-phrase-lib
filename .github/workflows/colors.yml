@@ -1,0 +1,13 @@
+# Draws the .def files in color, for GitHub, on the branch `colors`: when one changes on main, or by Actions > Colors > Run workflow.
+name: Colors
+on:
+  push:
+    branches: [main]
+    paths: ['**.def', .github/workflows/colors.yml]
+  workflow_dispatch:
+
+jobs:
+  draw:
+    permissions:
+      contents: write
+    uses: Pedram-A-Keyvani/def-phrase-editor/.github/workflows/pictures.yml@main
