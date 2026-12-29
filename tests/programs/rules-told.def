@@ -1,0 +1,47 @@
+A rule is said as a fact, and `;` is between rules: the first that holds is the last word.
+==========================================================================================
+
+def age group of AGE
+    "child" when AGE < 13;
+    "teenager" when AGE < 20;
+    otherwise "adult".
+
+def grade of N
+    "C" when N < 20;
+    "B" when N > 5.
+
+def tell N
+    say "small" when N < 3;
+    say "big " N when N > 100;
+    otherwise say "middle".
+
+def first long word of WORDS
+    for each word in WORDS:
+        finish with word when the length of word > 3.
+    "none".
+
+def N lowered
+    count is N.
+    count goes down by 2 when count > 5.
+    count.
+
+for each n in [3, 13, 40]:
+    say age group of n.
+    say grade of n.
+    tell n.
+tell 2.
+tell 200.
+say first long word of ["a", "abc", "abcd", "abcde"].
+say first long word of ["a"].
+say 9 lowered.
+say 4 lowered.
+"a value on a line of the program is said" when 1 < 2.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/text
+    lib/joined

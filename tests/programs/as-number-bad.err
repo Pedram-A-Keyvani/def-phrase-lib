@@ -1,0 +1,2 @@
+as-number-bad.def, line 4: expected a number, got "abc"
+    say "abc" as a number

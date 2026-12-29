@@ -4,6 +4,7 @@
 case $1 in patch | minor | major) ;; *) echo "say which number goes up: patch, minor or major" >&2; exit 2 ;; esac
 for folder in */; do
     chapter=${folder%/}
+    [ $chapter = tests ] && continue
     last=$(git tag --list "$chapter/v*" | sed "s|^$chapter/v||" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
     [ "$last" ] || { echo "$chapter/v0.1.0"; continue; }
     [ "$(git rev-parse "$chapter/v$last:$chapter")" != "$(git rev-parse "HEAD:$chapter")" ] || continue

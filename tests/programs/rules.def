@@ -1,0 +1,88 @@
+`finish with` and `when`: what ends a word, and what is worked out only when it does
+====================================================================================
+
+finish with: the first that runs gives the word's value, and the word ends there
+--------------------------------------------------------------------------------
+def size of N
+    finish with "none" when N = 0.
+    finish with "one" when N = 1.
+    finish with "a few" when N < 5.
+    "many".
+
+what finishes is worked out only when the question is true
+----------------------------------------------------------
+def noisy NAME
+    say "ran " NAME.
+    NAME.
+def pick N
+    finish with noisy "small" when N < 10.
+    noisy "big".
+
+in a loop: the list the loop holds is let go
+--------------------------------------------
+def first above 7 in NUMBERS
+    for each n in NUMBERS:
+        finish with n when n > 7.
+    -1.
+
+under a question, and a whole number held as a C one
+----------------------------------------------------
+def clamped N
+    N > 100 ?
+        finish with 100 when true.
+    finish with 0 when N < 0.
+    N.
+
+the question is the rest of the line
+------------------------------------
+def has error TABLE
+    finish with "error" when TABLE has "error".
+    "fine".
+
+a step and then the end, under a question: the word gives nothing
+-----------------------------------------------------------------
+def checked TEXT
+    the length of TEXT > 3 ?
+        say "too long".
+        finish.
+    TEXT.
+
+a table made before the word finishes is let go
+-----------------------------------------------
+def counted WORDS
+    seen is a new table.
+    put 1 in seen at "x".
+    finish with the count of WORDS when the count of WORDS > 2.
+    0.
+
+say size of 0.
+say size of 1.
+say size of 3.
+say size of 7.
+say pick 3.
+say pick 30.
+say first above 7 in [3, 5, 8, 9, 10].
+say first above 7 in [3, 5].
+say clamped 500.
+say clamped -4.
+say clamped 42.
+t is a new table.
+put "x" in t at "error".
+say has error t.
+say has error a new table.
+checked "hello".
+say checked "hi".
+say counted ["a", "b", "c"].
+say counted ["a"].
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/logic
+    lib/math
+    lib/text
+    lib/lists
+    lib/tables
+    lib/joined

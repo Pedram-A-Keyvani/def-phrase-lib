@@ -1,0 +1,13 @@
+the environment the program runs in. DEF_PHRASE_TEST_VALUE is set by tests/run.sh;
+DEF_PHRASE_TEST_MISSING is not set.
+==================================================================================
+
+say the environment "DEF_PHRASE_TEST_VALUE".
+say the environment "DEF_PHRASE_TEST_MISSING".
+say the environment "DEF_PHRASE_TEST_MISSING" or else "fallback".
+say the environment "DEF_PHRASE_TEST_VALUE" or else "fallback".
+
+resources
+    lib/grammar
+    lib/console
+    lib/text

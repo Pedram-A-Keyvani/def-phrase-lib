@@ -1,0 +1,61 @@
+Formulas as in mathematics: a power by a name, roots, absolute value, rounding, sums and what is in a list
+===========================================================================================================
+
+What AMOUNT grows to in N years at RATE a year: `ⁿ` in a def is its place N.
+Example: 100 after 2 years at 0.1, rounded
+         → 121
+----------------------------------------------------------------------------
+def AMOUNT after N years at RATE
+    AMOUNT × (1 + RATE)ⁿ.
+
+A sign of this file's own, and a place of its own.
+--------------------------------------------------
+def NUMBERᵏ
+        ᵏ is K.
+    NUMBER to the power of K.
+
+def SOME∩
+    the count of SOME.
+
+n is 3.
+k is 10.
+x is 2.
+k₁ is 2.
+say xⁿ.
+say 2ᵏ.
+say 2 × xⁿ + 1.
+say (x + 1)ⁿ.
+say x² + x³ - xⁿ.
+say (x²)ⁿ.
+say ∛27 + √x².
+say √-0.
+say |-3| + |x - 5|.
+say 2 × |x - 5|².
+say ⌊7 ÷ 2⌋ + ⌈7 ÷ 2⌉.
+say ⌊-1.5⌋.
+say ⌊√10⌋² + ⌊x⌋².
+say 3 to the power of 39.
+say (0 - 1) to the power of 999.
+say 5! ÷ 3!.
+say n!.
+say ∑[1, 2, 3] ÷ 3.
+say ⌊π × k₁² × 100⌋.
+say 3 ∈ [1, 2, 3].
+say 3 ∉ [1, 2, 3].
+say "y" when n ∉ [1, 2].
+say "power: " xⁿ.
+say [4, 5]∩.
+say 100 after 2 years at 0.1, rounded.
+say 3 " × " 4 " = " 3 × 4.
+say "half: " 7 ÷ 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison
+    lib/logic
+    lib/lists
+    lib/joined
+    lib/formulas
+    lib/forms

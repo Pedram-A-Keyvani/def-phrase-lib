@@ -1,0 +1,20 @@
+building a list, and its count, sum and largest
+===============================================
+
+def build list to A0
+    items is [].
+    for each n in numbers from 1 to A0:
+        add n to items.
+    say the count of items.
+    say the sum of items.
+    say the largest of items.
+
+give size.
+build list to size.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/lists

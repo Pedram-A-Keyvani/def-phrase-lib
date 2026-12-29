@@ -1,0 +1,9 @@
+a random number between two with none between them
+==================================================
+
+say a random number between 6 and 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/random

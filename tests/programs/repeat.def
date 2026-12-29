@@ -1,0 +1,34 @@
+`repeat COUNT times` and `repeat while`
+=======================================
+
+def counting A0
+    n is 0.
+    total is 0.
+    repeat 4 times:
+        n is n + 1.
+    repeat A0 times:
+        total is total + n.
+        n is n + 1.
+    repeat while n < 20:
+        n is n + 5.
+    say n.
+    say total.
+    repeat while n > 0:
+        n is n - 7.
+        total is total + 1.
+    say n.
+    say total.
+
+counting 3.
+counting 2.
+repeat 2 times:
+    say "hi".
+repeat 0 times:
+    say "never".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math

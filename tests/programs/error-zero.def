@@ -1,0 +1,9 @@
+dividing by zero
+================
+
+say 1 / 0.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

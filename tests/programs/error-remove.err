@@ -1,0 +1,2 @@
+error-remove.def, line 5: b is not in the list
+    remove "b" from items

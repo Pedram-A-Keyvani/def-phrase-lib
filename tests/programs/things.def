@@ -1,0 +1,38 @@
+A thing and its parts: said, set, changed, and two things with a part of one name.
+==================================================================================
+
+a size has a width, height and unit name.
+a horse has odds and name.
+a race has odds.
+
+floor is a size with width 3 and height 2 and unit name "m".
+say the width of floor * the height of floor "" the unit name of floor.
+the width of floor is 10.
+say floor.
+say area of floor.
+
+bo is a horse with odds 3 and name "Bo".
+final is a race with odds 7.
+say (the odds of bo) + the odds of final.
+the odds of bo goes up by 10.
+the odds of bo goes down by 2 when 1 > 2.
+the name of bo is "Al" when the odds of bo > 3.
+say the name of bo " has odds " the odds of bo.
+say bo.
+
+say the odds of floor.
+it did not work?
+    say the reason.
+
+def area of SIZE
+    the width of SIZE * the height of SIZE.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/things
+    lib/comparison
+    lib/math
+    lib/joined
+    lib/errors

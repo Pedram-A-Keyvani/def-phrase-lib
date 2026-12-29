@@ -1,0 +1,13 @@
+the largest of a list, of one item, of whole and other numbers, and of a range
+==============================================================================
+
+say the largest of [3, 11, -2, 11, 4].
+say the largest of [-7].
+say the largest of [1, 2.5].
+say the largest of numbers from 5 to -5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/lists

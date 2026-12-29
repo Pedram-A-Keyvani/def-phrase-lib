@@ -1,0 +1,33 @@
+Formulas written as in mathematics: marks of their own, and names and places with subscripts
+=============================================================================================
+
+The distance from the point X₁ Y₁ to the point X₂ Y₂.
+Example: distance from 0 0 to 3 4
+         → 5
+---
+def distance from X₁ Y₁ to X₂ Y₂
+    √((X₂ - X₁)² + (Y₂ - Y₁)²).
+
+x₁ is 0.
+y₁ is 0.
+x₂ is 3.
+y₂ is 4.
+say √((x₂ - x₁)² + (y₂ - y₁)²).
+say 1 + 2 × 3.
+say 8 ÷ 2 ÷ 2.
+say 1 + 3² × 2.
+say 2³ - 1.
+say √16 + 1.
+say 3 ≤ 4.
+say 3 ≠ 3.
+say 2 + 2 ≥ 4.
+say (1 + 2)².
+say distance from x₁ y₁ to x₂ y₂.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison
+    lib/formulas
+    lib/forms

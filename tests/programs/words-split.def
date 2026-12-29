@@ -1,0 +1,16 @@
+Words of many lengths, past eight bytes, with letters and spaces beyond ASCII.
+==============================================================================
+
+found is the words of "a abcdefgh abcdefghi abcdefghij abcdefgh a café cafés one two　three abcdefghi! abcdefghi".
+say the count of found.
+for each word in found:
+    say word " " the length of word.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/joined
+    lib/lists

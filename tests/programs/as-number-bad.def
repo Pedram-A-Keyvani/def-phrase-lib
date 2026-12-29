@@ -1,0 +1,10 @@
+a text that is no number, read as a number, is an error
+=======================================================
+
+say "abc" as a number.
+
+resources
+    lib/numbers
+    lib/grammar
+    lib/console
+    lib/math

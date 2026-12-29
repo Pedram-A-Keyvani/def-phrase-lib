@@ -1,0 +1,2 @@
+error-split.def, line 4: a text cannot be split by nothing
+    say "a b" split by ""

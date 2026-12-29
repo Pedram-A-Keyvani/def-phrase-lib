@@ -1,0 +1,57 @@
+A question is denied in its own words: `is not`, `are not`, `does not`.
+=======================================================================
+
+def NAME is known
+    ["add", "greet"] contains NAME.
+
+def HAND beats OTHER
+    HAND > OTHER.
+
+def the values A and B are alike
+    A = B.
+
+def HAND matches OTHER
+    HAND = OTHER.
+
+def HAND carries LOAD
+    HAND > LOAD.
+
+def the state of NAME
+    "unknown" when NAME is not known;
+    otherwise "known".
+
+say the state of "add".
+say the state of "fly".
+n is 5.
+text is "a, b".
+say n is not a text.
+say n is not a number.
+say n is not at least 3 + 3.
+say n + 1 is not more than 6.
+say text does not contain "c".
+say text does not start with "a".
+say text does not end with "c".
+say 3 does not beat 2.
+say 3 does not match 2.
+say 3 does not carry 2.
+say (a new table) does not have "x".
+say the values 1 and 2 are not alike.
+say both n is not nothing and text is not empty.
+say "no file" when file "none.txt" does not exist.
+done is not text is a number.
+say done.
+n is not known?
+    say "n is not known".
+
+resources
+    lib/grammar
+    lib/console
+    lib/comparison
+    lib/logic
+    lib/lists
+    lib/forms
+    lib/files
+    lib/text
+    lib/kinds
+    lib/math
+    lib/tables

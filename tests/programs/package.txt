@@ -1,0 +1,25 @@
+lib from github.com/Pedram-A-Keyvani/def-phrase-lib
+    comparison    v0.1.0
+    console       v0.1.0
+    errors        v0.1.0
+    files         v0.1.0
+    formats       v0.1.0
+    forms         v0.1.0
+    formulas      v0.1.0
+    joined        v0.1.0
+    kernel        v0.1.0
+    kinds         v0.1.0
+    grammar       v0.1.0
+    lists         v0.1.0
+    logic         v0.1.0
+    math          v0.1.0
+    number-words  v0.1.0
+    numbers       v0.1.0
+    parallel      v0.1.0
+    random        v0.1.0
+    tables        v0.1.0
+    text          v0.1.0
+    things        v0.1.0
+    time          v0.1.0
+
+replace github.com/Pedram-A-Keyvani/def-phrase-lib => ../..

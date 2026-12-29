@@ -1,0 +1,2 @@
+error-zero.def, line 4: cannot divide by zero
+    say 1 / 0

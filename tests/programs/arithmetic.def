@@ -1,0 +1,22 @@
+arithmetic: `* /` before `+ -`, from the left; squared, half, percent and rounding
+==================================================================================
+
+say 1 + 2 * 3.
+say 10 - 2 - 3.
+say 100 / 5 / 2.
+say 7 / 2.
+say 2 * 3 + 4 * 5.
+say 5 squared.
+say half of 9.
+say 20 percent of 50.
+say 22.857 rounded to 1 place.
+say 2.5 rounded.
+say 3.5 rounded.
+say "3" + 4.
+say 0.1 + 0.2.
+say 1.5 * 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

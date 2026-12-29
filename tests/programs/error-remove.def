@@ -1,0 +1,10 @@
+removing what is not in the list
+================================
+
+items is ["a"].
+remove "b" from items.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/lists

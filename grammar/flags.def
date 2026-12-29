@@ -4,7 +4,7 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 ========================================================================================================
 
 What two of the flags do: they make other words of the one they are written in.
-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
 c for hooks
     #include "def/flags.c"
 

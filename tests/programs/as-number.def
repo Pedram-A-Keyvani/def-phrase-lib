@@ -1,0 +1,12 @@
+texts read as numbers, the environment's too
+============================================
+
+say "8000" as a number + 1.
+say "2.5" as a number * 2.
+say the environment "DEF_PHRASE_TEST_PORT" or else "8000" as a number.
+
+resources
+    lib/numbers
+    lib/grammar
+    lib/console
+    lib/math

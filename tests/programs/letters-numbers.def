@@ -1,0 +1,36 @@
+texts read as numbers, texts compared as texts, and letters by their codes
+==========================================================================
+
+texts read as numbers
+---------------------
+for each t in [" 42 ", "-7", "+3", "1.5", ".5", "5.", "1e3", "1.5E+2", "2e-1", "-0.0", "9223372036854775807"]:
+    say t as a number.
+
+texts that are not numbers are compared as texts
+------------------------------------------------
+say "1e3" = 1000.
+say " 5" = 5.
+for each t in ["", ".", "+", "e5", "1e", "1.2.3", "5+", "--1", "inf", "nan", "0x10", "1_0"]:
+    say t = t.
+    say t = 0.
+
+letters, their codes and as json
+--------------------------------
+for each n in [34, 92, 10, 13, 9, 8, 12, 1, 31, 65, 127, 233, 8364, 128512]:
+    one is the letter with code n.
+    say the code of one.
+    say (one as a text) as json.
+say "plain text, é and 😀" as json.
+say the length of (the time).
+say the length of today.
+
+resources
+    lib/numbers
+    lib/grammar
+    lib/console
+    lib/comparison
+    lib/forms
+    lib/formats
+    lib/math
+    lib/text
+    lib/time
