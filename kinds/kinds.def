@@ -10,8 +10,6 @@ machine VALUE is a whole number
     answers int
     given value, gives bool
         return VALUE.tag == DL_INT;
-    Proofs:
-    VALUE is a number when VALUE is a whole number.
 
 True if VALUE is a number, whole or not.
 Example: 0.5 is a number
@@ -21,9 +19,6 @@ machine VALUE is a number
     answers int or float
     given value, gives bool
         return VALUE.tag == DL_INT || VALUE.tag == DL_FLOAT;
-    Proofs:
-    VALUE is not a text when VALUE is a number.
-    VALUE is not nothing when VALUE is a number.
 
 True if VALUE is true or false, as a question answers.
 Example: 1 > 2 is true or false
@@ -42,10 +37,6 @@ machine VALUE is a text
     answers text
     given value, gives bool
         return VALUE.tag == DL_TEXT;
-    Proofs:
-    VALUE is not a table when VALUE is a text.
-    VALUE is not a list when VALUE is a text.
-    VALUE is not nothing when VALUE is a text.
 
 True if VALUE is a list: numbers counted through and texts made one at a time are lists too.
 Example: [1] is a list
@@ -55,9 +46,6 @@ machine VALUE is a list
     answers list
     given value, gives bool
         return VALUE.tag == DL_LIST || VALUE.tag == DL_RANGE || VALUE.tag == DL_STREAM;
-    Proofs:
-    VALUE is not a table when VALUE is a list.
-    VALUE is not nothing when VALUE is a list.
 
 True if VALUE is a table.
 Example: a new table is a table
@@ -67,8 +55,6 @@ machine VALUE is a table
     answers table
     given value, gives bool
         return VALUE.tag == DL_TABLE;
-    Proofs:
-    VALUE is not nothing when VALUE is a table.
 
 True if VALUE is nothing: what a table gives for a name it does not have.
 Example: a new table at "missing" is nothing

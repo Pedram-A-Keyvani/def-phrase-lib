@@ -4,6 +4,7 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- The words of `kinds` have no `Proofs:`: the compiler takes from `answers int or float` that a number is no text. It needs def-phrase v0.61.0.
 - **Most shared words say what always holds of them**, so more of what a program says of itself can be proven: `the average of ITEMS` is a number,
   `a random item of LIST` is one of it, `add ITEM to LIST` leaves it with something in it. 139 lines are proven, and those of words in C are
   tested with odd values. It needs def-phrase v0.60.0.

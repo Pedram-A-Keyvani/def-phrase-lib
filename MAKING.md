@@ -52,7 +52,7 @@ Take the first that is enough:
 
 4. **Prove it.** `def-phrase proofs FILE`. A line that is not shown is taken out, or its reason is found. Nearly every shared word has one:
    the least or the most it gives, its kind, or what a place is afterwards (`The count of LIST > 0 when it ends`). Leave it out only when
-   nothing useful always holds, as of a word that prints.
+   nothing useful always holds, as of a word that prints, or when `answers` or `gives` says it already.
 5. **Write the find index.** `def-phrase index --write PROGRAM`, with a program that lists the chapter.
 6. **[Test it](#tests)**, and [measure it](#speed) when it has a loop or C.
 7. **Say it** in [CHANGELOG.md](CHANGELOG.md), under **Next**.
