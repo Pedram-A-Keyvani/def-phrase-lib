@@ -7,17 +7,20 @@ What the hook below shares: how `given` and `answers` lines are read.
 c for hooks
     #include "def/machine.c"
 
-A word whose body is C, once for each kind of values it takes: a `given` line lists one kind
-for each argument, in order, then `gives` the kind of value it makes (or several kinds, with `or`
-between). The C lines below it are the function body, where the arguments go by their names.
--------------------------------------------------------------------------------------------------
-
-Under `Proofs:`, an `answers` line lets the compiler answer a question while compiling, when it knows the
-kinds: `answers int or float` says the word is true exactly when its argument is one of those;
-`answers and`, `answers or` and `answers not` say it joins or turns such questions. `answers <`, or another
-sign, says that it is C's sign for two numbers. What it needs, and what is under `Proofs:`, say what else always
-holds of the word: the compiler takes the word's own word for it, as it does not read C.
-----------------------------------------------------------------------------------------------------------------
+A word whose body is C, once for each kind of values it takes. The C goes further in, under a line of its own that says
+which kinds it is for, and has the arguments by their names. The words of such lines:
+  given      the kinds the word takes here, one for each argument, in order. The first line whose kinds fit is the one that runs.
+             `nothing` says that it takes none.
+  gives      the kind the C below makes, or several with `or` between: `gives int or float`. Without it, the word gives nothing.
+  kept       after a kind: the C takes the value over, and lets go of it itself.
+  of         a list whose items are all of one kind: `list of int`.
+  or         between kinds: one of them.
+  answers    under `Proofs:`, what the compiler may work out itself, in place of the C. `Answers int or float.` is true exactly when
+             the argument is one of those. `Answers and.`, `or` and `not` join or turn such questions. `Answers <.`, or
+             another sign, is C's sign for two numbers.
+What it needs, and what is under `Proofs:`, say what else always holds of the word: the compiler takes the word's own word for
+it, as it does not read C.
+------------------------------------------------------------------------------------------------------------------------------------
 language machine
     hook define WORD
         WORD["reads"] is "machine".
