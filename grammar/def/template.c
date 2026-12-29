@@ -1,6 +1,6 @@
 /* The body of a `template` as C (grammar/template.def). The parts of the text are known while compiling, and how long they are,
-#include <ctype.h>
  * so the word measures the values, takes room once and copies: no text is made on the way to another. */
+#include <ctype.h>
 
 typedef struct { List lines; const Line *at; Text text; size_t length; int uses[8]; } Filled; /* text: the part being written; length: of all of them */
 
