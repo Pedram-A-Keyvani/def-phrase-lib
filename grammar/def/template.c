@@ -66,4 +66,7 @@ static void written_as_c(Word *word, const Line *header) {
     word->line->below = (List){0};
     push(&word->line->below, version);
     word->does = CCODE, word->reads = BODY_VERSIONS;
+    Version *only = version_added(word, version);
+    for (int n = 0; n < word->takes; n++) only->given[n] = "value";
+    only->gives = kind_named("text"), push(&only->among, (void *)only->gives);
 }

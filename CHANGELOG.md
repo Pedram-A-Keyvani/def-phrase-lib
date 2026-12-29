@@ -4,6 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **`machine` reads its own body**, as `def` does: `given`, `gives`, `kept` and `answers` are the library's (`grammar/def/machine.c`), and the compiler
+  knows none of them. How a word in C is written can change without a new compiler.
 - **What a word in C `answers` is under its `Proofs:`**, with the rest that it promises: `Answers int or float.` The compiler refuses one that its C
   or another line contradicts, and a test compares each with what the C gives.
 - The words of `kinds` have no `Proofs:`: the compiler takes from `answers int or float` that a number is no text. It needs def-phrase v0.61.0.
