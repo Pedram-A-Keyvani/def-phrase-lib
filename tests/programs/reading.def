@@ -1,0 +1,27 @@
+How lines are read that another holds, whichever it is, and a question about the sentence before
+================================================================================================
+
+Count is 0. Total is count + 1.
+Until it > 5:
+    Count goes up by 2.
+Repeat until total <= 3:
+    Total goes down by 1.
+If total = 3:
+    For each n in [1, 2]:
+        Say n + total.
+Otherwise:
+    Say "no".
+Say (1 + 2 from lib/math).
+A horse has odds and name.
+Horse is a horse with odds 2 and name "Red".
+The odds of horse is (the odds of horse) * 2 when total = 3.
+Say the odds of horse.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/lists
+    lib/things

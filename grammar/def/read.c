@@ -1919,6 +1919,16 @@ static const char *name_part(Reading *r, int from, int to, int depth) {
 }
 /* PHRASE is VALUE, where PHRASE is a part of a name through words (name_part): the value is put in
  * that part, as `NAME[K]... is VALUE` puts it. `x of point is 10` is `point["x"] is 10`. */
+/* NODE was read from a line that is not as it is written: from the token FIRST on it has the words of its line BY tokens on, and before that
+ * none of them. SEEN: a node may stand twice */
+static void moved(Node *node, int first, int by, List *seen) {
+    if (!node) return;
+    for (size_t i = 0; i < seen->length; i++) if (seen->at[i] == node) return;
+    push(seen, node);
+    if (node->to <= first) node->from = node->to = 0;
+    else node->from += by, node->to += by;
+    for (int i = 0; node->what == CALL && i < node->length; i++) moved(node->at[i], first, by, seen);
+}
 static Node *put_through(Reading *r, int to) {
     for (int k = 1, depth = 0; k < to - 1; k++) {
         depth += step(r->tokens.at[k - 1]);
@@ -1935,7 +1945,11 @@ static Node *put_through(Reading *r, int to) {
         size_t cells = (size_t)(again.tokens.length + 1) * (again.tokens.length + 1);
         again.memo = take(cells * sizeof *again.memo), again.done = take(cells);
         Node *put = put_under(&again, again.tokens.length);
-        if (put) return put;
+        if (!put) continue;
+        int value = again.tokens.length - (to - k - 1); /* where what it is starts */
+        List seen = {0};
+        moved(put, value, k + 1 - value, &seen);
+        return put;
     }
     return NULL;
 }
@@ -2807,6 +2821,8 @@ static void repeat_before(Program *program, Line *line, const Tokens *tokens, Wo
     push(&one, question);
     no_lines_needed = !line->below.length;
     const Statement *truth = statements(program, &one, scope).at[0];
+    List seen = {0};
+    moved(truth->node, 0, at, &seen);
     before->what = under->what = BLOCK, before->id = node_numbered(), under->id = node_numbered();
     push(&before->block, read->at[--read->length]);
     under->block = truth->block;

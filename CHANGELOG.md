@@ -4,6 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- `def-phrase read` says every sentence: those under `if`, `repeat`, `until` and `for each` were left out, and the words of `until it ...`,
+  `(1 + 2 from lib/math)` and `the odds of horse is ... when ...` were told of the wrong place.
 - **`template` is in `grammar`**, with the other languages. Take `lib/template` out of `package.txt` and `resources`. A template needs no
   other chapter now, keeps its blank lines, and is filled in in a third of the time.
 - `for each NAMES in ITEMS` and `REST is 0 when left out` are made by the library's own C. The compiler has no flag left that is the library's.

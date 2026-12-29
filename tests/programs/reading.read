@@ -1,0 +1,61 @@
+4	6-8	0-5,9-10	NAME is VALUE
+4	=	count is 0	count is 0	0:4:0
+5	0-5	6-12	STEP until QUESTION BODY
+5	9-10	6-8,11-12	A > B
+5	=	until it > 5	until (it > 5)	0:5:0
+4	6-8	0-5,9-18	NAME is VALUE
+4	15-16	9-14,17-18	A + B
+4	=	total is count + 1	total is (count + 1)	0:4:12
+6	6-10,11-13,14-16	0-5,17-18	NUMBER goes up by AMOUNT
+6	=	count goes up by 2	count goes up by 2	0:6:0
+7	0-6,7-12	13-23	repeat until QUESTION BODY
+7	19-21	13-18,22-23	A <= B
+7	=	repeat until total <= 3	repeat until (total <= 3)	0:7:0
+8	6-10,11-15,16-18	0-5,19-20	NUMBER goes down by AMOUNT
+8	=	total goes down by 1	total goes down by 1	0:8:0
+9	0-2	3-12	if QUESTION THEN otherwise ELSE
+9	9-10	3-8,11-12	A = B
+9	=	if total = 3	if (total = 3)	0:9:0
+10	0-3,4-8,11-13	9-10,14-20	for each ITEM in ITEMS BODY
+10	=	for each n in [1, 2]	for each n in [1, 2]	0:10:0
+11	0-3	4-13	say VALUE
+11	6-7	4-5,8-13	A + B
+11	=	say n + total	say (n + total)	0:11:0
+13	0-3	4-8	say VALUE
+13	=	say "no"	say "no"	0:13:0
+14	0-3	4-25	say VALUE
+14	7-8	5-6,9-10	A + B
+14	=	say (1 + 2 from lib/math)	say ((1 + 2) from lib/math)	0:14:0
+16	6-8	0-5,9-43	NAME is VALUE
+16	9-10,11-16,17-21,22-26,29-32,33-37	27-28,38-43	a horse with odds ODDS and name NAME
+16	=	horse is a horse with odds 2 and name "Red"	horse is (a horse with odds 2 and name "Red")	0:16:0
+17	45-49	21-44,50-59	RULE when QUESTION
+17	41-42	21-40,43-44	A * B
+17	22-25,26-30,31-33	34-39	the odds of HORSE
+17	56-57	50-55,58-59	A = B
+17	=	the odds of horse is (the odds of horse) * 2 when total = 3	the odds of horse is ((the odds of horse) * 2) when (total = 3)	0:17:0
+18	0-3	4-21	say VALUE
+18	4-7,8-12,13-15	16-21	the odds of HORSE
+18	=	say the odds of horse	say (the odds of horse)	0:18:0
+15	6-8	0-5,9-20	NAME is VALUE
+15	9-10,11-14,15-20		a new table
+15	=	thing is a new table	thing is (a new table)	0:15:0
+15	0-3,9-11,18-20	4-8,12-17,21-27	put VALUE in TABLE at KEY
+15	=	put ODDS in thing at "odds"	put ODDS in thing at "odds"	0:15:0
+15	0-3,9-11,18-20	4-8,12-17,21-27	put VALUE in TABLE at KEY
+15	=	put NAME in thing at "name"	put NAME in thing at "name"	0:15:0
+15	=	thing	thing	0:15:0
+15	0-4,12-14	5-11,15-20	part KEY of THING
+15	=	part "odds" of HORSE	part "odds" of HORSE	0:15:0
+15	17-21	0-16,22-47	RULE when QUESTION
+15	6-9	0-5,10-16	TABLE has KEY
+15		22-47	not QUESTION
+15	33-35,36-39,40-47	22-32	VALUE is nothing
+15	=	HORSE has "odds" when the result is not nothing	(HORSE has "odds") when ((the result is not nothing))	0:15:0
+15	0-4,12-14	5-11,15-20	part KEY of THING
+15	=	part "name" of HORSE	part "name" of HORSE	0:15:0
+15	17-21	0-16,22-47	RULE when QUESTION
+15	6-9	0-5,10-16	TABLE has KEY
+15		22-47	not QUESTION
+15	33-35,36-39,40-47	22-32	VALUE is nothing
+15	=	HORSE has "name" when the result is not nothing	(HORSE has "name") when ((the result is not nothing))	0:15:0

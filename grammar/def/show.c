@@ -8,9 +8,23 @@
 #include <string.h>
 
 static bool mark(Tokens tokens, int i, const char *text) { return tokens.at[i].kind == MARK && !strcmp(tokens.at[i].text, text); }
-/* a part written in parentheses takes them with it, as far as its word's own range */
+/* a part written in parentheses takes them with it, as far as its word's own range, and what chooses in them: `(1 + 2 from lib/math)` */
 static void widen(Tokens tokens, const Node *inside, int *from, int *to) {
     *from = inside->from, *to = inside->to;
+    for (int i = 0; inside->to <= inside->from && inside->what == CALL && i < inside->length; i++) { /* no words of its own: those of its parts */
+        int start, end;
+        if (!inside->at[i]) continue;
+        widen(tokens, inside->at[i], &start, &end);
+        if (end > start && (*to <= *from || start < *from)) *from = start;
+        if (end > *to) *to = end;
+    }
+    if (*to <= *from) return;
+    if (*from > 0 && *to < tokens.length && mark(tokens, *from - 1, "(")) {
+        int end = *to;
+        for (int depth = 1; end < tokens.length; end++)
+            if (!(depth += mark(tokens, end, "(") - mark(tokens, end, ")"))) break;
+        if (end < tokens.length) *to = end;
+    }
     while (*from > 0 && *to < tokens.length && mark(tokens, *from - 1, "(") && mark(tokens, *to, ")")) --*from, ++*to;
 }
 static int letters_to(const char *text, int at) {
@@ -57,15 +71,16 @@ static void shown_phrases(const Program *program, const Line *line, Tokens token
         Text parts = {0}, fixed = {0};
         for (int i = 0; i < node->length; i++) {
             const Node *inside = node->at[i];
-            if (!inside || inside->to <= inside->from) continue;
             int from, to;
+            if (!inside) continue;
             widen(tokens, inside, &from, &to);
+            if (to <= from) continue;
             if (from < node->from || to > node->to) from = inside->from, to = inside->to;
             memset(own + from, 0, to - from);
             span(&parts, line->text, tokens, from, to);
         }
         for (int i = node->from; i < node->to; i++)
-            if (own[i]) span(&fixed, line->text, tokens, i, i + 1);
+            if (own[i] && tokens.at[i].length) span(&fixed, line->text, tokens, i, i + 1);
         if (print) printf("%d\t%s\t%s\t%s\n", line->number, fixed.length ? fixed.at : "", parts.length ? parts.at : "", phrase_of(node->word, tokens, own));
         if (!root && !(node->from > 0 && node->to < tokens.length && mark(tokens, node->from - 1, "(") && mark(tokens, node->to, ")")))
             opens[node->from]++, closes[node->to - 1]++;
@@ -95,6 +110,13 @@ const char *read_as(const Program *program, const Line *line, const Node *node) 
     const char *both = node ? grouped(program, line, node, false, &groups) : NULL;
     return both && groups >= 2 ? strchr(both, '\t') + 1 : NULL;
 }
+static void lines_of(const Program *program, const List *statements);
+/* the lines a word holds, as those under `if`, `repeat` and `until`, wherever it stands in the sentence */
+static void lines_held(const Program *program, const Node *node) {
+    if (!node) return;
+    lines_of(program, &node->block);
+    for (int i = 0; node->what == CALL && i < node->length; i++) lines_held(program, node->at[i]);
+}
 static void lines_of(const Program *program, const List *statements) {
     for (size_t i = 0; i < statements->length; i++) {
         const Statement *statement = statements->at[i];
@@ -103,7 +125,7 @@ static void lines_of(const Program *program, const List *statements) {
         const char *both = line->source == program->top ? grouped(program, line, statement->node, true, &groups) : NULL;
         if (both) printf("%d\t=\t%s\t%s\n", line->number, both, where_of(line));
         lines_of(program, &statement->block);
-        if (statement->node) lines_of(program, &statement->node->block);
+        lines_held(program, statement->node);
     }
 }
 void show_reading(Program *program) {
