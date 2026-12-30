@@ -21,6 +21,11 @@ concurrency: release
 
 jobs:
   test:
+    # each on a computer of its own; `alone` is each chapter by itself
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [programs, library packages examples trusted, alone]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,12 +39,13 @@ jobs:
         env:
           UP: ${{ inputs.up }}
           ONLY_TRY: ${{ inputs.only_try }}
+          TESTS: ${{ matrix.tests }}
         run: |
           [ "$GITHUB_REF" = refs/heads/main ] || [ "$ONLY_TRY" = true ] || { echo "::error::run this on main"; exit 1; }
           tags=$(sh .github/chapters.sh "$UP")
           [ "$tags" ] || { echo "::error::no chapter changed since its last version"; exit 1; }
           echo "$tags"
-          { echo "New versions:"; echo; echo "$tags" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$TESTS" != alone ] || { echo "New versions:"; echo; echo "$tags" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/def-phrase
@@ -48,9 +54,15 @@ jobs:
           persist-credentials: false
       # a checkout gives every file the time it was made; the find index must not look older than the words
       - run: touch def-phrase-lib/*/find.index
-      - run: make -C def-phrase check
+      - run: make -C def-phrase
+      - if: ${{ matrix.tests != 'alone' }}
+        run: sh def-phrase/tests/all.sh ${{ matrix.tests }}
+      - name: The compiler as it is given, and the pages
+        if: ${{ !cancelled() && contains(matrix.tests, 'library') }}
+        run: make -C def-phrase check-given
       # as someone gets it: its newest version alone, with the versions that one uses, which are not all of now
       - name: Each chapter works by itself, with the versions it would get
+        if: ${{ matrix.tests == 'alone' }}
         working-directory: def-phrase-lib
         env:
           UP: ${{ inputs.up }}
