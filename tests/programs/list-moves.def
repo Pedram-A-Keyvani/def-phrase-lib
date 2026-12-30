@@ -20,10 +20,10 @@ Told is "one two three four" split by " ".
 Move item 1 of told to place 3. Remove item 2 of told. Say told.
 
 Few is ["only"]. Remove item 1 of few. Say few.
-(remove item 1 of few) should not work.
-(remove the last item of few) should not work.
-(move item 1 of nums to place 9) should not work.
-(move item 0 of nums to place 1) should not work.
+Remove item 1 of few should not work.
+Remove the last item of few should not work.
+Move item 1 of nums to place 9 should not work.
+Move item 0 of nums to place 1 should not work.
 End the tests.
 
 resources

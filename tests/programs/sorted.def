@@ -12,12 +12,12 @@ def why not ITEMS
 Horses is [a horse with name "Bolt" and odds 7, a horse with name "Ash" and odds 2,
 a horse with name "Cy" and odds 7].
 For each horse in horses sorted by odds: say the name of horse.
-Say the names of (item 1 of (horses sorted by name)).
+Say the names of item 1 of horses sorted by name.
 Say [10, 9.5, 2, 9007199254740993, 9007199254740992] sorted.
 Say ["10", "9", 3] sorted.
 Say ["b", "B", "a", "é", "z", ""] sorted.
-Say ("b a c" split by " ") sorted.
-Say (numbers from 5 to 1) sorted.
+Say "b a c" split by " ", sorted.
+Say numbers from 5 to 1, sorted.
 Say [5, 1, 5, 2] sorted in reverse.
 Say [] sorted.
 Say the first 9 items of [3, 1].

@@ -16,10 +16,10 @@ def VALUE is a date
     For each part in parts:
         For each letter in the letters of part:
             Finish with false when "0123456789" does not contain letter.
-    Year is (item 1 of parts) as a number.
-    Month is (item 2 of parts) as a number.
-    Day is (item 3 of parts) as a number.
-    Finish with false when not (both year > 0 and (month is between 1 and 12)).
+    Year is item 1 of parts as a number.
+    Month is item 2 of parts as a number.
+    Day is item 3 of parts as a number.
+    Finish with false when not (both year > 0 and month is between 1 and 12).
     Day is between 1 and the days in month month of year.
 
 A year, a month and a day as a date.
@@ -29,8 +29,8 @@ Example: the date of day 31 in month 6 of 2026
          → error: month 6 of 2026 has no day 31
 -----------------------------------------------
 def the date of day DAY in month MONTH of YEAR
-    Give up because ("month " MONTH " of " YEAR " has no day " DAY)
-    when not (DAY is between 1 and the days in month MONTH of YEAR).
+    Give up because "month " MONTH " of " YEAR " has no day " DAY
+    when not DAY is between 1 and the days in month MONTH of YEAR.
     Written YEAR and MONTH and DAY.
 
 The year of a date.
@@ -38,7 +38,7 @@ Example: the year of "2026-11-21"
          → 2026
 ---------------------------------
 def the year of DATE
-    (item 1 of the numbers of DATE) as a number.
+    Item 1 of the numbers of DATE, as a number.
     Proofs:
     The result is a number.
 
@@ -47,7 +47,7 @@ Example: the month of "2026-11-21"
          → 11
 ----------------------------------
 def the month of DATE
-    (item 2 of the numbers of DATE) as a number.
+    Item 2 of the numbers of DATE, as a number.
     Proofs:
     The result is a number.
 
@@ -56,7 +56,7 @@ Example: the day of "2026-11-21"
          → 21
 ---------------------------------------------
 def the day of DATE
-    (item 3 of the numbers of DATE) as a number.
+    Item 3 of the numbers of DATE, as a number.
     Proofs:
     The result is a number.
 
@@ -75,14 +75,14 @@ Example: the month name of "2026-11-21"
 def the month name of DATE
     Months is ["January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"].
-    Item (the month of DATE) of months.
+    Item place of months, where place is the month of DATE.
 
 A date as it is said.
 Example: "2026-11-21" in words
          → "21 November 2026"
 ------------------------------
 def DATE in words
-    (the day of DATE) " " (the month name of DATE) " " (the year of DATE).
+    "{the day of DATE} {the month name of DATE} {the year of DATE}".
     Proofs:
     The result is a text.
 
@@ -134,7 +134,7 @@ Example: 3 months after "2026-11-30"
 ---------------------------------------------------------------------------------------
 def COUNT months after DATE
 def COUNT month after DATE
-    Give up because ("months are counted in whole numbers, not " COUNT)
+    Give up because "months are counted in whole numbers, not " COUNT
     when not (COUNT = (COUNT rounded)).
     Months is (the year of DATE) * 12 + (the month of DATE) - 1 + COUNT.
     Year is (months / 12) rounded down.
@@ -183,7 +183,7 @@ Example: the years from "2000-12-01" to "2026-11-21"
 def the years from START to END
     Finish with 0 - the years from END to START when START is after END.
     Years is the year of END - the year of START.
-    Years - 1 when (years years after START) is after END;
+    Years - 1 when years years after START is after END;
     otherwise years.
 
 True if DATE comes before OTHER.
@@ -208,7 +208,7 @@ Example: 2100 is a leap year
 -------------------------------
 def YEAR is a leap year
     Both (the remainder of YEAR divided by 4) = 0
-    and either (not ((the remainder of YEAR divided by 100) = 0))
+    and either not ((the remainder of YEAR divided by 100) = 0)
     or (the remainder of YEAR divided by 400) = 0.
 
 How many days a month has, from 1, January, to 12.
@@ -216,10 +216,10 @@ Example: the days in month 2 of 2028
          → 29
 --------------------------------------------------
 def the days in month MONTH of YEAR
-    Give up because ("a year has the months 1 to 12, not " MONTH)
-    when not (MONTH is between 1 and 12).
+    Give up because "a year has the months 1 to 12, not " MONTH
+    when not MONTH is between 1 and 12.
     29 when both MONTH = 2 and YEAR is a leap year;
-    otherwise (item MONTH of [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) as a number.
+    otherwise item MONTH of [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as a number.
     Proofs:
     The result is a number.
 
@@ -230,19 +230,19 @@ The numbers of a date.
 ----------------------
 def the numbers of DATE
         Only in this chapter.
-    Give up because ("a date is written like 2026-11-21, not " DATE) when DATE is not a date.
+    Give up because "a date is written like 2026-11-21, not " DATE when DATE is not a date.
     Numbers is [].
     For each part in DATE split exactly by "-":
-        Add (part as a number) to numbers.
+        Add part as a number to numbers.
     Numbers.
 
 A date as it is written, with zeros before a short number.
 ----------------------------------------------------------
 def written YEAR and MONTH and DAY
         Only in this chapter.
-    Give up because "a date is in a year from 1 to 9999" when not (YEAR is between 1 and 9999).
-    [(the part of (10000 + YEAR) from 2 to 5), (the part of (100 + MONTH) from 2 to 3),
-    (the part of (100 + DAY) from 2 to 3)] joined with "-".
+    Give up because "a date is in a year from 1 to 9999" when not YEAR is between 1 and 9999.
+    [the part of (10000 + YEAR) from 2 to 5, the part of (100 + MONTH) from 2 to 3,
+    the part of (100 + DAY) from 2 to 3] joined with "-".
     Proofs:
     The result is a text.
 
@@ -263,7 +263,7 @@ The date that is NUMBER days after 1 January of the year 1.
 -----------------------------------------------------------
 def the date of day number NUMBER
         Only in this chapter.
-    Give up because ("days are counted in whole numbers, not " NUMBER)
+    Give up because "days are counted in whole numbers, not " NUMBER
     when not (NUMBER = (NUMBER rounded)).
     Day is NUMBER + 306.
     Year is (day / 365.2425) rounded down.

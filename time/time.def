@@ -7,7 +7,7 @@ Example: the time now as "%H:%M"
          → "14:05", the time now (not checked)
 -----------------------------------------------------------------------------------------------
 def the time now as FORMAT
-    The clock of the system as (FORMAT as a text).
+    The clock of the system as FORMAT as a text.
     Proofs:
     The result is a text.
 

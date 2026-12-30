@@ -1,0 +1,10 @@
+A word is said as its phrase, not as other languages call theirs.
+=================================================================
+
+Say the sum of([1, 2]).
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/math

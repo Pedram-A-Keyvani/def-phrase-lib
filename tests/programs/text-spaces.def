@@ -1,13 +1,13 @@
 `trimmed`, and the spaces it takes off: ASCII, no-break and wide ones
 =====================================================================
 
-Say "[" ("  hi " trimmed) "]".
-Say "[" ("   " trimmed) "]".
-Say "[" ("" trimmed) "]".
-Say "[" ("é" trimmed) "]".
-Say "[" (" é " trimmed) "]".
-Say "[" (5 trimmed) "]".
-Say (the letter with code 8203) "|" ((the letter with code 8203) trimmed).
+Say "[{text}]", where text is "  hi " trimmed.
+Say "[{text}]", where text is "   " trimmed.
+Say "[{text}]", where text is "" trimmed.
+Say "[{text}]", where text is "é" trimmed.
+Say "[{text}]", where text is " é " trimmed.
+Say "[{5 trimmed}]".
+Wide is the letter with code 8203. Say "{wide}|{wide trimmed}".
 Nb is the letter with code 160.
 Ideo is the letter with code 12288.
 Em is the letter with code 8195.
@@ -16,18 +16,18 @@ Zw is the letter with code 8203.
 Hair is the letter with code 8200.
 Ends is ideo "" em.
 w is nb "a" ends.
-Say "[" (w trimmed) "]".
+Say "[{w trimmed}]".
 w is "a" thin.
-Say "[" (w trimmed) "]".
+Say "[{w trimmed}]".
 w is hair "" zw.
-Say "[" (w trimmed) "]".
+Say "[{w trimmed}]".
 Say " " is blank.
 Say "a" is blank.
 Say "" is blank.
 Say "  " is blank.
-Say (the letter with code 160) is blank.
-Say (the letter with code 8203) is blank.
-Say (the letter with code 31) is blank.
+Say the letter with code 160 is blank.
+Say the letter with code 8203 is blank.
+Say the letter with code 31 is blank.
 Say bytes in "é".
 Say byte 1 of "a".
 Say bytes 2 to 3 of "abcd".

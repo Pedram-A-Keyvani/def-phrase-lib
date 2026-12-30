@@ -14,10 +14,10 @@ def VALUE should be EXPECTED
     If VALUE = EXPECTED:
         Count a test that held.
     Otherwise:
-        Count a test that failed as ("this is " VALUE ", and should be " EXPECTED).
+        Count a test that failed as "this is " VALUE ", and should be " EXPECTED.
 
 A test that STEP goes wrong. `the reason` says why it did.
-Example: (delete file "no such file") should not work.
+Example: delete file "no such file" should not work.
 ----------------------------------------------------------
 machine STEP should not work
         STEP is worked out later.
@@ -32,7 +32,7 @@ Ends the tests: says how many there were, or gives up when some failed, so that 
 Example: End the tests.
 --------------------------------------------------------------------------------------------------------------
 def end the tests
-    Give up because (the failed tests " of " the tests so far " tests failed")
+    Give up because the failed tests " of " the tests so far " tests failed"
     when the failed tests > 0.
     Say the tests so far " tests, none failed".
 

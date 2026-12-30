@@ -8,11 +8,11 @@ Double 2 should be 4.
 1 + double 2 should be 5.
 ["a", 1] should be ["a", 1].
 "tea" should be "milk".
-(delete file "no/such/file") should not work.
+Delete file "no/such/file" should not work.
 Say the reason.
-(say "fine") should not work.
+Say "fine" should not work.
 (1 / 0) should not work.
-(double 3) should not work.
+Double 3 should not work.
 End the tests.
 
 resources

@@ -25,7 +25,7 @@ Say "/admin/users" starts with "/admin/".
 Say "/admin/users" starts with "/user".
 Say "visits, time ,  x" split by ",".
 Say "/admin//" without "/" at the end.
-Say the count of ("a,b,,c" split by ",").
+Say the count of "a,b,,c" split by ",".
 None is [].
 Is none empty?
     Say "none is empty".

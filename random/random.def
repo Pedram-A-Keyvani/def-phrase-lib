@@ -27,7 +27,7 @@ Example: a random number up to 5
 def a random number up to LAST
     Last is LAST as a number.
     Give up because "a random number is chosen up to a whole number from 0"
-    when not (both (last is a whole number) and last >= 0).
+    when not (both last is a whole number and last >= 0).
     Finish with a random whole number when last = the largest whole number.
     Many is last + 1.
     Repeat while true:
@@ -46,8 +46,8 @@ def a random number between LOW and HIGH
     Low is LOW as a number.
     High is HIGH as a number.
     Give up because "a random number is chosen between whole numbers"
-    when not (both (low is a whole number) and (high is a whole number)).
-    Give up because ("no whole number lies between " low " and " high) when low > high.
+    when not both low is a whole number and high is a whole number.
+    Give up because "no whole number lies between " low " and " high when low > high.
     Low + a random number up to (high - low).
     Proofs:
     The result >= LOW.
@@ -57,7 +57,7 @@ Example: a random item of ["rock", "paper", "scissors"]
          → one of them, like "paper"
 -------------------------------------------------------
 def a random item of LIST
-    Item (a random number between 1 and the count of LIST) of LIST.
+    Item pick of LIST, where pick is a random number between 1 and the count of LIST.
     Proofs:
     The result is one of LIST.
 

@@ -94,6 +94,7 @@ typedef enum { PAGE_SAID, PAGE_DEF, PAGE_OTHER, PAGE_RAW } PageKind;
 
 static void page_named(Page *page, Line *line);
 static void page_texts(Page *page, Line *line);
+static void page_formulas(Page *page, Line *line);
 static void page_piece(List *pieces, const Line *line, const char *start, int from) {
     Piece *piece = take(sizeof *piece);
     *piece = (Piece){from, (int)(start - line->text), line->number, line->text};
@@ -143,6 +144,7 @@ static Line *page_words(Page *page, PageEnd *end) {
     Line *made = page_line(first, text);
     made->pieces = pieces;
     const Line *told = page_line(made, form("%s", made->text));
+    page_formulas(page, made);
     page_texts(page, made);
     page_named(page, made);
     if (strcmp(told->text, made->text)) made->told = told;
@@ -208,6 +210,54 @@ static void page_bracket(Naming *n, const char *at, const char *bracket) { /* on
     size_t length = n->text.length;
     page_copied(n, at, at + 1);
     n->text.length = length, add(&n->text, "%s", bracket);
+}
+/* ---- `2 * (a + b)`: brackets are for formulas, with a sign in them or beside them. A sentence says its parts in words, and one that needs
+ * it by a name after `where`. */
+static bool page_sign(Token token) { return token.kind == SIGN || (token.kind == MARK && !strstr(",;?.()[]{}", token.text)); }
+/* whether FROM..TO is written as a statement that is in brackets itself says: `(3 squared from lib/math)` */
+static bool page_chooses(const Program *program, const Tokens *tokens, int from, int to) {
+    for (size_t i = 0; i < program->declared.length; i++) {
+        const Declared *entry = program->declared.at[i];
+        const Tokens *words = &entry->words;
+        if (strcmp(entry->kind, "statement") || words->length < 4 || strcmp(words->at[0].text, "(")) continue;
+        bool all = true;
+        for (int w = 1; w + 1 < words->length && all; w++) {
+            if (page_upper(words->at[w].text[0])) continue;
+            all = false;
+            for (int t = from; t < to && !all; t++) all = tokens->at[t].kind == WORD && !strcmp(tokens->at[t].text, words->at[w].text);
+        }
+        if (all) return true;
+    }
+    return false;
+}
+static void page_formulas(Page *page, Line *line) {
+    if (!strchr(line->text, '(')) return;
+    Tokens tokens = tokens_of(line, line->text);
+    for (int open = 0; open < tokens.length; open++) {
+        if (tokens.at[open].kind != MARK || strcmp(tokens.at[open].text, "(")) continue;
+        int close = open, depth = 0;
+        bool sign = open && page_sign(tokens.at[open - 1]);
+        for (; close < tokens.length; close++) {
+            Token token = tokens.at[close];
+            if (token.kind == MARK && strchr("([{", *token.text)) depth++;
+            if (token.kind == MARK && strchr(")]}", *token.text) && !--depth) break;
+            sign |= depth == 1 && page_sign(token);
+        }
+        if (close == tokens.length) return; /* said where the sentence is read */
+        const char *text = line->text, *in = text + tokens.at[open].at + 1, *end = text + tokens.at[close].at;
+        const char *before = in - 1, *after = end + 1;
+        sign |= close + 1 < tokens.length && page_sign(tokens.at[close + 1]);
+        sign |= (unsigned char)*after >= 0x80 || (before > text && (unsigned char)before[-1] >= 0x80); /* `√(a)`, `(a)²` */
+        if (sign || page_chooses(page->program, &tokens, open + 1, close)) continue;
+        if (before > text && page_letter(before[-1])) { /* `sqrt(2)`, as other languages say it: what it is here is said where it does not read */
+            FactKept *kept = take(sizeof *kept);
+            *kept = (FactKept){"in brackets", copy(in, (size_t)(end - in)), line};
+            push(&line->facts, kept);
+            continue;
+        }
+        PAGE_WRONG(page, line, under(line, (Token){MARK, "(", tokens.at[open].at, (int)(end + 1 - before)}),
+                   "brackets are for formulas, as `2 * (a + b)`%s. Say this as `%s`", memchr(in, '"', (size_t)(end - in)) ? ", and a text has values in it, as `\"You have {chips} chips\"`" : "", brackets_said(line->text));
+    }
 }
 /* ---- `"You have {chips} chips."`: a text with values in it is those parts joined, `("You have " chips " chips.")`. `{{` and `}}` are the signs themselves. */
 /* the letters FROM..TO of a text, as a text of their own */

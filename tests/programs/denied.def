@@ -34,7 +34,7 @@ Say text does not end with "c".
 Say 3 does not beat 2.
 Say 3 does not match 2.
 Say 3 does not carry 2.
-Say (a new table) does not have "x".
+Say a new table does not have "x".
 Say the values 1 and 2 are not alike.
 Say both n is not nothing and text is not empty.
 Say "no file" when file "none.txt" does not exist.

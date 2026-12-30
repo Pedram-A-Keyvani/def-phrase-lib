@@ -7,7 +7,7 @@ Example: For each file in the files in "notes": say the text of file file.
 ----------------------------------------------------------------------------------------------------------------------------------
 def the files in FOLDER
     Files is [].
-    For each path in the paths in FOLDER: add path to files when not (folder path exists).
+    For each path in the paths in FOLDER: add path to files when not folder path exists.
     Files.
     Proofs:
     The result is a list.
@@ -43,15 +43,15 @@ Deletes the folder at PATH, which must be empty: what is in it is deleted first,
 Example: delete folder "notes/2026"
 -------------------------------------------------------------------------------------------------------------
 def delete folder PATH
-    Give up because ("cannot delete the folder " PATH ": there is none")
-    when not (folder PATH exists).
+    Give up because "cannot delete the folder " PATH ": there is none"
+    when not folder PATH exists.
     The system removes PATH.
 
 The paths of all that is in FOLDER, by name.
 --------------------------------------------
 def the paths in FOLDER
         Only in this chapter.
-    The path in FOLDER of each name in ((the names the system finds in FOLDER) sorted).
+    Found is the names the system finds in FOLDER, sorted. The path in FOLDER of each name in found.
 
 The path of what is in FOLDER under the name NAME.
 --------------------------------------------------

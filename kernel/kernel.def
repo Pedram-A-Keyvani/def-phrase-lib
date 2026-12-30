@@ -36,7 +36,7 @@ def VALUE from a record
     For each piece in VALUE split exactly by "\\":
         Piece is piece with "\t" replaced by a tab.
         Piece is piece with "\n" replaced by a line break.
-        Add (piece with "\" replaced by an empty text) to pieces.
+        Add piece with "\" replaced by an empty text to pieces.
     Pieces joined with "\".
 
 The value of the record at place AT of RECORDS, with what is inside it.
@@ -46,8 +46,8 @@ def the record AT of RECORDS
     Record is item AT of RECORDS.
     Kind is item 3 of record.
     Written is item 4 of record.
-    (a new table) filled from record AT of RECORDS when kind = "t";
-    (an empty list) filled from record AT of RECORDS when kind = "l";
+    A new table filled from record AT of RECORDS when kind = "t";
+    an empty list filled from record AT of RECORDS when kind = "l";
     written as a number when either kind = "i" or kind = "f";
     written = "1" when kind = "b";
     written from a record when kind = "s";
@@ -64,9 +64,9 @@ def INSIDE filled from record AT of RECORDS
     Repeat while the depth of record next of RECORDS > depth:
         The depth of record next of RECORDS = depth + 1?
             All is a list?
-                Add (the record next of RECORDS) to all.
+                Add the record next of RECORDS to all.
             All is a table?
-                Put (the record next of RECORDS) in all at the name of record next of RECORDS.
+                Put the record next of RECORDS in all at the name of record next of RECORDS.
         Next is next + 1.
     All.
 
@@ -76,30 +76,30 @@ the last one.
 def the depth of record AT of RECORDS
         Only in this chapter.
     -1 when either AT < 1 or AT > the count of RECORDS;
-    otherwise (item 1 of (item AT of RECORDS)) as a number.
+    otherwise item 1 of item AT of RECORDS as a number.
 
 The name of the record at place AT of RECORDS, as it was before the record wrote it.
 ------------------------------------------------------------------------------------
 def the name of record AT of RECORDS
         Only in this chapter.
-    (item 2 of (item AT of RECORDS)) from a record.
+    Item 2 of item AT of RECORDS, from a record.
 
 `self` as the compiler has it.
 ------------------------------
 def the language as it is
     Found is an empty list.
-    For each line in (the records of the compiler) split by a line break:
+    For each line in the records of the compiler split by a line break:
         Fields is line split by a tab.
         The count of fields = 3?
             Add an empty text to fields.
         The count of fields = 4?
             Add fields to found.
-    (a new table) filled from record 0 of found.
+    A new table filled from record 0 of found.
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 ----------------------------------------------------------------------------------
 def VALUE for a record
-    Shown is (VALUE as a text) with "\" replaced by "\\".
+    Shown is VALUE as a text with "\" replaced by "\\".
     Shown is shown with a tab replaced by "\t".
     Shown with a line break replaced by "\n".
 
@@ -132,7 +132,7 @@ def keep the record of VALUE named NAME at DEPTH in LINES
     Add [record, a line break] put together to LINES.
     VALUE is a table?
         For each name in the names of VALUE:
-            Keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES.
+            Keep the record of VALUE at name named name at (DEPTH + 1) in LINES.
     VALUE is a list?
         For each item in VALUE:
             Keep the record of item named an empty text at (DEPTH + 1) in LINES.
@@ -154,8 +154,8 @@ Gives `self` back to the compiler, which takes what changed.
 def tell the compiler STATE
     Lines is an empty list.
     For each name in the names of STATE:
-        Keep the record of (STATE at name) named name at 0 in lines.
-    Write (lines put together) for the compiler.
+        Keep the record of STATE at name named name at 0 in lines.
+    Write lines put together for the compiler.
 
 How lines that run while compiling start and end: the compiler puts the lines under these two
 around them, in each file with the resource `lib/kernel`, with SELF as that file's name for the kernel.

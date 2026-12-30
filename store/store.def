@@ -9,7 +9,7 @@ Example: remember 21 as "best"
 def remember VALUE as NAME
     Kept is all that is remembered.
     Put VALUE in kept at NAME.
-    Keep (kept as json) in place of file "remembered.json".
+    Keep kept as json in place of file "remembered.json".
 
 What is remembered by NAME, or nothing when nothing is.
 Example: the remembered "best"
@@ -32,15 +32,15 @@ def forget NAME
     Kept is all that is remembered.
     Rest is a new table.
     For each name in kept:
-        Put (kept at name) in rest at name when not (name = NAME).
-    Keep (rest as json) in place of file "remembered.json".
+        Put kept at name in rest at name when not (name = NAME).
+    Keep rest as json in place of file "remembered.json".
 
 All of it: a table with each value at its name.
 -----------------------------------------------
 def all that is remembered
         Only in this chapter.
-    Finish with a new table when not (file "remembered.json" exists).
-    Kept is (the text of file "remembered.json") read as json.
+    Finish with a new table when not file "remembered.json" exists.
+    Kept is the text of file "remembered.json", read as json.
     Give up because "remembered.json is not what a program remembered: it has no names"
     when kept is not a table.
     Kept.
@@ -54,7 +54,7 @@ def keep TEXT in place of file PATH
         Only in this chapter.
     New is PATH ".new".
     The system writes TEXT to new.
-    Give up because "remembered.json cannot be kept" when not (the system moves new to PATH).
+    Give up because "remembered.json cannot be kept" when not the system moves new to PATH.
 
 resources
     grammar

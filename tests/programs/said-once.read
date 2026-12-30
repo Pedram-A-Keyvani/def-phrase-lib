@@ -38,10 +38,10 @@
 13	0-3	4-23	say VALUE
 13	4-7,8-13,14-16	17-23	the chips of PLAYER
 13	=	say the chips of player	say (the chips of player)	0:13:59
-14	0-3	4-59	say VALUE
-14	4-7,8-11,12-14	15-59	the bet of PLAYER
-14	15-16,17-23,24-28,29-33,38-41,42-45,48-51,52-57	34-37,46-47,58-59	a player with hand HAND and bet BET and chips CHIPS
-14	=	say the bet of a player with hand (3) and bet 5 and chips 7	say (the bet of (a player with hand (3) and bet 5 and chips 7))	0:14:0
+14	0-3	4-57	say VALUE
+14	4-7,8-11,12-14	15-57	the bet of PLAYER
+14	15-16,17-23,24-28,29-33,36-39,40-43,46-49,50-55	34-35,44-45,56-57	a player with hand HAND and bet BET and chips CHIPS
+14	=	say the bet of a player with hand 3 and bet 5 and chips 7	say (the bet of (a player with hand 3 and bet 5 and chips 7))	0:14:0
 4	6-8	0-5,9-20	NAME is VALUE
 4	9-10,11-14,15-20		a new table
 4	=	thing is a new table	thing is (a new table)	

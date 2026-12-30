@@ -20,7 +20,7 @@ javascript the greeting script
     const said = `Hello ${name}`;
     if (a < b && c) { alert('hi'); }
 
-Say the page about "Ada" with (the style in "red") and the greeting script.
+Say the page about "Ada" with the style in "red" and the greeting script.
 
 resources
     lib/grammar

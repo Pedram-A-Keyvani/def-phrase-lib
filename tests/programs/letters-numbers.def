@@ -20,9 +20,9 @@ letters, their codes and as json
 For each n in [34, 92, 10, 13, 9, 8, 12, 1, 31, 65, 127, 233, 8364, 128512]:
     One is the letter with code n.
     Say the code of one.
-    Say (one as a text) as json.
+    Say one as a text as json.
 Say "plain text, é and 😀" as json.
-Say the length of (the time).
+Say the length of the time.
 Say the length of today.
 
 resources

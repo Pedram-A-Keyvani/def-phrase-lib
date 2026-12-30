@@ -15,12 +15,12 @@ Reads the file at PATH: its lines, without their line ends, and none for an empt
 Example: For each line in the lines of file "notes.txt": say line.
 ---------------------------------------------------------------------------------------
 def the lines of file PATH
-    The lines of (the text of file PATH).
+    The lines of the text of file PATH.
     Proofs:
     The result is a list.
 
 Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
-Example: write (books as json) to file "books.json"
+Example: write books as json to file "books.json"
 -------------------------------------------------------------------------------------------------
 def write TEXT to file PATH
     The system writes TEXT to PATH.
@@ -29,13 +29,13 @@ Adds TEXT as a line at the end of the file at PATH, making it if it is not there
 Example: append "read Dune" to file "log.txt"
 ---------------------------------------------------------------------------------
 def append TEXT to file PATH
-    The system adds (TEXT "" a line break) to PATH.
+    The system adds TEXT "" a line break to PATH.
 
 How many bytes the file at PATH holds: a letter past ASCII takes more than one.
 Example: the size of file "notes.txt"
 -------------------------------------------------------------------------------
 def the size of file PATH
-    Give up because ("cannot read the file " PATH ": it is a folder")
+    Give up because "cannot read the file " PATH ": it is a folder"
     when the system finds folder PATH.
     The size the system has for PATH.
     Proofs:
@@ -72,14 +72,14 @@ Example: move file "draft.txt" to "done/letter.txt"
 ---------------------------------------------------------------------------------------------------------------------------
 def move file PATH to PLACE
     PATH may go to PLACE.
-    Not (the system moves PATH to PLACE)?
+    Not the system moves PATH to PLACE?
         Copy file PATH to PLACE. Delete file PATH.
 
 Deletes the file at PATH, for good. It is an error when there is none.
 Example: delete file "draft.txt"
 ----------------------------------------------------------------------
 def delete file PATH
-    Give up because ("cannot delete the file " PATH ": it is a folder")
+    Give up because "cannot delete the file " PATH ": it is a folder"
     when the system finds folder PATH.
     The system removes PATH.
 
@@ -94,11 +94,11 @@ There is a file at PATH, and nothing at PLACE yet.
 --------------------------------------------------
 def PATH may go to PLACE
         Only in this chapter.
-    Give up because ("cannot read the file " PATH ": there is none")
-    when not (the system finds PATH).
-    Give up because ("cannot read the file " PATH ": it is a folder")
+    Give up because "cannot read the file " PATH ": there is none"
+    when not the system finds PATH.
+    Give up because "cannot read the file " PATH ": it is a folder"
     when the system finds folder PATH.
-    Give up because ("cannot write the file " PLACE ": there is one already")
+    Give up because "cannot write the file " PLACE ": there is one already"
     when the system finds PLACE.
 
 What is in the file at PATH added to the file at PLACE, a million bytes at a time.
@@ -107,7 +107,8 @@ def fill PLACE with what is in PATH
         Only in this chapter.
     Done is 0.
     Repeat while done < the size the system has for PATH:
-        The system adds (1000000 bytes the system reads from PATH after done) to PLACE.
+        The system adds piece to PLACE,
+        where piece is 1000000 bytes the system reads from PATH after done.
         Done goes up by 1000000.
 
 resources

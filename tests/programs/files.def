@@ -5,11 +5,11 @@ Path is "files-test.json".
 Book is a new table.
 Put "Dune" in book at "title".
 Put [412, 2.5] in book at "pages".
-Write ([book] as json) to file path.
+Write [book] as json to file path.
 Say file path exists.
-Books is (the text of file path) read as json.
-Say "title: " ((the first item of books) at "title").
-Say ((the first item of books) at "pages").
+Books is the text of file path, read as json.
+Kept is the first item of books. Say "title: " kept at "title".
+Say kept at "pages".
 Log is "files-test.log".
 Write "" to file log.
 Append "one" to file log.
@@ -17,7 +17,7 @@ Append "two" to file log.
 Say the lines of file log.
 Blank is "files-test-empty.txt".
 Write "" to file blank.
-Say the count of (the lines of file blank).
+Say the count of the lines of file blank.
 
 resources
     lib/grammar

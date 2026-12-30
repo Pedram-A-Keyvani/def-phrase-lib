@@ -24,6 +24,7 @@ static void read_answers(Word *word, const Line *line) {
 }
 /* `given int, value kept, gives int or float`: the kinds of the places, in order, and of what the C under it gives */
 static void read_given(Word *word, Line *line) {
+    if (line->wrong) note(line->wrong->help), fail(line->wrong->line, "%s", line->wrong->said);
     Tokens tokens = tokens_of(line, line->text);
     if (!tokens.length || strcmp(tokens.at[0].text, "given")) fail(line, "a C body is made of `given` lines");
     unsigned keeps = 0, blocks = block_places(word), later = later_places(word);

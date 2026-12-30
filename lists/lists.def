@@ -115,7 +115,7 @@ machine item PLACE of LIST
         if (n.as.i < 1 || (uint64_t)n.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, LIST->length);
         return dl_list_get(LIST, (size_t)n.as.i - 1);
     Proofs:
-    (item PLACE of LIST) is one of LIST.
+    Item PLACE of LIST is one of LIST.
 
 The average of the numbers in a list.
 Example: the average of [2, 4, 9]
@@ -141,7 +141,7 @@ Example: the last item of [3, 9, 2]
          → 2
 -----------------------------------
 def the last item of LIST
-    Item (the count of LIST) of LIST.
+    Item last of LIST, where last is the count of LIST.
     Proofs:
     The result is one of LIST.
 
@@ -190,7 +190,7 @@ Example: remove item 1 of list
          → list is ["eggs"], when it was ["milk", "eggs"]
 ---------------------------------------------------------
 def remove item PLACE of LIST
-    Move item PLACE of LIST to place (the count of LIST).
+    Move item PLACE of LIST to place last, where last is the count of LIST.
     Remove the last item of LIST.
     Proofs:
     LIST is a list when it ends.
@@ -227,16 +227,16 @@ Example: ["a", "b"] in the order of [1, "x"]
          → error: a text and a number have no order: "x" and 1
 ---------------------------------------------------------------------------------------------------------------------------
 def ITEMS in the order of KEYS
-    Give up because ("only a list is put in order, not " (the kind of ITEMS))
+    Give up because "only a list is put in order, not " the kind of ITEMS
     when ITEMS is not a list.
-    Give up because ("only a list says an order, not " (the kind of KEYS)) when KEYS is not a list.
+    Give up because "only a list says an order, not " the kind of KEYS when KEYS is not a list.
     Size is the count of ITEMS. Wanted is the count of KEYS.
-    Give up because (size " items cannot be put in the order of " wanted " values: each needs one")
+    Give up because size " items cannot be put in the order of " wanted " values: each needs one"
     when not (size = wanted).
     Finish with [] when size = 0.
-    Finish with ITEMS in the order of (the numbers told by KEYS)
+    Finish with ITEMS in the order of the numbers told by KEYS
     when KEYS are numbers told as texts.
-    Made is []. For each place in the places of KEYS in order: add (item place of ITEMS) to made.
+    Made is []. For each place in the places of KEYS in order: add item place of ITEMS to made.
     Made.
     Proofs:
     The result is a list.
@@ -248,14 +248,14 @@ Example: ["pear", "Fig", "apple"] sorted
          → ["apple", "Fig", "pear"]
 -----------------------------------------------------------------------------
 def ITEMS sorted
-    Give up because ("only a list is sorted, not " (the kind of ITEMS)) when ITEMS is not a list.
+    Give up because "only a list is sorted, not " the kind of ITEMS when ITEMS is not a list.
     Finish with ITEMS in the order of ITEMS when ITEMS are numbers told as texts.
     Row is []. For each item in ITEMS: add item to row.
     Last is the count of row.
     Finish with [] when last = 0.
     For each n in numbers from 1 to last:
         First is n - (the remainder of (n - 1) divided by 16).
-        Move item n of row to place (the right place of item n of row from first).
+        Move item n of row to place the right place of item n of row from first.
     Run is 16.
     Repeat while run < last:
         Row is row merged in runs of run.
@@ -271,7 +271,7 @@ def the right place of item N of ROW from FIRST
     Finish with N when N = FIRST.
     Item is item N of ROW.
     For each place in numbers from (N - 1) to FIRST:
-        Finish with place + 1 when not (item comes before (item place of ROW)).
+        Finish with place + 1 when not item comes before item place of ROW.
     FIRST.
 
 ROW, in order from each RUN items to the next, in order from each two of these runs to the next: the smaller of the two items
@@ -285,11 +285,11 @@ def ROW merged in runs of RUN
         Right is middle. End is middle + RUN. End is last + 1 when end > last + 1.
         Repeat while right < end:
             Next is item right of ROW.
-            Repeat while both left < middle and not (next comes before (item left of ROW)):
-                Add (item left of ROW) to made. Left is left + 1.
+            Repeat while both left < middle and not next comes before item left of ROW:
+                Add item left of ROW to made. Left is left + 1.
             Add next to made. Right is right + 1.
         Repeat while left < middle:
-            Add (item left of ROW) to made. Left is left + 1.
+            Add item left of ROW to made. Left is left + 1.
         Left is end.
     Made.
     Proofs:
@@ -304,7 +304,7 @@ def the places of MARKS in order
     Last is the count of MARKS.
     For each n in numbers from 1 to last:
         First is n - (the remainder of (n - 1) divided by 16).
-        Move item n of places to place (the right place of mark n of MARKS in places from first).
+        Move item n of places to place the right place of mark n of MARKS in places from first.
     Run is 16.
     Repeat while run < last:
         Places is places merged in runs of run by MARKS.
@@ -318,7 +318,8 @@ def the right place of mark N of MARKS in PLACES from FIRST
     Finish with N when N = FIRST.
     Mark is item N of MARKS.
     For each place in numbers from (N - 1) to FIRST:
-        Finish with place + 1 when not (mark comes before (item (item place of PLACES) of MARKS)).
+        Finish with place + 1 when not mark comes before item spot of MARKS,
+        where spot is item place of PLACES.
     FIRST.
 
 PLACES merged as the items of a list are, by the mark each place has in MARKS.
@@ -332,11 +333,11 @@ def PLACES merged in runs of RUN by MARKS
         Repeat while right < end:
             Next is item right of PLACES. Mark is item next of MARKS.
             Repeat while both left < middle and
-            not (mark comes before (item (item left of PLACES) of MARKS)):
-                Add (item left of PLACES) to made. Left is left + 1.
+            not mark comes before item spot of MARKS, where spot is item left of PLACES:
+                Add item left of PLACES to made. Left is left + 1.
             Add next to made. Right is right + 1.
         Repeat while left < middle:
-            Add (item left of PLACES) to made. Left is left + 1.
+            Add item left of PLACES to made. Left is left + 1.
         Left is end.
     Made.
     Proofs:
@@ -350,21 +351,21 @@ def KEYS are numbers told as texts
     For each key in KEYS:
         If key is a text:
             Told is true.
-            Word is nothing? Word is key when (the number key holds) is not a number.
+            Word is nothing? Word is key when the number key holds is not a number.
         Otherwise:
-            Give up because ("only numbers and texts have an order, not " (the kind of key) ": "
-            key) when key is not a number.
+            Give up because "only numbers and texts have an order, not {the kind of key}: {key}"
+            when key is not a number.
             Amount is key when amount is nothing.
-    Give up because (["a text and a number have no order: ", a quotation mark, word,
-    a quotation mark, " and ", amount] joined with "")
-    when not (either (word is nothing) or (amount is nothing)).
-    Both told and (word is nothing).
+    Quote is a quotation mark.
+    Give up because "a text and a number have no order: {quote}{word}{quote} and {amount}"
+    when not either word is nothing or amount is nothing.
+    Both told and word is nothing.
 
 The number that each text of KEYS holds, and its numbers as they are.
 ---------------------------------------------------------------------
 def the numbers told by KEYS
         Only in this chapter.
-    Read is []. For each key in KEYS: add (key as a number) to read.
+    Read is []. For each key in KEYS: add key as a number to read.
     Read.
     Proofs:
     The result is a list.
@@ -375,9 +376,9 @@ def THINGS sorted by PART
         PART is taken as written.
     Keys is [].
     For each thing in THINGS:
-        Give up because ("only things are sorted by a part, not " thing) when thing is not a table.
-        Give up because ("there is no " PART " to sort by in " thing) when thing does not have PART.
-        Add (thing at PART) to keys.
+        Give up because "only things are sorted by a part, not " thing when thing is not a table.
+        Give up because "there is no " PART " to sort by in " thing when thing does not have PART.
+        Add thing at PART to keys.
     THINGS in the order of keys.
     Proofs:
     The result is a list.
@@ -432,7 +433,7 @@ What ITEM shares with every item it equals: its number, or its text. Lists and t
 ---------------------------------------------------------------------------------------------------
 def the mark of ITEM
         Only in this chapter.
-    Finish with "" when either (ITEM is a list) or (ITEM is a table).
+    Finish with "" when either ITEM is a list or ITEM is a table.
     Written is ITEM as a text.
     Number is the number written holds.
     Written when number is nothing;

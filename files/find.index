@@ -11,7 +11,7 @@ example For each line in the lines of file "notes.txt": say line.
 
 phrase write TEXT to file PATH
 description Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
-example write (books as json) to file "books.json"
+example write books as json to file "books.json"
 alias save open write file
 
 phrase append TEXT to file PATH

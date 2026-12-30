@@ -1278,6 +1278,7 @@ static bool gives_value(const Fit *fit);
 /* TEXT as a sentence of a program: with a capital, and its end, a `:` when what comes next is under it (DEEPER) */
 static const char *as_sentence(const char *text, bool deeper) {
     if (!strncmp(text, "def ", 4)) return text; /* the header of a word */
+    if (strchr(text, '(')) text = brackets_said(text);
     size_t in = strspn(text, " "), length = strlen(text);
     char *said = copy(text, length);
     if (islower((unsigned char)said[in]) && (islower((unsigned char)said[in + 1]) || said[in + 1] == '-' || !strncmp(said + in, "a ", 2))) said[in] = (char)toupper((unsigned char)said[in]);

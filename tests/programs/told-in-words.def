@@ -7,11 +7,11 @@ Say 1.5 to the power of 2. Say "3" to the power of "39". Say (0 - 3) to the powe
 Say the factorial of 0. Say the factorial of 1. Say the factorial of 20. Say the factorial of "5".
 Say the whole part of 7 divided by 2. Say the whole part of (0 - 7) divided by 2.
 
-(2 to the power of 64) should not work. (the factorial of 21) should not work.
-(the whole part of 1 divided by 0) should not work.
+2 to the power of 64 should not work. The factorial of 21 should not work.
+The whole part of 1 divided by 0 should not work.
 
-Say ([] joined with ", "). Say ([1] joined with ", "). Say ([1, "b", 2.5, [3]] joined with 0).
-Say ((numbers from 1 to 4) joined with " "). Say ("abc" joined with "-").
+Say [] joined with ", ". Say [1] joined with ", ". Say [1, "b", 2.5, [3]] joined with 0.
+Say numbers from 1 to 4, joined with " ". Say "abc" joined with "-".
 End the tests.
 
 resources

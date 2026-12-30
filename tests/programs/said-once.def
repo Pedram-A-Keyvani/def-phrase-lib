@@ -11,7 +11,7 @@ Say the bet of player ", " the chips of player ", " the hand of player.
 Say the odds with bet.
 Say (the odds with bet) + 1.
 For each player in [a player with hand and bet and chips]: say the chips of player.
-Say the bet of a player with hand (3) and bet 5 and chips 7.
+Say the bet of a player with hand 3 and bet 5 and chips 7.
 
 def the odds with bet BET
     BET * 3.

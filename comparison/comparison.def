@@ -33,7 +33,7 @@ machine A > B
     Proofs:
     Answers >.
     Not (A > B) when B > A.
-    Both (A holds a number) and (B holds a number) when A > B.
+    Both A holds a number and B holds a number when A > B.
     A > B when both A >= MIDDLE and MIDDLE > B.
     A > B when both A > MIDDLE and MIDDLE >= B.
 
@@ -123,8 +123,8 @@ machine the numbers A and B are equal
     given value, value, gives bool
         return !dl_compare(A, B, where);
     Proofs:
-    Not (the numbers A and B are equal) when A > B.
-    Not (the numbers A and B are equal) when B > A.
+    Not the numbers A and B are equal when A > B.
+    Not the numbers A and B are equal when B > A.
     The numbers A and B are equal when both A >= B and B >= A.
 
 True if the texts A and B have the same letters, one by one.
@@ -142,9 +142,9 @@ Example: "42" holds a number
 ------------------------------------------------------------------------
 def VALUE holds a number
         Only in this chapter.
-    False when either (VALUE is a list) or either (VALUE is a table) or (VALUE is nothing);
+    False when either VALUE is a list or either VALUE is a table or VALUE is nothing;
     true when VALUE is not a text;
-    otherwise (the number (VALUE as a text) holds) is not nothing.
+    otherwise the number VALUE as a text holds is not nothing.
     Proofs:
     VALUE does not hold a number when VALUE is nothing.
 
@@ -153,13 +153,13 @@ lists or tables of the same count, or both nothing.
 ----------------------------------------------------------------------------------------------
 def the values A and B are alike
         Only in this chapter.
-    The numbers A and B are equal when both (A holds a number) and (B holds a number);
-    the texts A and B are equal when both (A is a text) and (B is a text);
-    the numbers (the count of A) and (the count of B) are equal
-    when both (A is a list) and (B is a list);
-    the numbers (the count of A) and (the count of B) are equal
-    when both (A is a table) and (B is a table);
-    otherwise both (A is nothing) and (B is nothing).
+    The numbers A and B are equal when both A holds a number and B holds a number;
+    the texts A and B are equal when both A is a text and B is a text;
+    the numbers one and other are equal when both A is a list and B is a list,
+    where one is the count of A, and other is the count of B;
+    the numbers one and other are equal when both A is a table and B is a table,
+    where one is the count of A, and other is the count of B;
+    otherwise both A is nothing and B is nothing.
 
 True if A and B are the same: as numbers when both are numbers, else the same kind with the
 same texts, items or names and values. The items of lists and tables are compared one pair at a
@@ -169,9 +169,9 @@ Example: [1, "a"] is the same as [1.0, "a"]
 -----------------------------------------------------------------------------------------------
 def A is the same as B
         Only in this chapter.
-    Finish with the numbers A and B are equal when both (A is a number) and (B is a number).
-    Finish with the numbers A and B are equal when both (A holds a number) and (B holds a number).
-    Finish with the texts A and B are equal when both (A is a text) and (B is a text).
+    Finish with the numbers A and B are equal when both A is a number and B is a number.
+    Finish with the numbers A and B are equal when both A holds a number and B holds a number.
+    Finish with the texts A and B are equal when both A is a text and B is a text.
     Lefts is [A].
     Rights is [B].
     Repeat while the count of lefts > 0:
@@ -188,8 +188,8 @@ def A is the same as B
         Left is a table?
             For each name in left:
                 Finish with false when right does not have name.
-                Add (left at name) to lefts.
-                Add (right at name) to rights.
+                Add left at name to lefts.
+                Add right at name to rights.
     True.
     Proofs:
     A is not the same as B when A > B.
@@ -227,7 +227,7 @@ Example: "hello" contains "ell"
          → True
 ----------------------------------------------------------------------------------------------------------------
 def WHOLE contains PART
-    Finish with (where (PART as a text) is in WHOLE from byte 1) > 0 when WHOLE is a text.
+    Finish with (where PART as a text is in WHOLE from byte 1) > 0 when WHOLE is a text.
     Finish with WHOLE has PART when WHOLE is a table.
     For each item in WHOLE:
         Finish with true when item is the same as PART.

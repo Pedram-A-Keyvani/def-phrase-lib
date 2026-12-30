@@ -7,7 +7,7 @@ alias test assert check expect equals
 
 phrase STEP should not work
 description A test that STEP goes wrong. `the reason` says why it did.
-example (delete file "no such file") should not work.
+example delete file "no such file" should not work.
 alias test assert fails error
 
 phrase end the tests

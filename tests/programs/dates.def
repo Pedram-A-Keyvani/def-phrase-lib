@@ -6,7 +6,7 @@ Weekdays is ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday",
 Wrong is 0.
 For each count in numbers from 1 to 1461:
     Next is 1 day after day.
-    Wrong goes up by 1 when not ((the weekday of next)
+    Wrong goes up by 1 when not (the weekday of next
     = (item (1 + the remainder of (count - 1) divided by 7) of weekdays)).
     Wrong goes up by 1 when not ((1 day before next) = day).
     Wrong goes up by 1 when not ((the days from "1999-12-31" to next) = count).
@@ -17,8 +17,8 @@ Say 0 days after "0001-01-01". Say 0 days after "9999-12-31". Say 3652058 days a
 Say the weekday of "1970-01-01".
 Say 14 months after "2026-11-30". Say 11 months before "2026-11-30".
 Say the years from "2008-02-29" to "2026-02-28". Say the years from "2026-11-21" to "2000-12-01".
-Say ("2026-9-1" is a date) " " ("x" is a date) " " (5 is a date) " " ("2026-00-10" is a date) " "
-("2026-01-0é" is a date).
+Say "2026-9-1" is a date. Say "x" is a date. Say 5 is a date. Say "2026-00-10" is a date.
+Say "2026-01-0é" is a date.
 Say 1 day before "0001-01-01". It did not work?
     Say the reason.
 Say the weekday of "21/11/2026". It did not work?

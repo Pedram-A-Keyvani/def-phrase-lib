@@ -1,0 +1,2 @@
+error-brackets-called.def, line 4: brackets are for formulas, as `2 * (a + b)`. A word is said as its phrase, with a blank before `[1, 2]`
+    say the sum of([1, 2])

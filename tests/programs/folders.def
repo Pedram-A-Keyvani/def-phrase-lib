@@ -11,8 +11,8 @@ Say the files in "folders-test". Say the folders in "folders-test/".
 Say the files in "folders-test/a/b".
 Say the text of file "folders-test/C.txt". Say the size of file "folders-test/Été.txt".
 Say the name of file "folders-test/a/deep.txt". Say the name of file "deep.txt".
-Say (folder "folders-test/a" exists) " " (folder "folders-test/C.txt" exists) " "
-(file "folders-test/b.txt" exists).
+Say folder "folders-test/a" exists " " folder "folders-test/C.txt" exists " "
+file "folders-test/b.txt" exists.
 
 Copy file "folders-test/C.txt" to "folders-test/a/deep.txt". It did not work? Say the reason.
 Move file "folders-test/C.txt" to "folders-test/a". It did not work? Say the reason.

@@ -6,7 +6,7 @@ For each size in numbers from 0 to 70:
     Keys is []. Places is [].
     Repeat size times:
         Seed is the remainder of (seed * 48271) divided by 2147483647.
-        Add (the remainder of seed divided by 20) to keys. Add (the count of keys) to places.
+        Add the remainder of seed divided by 20 to keys. Add the count of keys to places.
     Row is keys sorted. Lined is places in the order of keys.
     The count of row should be size.
     For each spot in numbers from 1 to size:
@@ -14,9 +14,10 @@ For each size in numbers from 0 to 70:
             Before is item (spot - 1) of row. Here is item spot of row.
             (before <= here) should be true.
             First is item (spot - 1) of lined. Second is item spot of lined.
-            (either ((item first of keys) < (item second of keys))
-            or (both ((item first of keys) = (item second of keys)) and (first < second))) should be
-            true.
+            Same is whether item first of keys = item second of keys.
+            Ordered is either item first of keys < item second of keys or both same and first
+            < second.
+            Ordered should be true.
 End the tests.
 
 resources

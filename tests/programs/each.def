@@ -19,7 +19,7 @@ Say the double of each n in numbers from 1 to 5.
 Say the double of each n in [0.5, 1.5].
 Say the largest of the length of each word in the words of "a bcd ef".
 Say 10 * each n in numbers that is more than 1.
-Say "all: " (the double of each n in numbers).
+Say "all: {the double of each n in numbers}".
 Rows is [numbers, [4, 5]].
 Say the sum of each row in rows.
 For each n in numbers that is less than 3:

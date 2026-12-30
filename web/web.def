@@ -11,7 +11,7 @@ Opens the port PORT of this computer, the first time it is asked.
 def listen on port PORT
         Only in this chapter.
     Port is PORT as a number.
-    Give up because ("cannot listen on port " PORT ": a port is a number from 1 to 65535")
+    Give up because "cannot listen on port " PORT ": a port is a number from 1 to 65535"
     when port is not between 1 and 65535.
     Door is the port the system opens at port when door = 0.
 
@@ -22,7 +22,7 @@ def what the next visitor asks
         Only in this chapter.
     Visitor is the connection the system waits for at door.
     Asked is an empty text.
-    Repeat while both (asked never ended) and not (asked was cut off):
+    Repeat while both asked never ended and not asked was cut off:
         Heard is (8191 - bytes in asked) bytes the system hears on visitor within 2000.
         Finish with asked when heard = "".
         Add heard to the end of asked.
@@ -68,7 +68,7 @@ def the address in ASKED
     turned away with "405 Method Not Allowed" saying "Only GET is answered."
     when not ((the method of ASKED) = "GET");
     turned away with "400 Bad Request" saying "An address starts with /."
-    when (the address of ASKED) does not start with "/";
+    when the address of ASKED does not start with "/";
     otherwise the address of ASKED.
 
 A request ends with an empty line.
@@ -76,27 +76,27 @@ A request ends with an empty line.
 def ASKED never ended
         Only in this chapter.
     Line is [the letter with code 13, a line break] put together.
-    ASKED does not contain (line "" line).
+    ASKED does not contain line "" line.
 
 What did not end in the 8 KB kept of it is too long.
 ----------------------------------------------------
 def ASKED was cut off
         Only in this chapter.
-    Both (ASKED never ended) and ((bytes in ASKED) >= 8191).
+    Both ASKED never ended and ((bytes in ASKED) >= 8191).
 
 The first word of ASKED, a request, like "GET".
 -----------------------------------------------
 def the method of ASKED
         Only in this chapter.
     Asked is the words of ASKED.
-    (item 1 of asked) if (the count of asked) > 0 otherwise "".
+    Item 1 of asked if (the count of asked) > 0 otherwise "".
 
 The second word of ASKED, a request: its address.
 -------------------------------------------------
 def the address of ASKED
         Only in this chapter.
     Asked is the words of ASKED.
-    (item 2 of asked) if (the count of asked) > 1 otherwise "".
+    Item 2 of asked if (the count of asked) > 1 otherwise "".
 
 Answers the visitor with STATUS and MESSAGE as plain text, and gives no address.
 Example: turned away with "400 Bad Request" saying "no"
@@ -124,12 +124,12 @@ Example: "weight" asked in "/api/bmi?weight=70"
 ---------------------------------------------------------------------------------------------
 def NAME asked in ADDRESS
     Mark is the place of "?" in ADDRESS.
-    Query is (the part of ADDRESS from (mark + 1) to (the length of ADDRESS)) if mark > 0
+    Query is the part of ADDRESS from (mark + 1) to the length of ADDRESS if mark > 0
     otherwise "".
     Named is NAME "=".
     For each pair in query split by "&":
         Finish with the number or text in
-        decoded (the part of pair from ((the length of named) + 1) to (the length of pair))
+        decoded the part of pair from ((the length of named) + 1) to the length of pair
         when pair starts with named.
     "".
 
@@ -142,12 +142,11 @@ def decoded TEXT
     Done is []. Place is 1. Last is the length of TEXT.
     Repeat while place <= last:
         c is letter place of TEXT.
-        High is (hex value of (letter (place + 1) of TEXT)) if place + 2 <= last otherwise -1.
-        Low is (hex value of (letter (place + 2) of TEXT)) if place + 2 <= last otherwise -1.
+        High is hex value of letter (place + 1) of TEXT if place + 2 <= last otherwise -1.
+        Low is hex value of letter (place + 2) of TEXT if place + 2 <= last otherwise -1.
         Escaped is both c = "%" and (both high >= 0 and low >= 0).
-        Add ((the text of byte (high * 16 + low)) if escaped otherwise (" " if c = "+" otherwise c))
-        to done.
-        Place goes up by (3 if escaped otherwise 1).
+        c is " " when c = "+". c is the text of byte (high * 16 + low) when escaped. Add c to done.
+        Place goes up by width, where width is 3 if escaped otherwise 1.
     Done put together.
     Proofs:
     The result is a text.
@@ -158,7 +157,7 @@ Example: hex value of "b"
 -------------------------------------------------------------
 def hex value of LETTER
         Only in this chapter.
-    (the place of (LETTER in lower case) in "0123456789abcdef") - 1.
+    (the place of LETTER in lower case in "0123456789abcdef") - 1.
 
 Answers the visitor with the status STATUS and BODY, of the type TYPE, and sees them out. A 405
 says which method is answered.
@@ -166,11 +165,11 @@ Example: respond "404 Not Found" with "<p>lost</p>" typed "text/html"
 -----------------------------------------------------------------------------------------------
 def respond STATUS with BODY typed TYPE
     Line is [the letter with code 13, a line break] put together.
-    Allow is ("Allow: GET" line) if STATUS starts with "405" otherwise "".
+    Allow is "Allow: GET{line}" if STATUS starts with "405" otherwise "".
     Head is ["HTTP/1.1 " STATUS, "Content-Type: " TYPE,
-    "Content-Length: " (bytes in BODY), allow "Connection: close"].
-    The system says ((head joined with line) "" line "" line) on visitor within 2000.
-    The system says (BODY as a text) on visitor within 2000.
+    "Content-Length: " bytes in BODY, allow "Connection: close"].
+    Top is head joined with line. The system says "{top}{line}{line}" on visitor within 2000.
+    The system says BODY as a text on visitor within 2000.
     Close the visitor.
 
 resources

@@ -10,7 +10,7 @@ def NUMBER rounded to PLACES places
 def NUMBER rounded to PLACES place
     Places is PLACES as a number.
     Give up because "round to 0 up to 20 places"
-    when not (both (places is a whole number) and (places is between 0 and 20)).
+    when not both places is a whole number and places is between 0 and 20.
     Scale is 10 to the power of places.
     ((NUMBER * scale) rounded) / scale.
     Proofs:
@@ -70,8 +70,8 @@ machine numbers from FIRST to LAST
         if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "only whole numbers can be counted through");
         return dl_range(first.as.i, last.as.i);
     Proofs:
-    ITEM >= LOW when both ITEM is one of (numbers from FIRST to LAST) and (both FIRST >= LOW and LAST >= LOW).
-    HIGH >= ITEM when both ITEM is one of (numbers from FIRST to LAST) and (both HIGH >= FIRST and HIGH >= LAST).
+    ITEM >= LOW when both ITEM is one of numbers from FIRST to LAST and (both FIRST >= LOW and LAST >= LOW).
+    HIGH >= ITEM when both ITEM is one of numbers from FIRST to LAST and (both HIGH >= FIRST and HIGH >= LAST).
 
 A and B worked out with the sign whose letter code is CODE: `+`, `-`, `*` or `/`. Whole numbers
 stay exact, and a result too big for 64 bits stops with an error.
@@ -260,7 +260,7 @@ Example: 2 to the power of 10
 def NUMBER to the power of POWER
     Square is NUMBER as a number. Left is POWER as a number.
     Finish with square to the power of left as a fraction
-    when either (either square is not a whole number or left is not a whole number) or left < 0.
+    when either either square is not a whole number or left is not a whole number or left < 0.
     Out is 1.
     Repeat while left > 1:
         The remainder of left divided by 2 = 1? Out is out * square.

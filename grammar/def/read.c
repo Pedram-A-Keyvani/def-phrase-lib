@@ -307,7 +307,7 @@ static void keep(Reading *r, List *list, Alt *alt) {
         if (a > b) list->at[i] = alt;
         return;
     }
-    if (list->length == MOST_READINGS) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
+    if (list->length == MOST_READINGS) fail(r->line, "the sentence is too tangled to read: say a part of it by a name, `..., where part is ...`");
     push(list, alt);
 }
 /* whether the phrase of WORD is a sign between two places: `A * B`, `A × B` */
@@ -409,6 +409,33 @@ static bool may_do(const Word *word, int n, const Alt *alt) {
 /* what a def gives whose body is one phrase of another word, its places and what is in brackets
  * filling that word's places: what that word gives (`def A ≥ B` over `A >= B`: a truth); else any */
 static Kinds def_gives(const Program *program, const Word *word, int depth);
+/* whether the C word gives nothing: a step */
+static bool only_does(const Word *word) {
+    bool does = word->does == CCODE && word->versions.length && !word->adds && !word->ends && word->answers == ASKS_NOTHING;
+    for (size_t v = 0; v < word->versions.length; v++) does &= !((const Version *)word->versions.at[v])->gives && !((const Version *)word->versions.at[v])->gives_places;
+    return does;
+}
+/* whether tokens FROM..TO are a step, `say VALUE` with any words for VALUE: of the words that start so, the one with the most of its own there */
+static bool starts_step(const Program *program, const Word *word, const Tokens *t, int from, int to, int depth) {
+    const Word *best = NULL;
+    int most = 0, n;
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *other = program->words.at[w];
+        const Tokens *pattern = other->patterns.length ? other->patterns.at[0] : NULL;
+        if (other == word || (other->does != TREE && other->does != CCODE) || !pattern || pattern->length < 2 || pattern->at[0].kind != WORD || is_slot(pattern->at[0].text, &n) || !is(t->at[from], pattern->at[0].text)) continue;
+        int at = from, own = 0;
+        bool fit = true;
+        for (int p = 0; p < pattern->length && fit; p++) {
+            const Token *next = p + 1 < pattern->length ? &pattern->at[p + 1] : NULL;
+            if (at >= to) fit = false;
+            else if (pattern->at[p].kind == STRING || !is_slot(pattern->at[p].text, &n)) fit = t->at[at].kind != STRING && !strcmp(t->at[at].text, pattern->at[p].text), at++, own++;
+            else if (!next) at = to;
+            else for (int inside = 0, first = at; at < to && (at == first || inside || !is(t->at[at], next->text)); at++) inside += step(t->at[at]);
+        }
+        if (fit && at == to && own > most) best = other, most = own;
+    }
+    return best && (best->does == CCODE ? only_does(best) : def_gives(program, best, depth + 1) == NOTHING);
+}
 /* what tokens FROM..TO of a line of WORD's body give: a number, a text, or one word whose places are
  * WORD's places or groups in brackets; ANY when it is none of these */
 static Kinds part_gives(const Program *program, const Word *word, const Tokens *t, int from, int to, int depth) {
@@ -443,12 +470,10 @@ static Kinds part_gives(const Program *program, const Word *word, const Tokens *
             for (size_t v = 0; v < other->versions.length; v++)
                 if (((const Version *)other->versions.at[v])->gives) out |= gives(other->versions.at[v]);
             if (other->answers != ASKS_NOTHING && !other->adds) out |= BOOL;
-            bool does = !out && !other->adds; /* a step: no C of it gives anything */
-            for (size_t v = 0; v < other->versions.length; v++) does &= !((const Version *)other->versions.at[v])->gives_places;
-            return out ? out : does && other->versions.length ? NOTHING : ANY;
+            return out ? out : only_does(other) ? NOTHING : ANY;
         }
     }
-    return ANY;
+    return from < to && starts_step(program, word, t, from, to, depth) ? NOTHING : ANY;
 }
 /* whether WORD has the fact NAME, one the kernel keeps for this reader: a flag of the library says it */
 static bool has_fact(const Word *word, const char *name) {
@@ -815,7 +840,7 @@ static int times_said(const Word *word, Tokens tokens, const Node *node, int i) 
     return 0;
 }
 static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int t, int to, int group, Places *s, List *found) {
-    if (++r->steps > 4000000) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
+    if (++r->steps > 4000000) fail(r->line, "the sentence is too tangled to read: say a part of it by a name, `..., where part is ...`");
     if (p == pattern->length) {
         if (t == to) { Places *copy = take(sizeof *copy); *copy = *s; push(found, copy); }
         return;
@@ -1141,7 +1166,7 @@ static void phrases(Reading *r, int from, int to, bool block, int group, List *o
                 if (empty) continue;
                 int pick[8] = {0};
                 for (long combos = 0;; combos++) {
-                    if (combos > 100000) fail(r->line, "the sentence is too tangled to read: add brackets or a comma");
+                    if (combos > 100000) fail(r->line, "the sentence is too tangled to read: say a part of it by a name, `..., where part is ...`");
                     Alt *args[8] = {0};
                     for (int a = 0; a < n; a++) args[a] = each[a] ? each[a]->at[pick[a]] : NULL;
                     Alt made = {0};
@@ -1901,13 +1926,13 @@ static Node *chosen(Reading *r, List *all) {
         }
         if (!strcmp(a->pretty, b->pretty)) unlike(&a, &b);
         if (a->each != b->each) /* one list, or what is around it for each */
-            fail(r->line, "`each` may stop here or reach further out: `%s` may be one value with a list in it, or a list of one for each. Put brackets around what is said "
-                          "of each, `(... each ... in ...)`, or write `for each` with a line under it", span_text(r, a->from, a->to));
+            fail(r->line, "`each` may stop here or reach further out: `%s` may be one value with a list in it, or a list of one for each. Say what is "
+                          "said of each by a name, `the count of cheap, where cheap is each ... in ...`, or write `for each` with a line under it", span_text(r, a->from, a->to));
         if (!strcmp(a->pretty, b->pretty) && a->word && b->word && a->word != b->word && same_shape(a->word, b->word))
             program_of_tie = r->program, two_alike(r->line, a->word, b->word, part_text(r, a->from, a->to));
         if (!strcmp(a->pretty, b->pretty) && a->word && b->word && a->word != b->word)
             fail(r->line, "two words read this equally well: %s:%d and %s:%d", a->word->line->file, a->word->line->number, b->word->line->file, b->word->line->number);
-        fail(r->line, "this sentence reads two ways: %s, and %s. Say which with brackets, a comma, or a name for a part", a->pretty, b->pretty);
+        fail(r->line, "this sentence reads two ways: %s, and %s. Say a part of it by a name, `..., where part is ...`, or close one with a comma", a->pretty, b->pretty);
     }
     return built(r, found->at[0]);
 }
@@ -2298,6 +2323,44 @@ static bool bracketed(const char *text) {
     }
     return true;
 }
+/* TEXT, a line made here, with its brackets that are no formula said another way: the last is left out, as a phrase takes all that comes
+ * after it, and another is a name: `add part to list, where part is the first item of other` */
+static const char *brackets_said(const char *text) {
+    static const char *names[] = {"part", "other", "third", "fourth"};
+    size_t length = strlen(text), ends = length;
+    while (ends && strchr(".?:;", text[ends - 1])) ends--;
+    char *said = copy(text, ends);
+    const char *sign = text + ends;
+    Text told = {0};
+    int open[32], count = 0, named = 0;
+    bool signs[33] = {false}, quoted = false;
+    for (int i = 0; said[i]; i++) {
+        char c = said[i];
+        if (c == '"') quoted = !quoted;
+        if (quoted || c == '"' || c == ' ') continue;
+        if (c == '(' && count < 32) { open[count++] = i, signs[count] = false; continue; }
+        if (c != ')') { /* a sign, and not the `-` of a word */
+            bool sign_here = !isalnum((unsigned char)c) && !strchr(",[]{}._'", c) && !(c == '-' && i && isalnum((unsigned char)said[i - 1]));
+            signs[count] |= sign_here;
+            continue;
+        }
+        if (!count) return text;
+        int from = open[--count], before = from, after = i + 1;
+        while (before && said[before - 1] == ' ') before--;
+        while (said[after] == ' ') after++;
+        bool formula = signs[count + 1];
+        if (before && !isalnum((unsigned char)said[before - 1]) && !strchr("\"[](){},._'", said[before - 1])) formula = true;
+        if (said[after] && !isalnum((unsigned char)said[after]) && !strchr("\"[](){},._'", said[after])) formula = true;
+        if (formula) continue;
+        const char *part = copy(said + from + 1, i - from - 1);
+        if (!said[after] && !count) { said = (char *)form("%.*s%s", from, said, part); break; }
+        if (count || named == 4) continue; /* the one around it says it */
+        add(&told, ", %s %s is %s", named ? "and" : "where", names[named], part);
+        said = (char *)form("%.*s%s%s", from, said, names[named], said + i + 1);
+        i = from + (int)strlen(names[named++]) - 1;
+    }
+    return form("%s%s%s", said, told.length ? told.at : "", sign);
+}
 typedef struct { const Line *line; Tokens tokens; List formulas; bool worded; } Rewriting;
 /* NODE as written, its phrases that a formula says written as the formula */
 static const char *as_formula(Rewriting *r, const Node *node) {
@@ -2447,7 +2510,7 @@ static const char *rewritten(Program *program, const Scope *scope, const Line *l
         if (*rewrite->uses ? unsure : !reading_of(program, scope, line, rewrite->text, line->below.length > 0)) continue;
         unsure |= *rewrite->uses != 0;
         if (!shown++) add(&out, "    did you mean:\n");
-        add(&out, "      %s%s%s\n", rewrite->text, *rewrite->uses ? "    with the " : "", rewrite->uses);
+        add(&out, "      %s%s%s\n", brackets_said(rewrite->text), *rewrite->uses ? "    with the " : "", rewrite->uses);
     }
     return out.at ? out.at : "";
 }
@@ -3186,6 +3249,8 @@ static List statements(Program *program, List *lines, Scope *scope) {
                 note("    say what it does in plain words, and `def-phrase plan \"...\"` writes it as phrases");
             fail(line, "cannot read this sentence: no word fits it, or it uses a name that is never set");
         }
+        const char *called = fact_in(&line->facts, "in brackets");
+        if (called) fail(line, "brackets are for formulas, as `2 * (a + b)`. A word is said as its phrase, with a blank before `%s`", called);
         in_place(line, statement->node, !statement->question);
         if (line->below.length) {
             List below = statements(program, &line->below, scope);

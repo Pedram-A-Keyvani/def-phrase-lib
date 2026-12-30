@@ -118,7 +118,7 @@ Example: byte 2 of "é" continues a letter
 ---------------------------------------------------------------------------------------------------
 def byte PLACE of TEXT continues a letter
         Only in this chapter.
-    (byte PLACE of TEXT) is between 128 and 191.
+    Byte PLACE of TEXT is between 128 and 191.
 
 True if a letter starts at byte PLACE of TEXT: it does not go on one before it.
 Example: byte 2 of "é" starts a letter
@@ -133,7 +133,7 @@ Example: the length of "héllo"
          → 5
 ------------------------------
 def the length of TEXT
-    The count of (TEXT as a text).
+    The count of TEXT as a text.
     Proofs:
     The result is at least 0.
 
@@ -163,7 +163,7 @@ Example: the end of the letter at byte 2 of "héllo"
 def the end of the letter at byte FROM of TEXT
     Last is bytes in TEXT.
     To is FROM.
-    Repeat while (byte (to + 1) of TEXT continues a letter) if to < last otherwise false:
+    Repeat while byte (to + 1) of TEXT continues a letter if to < last otherwise false:
         To is to + 1.
     To.
     Proofs:
@@ -190,7 +190,7 @@ def letter PLACE of TEXT
     n is PLACE as a place in a text.
     Last is bytes in all.
     From is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1.
-    Give up because ("there is no letter " n ": the text has " (the length of all))
+    Give up because "there is no letter " n ": the text has " the length of all
     when from > last.
     To is the end of the letter at byte from of all.
     First is byte from of all.
@@ -211,7 +211,7 @@ def the part of TEXT from FIRST to LAST
     From is 1 if from < 1 otherwise from.
     To is last if to > last otherwise to.
     An empty text when from > to;
-    otherwise bytes ((where in all letter (from - 1) starts) + 1) to (where in all letter to starts)
+    otherwise bytes ((where in all letter (from - 1) starts) + 1) to where in all letter to starts
     of all.
     Proofs:
     The result is a text.
@@ -230,10 +230,10 @@ def the place of PART in WHOLE
             Finish with place when item place of WHOLE = PART.
         Finish with 0.
     All is WHOLE as a text.
-    Found is where (PART as a text) is in all from byte 1.
+    Found is where PART as a text is in all from byte 1.
     0 when found = 0;
     (the length of all) + 1 when found > bytes in all;
-    otherwise the length of (bytes 1 to found of all).
+    otherwise the length of bytes 1 to found of all.
     Proofs:
     The result is at least 0.
 
@@ -245,14 +245,14 @@ Example: the code of "a"
 def the code of LETTER
     One is LETTER as a text.
     Size is bytes in one.
-    First is (byte 1 of one) if size > 0 otherwise 0.
+    First is byte 1 of one if size > 0 otherwise 0.
     Finish with first when both size = 1 and first < 128.
     Give up because "only one letter has a code" when not ((the length of one) = 1).
     Code is the remainder of first divided by
     (32 if first < 224 otherwise (16 if first < 240 otherwise 8)).
     Place is 2.
     Repeat while place <= size:
-        Code is code * 64 + the remainder of (byte place of one) divided by 64.
+        Code is code * 64 + the remainder of byte place of one divided by 64.
         Place is place + 1.
     Code.
     Proofs:
@@ -265,19 +265,20 @@ Example: the letter with code 97
 -------------------------------------------------------------------------------------------------
 def the letter with code CODE
     Code is CODE as a place in a text.
-    Give up because ("no letter has the code " code) when either code < 1 or code > 1114111.
+    Give up because "no letter has the code " code when either code < 1 or code > 1114111.
     Finish with the text of byte code when code < 128.
     Low is the remainder of code divided by 64.
     Rest is (code - low) / 64.
     After is the text of byte (128 + low).
-    Finish with (the text of byte (192 + rest)) "" after when code < 2048.
+    Finish with the text of byte (192 + rest) "" after when code < 2048.
     Low is the remainder of rest divided by 64.
     Rest is (rest - low) / 64.
-    After is (the text of byte (128 + low)) "" after.
-    Finish with (the text of byte (224 + rest)) "" after when code < 65536.
+    After is the text of byte (128 + low) "" after.
+    Finish with the text of byte (224 + rest) "" after when code < 65536.
     Low is the remainder of rest divided by 64.
     Rest is (rest - low) / 64.
-    (the text of byte (240 + rest)) "" ((the text of byte (128 + low)) "" after).
+    After is the text of byte (128 + low) "" after.
+    The text of byte (240 + rest) "" after.
     Proofs:
     The result is a text.
 
@@ -466,7 +467,7 @@ def space bytes at PLACE of TEXT
     A is byte PLACE of TEXT.
     0 when both a > 32 and a < 128;
     wide space bytes at PLACE of TEXT when a >= 128;
-    1 when either a = 32 or either (a is between 9 and 13) or (a is between 28 and 31);
+    1 when either a = 32 or either a is between 9 and 13 or a is between 28 and 31;
     otherwise 0.
     Proofs:
     The result is at least 0.
@@ -478,11 +479,11 @@ def wide space bytes at PLACE of TEXT
         Only in this chapter.
     Left is (bytes in TEXT) - PLACE.
     A is byte PLACE of TEXT.
-    b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0.
-    c is (byte (PLACE + 2) of TEXT) if left >= 2 otherwise 0.
+    b is byte (PLACE + 1) of TEXT if left >= 1 otherwise 0.
+    c is byte (PLACE + 2) of TEXT if left >= 2 otherwise 0.
     2 when both a = 194 and (either b = 133 or b = 160);
     3 when both (both a = 226 and b = 128) and
-    (either (c is between 128 and 138) or either (c is between 168 and 169) or c = 175);
+    (either c is between 128 and 138 or either c is between 168 and 169 or c = 175);
     3 when either (both a = 225 and (both b = 154 and c = 128))
     or either (both a = 226 and (both b = 129 and c = 159))
     or (both a = 227 and (both b = 128 and c = 128));
@@ -511,7 +512,7 @@ def LETTER is blank
     False when n = 0;
     otherwise (space bytes at 1 of LETTER) = n.
     Proofs:
-    Not (the result) when (bytes in LETTER) = 0.
+    Not the result, when bytes in LETTER = 0.
 
 The text TEXT without the spaces around it. Only the spaces are read, from both ends.
 Example: "  hi " trimmed
@@ -520,14 +521,14 @@ Example: "  hi " trimmed
 def TEXT trimmed
     First is 1.
     Last is bytes in TEXT.
-    n is (space bytes at first of TEXT) if first <= last otherwise 0.
+    n is space bytes at first of TEXT if first <= last otherwise 0.
     Repeat while n > 0:
         First is first + n.
-        n is (space bytes at first of TEXT) if first <= last otherwise 0.
-    n is (space bytes before last of TEXT) if last >= first otherwise 0.
+        n is space bytes at first of TEXT if first <= last otherwise 0.
+    n is space bytes before last of TEXT if last >= first otherwise 0.
     Repeat while n > 0:
         Last is last - n.
-        n is (space bytes before last of TEXT) if last >= first otherwise 0.
+        n is space bytes before last of TEXT if last >= first otherwise 0.
     Bytes first to last of TEXT.
     Proofs:
     The result is a text.
@@ -539,14 +540,14 @@ def trim FIRST to LAST in TEXT
         FIRST is changed.
         LAST is changed.
         Only in this chapter.
-    n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0.
+    n is space bytes at FIRST of TEXT if FIRST <= LAST otherwise 0.
     Repeat while n > 0:
         FIRST is FIRST + n.
-        n is (space bytes at FIRST of TEXT) if FIRST <= LAST otherwise 0.
-    n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0.
+        n is space bytes at FIRST of TEXT if FIRST <= LAST otherwise 0.
+    n is space bytes before LAST of TEXT if LAST >= FIRST otherwise 0.
     Repeat while n > 0:
         LAST is LAST - n.
-        n is (space bytes before LAST of TEXT) if LAST >= FIRST otherwise 0.
+        n is space bytes before LAST of TEXT if LAST >= FIRST otherwise 0.
 
 True if the text TEXT starts with START.
 Example: "/admin/users" starts with "/admin/"
@@ -590,7 +591,7 @@ def the letters of TEXT
     From is 1.
     Repeat while from <= last:
         To is the end of the letter at byte from of all.
-        Add (bytes from to to of all) to letters.
+        Add bytes from to to of all to letters.
         From is to + 1.
     Letters.
     Proofs:
@@ -605,7 +606,7 @@ def TEXT with OLD replaced by NEW
     All is TEXT as a text.
     Old is OLD as a text.
     Size is bytes in old.
-    Found is (where old is in all from byte 1) if size > 0 otherwise 0.
+    Found is where old is in all from byte 1 if size > 0 otherwise 0.
     Finish with all when found = 0.
     New is NEW as a text.
     Out is an empty text.
@@ -615,7 +616,7 @@ def TEXT with OLD replaced by NEW
         Add new to the end of out.
         From is found + size.
         Found is where old is in all from byte from.
-    Copy bytes from to (bytes in all) of all to the end of out.
+    Copy bytes from to bytes in all of all to the end of out.
     Out.
     Proofs:
     The result is a text.

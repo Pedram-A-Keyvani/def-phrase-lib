@@ -1,12 +1,12 @@
 What is remembered from one run to the next, in `remembered.json`.
 ==================================================================
 
-Say the remembered "best" or else 0. Say (the remembered "best") is nothing.
+Say the remembered "best" or else 0. Say the remembered "best" is nothing.
 Remember 21 as "best". Remember [1, "é", 2.5] as "all of it, é".
 A player has name and chips.
-Remember (a player with name "Ada" and chips 5) as "player".
+Remember a player with name "Ada" and chips 5 as "player".
 Say the remembered "best". Say the remembered "all of it, é".
-Say the chips of (the remembered "player").
+Say the chips of the remembered "player".
 Remember 22 as "best". Forget "player". Forget "no one".
 Say the text of file "remembered.json".
 Say file "remembered.json.new" exists.

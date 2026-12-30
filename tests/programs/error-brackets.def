@@ -1,0 +1,10 @@
+Brackets are for formulas: a part of a sentence is left as it is, or said by a name.
+====================================================================================
+
+Say 2 * (3 + 4). Say the sum of (item 1 of [[1, 2], [3]]).
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/math

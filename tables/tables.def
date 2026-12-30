@@ -58,9 +58,9 @@ Example: mine filled in from defaults
 def TABLE filled in from DEFAULTS
     All is a new table.
     For each name in DEFAULTS:
-        Put (DEFAULTS at name) in all at name.
+        Put DEFAULTS at name in all at name.
     For each name in TABLE:
-        Put (TABLE at name) in all at name.
+        Put TABLE at name in all at name.
     All.
     Proofs:
     The result is a table.
