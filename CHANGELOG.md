@@ -7,6 +7,7 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - **`system` is new, and `files`, `folders`, `store`, `web`, `time` and `random` have no C left.** Each word of `system` asks the operating system
   for one thing, `what the system reads from PATH`, and what differs between systems is there once. A chapter that needs the system uses it.
 - `the lines of TEXT`, in `text`.
+- **A find index may say `last`**: its words are for writing other chapters, and `find` offers them after the everyday ones.
 - **`store` is new**: `remember score as "best"`, and in the next run `the remembered "best" or else 0`. Also `forget "best"`.
 - **`folders` is new**: `the files in "notes"`, `the folders in "photos"`, `make folder "notes/2026"`, `delete folder ...`, `folder PATH exists`.
 - **`files` copies, moves and deletes**: `copy file "a.txt" to "b.txt"`, which never writes over a file that is there. Also `the size of file PATH`

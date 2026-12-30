@@ -1,4 +1,5 @@
 def-phrase index v1
+last
 
 phrase what the system reads from PATH
 description All that is in the file at PATH.

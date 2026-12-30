@@ -10,6 +10,9 @@ The file's first line is:
 def-phrase index v1
 ```
 
+A second line, `last`, says that the chapter is for writing other chapters, as `system` is: its phrases are offered after those that
+fit nearly as well. You write it, and the generator keeps it.
+
 After that, blank lines and lines starting with `#` are ignored. Every phrase a package defines
 gets an entry, including each `def`/`machine` header stacked over the same body. An entry starts with `phrase PHRASE`; its other lines follow, in
 any order:

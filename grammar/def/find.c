@@ -14,6 +14,7 @@ typedef struct IndexEntry {
     const char *phrase;
     const Package *package;
     List description, example, aliases; /* of char: words of the standard find index */
+    bool last; /* the index says `last`: its words are for writing other chapters, and are offered after theirs */
 } IndexEntry;
 
 typedef struct {
@@ -275,6 +276,7 @@ static void load_indexes(void) {
         if (strcmp(first, "def-phrase index v1")) fail(NULL, "%s, line 1: a find index starts with `def-phrase index v1`", path);
         IndexEntry *entry = NULL;
         int number = 1;
+        bool last = false;
         size_t before = index_entries.length;
         while ((buffer = line_at(&text))) {
             number++;
@@ -285,12 +287,14 @@ static void load_indexes(void) {
             if (!strncmp(line, "phrase ", 7)) {
                 if (!line[7]) fail(NULL, "%s, line %d: a `phrase` line needs a phrase", path, number);
                 entry = take(sizeof *entry);
-                *entry = (IndexEntry){copy(line + 7, strlen(line + 7)), package, {0}, {0}, {0}};
+                *entry = (IndexEntry){copy(line + 7, strlen(line + 7)), package, {0}, {0}, {0}, last};
                 const char *key = phrase_key(package, entry->phrase);
                 if (!map_get(&index_by_phrase, key)) map_put(&index_by_phrase, key, entry);
                 push(&index_entries, entry);
+            } else if (!entry && !strcmp(line, "last")) {
+                last = true;
             } else if (!entry) {
-                fail(NULL, "%s, line %d: before a `phrase` line, a find index has only the version line", path, number);
+                fail(NULL, "%s, line %d: before a `phrase` line, a find index has only the version line and `last`", path, number);
             } else if (!strncmp(line, "description ", 12)) index_words_into(&entry->description, line + 12);
             else if (!strncmp(line, "example ", 8)) index_words_into(&entry->example, line + 8);
             else if (!strncmp(line, "alias ", 6)) index_words_into(&entry->aliases, line + 6);
@@ -537,6 +541,7 @@ static void score(List *hits, const List *query, const Map *common, const Map *t
             hit->score += best;
         }
         if (hit->in_scope) hit->score *= 1.01; /* what the file can write already comes first */
+        if (hit->index && hit->index->last) hit->score *= 0.4;
     }
 }
 
@@ -2389,8 +2394,8 @@ const char *suggest(Program *program, const Line *line) {
 }
 
 /* `def-phrase index --write`: write each library package's standard find index from its own words
- * and comments, keeping the alias lines it had before. */
-static List prior_aliases(const char *path) {
+ * and comments, keeping `last` and the alias lines it had before. */
+static List prior_aliases(const char *path, bool *last) {
     List prior = {0};
     const char *text = contents(path);
     IndexEntry *entry = NULL;
@@ -2400,11 +2405,11 @@ static List prior_aliases(const char *path) {
         while (*line == ' ' || *line == '\t') line++;
         if (!strncmp(line, "phrase ", 7)) {
             entry = take(sizeof *entry);
-            *entry = (IndexEntry){copy(line + 7, strlen(line + 7)), NULL, {0}, {0}, {0}};
+            *entry = (IndexEntry){copy(line + 7, strlen(line + 7)), NULL, {0}, {0}, {0}, false};
             push(&prior, entry);
         } else if (entry && !strncmp(line, "alias ", 6)) {
             index_words_into(&entry->aliases, line + 6);
-        }
+        } else if (!entry && !strcmp(line, "last")) *last = true;
     }
     return prior;
 }
@@ -2434,14 +2439,15 @@ void write_indexes(Program *program) {
     for (size_t p = 1; p < packages.length; p++) {
         const Package *package = packages.at[p];
         const char *path = form("%s/find.index", package->folder);
-        List prior = prior_aliases(path);
+        bool last = false;
+        List prior = prior_aliases(path, &last);
         Map aliases = {0}; /* first entry of each phrase, as the linear lookup did */
         for (size_t i = 0; i < prior.length; i++) {
             const IndexEntry *entry = prior.at[i];
             if (!map_get(&aliases, entry->phrase)) map_put(&aliases, entry->phrase, (void *)entry);
         }
         Text out = {0};
-        add(&out, "def-phrase index v1\n");
+        add(&out, "def-phrase index v1\n%s", last ? "last\n" : "");
         size_t written = 0;
         const List *phrases = map_get(&by_package, package->folder);
         if (phrases) for (size_t i = 0; i < phrases->length; i++) {
