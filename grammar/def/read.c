@@ -533,12 +533,25 @@ static Kinds finishes_give(const Program *program, const Word *word, const List 
     }
     return had;
 }
+/* whether LINES end in a step, whichever of the lines under others run: `If VALUE = EXPECTED:` and `Otherwise:` with steps under both */
+static bool ends_in_step(const Program *program, const Word *word, const List *lines, int depth) {
+    const Line *last = lines->at[lines->length - 1];
+    if (!last->below.length) {
+        Tokens t = tokens_of(last, last->text);
+        return part_gives(program, word, &t, 0, t.length, depth) == NOTHING;
+    }
+    for (size_t i = 0; i < lines->length; i++) {
+        const Line *line = lines->at[i];
+        if (line->below.length && !ends_in_step(program, word, &line->below, depth)) return false;
+    }
+    return true;
+}
 /* what a def gives: its last line, and each value it finishes with */
 static Kinds def_gives(const Program *program, const Word *word, int depth) {
     if (word->does != TREE || !word->line || !word->line->below.length || depth > 4) return ANY;
     const List *lines = &word->line->below;
     const Line *last = lines->at[lines->length - 1];
-    if (last->below.length) return ANY;
+    if (last->below.length) return ends_in_step(program, word, lines, depth) ? finishes_give(program, word, lines, NOTHING, depth) : ANY;
     Tokens t = tokens_of(last, last->text);
     for (size_t i = 0; t.length == 1 && t.at[0].kind == WORD && i + 1 < lines->length; i++) { /* the list it fills: `made is []` */
         Tokens set = tokens_of(lines->at[i], ((const Line *)lines->at[i])->text);

@@ -158,6 +158,7 @@ machine A * B
     Proofs:
     Answers *.
     A * B >= 0 when both A >= 0 and B >= 0.
+    A * B >= 1 when both A >= 1 and B >= 1.
     A * B >= 0 when both 0 >= A and 0 >= B.
     0 >= A * B when both A >= 0 and 0 >= B.
     0 >= A * B when both 0 >= A and B >= 0.
@@ -190,6 +191,21 @@ machine the remainder of A divided by B
     Answers %.
     The remainder of A divided by B >= 0 when A >= 0.
     B > the remainder of A divided by B when B > 0.
+
+How many times B goes into A whole, for whole numbers: what is left over is the remainder.
+Example: the whole part of 7 divided by 2
+         → 3
+------------------------------------------------------------------------------------------
+machine the whole part of A divided by B
+        Not (B = 0).
+    given value, value, gives int
+        dl_value x = dl_number(A, where), y = dl_number(B, where);
+        if (x.tag != DL_INT || y.tag != DL_INT) dl_error(where, "only whole numbers are divided whole");
+        if (!y.as.i) dl_error(where, "cannot divide by zero");
+        if (y.as.i == -1 && x.as.i == INT64_MIN) dl_error(where, "the result does not fit in 64 bits");
+        return x.as.i / y.as.i;
+    Proofs:
+    The whole part of A divided by B >= 0 when both A >= 0 and B > 0.
 
 NUMBER times itself.
 --------------------
@@ -229,38 +245,45 @@ NUMBER is a whole number, 0 or more; past 20, the result is too big.
 Example: the factorial of 5
          → 120
 -----------------------------------------------------------------------------------------------
-machine the factorial of NUMBER
+def the factorial of NUMBER
         NUMBER >= 0.
-    given value, gives int
-        dl_value number = dl_number(NUMBER, where);
-        if (number.tag != DL_INT || number.as.i < 0) dl_error(where, "only a whole number, 0 or more, has a factorial");
-        if (number.as.i > 20) dl_error(where, "the result does not fit in 64 bits");
-        int64_t out = 1;
-        for (int64_t i = 2; i <= number.as.i; i++) out *= i;
-        return out;
+    Out is 1. Left is NUMBER as a number.
+    Give up because "only a whole number has a factorial" when left is not a whole number.
+    Repeat while left > 1:
+        Out is out * left.
+        Left is left - 1.
+    Out.
     Proofs:
-    The factorial of NUMBER > 0.
+    The result >= 1.
 
 NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers
 stay exact, and a result too big for 64 bits stops with an error.
 Example: 2 to the power of 10
          → 1024
 ------------------------------------------------------------------------------------------------
-machine NUMBER to the power of POWER
-    given value, value, gives int or float
-        dl_value number = dl_number(NUMBER, where), power = dl_number(POWER, where);
-        if (number.tag != DL_INT || power.tag != DL_INT || power.as.i < 0) return dl_tidy(pow(dl_real(number, where), dl_real(power, where)), where);
-        int64_t out = 1, square = number.as.i;
-        bool over = false;
-        for (int64_t left = power.as.i; left; left >>= 1) { /* `x¹³` is `x⁸ × x⁴ × x` */
-            if (left & 1) over |= dl_overflows(mul, out, square, out);
-            if (left > 1) over |= dl_overflows(mul, square, square, square);
-            if (over) dl_error(where, "the result does not fit in 64 bits");
-        }
-        return dl_int(out);
+def NUMBER to the power of POWER
+    Square is NUMBER as a number. Left is POWER as a number.
+    Finish with square to the power of left as a fraction
+    when either (either square is not a whole number or left is not a whole number) or left < 0.
+    Out is 1.
+    Repeat while left > 1:
+        The remainder of left divided by 2 = 1? Out is out * square.
+        Square is square * square.
+        Left is the whole part of left divided by 2.
+    Out * square when left = 1; otherwise out.
     Proofs:
-    NUMBER to the power of POWER >= 1 when both NUMBER >= 1 and POWER >= 0.
-    NUMBER to the power of POWER >= 0 when NUMBER >= 0.
+    The result >= 1 when both NUMBER >= 1 and POWER >= 0.
+    The result >= 0 when NUMBER >= 0.
+
+A power by its logarithm, for what cannot be multiplied out: `2 to the power of 0.5`.
+-------------------------------------------------------------------------------------
+machine NUMBER to the power of POWER as a fraction
+        Only in this chapter.
+    given value, value, gives int or float
+        return dl_tidy(pow(dl_real(NUMBER, where), dl_real(POWER, where)), where);
+    Proofs:
+    (NUMBER to the power of POWER as a fraction) >= 1 when both NUMBER >= 1 and POWER >= 0.
+    (NUMBER to the power of POWER as a fraction) >= 0 when NUMBER >= 0.
 
 How these are written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).

@@ -376,30 +376,19 @@ def the mark of ITEM
     Written when number is nothing;
     otherwise (number + 0.0) as a text.
 
-The items of a list as one text, with BETWEEN between them, built in one go.
+The items of a list as one text, with BETWEEN between them.
 Example: ["milk", "eggs"] joined with ", "
          → "milk, eggs"
-----------------------------------------------------------------------------
-machine ITEMS joined with BETWEEN
-    given list, value, gives text
-        dl_text between = dl_shown(BETWEEN);
-        dl_text *shown = dl_allocate(NULL, ITEMS->length ? ITEMS->length : 1, sizeof *shown);
-        size_t length = 0;
-        for (size_t i = 0; i < ITEMS->length; i++) {
-            dl_value item = dl_list_get(ITEMS, i);
-            length += (shown[i] = dl_shown(item))->length + (i ? between->length : 0);
-            dl_drop(item);
-        }
-        char *data = dl_allocate(NULL, length ? length : 1, 1), *at = data;
-        for (size_t i = 0; i < ITEMS->length; i++) {
-            if (i) memcpy(at, between->at, between->length), at += between->length;
-            memcpy(at, shown[i]->at, shown[i]->length), at += shown[i]->length;
-            dl_drop(dl_of_text(shown[i]));
-        }
-        dl_text all = dl_text_new(data, length);
-        free(data), free(shown);
-        dl_drop(dl_of_text(between));
-        return all;
+-----------------------------------------------------------
+def ITEMS joined with BETWEEN
+    All is "". First is true.
+    For each item in ITEMS:
+        Not first? Add BETWEEN to the end of all.
+        Add item to the end of all.
+        First is false.
+    All.
+    Proofs:
+    The result is a text.
 
 resources
     grammar

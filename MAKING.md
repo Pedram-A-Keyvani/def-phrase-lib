@@ -188,7 +188,8 @@ What was measured, in instructions for each one of C, on the
 | `the length of` | its loop | 1.24 | `answers +` |
 | `read as json` | 19,667 rows | 1.7 | moving the caller's place, with `AT is changed` |
 | `as json` | `json` | 1.9 | writing into the caller's text |
-| `joined with` | 20,000 numbers | 1.9, so in C | it made a new text at each step |
+| `joined with` | 100,000 numbers | faster, 0.6 of the time | a text that grows, with room to begin with |
+| `to the power of` | powers up to 20 | faster, 0.7 of the time | `the whole part of A divided by B`, which stays a whole number |
 | `the words of` | `count` | 3.2, so in C | C gives equal words one text, so a table finds a word by its place in memory |
 
 `the count of` is in C to count letters 8 bytes at a time, and `has` so that `comparison` can use `tables`.

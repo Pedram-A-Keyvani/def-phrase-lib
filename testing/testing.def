@@ -16,7 +16,10 @@ A test: VALUE is what is worked out, and EXPECTED what it has to be, as `=` comp
 Example: 1 + 1 should be 2.
 ------------------------------------------------------------------------------------------
 def VALUE should be EXPECTED
-    Test VALUE against EXPECTED as (VALUE = EXPECTED).
+    If VALUE = EXPECTED:
+        Count a test that held.
+    Otherwise:
+        Count a test that failed as ("this is " VALUE ", and should be " EXPECTED).
 
 A test that STEP goes wrong. `the reason` says why it did.
 Example: (delete file "no such file") should not work.
@@ -36,21 +39,19 @@ def end the tests
     when the failed tests > 0.
     Say the tests so far " tests, none failed".
 
-Counts a test of VALUE against EXPECTED, which is so or not, as SAME says; it says when it is not.
---------------------------------------------------------------------------------------------------
-machine test VALUE against EXPECTED as SAME
+Counts a test that held.
+------------------------
+machine count a test that held
         Only in this chapter.
-    given value, value, value
-        if (dl_truth(SAME)) {
-            dl_tested(true, "", where);
-            return;
-        }
-        dl_text got = dl_shown(VALUE), wanted = dl_shown(EXPECTED);
-        size_t room = got->length + wanted->length + 32;
-        char *said = dl_allocate(NULL, room, 1);
-        snprintf(said, room, "this is %.*s, and should be %.*s", (int)got->length, got->at, (int)wanted->length, wanted->at);
-        dl_tested(false, said, where);
-        free(said), dl_drop(dl_of_text(got)), dl_drop(dl_of_text(wanted));
+    given nothing
+        dl_tested(true, "", where);
+
+Counts a test that failed: SAID is said, and the line of the program.
+---------------------------------------------------------------------
+machine count a test that failed as SAID
+        Only in this chapter.
+    given text
+        dl_tested(false, SAID->at, where);
 
 How many tests there were until now.
 ------------------------------------

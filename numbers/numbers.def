@@ -77,6 +77,8 @@ Example: "8000" as a number
 ---------------------------------------------------------------------------------------------
 machine VALUE as a number
         c calls it dl_number.
+    given int, gives int
+        return VALUE;
     given value, gives int or float
         if (VALUE.tag == DL_INT || VALUE.tag == DL_BOOL) return dl_int(VALUE.as.i);
         if (VALUE.tag == DL_FLOAT) return dl_tidy(VALUE.as.f, where);

@@ -6,6 +6,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 - **`move item 1 of list to place 3`**, in `lists`, moves all the items between at once. `remove item PLACE of LIST` is told with it, as fast as
   its C was, and `remove the last item of LIST` is faster.
+- **`joined with`, `to the power of` and `the factorial of` have no C**, nor has the wording of `VALUE should be EXPECTED`. `joined with` takes a text too:
+  `"abc" joined with "-"`.
+- `the whole part of 7 divided by 2`, in `math`: 3, always a whole number.
+- `VALUE as a number` of a whole number is known to be one, and a text that grows begins with more room: both make programs faster.
+- A def between two places that ends in `If` and `Otherwise` with steps under them is a step, as one that ends in a step is.
 
 ## 2026-12-30: grammar v0.7.0, system, folders, store and testing v0.1.0
 

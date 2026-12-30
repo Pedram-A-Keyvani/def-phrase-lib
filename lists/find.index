@@ -98,5 +98,5 @@ example ["tea", "milk", "tea"] without repeats → ["tea", "milk"] Example: [2, 
 alias unique duplicates distinct once
 
 phrase ITEMS joined with BETWEEN
-description The items of a list as one text, with BETWEEN between them, built in one go.
+description The items of a list as one text, with BETWEEN between them.
 example ["milk", "eggs"] joined with ", " → "milk, eggs"
