@@ -2,7 +2,7 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
-## Next
+## 2026-12-30: grammar and comparison v0.8.0, lists, math, text and kinds v0.7.0, numbers v0.6.0, testing v0.2.0
 
 - **`move item 1 of list to place 3`**, in `lists`, moves all the items between at once. `remove item PLACE of LIST` is told with it, as fast as
   its C was, and `remove the last item of LIST` is faster.
