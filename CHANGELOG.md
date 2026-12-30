@@ -10,7 +10,7 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   differs between systems; in `parallel`, how the parts of an app start, talk and end; in `numbers`, one step that two machines take.
 - `parallel` sends its values as bytes, not as JSON.
 - **`things` leaves other sentences alone**: a line such as `(PLAYER has a blackjack) and ...` is not taken for a new thing.
-- `the count of` is faster for short words, and `the words of` for all: 4 to 7% fewer instructions on `words`, `count` and `letter`.
+- `the count of` is faster for short words, and `the words of` for all: 3 to 6% fewer instructions on `words`, `count` and `letter`.
 
 ## 2026-12-30: grammar and comparison v0.8.0, lists, math, text and kinds v0.7.0, numbers v0.6.0, testing v0.2.0
 
