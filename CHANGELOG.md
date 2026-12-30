@@ -4,11 +4,12 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **Each language of `grammar` has a folder of its own for its C**: `def/`, `machine/` and `template/`, and `flags/` for the flags. All of it was in `def/`.
 - **The comment over `language machine` lists the words of its lines**, `given`, `gives`, `kept`, `of`, `or` and `answers`, with what each means. The
   editor colors and explains them from there, and names none of them itself.
 - **Every chapter has a new version**, made for def-phrase v0.61.0: one that had not changed still used older versions of the others, which that
   def-phrase refuses, so a new app did not run. A release now tries each chapter by itself.
-- **`machine` reads its own body**, as `def` does: `given`, `gives`, `kept` and `answers` are the library's (`grammar/def/machine.c`), and the compiler
+- **`machine` reads its own body**, as `def` does: `given`, `gives`, `kept` and `answers` are the library's (`grammar/machine/machine.c`), and the compiler
   knows none of them. How a word in C is written can change without a new compiler.
 - **What a word in C `answers` is under its `Proofs:`**, with the rest that it promises: `Answers int or float.` The compiler refuses one that its C
   or another line contradicts, and a test compares each with what the C gives.

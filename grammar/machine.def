@@ -5,7 +5,7 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 What the hook below shares: how `given` and `answers` lines are read.
 ---------------------------------------------------------------------
 c for hooks
-    #include "def/machine.c"
+    #include "machine/machine.c"
 
 A word whose body is C, once for each kind of values it takes. The C goes further in, under a line of its own that says
 which kinds it is for, and has the arguments by their names. The words of such lines:
