@@ -1,0 +1,27 @@
+HTML, CSS and JavaScript are kept as they are written, and the places are filled in.
+====================================================================================
+
+html the page about NAME with STYLE and SCRIPT
+    <style>STYLE</style>
+    <h1 class="big">NAME</h1>
+
+    <p>NAMES & "quotes", 100% \n é ??/</p>
+    <script>SCRIPT</script>
+
+css the style in COLOR
+    .big { color: COLOR; }
+
+    @media (max-width: 40em) {
+        .big { font-size: 1rem; }
+    }
+
+javascript the greeting script
+    // a comment of the script stays
+    const said = `Hello ${name}`;
+    if (a < b && c) { alert('hi'); }
+
+Say the page about "Ada" with (the style in "red") and the greeting script.
+
+resources
+    lib/grammar
+    lib/console

@@ -1,4 +1,4 @@
-/* The body of a `template` as C (grammar/template/template.def). The parts of the text are known while compiling, and how long they are,
+/* The body of a `template` as C (grammar/template/template.def), and of `html`, `css` and `javascript`. The parts of the text are known while compiling, and how long they are,
  * so the word measures the values, takes room once and copies: no text is made on the way to another. */
 #include <ctype.h>
 

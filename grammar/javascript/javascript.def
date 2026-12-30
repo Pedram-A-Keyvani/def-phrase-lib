@@ -1,0 +1,20 @@
+The language `javascript`: a word whose body is JavaScript, a script, given as one text.
+How an entry and its hooks are written: see def-phrase's KERNEL.md.
+========================================================================================
+
+What the hook below shares: the C of a word that fills in a text, the one of `template`.
+----------------------------------------------------------------------------------------
+c for hooks
+    #include "../template/template.c"
+
+A word whose body is JavaScript: what it gives is the text as written, blank lines too, with the name of each place
+written as its value, as a `template` does. An editor colors the lines below it as JavaScript.
+-------------------------------------------------------------------------------------------------------------------
+language javascript
+    hook define WORD
+        WORD["reads"] is "def".
+    hook body
+        written_as_c(self->word, self->line);
+
+resources
+    statements

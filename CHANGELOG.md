@@ -4,6 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **`html`, `css` and `javascript` are in `grammar`**: words whose body is a page, a style sheet or a script. They were the website sample's.
+  Each may take values now, as a `template` does: `html the page about NAME`.
 - **Each part of `grammar` has a folder of its own**, with its `.def` and its C: `def`, `machine`, `template`, `flags`, `result` and
   `statements`. Programs write `lib/grammar` as before. It needs def-phrase v0.62.0.
 - **The comment over `language machine` lists the words of its lines**, `given`, `gives`, `kept`, `of`, `or` and `answers`, with what each means. The
