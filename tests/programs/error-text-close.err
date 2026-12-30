@@ -1,0 +1,2 @@
+error-text-close.def, line 4: a `}` in a text without its `{`: write `}}` for the sign itself
+    say "a }"

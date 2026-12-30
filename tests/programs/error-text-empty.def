@@ -1,0 +1,10 @@
+A value in a text is said.
+==========================
+
+Say "a {}".
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/joined

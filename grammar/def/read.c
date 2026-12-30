@@ -385,6 +385,9 @@ static bool plain_truth(const Alt *alt) { return alt->paren || alt->to - alt->fr
 /* when no reading fits a line, it is read again: 1 lets any kind into a place, and running checks it
  * with its own message; 2 lets a step into a place, and the line fails saying where steps go */
 static int loose;
+/* a sentence that does not read is read again, with a phrase that starts with a word ending at the nearest name:
+ * `the hand of player is bust` is `(the hand of player) is bust`. So what read before reads as it did */
+static bool ends_near;
 static bool given_fits(Kinds given, Kinds wanted, const Alt *alt) {
     if (loose == 1 || (loose == 2 && alt->step) || (given & wanted)) return true;
     return (given & BOOL) && plain_truth(alt) && (wanted & ~BOOL & ANY);
@@ -782,7 +785,7 @@ static bool shaped(Reading *r, const Word *word, const Tokens *pattern, Alt **ar
         const Tokens *in = a->word->patterns.at[0];
         if (!is_slot(in->at[i == first ? in->length - 1 : 0].text, &inner)) inner = -1;
         if (limit_at(r->program, word, outer) || (inner >= 0 && limit_at(r->program, a->word, inner))) continue;
-        if (phrase && i == first && a->role == 'p' && a->open_right && !a->open_left) return false;
+        if (!ends_near && phrase && i == first && a->role == 'p' && a->open_right && !a->open_left) return false;
         if (phrase && first >= 0 && last >= 0 && first != last && i == last && (a->role == 'p' || a->role == 'q') && a->open_left && a->open_right) return false;
     }
     return true;
@@ -2183,14 +2186,15 @@ static Node *line_alone(Program *program, const Word *word, Line *line) {
     if (line->below.length || !line->source) return NULL;
     Choice *around = preferred;
     int was_loose = loose;
+    bool was_near = ends_near;
     bool was_joined = joined, was_off = limits_off;
-    preferred = NULL, loose = 0, joined = false, limits_off = false;
+    preferred = NULL, loose = 0, ends_near = false, joined = false, limits_off = false;
     Scope places = {0};
     for (int n = 0; n < word->takes; n++) name_it(&places, word->names[n], NULL);
     places.parameters = word->takes;
     Statement statement = {0};
     read_whole(program, &places, line, &statement);
-    preferred = around, loose = was_loose, joined = was_joined, limits_off = was_off;
+    preferred = around, loose = was_loose, ends_near = was_near, joined = was_joined, limits_off = was_off;
     return statement.question ? NULL : statement.node;
 }
 static Node *body_read(Program *program, const Word *word) {
@@ -2206,7 +2210,7 @@ static Node *body_read(Program *program, const Word *word) {
 static List names_known; /* of Source: those whose names with signs in them are known, see own_names */
 /* What reading lines changes outside the compiler's memory, put back after something is tried */
 static void reading_remembers(void) {
-    remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&joined, sizeof joined);
+    remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&ends_near, sizeof ends_near), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
     remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&bodies, sizeof bodies), remember(&limited, sizeof limited), remember(&limits_off, sizeof limits_off), remember(&choosing, sizeof choosing);
 }
@@ -3130,6 +3134,12 @@ static List statements(Program *program, List *lines, Scope *scope) {
         Statement *statement = take(sizeof *statement);
         statement->line = line;
         Reading r = read_whole(program, scope, line, statement);
+        if (!statement->node) {
+            ends_near = true;
+            Reading again = read_whole(program, scope, line, statement);
+            ends_near = false;
+            if (statement->node) r = again;
+        }
         if (!statement->node) limits_off = true, read_whole(program, scope, line, statement), limits_off = false, statement->node = NULL; /* over a limit? */
         if (!statement->node && !line->sees_all) { /* would words of a file not used here read it? */
             Text needed = {0};

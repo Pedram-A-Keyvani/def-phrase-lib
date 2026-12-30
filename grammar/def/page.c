@@ -93,6 +93,7 @@ static List page_sentences(Page around, const List *lines);
 typedef enum { PAGE_SAID, PAGE_DEF, PAGE_OTHER, PAGE_RAW } PageKind;
 
 static void page_named(Page *page, Line *line);
+static void page_texts(Page *page, Line *line);
 static void page_piece(List *pieces, const Line *line, const char *start, int from) {
     Piece *piece = take(sizeof *piece);
     *piece = (Piece){from, (int)(start - line->text), line->number, line->text};
@@ -141,7 +142,10 @@ static Line *page_words(Page *page, PageEnd *end) {
     page->at = page_skip(s + 1);
     Line *made = page_line(first, text);
     made->pieces = pieces;
+    const Line *told = page_line(made, form("%s", made->text));
+    page_texts(page, made);
     page_named(page, made);
+    if (strcmp(told->text, made->text)) made->told = told;
     return made;
 }
 /* ---- `The part of card from 1 to end, where end is the length of card - 1.`: a part of a sentence said after it, by a name. It is read
@@ -204,6 +208,63 @@ static void page_bracket(Naming *n, const char *at, const char *bracket) { /* on
     size_t length = n->text.length;
     page_copied(n, at, at + 1);
     n->text.length = length, add(&n->text, "%s", bracket);
+}
+/* ---- `"You have {chips} chips."`: a text with values in it is those parts joined, `("You have " chips " chips.")`. `{{` and `}}` are the signs themselves. */
+/* the letters FROM..TO of a text, as a text of their own */
+static void page_letters(Naming *n, const char *from, const char *to) {
+    page_bracket(n, from, from[-1] == '"' ? "\"" : " \"");
+    for (const char *s = from; s < to; s++) {
+        if (*s != '{' && *s != '}') continue;
+        page_copied(n, from, s + 1), from = ++s + 1; /* two of them are one */
+    }
+    page_copied(n, from, to);
+    page_bracket(n, to, "\"");
+}
+static void page_text(Naming *n, const char *quote, const char *end) {
+    bool after = false; /* the last part was a value */
+    size_t parts = 0;
+    bool joined = false; /* it has a value in it, and is no text alone */
+    for (const char *s = quote + 1; s < end && !joined; s++)
+        if (*s == '{' && *++s != '{') joined = true;
+    if (joined) page_bracket(n, quote, "(");
+    for (const char *s = quote + 1; s < end;) {
+        const char *from = s;
+        while (s < end && (*s != '{' || s[1] == '{')) {
+            if (*s == '}' && s[1] != '}') PAGE_WRONG(n->page, n->line, NULL, "a `}` in a text without its `{`: write `}}` for the sign itself");
+            s += *s == '{' || *s == '}' ? 2 : 1;
+        }
+        if (s > from) page_letters(n, from, s), after = false, parts++;
+        if (s >= end) break;
+        const char *value = page_skip(s + 1), *close = value;
+        while (close < end && *close != '}') close++;
+        if (close == end) PAGE_WRONG(n->page, n->line, NULL, "a `{` in a text without its `}`: what is in it has no text of its own, so name that after `where`. Write `{{` for the sign itself");
+        const char *stop = close;
+        while (stop > value && page_blank(stop[-1])) stop--;
+        if (stop == value) PAGE_WRONG(n->page, n->line, NULL, "nothing is between `{` and `}`: say a value there, or write `{{}}` for the signs themselves");
+        if (after || (!parts && close + 1 == end)) page_bracket(n, s, parts ? " \"\"" : "\"\""); /* a text all the same, and one between two values */
+        bool one = true;
+        for (const char *c = value; c < stop; c++) one &= page_letter(*c);
+        page_bracket(n, s, one ? " " : " (");
+        page_copied(n, value, stop);
+        if (!one) page_bracket(n, close, ")");
+        after = true, parts++, s = close + 1;
+    }
+    if (joined) page_bracket(n, end, ")");
+}
+static void page_texts(Page *page, Line *line) {
+    if (!strpbrk(line->text, "{}")) return;
+    List old = line->pieces;
+    Naming n = {.page = page, .line = line, .old = &old, .start = line->text};
+    const char *from = line->text;
+    for (const char *s = strchr(from, '"'); s; s = strchr(from, '"')) {
+        const char *end = strchr(s + 1, '"');
+        size_t signs = strcspn(s + 1, "{}");
+        page_copied(&n, from, s), from = end + 1;
+        if (s + 1 + signs >= end) page_copied(&n, s, from);
+        else page_text(&n, s, end);
+    }
+    page_copied(&n, from, from + strlen(from));
+    line->text = n.text.at, line->pieces = n.pieces;
 }
 static void page_put(Naming *n, const char *from, const char *to) {
     while (from < to) {

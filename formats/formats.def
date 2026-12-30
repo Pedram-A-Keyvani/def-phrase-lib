@@ -126,7 +126,7 @@ def add the json of VALUE to the end of OUT
         Add VALUE to the end of OUT.
         Finish.
     VALUE is a table?
-        Add "{" to the end of OUT.
+        Add "{{" to the end of OUT.
         First is true.
         For each name in VALUE:
             Add ", " to the end of OUT when not first.
@@ -134,7 +134,7 @@ def add the json of VALUE to the end of OUT
             Add the json of name to the end of OUT.
             Add ": " to the end of OUT.
             Add the json of (VALUE at name) to the end of OUT.
-        Add "}" to the end of OUT.
+        Add "}}" to the end of OUT.
         Finish.
     VALUE is a list?
         Add "[" to the end of OUT.
@@ -278,7 +278,7 @@ def the json table at byte AT of TEXT at depth DEPTH
         b is the json byte AT of TEXT.
         AT is AT + 1.
         Finish with table when b = 125.
-        Give up because (the json mistake "a , or } was expected" at byte (AT - 1))
+        Give up because (the json mistake "a , or }} was expected" at byte (AT - 1))
         when not (b = 44).
 
 The JSON text in quotes at byte AT of TEXT, its escapes read. AT is moved to the byte after it.

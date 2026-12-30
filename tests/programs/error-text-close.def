@@ -1,0 +1,10 @@
+A closing sign alone is said twice.
+===================================
+
+Say "a }".
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/joined

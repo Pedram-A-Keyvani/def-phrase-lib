@@ -1,0 +1,2 @@
+error-text-empty.def, line 4: nothing is between `{` and `}`: say a value there, or write `{{}}` for the signs themselves
+    say "a {}"

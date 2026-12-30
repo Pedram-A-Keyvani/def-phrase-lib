@@ -1,0 +1,23 @@
+A text with values in it: `{` and `}` hold each, and `{{` is the sign itself.
+=============================================================================
+
+Name is "Ada". Chips is 7. Hand is ["a", "b"].
+Say "Hello, {name}! You have {chips} chips.".
+Say "{name}{chips}".
+Say "{name}".
+Say "{the count of hand} cards: {shown}.", where shown is hand joined with " ".
+Say "{{name}} is {chips + 1}, and {chips / 2, rounded to 1 place}".
+Say "{{style}}" in upper case.
+Say "a{name in upper case}b" in lower case.
+Say "x{name}{chips}".
+Name = "Ada"? Say "yes {name}".
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/joined
+    lib/text
+    lib/math
+    lib/comparison
+    lib/forms

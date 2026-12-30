@@ -1,0 +1,25 @@
+A phrase that starts with a word ends at the nearest name, where the sentence reads in no other way.
+====================================================================================================
+
+A player has name and hand.
+Ada is a player with name "Ada" and hand [10, 9, 5].
+
+Whether HAND is over 21.
+------------------------
+def HAND is bust
+    (the sum of HAND) > 21.
+
+The hand of ada is bust? Say "{the name of ada} is out".
+Say "in" when not the hand of ada is bust; otherwise say "out".
+Say "long" when the count of the hand of ada is at least 3.
+
+resources
+    lib/grammar
+    lib/console
+    lib/things
+    lib/lists
+    lib/math
+    lib/comparison
+    lib/logic
+    lib/joined
+    lib/forms

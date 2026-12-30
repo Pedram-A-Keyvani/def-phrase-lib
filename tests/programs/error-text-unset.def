@@ -1,0 +1,10 @@
+What is wrong in a text is shown there.
+=======================================
+
+Name is "Ada". Say "Hello {name}, {nme}".
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/joined

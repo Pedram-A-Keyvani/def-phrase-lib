@@ -1,2 +1,2 @@
 error-where-set.def, line 4: `total` has a value here already: take another name after `where`
-    say 2 + 1
+    say total + 1, where total is 2
