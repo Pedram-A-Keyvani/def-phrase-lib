@@ -1,0 +1,8 @@
+0
+True
+21
+[1, "é", 2.5]
+5
+{"best": 22, "all of it, \u00e9": [1, "\u00e9", 2.5]}
+False
+remembered.json is not what a program remembered: it has no names

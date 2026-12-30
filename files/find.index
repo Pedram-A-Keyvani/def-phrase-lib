@@ -3,6 +3,7 @@ def-phrase index v1
 phrase the text of file PATH
 description Reads the text in the file at PATH.
 example the text of file "notes.txt"
+alias open read load contents
 
 phrase the lines of file PATH
 description Reads the file at PATH: its lines, without their line ends, and none for an empty file.
@@ -17,6 +18,31 @@ phrase append TEXT to file PATH
 description Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
 example append "read Dune" to file "log.txt"
 alias add open append file
+
+phrase the size of file PATH
+description How many bytes the file at PATH holds: a letter past ASCII takes more than one.
+example the size of file "notes.txt"
+alias how big large bytes length
+
+phrase the name of file PATH
+description The name of the file or folder at PATH, without the folders it is in.
+example the name of file "notes/today.txt" → "today.txt"
+alias without folder base
+
+phrase copy file PATH to PLACE
+description Copies the file at PATH to PLACE, a path too. A file that is there already is an error, and stays as it is.
+example copy file "notes.txt" to "notes-of-monday.txt"
+alias duplicate backup
+
+phrase move file PATH to PLACE
+description Moves the file at PATH to PLACE, a path too: so it gets another name, or another folder. A file that is there already is an error, and stays as it is.
+example move file "draft.txt" to "done/letter.txt"
+alias rename
+
+phrase delete file PATH
+description Deletes the file at PATH, for good. It is an error when there is none.
+example delete file "draft.txt"
+alias remove erase
 
 phrase file PATH exists
 description True if there is a file (or a folder) at PATH.

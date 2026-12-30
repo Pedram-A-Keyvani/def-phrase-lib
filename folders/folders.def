@@ -1,0 +1,131 @@
+Folders: what is in one, and making and deleting them. A path is a text, from the folder the program runs in unless it
+starts with `/`, with `/` between its parts on every system.
+======================================================================================================================
+
+shared c
+    #include <dirent.h>
+    #ifdef _WIN32
+    #include <direct.h>
+    #define dl_make_folder(path) _mkdir(path)
+    #define dl_unmake_folder(path) _rmdir(path)
+    #else
+    #include <unistd.h>
+    #define dl_make_folder(path) mkdir(path, 0777)
+    #define dl_unmake_folder(path) rmdir(path)
+    #endif
+    static bool dl_is_folder(const char *path) {
+        struct stat seen;
+        return !stat(path, &seen) && S_ISDIR(seen.st_mode);
+    }
+    /* the error that the folder at PATH could not be worked with, and WHY; lets go of PATH */
+    static _Noreturn void dl_no_folder(const char *does, char *path, const char *why, const dl_site *where) {
+        size_t room = strlen(does) + strlen(path) + strlen(why) + 32;
+        char *said = dl_allocate(NULL, room, 1);
+        dl_text text = dl_text_new(said, (size_t)snprintf(said, room, "cannot %s the folder %s: %s", does, path, why));
+        free(said), free(path);
+        dl_fail(where, text);
+    }
+
+The files in a folder, by name, each as its path: a file of `notes` is "notes/today.txt". Those in its folders are not among them.
+Example: For each file in the files in "notes": say the text of file file.
+----------------------------------------------------------------------------------------------------------------------------------
+def the files in FOLDER
+    (what is in FOLDER as files) sorted.
+    Proofs:
+    The result is a list.
+
+The folders in a folder, by name, each as its path.
+Example: the folders in "photos"
+---------------------------------------------------
+def the folders in FOLDER
+    (what is in FOLDER as folders) sorted.
+    Proofs:
+    The result is a list.
+
+True if there is a folder at PATH.
+Example: folder "no/such/folder" exists
+         → False
+---------------------------------------
+machine folder PATH exists
+        Can differ each time.
+    given value, gives bool
+        char *path = dl_path_of(PATH);
+        bool there = dl_is_folder(path);
+        free(path);
+        return there;
+
+Makes the folder at PATH, with the folders it is in; one that is there already stays as it is.
+Example: make folder "notes/2026"
+----------------------------------------------------------------------------------------------
+machine make folder PATH
+        Can differ each time.
+    given value
+        char *path = dl_path_of(PATH);
+        for (char *at = path + (*path != 0);; at++) {
+            if (*at && *at != '/') continue;
+            char end = *at;
+            *at = 0;
+            if (!dl_is_folder(path) && dl_make_folder(path) && !dl_is_folder(path)) {
+                const char *why = strerror(errno);
+                dl_no_folder("make", path, why, where);
+            }
+            *at = end;
+            if (!end) break;
+        }
+        free(path);
+
+Deletes the folder at PATH, which must be empty: what is in it is deleted first, so that nothing goes unseen.
+Example: delete folder "notes/2026"
+-------------------------------------------------------------------------------------------------------------
+machine delete folder PATH
+        Can differ each time.
+    given value
+        char *path = dl_path_of(PATH);
+        if (!dl_is_folder(path)) dl_no_folder("delete", path, "there is none", where);
+        if (dl_unmake_folder(path)) dl_no_folder("delete", path, errno == EEXIST ? strerror(ENOTEMPTY) : strerror(errno), where);
+        free(path);
+
+The paths of the files in FOLDER, in the order the system has them.
+-------------------------------------------------------------------
+machine what is in FOLDER as files
+        Only in this chapter.
+        Can differ each time.
+    given value, gives list
+        return dl_in_folder(FOLDER, false, where);
+
+The paths of the folders in FOLDER, in the order the system has them.
+---------------------------------------------------------------------
+machine what is in FOLDER as folders
+        Only in this chapter.
+        Can differ each time.
+    given value, gives list
+        return dl_in_folder(FOLDER, true, where);
+
+shared c
+    static dl_list dl_in_folder(dl_value folder, bool folders, const dl_site *where) {
+        char *path = dl_path_of(folder);
+        DIR *open = opendir(*path ? path : ".");
+        if (!open) dl_no_folder("read", path, strerror(errno), where);
+        dl_list found = dl_list_new();
+        size_t length = strcmp(path, ".") ? strlen(path) : 0;
+        while (length && path[length - 1] == '/') length--;
+        bool top = !length && *path == '/';
+        for (struct dirent *entry; (entry = readdir(open));) {
+            if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
+            size_t name = strlen(entry->d_name), start = length + (length || top);
+            char *whole = dl_allocate(NULL, start + name + 1, 1);
+            memcpy(whole, path, length);
+            if (start > length) whole[length] = '/';
+            memcpy(whole + start, entry->d_name, name + 1);
+            if (dl_is_folder(whole) == folders) dl_list_add(found, dl_of_text(dl_text_new(whole, start + name)));
+            free(whole);
+        }
+        closedir(open), free(path);
+        return found;
+    }
+
+resources
+    grammar
+    files
+    lists
+    kinds

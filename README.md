@@ -31,7 +31,9 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | To speak with the world | |
 |---|---|
 | `console` | say, ask for, wait |
-| `files` | read, write, append; does a file exist |
+| `files` | read, write, append, copy, move and delete a file; does it exist |
+| `folders` | the files in a folder, make and delete one |
+| `store` | `remember score as "best"`: what the program still knows when it runs again |
 | `time` | the clock |
 | `dates` | `3 weeks after today`, the days from one date to another, the weekday, a date in words |
 | `web` | a web server for your own computer: the next request, and the answer to it |
@@ -57,6 +59,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `comparison` | `=`, `<`, `>`, is more than, is between, is empty, contains |
 | `logic` | both, either, not |
 | `kinds` | what kind a value is |
+| `testing` | `1 + 1 should be 2`: a program that tests words |
 
 | For more | |
 |---|---|

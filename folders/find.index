@@ -1,0 +1,26 @@
+def-phrase index v1
+
+phrase the files in FOLDER
+description The files in a folder, by name, each as its path: a file of `notes` is "notes/today.txt". Those in its folders are not among them.
+example For each file in the files in "notes": say the text of file file.
+alias list directory what is
+
+phrase the folders in FOLDER
+description The folders in a folder, by name, each as its path.
+example the folders in "photos"
+alias list directories subfolders
+
+phrase folder PATH exists
+description True if there is a folder at PATH.
+example folder "no/such/folder" exists → False
+alias directory there
+
+phrase make folder PATH
+description Makes the folder at PATH, with the folders it is in; one that is there already stays as it is.
+example make folder "notes/2026"
+alias create new directory
+
+phrase delete folder PATH
+description Deletes the folder at PATH, which must be empty: what is in it is deleted first, so that nothing goes unseen.
+example delete folder "notes/2026"
+alias remove directory

@@ -4,6 +4,12 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **`store` is new**: `remember score as "best"`, and in the next run `the remembered "best" or else 0`. Also `forget "best"`.
+- **`folders` is new**: `the files in "notes"`, `the folders in "photos"`, `make folder "notes/2026"`, `delete folder ...`, `folder PATH exists`.
+- **`files` copies, moves and deletes**: `copy file "a.txt" to "b.txt"`, which never writes over a file that is there. Also `the size of file PATH`
+  and `the name of file PATH`.
+- **`testing` is new**: `1 + 1 should be 2`, `(delete file "none") should not work`, and `end the tests`.
+- **A def between two places that does something, `VALUE should be EXPECTED`, takes whole sides**: `1 + 1 should be 2` is `(1 + 1) should be 2`.
 - **Lists are sorted**: `numbers sorted`, `horses sorted by odds`, `names in the order of the length of each name in names`. Also
   `ITEMS in reverse`, `ITEMS without repeats` and `the first 3 items of LIST`.
 - **`dates` is new**: `10 days after today`, `the days from START to END`, `the weekday of DATE`, `DATE in words`.

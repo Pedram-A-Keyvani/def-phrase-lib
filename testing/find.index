@@ -1,0 +1,16 @@
+def-phrase index v1
+
+phrase VALUE should be EXPECTED
+description A test: VALUE is what is worked out, and EXPECTED what it has to be, as `=` compares them.
+example 1 + 1 should be 2.
+alias test assert check expect equals
+
+phrase STEP should not work
+description A test that STEP goes wrong. `the reason` says why it did.
+example (delete file "no such file") should not work.
+alias test assert fails error
+
+phrase end the tests
+description Ends the tests: says how many there were, or gives up when some failed, so that whoever ran the program knows.
+example End the tests.
+alias summary results how many tests failed

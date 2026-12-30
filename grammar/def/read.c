@@ -354,6 +354,12 @@ static bool symbol(const Word *word) {
     }
     return false;
 }
+/* a phrase with a place at both ends, `VALUE should be EXPECTED` */
+static bool between(const Word *word) {
+    int n;
+    const Tokens *p = word->patterns.length ? word->patterns.at[0] : NULL;
+    return p && p->length > 2 && is_slot(p->at[0].text, &n) && is_slot(p->at[p->length - 1].text, &n);
+}
 static bool joins(const Word *word) {
     for (size_t k = 0; k < word->patterns.length; k++) {
         const Tokens *p = word->patterns.at[k];
@@ -433,7 +439,9 @@ static Kinds part_gives(const Program *program, const Word *word, const Tokens *
             for (size_t v = 0; v < other->versions.length; v++)
                 if (((const Version *)other->versions.at[v])->gives) out |= gives(other->versions.at[v]);
             if (other->answers != ASKS_NOTHING && !other->adds) out |= BOOL;
-            return out ? out : ANY;
+            bool does = !out && !other->adds; /* a step: no C of it gives anything */
+            for (size_t v = 0; v < other->versions.length; v++) does &= !((const Version *)other->versions.at[v])->gives_places;
+            return out ? out : does && other->versions.length ? NOTHING : ANY;
         }
     }
     return ANY;
@@ -568,6 +576,7 @@ static bool fits(const Program *program, Word *word, Alt **args, const bool *spe
         for (int i = 0; i < n; i++)
             if (args[i] && !special[i] && !given_fits(args[i]->gives, wanted, args[i])) return false;
         out->gives = symbol(word) ? def_gives_once(program, word) : ANY; /* `A ≥ B`: what the sign it is written over gives */
+        if (between(word) && def_gives_once(program, word) == NOTHING) out->gives = 0, out->step = true; /* what it does is the whole sentence's: no word takes it for a value */
         return true;
     }
     case CCODE: {

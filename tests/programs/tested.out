@@ -1,0 +1,8 @@
+tested.def, line 10: this is tea, and should be milk
+    "tea" should be "milk"
+cannot delete the file no/such/file: No such file or directory
+fine
+tested.def, line 13: this worked, and should not
+    (say "fine") should not work
+tested.def, line 15: this worked, and should not
+    (double 3) should not work

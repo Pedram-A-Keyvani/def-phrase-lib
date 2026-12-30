@@ -1,0 +1,21 @@
+def-phrase index v1
+
+phrase remember VALUE as NAME
+description Remembers VALUE by NAME, also when the program runs again; what it remembered by that name before is gone.
+example remember 21 as "best"
+alias save keep store between runs
+
+phrase the remembered NAME
+description What is remembered by NAME, or nothing when nothing is.
+example the remembered "best"
+alias saved kept stored load
+
+phrase the remembered NAME or else ELSE
+description What is remembered by NAME, or ELSE when nothing is.
+example best is the remembered "best" or else 0
+alias saved kept stored load
+
+phrase forget NAME
+description Forgets what is remembered by NAME; when nothing is, nothing happens.
+example forget "best"
+alias remove saved clear

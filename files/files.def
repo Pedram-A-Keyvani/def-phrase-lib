@@ -30,6 +30,38 @@ shared c
         if (!file) dl_no_file(*mode == 'r' ? "read" : "write", path, strerror(errno), where);
         return file;
     }
+    /* what the system knows of the file at PATH, or an error that says why DOES cannot be done; a folder is not a file */
+    static void dl_file_seen(const char *does, char *path, struct stat *seen, const dl_site *where) {
+        if (stat(path, seen)) dl_no_file(does, path, strerror(errno), where);
+        if (S_ISDIR(seen->st_mode)) dl_no_file(does, path, "it is a folder", where);
+    }
+    /* an error when there is no file FROM, or something at TO already; lets go of both then */
+    static void dl_file_free(char *from, char *to, const dl_site *where) {
+        struct stat seen;
+        if (stat(from, &seen) || S_ISDIR(seen.st_mode)) free(to), dl_file_seen("read", from, &seen, where);
+        if (!stat(to, &seen)) free(from), dl_no_file("write", to, "there is one already", where);
+    }
+    /* the file FROM written at TO too, with who may use it; lets go of both on an error */
+    static void dl_file_copied(const char *does, char *from, char *to, const dl_site *where) {
+        char *block = dl_allocate(NULL, 65536, 1);
+        FILE *in = fopen(from, "rb"), *out = in ? fopen(to, "wb") : NULL;
+        int why = errno;
+        bool failed = !out;
+        for (size_t got; !failed && (got = fread(block, 1, 65536, in));) failed = fwrite(block, 1, got, out) != got, why = errno;
+        if (in && !failed && ferror(in)) failed = true, why = errno;
+        if (in) fclose(in);
+        if (out && fclose(out) && !failed) failed = true, why = errno;
+        free(block);
+        if (failed) {
+            if (out) remove(to); /* half a copy is none */
+            else if (in) free(from), dl_no_file("write", to, strerror(why), where);
+            free(to), dl_no_file(does, from, strerror(why), where);
+        }
+    #ifndef _WIN32
+        struct stat seen;
+        if (!stat(from, &seen)) (void)!chmod(to, seen.st_mode & 07777);
+    #endif
+    }
     /* TEXT put in the file at PATH: as a line at its end when ADDING, else as the whole of it */
     static void dl_file_put(dl_value text, dl_value path, bool adding, const dl_site *where) {
         char *name = dl_path_of(path);
@@ -99,6 +131,74 @@ machine append TEXT to file PATH
         Can differ each time.
     given value, value
         dl_file_put(TEXT, PATH, true, where);
+
+How many bytes the file at PATH holds: a letter past ASCII takes more than one.
+Example: the size of file "notes.txt"
+-------------------------------------------------------------------------------
+machine the size of file PATH
+        Can differ each time.
+    given value, gives int
+        char *name = dl_path_of(PATH);
+        struct stat seen;
+        dl_file_seen("read", name, &seen, where);
+        free(name);
+        return (int64_t)seen.st_size;
+
+The name of the file or folder at PATH, without the folders it is in.
+Example: the name of file "notes/today.txt"
+         → "today.txt"
+---------------------------------------------------------------------
+machine the name of file PATH
+    given value, gives text
+        dl_text path = dl_shown(PATH);
+        size_t end = path->length, from;
+        while (end > 1 && path->at[end - 1] == '/') end--; /* `notes/` is the folder `notes` */
+        for (from = end; from && path->at[from - 1] != '/';) from--;
+        dl_text name = dl_text_new(path->at + from, end - from);
+        dl_drop(dl_of_text(path));
+        return name;
+
+Copies the file at PATH to PLACE, a path too. A file that is there already is an error, and stays as it is.
+Example: copy file "notes.txt" to "notes-of-monday.txt"
+-----------------------------------------------------------------------------------------------------------
+machine copy file PATH to PLACE
+        Can differ each time.
+    given value, value
+        char *from = dl_path_of(PATH), *to = dl_path_of(PLACE);
+        dl_file_free(from, to, where);
+        dl_file_copied("copy", from, to, where);
+        free(from), free(to);
+
+Moves the file at PATH to PLACE, a path too: so it gets another name, or another folder. A file that is there already is an
+error, and stays as it is.
+Example: move file "draft.txt" to "done/letter.txt"
+---------------------------------------------------------------------------------------------------------------------------
+machine move file PATH to PLACE
+        Can differ each time.
+    given value, value
+        char *from = dl_path_of(PATH), *to = dl_path_of(PLACE);
+        dl_file_free(from, to, where);
+        if (rename(from, to)) {
+            if (errno != EXDEV) {
+                const char *why = strerror(errno);
+                free(to), dl_no_file("move", from, why, where);
+            }
+            dl_file_copied("move", from, to, where); /* another disk */
+            remove(from);
+        }
+        free(from), free(to);
+
+Deletes the file at PATH, for good. It is an error when there is none.
+Example: delete file "draft.txt"
+----------------------------------------------------------------------
+machine delete file PATH
+        Can differ each time.
+    given value
+        char *name = dl_path_of(PATH);
+        struct stat seen;
+        dl_file_seen("delete", name, &seen, where);
+        if (remove(name)) dl_no_file("delete", name, strerror(errno), where);
+        free(name);
 
 True if there is a file (or a folder) at PATH.
 Example: file "no/such/file.txt" exists

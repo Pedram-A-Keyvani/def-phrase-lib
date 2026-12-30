@@ -1,0 +1,87 @@
+What a program remembers from one run to the next, by name: a number, a text, a list or a table.
+It is kept as JSON in the file `remembered.json`, in the folder the program runs in. Each of these words reads that file, so a
+name that is used often is better taken once: `best is the remembered "best"`.
+==============================================================================================================================
+
+Remembers VALUE by NAME, also when the program runs again; what it remembered by that name before is gone.
+Example: remember 21 as "best"
+----------------------------------------------------------------------------------------------------------
+def remember VALUE as NAME
+    Kept is all that is remembered.
+    Put VALUE in kept at NAME.
+    Keep (kept as json) in place of file "remembered.json".
+
+What is remembered by NAME, or nothing when nothing is.
+Example: the remembered "best"
+-------------------------------------------------------
+def the remembered NAME
+    All that is remembered at NAME.
+
+What is remembered by NAME, or ELSE when nothing is.
+Example: best is the remembered "best" or else 0
+----------------------------------------------------
+def the remembered NAME or else ELSE
+    Found is the remembered NAME.
+    ELSE when found is nothing;
+    otherwise found.
+
+Forgets what is remembered by NAME; when nothing is, nothing happens.
+Example: forget "best"
+---------------------------------------------------------------------
+def forget NAME
+    Kept is all that is remembered.
+    Rest is a new table.
+    For each name in kept:
+        Put (kept at name) in rest at name when not (name = NAME).
+    Keep (rest as json) in place of file "remembered.json".
+
+All of it: a table with each value at its name.
+-----------------------------------------------
+def all that is remembered
+        Only in this chapter.
+    Finish with a new table when not (file "remembered.json" exists).
+    Kept is (the text of file "remembered.json") read as json.
+    Give up because "remembered.json is not what a program remembered: it has no names"
+    when kept is not a table.
+    Kept.
+    Proofs:
+    The result is a table.
+
+Writes TEXT as the whole of the file at PATH, at once: whoever reads the file finds all of what it held, or all of TEXT, also
+when the program ends halfway.
+-----------------------------------------------------------------------------------------------------------------------------
+machine keep TEXT in place of file PATH
+        Only in this chapter.
+        Can differ each time.
+    given text, text
+        char *path = dl_c_text(PATH->at, PATH->length), *new = dl_allocate(NULL, PATH->length + 5, 1);
+        memcpy(new, path, PATH->length), memcpy(new + PATH->length, ".new", 5);
+        dl_value fresh = dl_of_text(dl_text_new(new, PATH->length + 4));
+        dl_file_put(dl_of_text(TEXT), fresh, false, where);
+        dl_drop(fresh);
+        bool failed = dl_put_in_place(new, path);
+        const char *why = strerror(errno);
+        if (failed) remove(new);
+        free(new);
+        if (failed) dl_no_file("write", path, why, where);
+        free(path);
+
+shared c
+    #ifdef _WIN32 /* there, `rename` does not take the place of a file */
+    __declspec(dllimport) int __stdcall MoveFileExA(const char *, const char *, unsigned long);
+    static bool dl_put_in_place(const char *new, const char *path) { return !MoveFileExA(new, path, 1); }
+    #else
+    static bool dl_put_in_place(const char *new, const char *path) { return rename(new, path) != 0; }
+    #endif
+
+resources
+    grammar
+    comparison
+    errors
+    files
+    formats
+    forms
+    kinds
+    logic
+    numbers
+    tables

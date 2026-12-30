@@ -1,5 +1,8 @@
 lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     comparison    v0.1.0
+    testing       v0.1.0
+    store         v0.1.0
+    folders       v0.1.0
     console       v0.1.0
     dates         v0.1.0
     errors        v0.1.0

@@ -1,0 +1,42 @@
+Folders and files: made, listed, copied, moved and deleted, and nothing written over.
+=====================================================================================
+
+Make folder "folders-test/a/b". Make folder "folders-test/a".
+Write "one" to file "folders-test/b.txt".
+Write "é" to file "folders-test/Été.txt".
+Write "" to file "folders-test/a/deep.txt".
+Copy file "folders-test/b.txt" to "folders-test/C.txt".
+Move file "folders-test/b.txt" to "folders-test/a/b/moved.txt".
+Say the files in "folders-test". Say the folders in "folders-test/".
+Say the files in "folders-test/a/b".
+Say the text of file "folders-test/C.txt". Say the size of file "folders-test/Été.txt".
+Say the name of file "folders-test/a/deep.txt". Say the name of file "deep.txt".
+Say (folder "folders-test/a" exists) " " (folder "folders-test/C.txt" exists) " "
+(file "folders-test/b.txt" exists).
+
+Copy file "folders-test/C.txt" to "folders-test/a/deep.txt". It did not work? Say the reason.
+Move file "folders-test/C.txt" to "folders-test/a". It did not work? Say the reason.
+Move file "folders-test/none" to "folders-test/x". It did not work? Say the reason.
+Copy file "folders-test/C.txt" to "folders-test/none/x". It did not work? Say the reason.
+Delete file "folders-test/a". It did not work? Say the reason.
+Delete file "folders-test/none". It did not work? Say the reason.
+Delete folder "folders-test/a". It did not work? Say the reason.
+Delete folder "folders-test/none". It did not work? Say the reason.
+Make folder "folders-test/C.txt/x". It did not work? Say the reason.
+Say the files in "folders-test/none". It did not work? Say the reason.
+
+For each path in ["folders-test/C.txt", "folders-test/Été.txt", "folders-test/a/deep.txt",
+"folders-test/a/b/moved.txt"]:
+    Delete file path.
+For each path in ["folders-test/a/b", "folders-test/a", "folders-test"]: delete folder path.
+Say folder "folders-test" exists.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/errors
+    lib/files
+    lib/folders
+    lib/joined
+    lib/lists

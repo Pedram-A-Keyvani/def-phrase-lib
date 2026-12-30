@@ -1,0 +1,19 @@
+["folders-test/C.txt", "folders-test/Été.txt"]
+["folders-test/a"]
+["folders-test/a/b/moved.txt"]
+one
+2
+deep.txt
+deep.txt
+True False False
+cannot write the file folders-test/a/deep.txt: there is one already
+cannot write the file folders-test/a: there is one already
+cannot read the file folders-test/none: No such file or directory
+cannot write the file folders-test/none/x: No such file or directory
+cannot delete the file folders-test/a: it is a folder
+cannot delete the file folders-test/none: No such file or directory
+cannot delete the folder folders-test/a: Directory not empty
+cannot delete the folder folders-test/none: there is none
+cannot make the folder folders-test/C.txt: File exists
+cannot read the folder folders-test/none: No such file or directory
+False
