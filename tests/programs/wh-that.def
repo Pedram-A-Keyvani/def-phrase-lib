@@ -1,0 +1,30 @@
+What is said of each after `that`, `who` and `whose`, and more of it after `and` and `or`.
+==========================================================================================
+
+A horse has name and odds and back color.
+Horses is [a horse with name "Fig" and odds 3 and back color "red",
+a horse with name "Pip" and odds 9 and back color "blue",
+a horse with name "Zed" and odds 6 and back color "red"].
+Say the name of each horse in horses whose odds is more than 5.
+Say the name of each horse in horses whose back color = "red" and whose odds > 3.
+Say the name of each horse in horses who has "odds".
+Say each n in numbers from 1 to 9 that is more than 6 and that is less than 9.
+Say each n in numbers from 1 to 9 that is less than 2 or that is more than 8.
+Say each x in [1, "abc", 3, "a"] that is a text and that contains "b".
+For each horse in horses whose odds > 3 and whose name = "Zed": say the name of horse.
+For each n in numbers from 1 to 9 that is more than 6 and that is less than 9: say n.
+For each h in horses whose odds > 5: say the name of h.
+Say the count of fast, where fast is each horse in horses whose odds > 5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/lists
+    lib/math
+    lib/comparison
+    lib/kinds
+    lib/logic
+    lib/tables
+    lib/text

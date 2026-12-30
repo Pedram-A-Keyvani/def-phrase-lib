@@ -4,7 +4,7 @@
 #include "def.h"
 
 /* where the walk is: the letter AT of the text of line L, one of LINES */
-typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles, *own; jmp_buf *back; bool nests; } Page; /* nests: these are the lines of a word's body, which may have words of its own */
+typedef struct { Program *program; const List *lines; size_t l; const char *at; const char *header; const List *capitals, *titles, *own; jmp_buf *back; bool nests; const Declared *namer; int name; } Page; /* namer: `SENTENCE, where NAME is VALUE`, and which of its words is the name */ /* nests: these are the lines of a word's body, which may have words of its own */
 typedef enum { PAGE_DOT, PAGE_OPENS, PAGE_OR } PageEnd;
 
 /* A sentence that is not one, as a half typed one, is left for whoever reads it to say so: the rest of the file is read without it. */
@@ -32,6 +32,10 @@ static List page_capitals(const Program *program) {
         if (entry->starts && page_upper(*entry->starts) && page_lower(entry->starts[1])) push(&found, (void *)entry->starts);
     }
     return found;
+}
+static const char *page_fact(const Declared *entry, const char *fact) {
+    for (size_t f = 0; f + 1 < entry->facts.length; f += 2) if (!strcmp(entry->facts.at[f], fact)) return entry->facts.at[f + 1];
+    return NULL;
 }
 static bool page_begins(const char *text, const char *word) {
     size_t length = strlen(word);
@@ -88,6 +92,7 @@ static List page_sentences(Page around, const List *lines);
 /* what a line of the file is: the start of a word, with a body of sentences or of another language; lines of the kernel's or of C; or a sentence */
 typedef enum { PAGE_SAID, PAGE_DEF, PAGE_OTHER, PAGE_RAW } PageKind;
 
+static void page_named(Page *page, Line *line);
 static void page_piece(List *pieces, const Line *line, const char *start, int from) {
     Piece *piece = take(sizeof *piece);
     *piece = (Piece){from, (int)(start - line->text), line->number, line->text};
@@ -136,7 +141,138 @@ static Line *page_words(Page *page, PageEnd *end) {
     page->at = page_skip(s + 1);
     Line *made = page_line(first, text);
     made->pieces = pieces;
+    page_named(page, made);
     return made;
+}
+/* ---- `The part of card from 1 to end, where end is the length of card - 1.`: a part of a sentence said after it, by a name. It is read
+ * where the name stands, as a part in brackets is: the value goes there, and `pieces` says where each part is in the file. */
+typedef struct { const char *at; size_t length; } Span;
+static bool page_letter(char c) { return page_upper(c) || page_lower(c) || (c >= '0' && c <= '9') || c == '_' || c == '-' || (unsigned char)c >= 0x80; }
+/* past the words WORDS[from..to] at S, with blanks between them; NULL when they are not there */
+static const char *page_said(const char *s, const Tokens *words, int from, int to) {
+    for (int i = from; i < to; i++) {
+        const char *one = words->at[i].text;
+        size_t length = strlen(one);
+        s = page_skip(s);
+        if (strncmp(s, one, length) || (page_letter(one[length - 1]) && page_letter(s[length]))) return NULL;
+        s += length;
+    }
+    return page_skip(s);
+}
+/* the first comma of S, up to END, outside brackets and texts, from which PAST is what follows: for WORDS, `where`, or for `and NAME is` */
+static const char *page_comma(const char *s, const char *end, const Tokens *words, int name, bool more, const char **past) {
+    static Token comma_and[] = {{MARK, ",", 0, 1}, {WORD, "and", 0, 3}};
+    static const Tokens and = {comma_and, 2};
+    int depth = 0;
+    for (; s < end; s++) {
+        if (*s == '"') { s = strchr(s + 1, '"'); if (!s) return NULL; continue; }
+        depth += strchr("([{", *s) != NULL, depth -= strchr(")]}", *s) != NULL;
+        if (depth || *s != ',') continue;
+        if ((*past = page_said(s, words, 1, name))) return s;
+        if (!more || !(*past = page_said(s, &and, 0, 2))) continue;
+        const char *after = *past;
+        while (page_letter(*after)) after++;
+        if (after > *past && page_said(after, words, name + 1, words->length - 1)) return s;
+    }
+    return NULL;
+}
+/* where NAME stands in S, up to END, as a word outside texts; NULL when it does not */
+static const char *page_stands(const char *s, const char *end, Span name) {
+    for (const char *from = s; s < end; s++) {
+        if (*s == '"') { s = strchr(s + 1, '"'); if (!s) return NULL; continue; }
+        if (!strncmp(s, name.at, name.length) && !page_letter(s[name.length]) && (s == from || !page_letter(s[-1]))) return s;
+    }
+    return NULL;
+}
+typedef struct { Span name, value; bool used, open; } Named; /* a name, and what it is; `open`: its value is being put in its place */
+typedef struct { Page *page; Line *line; const List *old; const char *start; Named named[8]; int count; Text text; List pieces; } Naming;
+/* the letters FROM..TO of the sentence as it is written, next in the one that is made */
+static void page_copied(Naming *n, const char *from, const char *to) {
+    if (from >= to) return;
+    int first = (int)(from - n->start), last = (int)(to - n->start);
+    for (size_t i = 0; i < n->old->length; i++) {
+        const Piece *piece = n->old->at[i], *next = i + 1 < n->old->length ? n->old->at[i + 1] : NULL;
+        int begins = piece->from > first ? piece->from : first, ends = next && next->from < last ? next->from : last;
+        if (begins >= ends) continue;
+        Piece *made = take(sizeof *made);
+        *made = (Piece){(int)n->text.length + begins - first, piece->at + begins - piece->from, piece->number, piece->of};
+        push(&n->pieces, made);
+    }
+    add(&n->text, "%.*s", last - first, from);
+}
+static void page_bracket(Naming *n, const char *at, const char *bracket) { /* one the file does not have: it stands where AT does */
+    size_t length = n->text.length;
+    page_copied(n, at, at + 1);
+    n->text.length = length, add(&n->text, "%s", bracket);
+}
+static void page_put(Naming *n, const char *from, const char *to) {
+    while (from < to) {
+        const char *first = NULL;
+        Named *named = NULL;
+        for (int i = 0; i < n->count; i++) {
+            const char *at = page_stands(from, to, n->named[i].name);
+            if (at && (!first || at < first)) first = at, named = &n->named[i];
+        }
+        page_copied(n, from, first ? first : to);
+        if (!first) return;
+        Span name = named->name, value = named->value;
+        bool one = true; /* a value of one word needs no brackets */
+        for (size_t i = 0; i < value.length; i++) one &= page_letter(value.at[i]);
+        if (named->open) PAGE_WRONG(n->page, n->line, NULL, "`%.*s` is what it is said to be: say it without its own name, or take another name", (int)name.length, name.at);
+        if (named->used && !one)
+            PAGE_WRONG(n->page, n->line, NULL, "`%.*s` stands twice in this sentence, and what it is would be worked out twice: set it in a sentence before this one, `%.*s is %.*s`",
+                       (int)name.length, name.at, (int)name.length, name.at, (int)value.length, value.at);
+        named->used = named->open = true;
+        if (!one) page_bracket(n, first, "(");
+        page_put(n, value.at, value.at + value.length);
+        named->open = false;
+        if (!one) page_bracket(n, value.at + value.length - 1, ")");
+        from = first + name.length;
+    }
+}
+/* the statement whose hook sets `names`, as `SENTENCE, where NAME is VALUE`, and which of its words the name is; NULL when there is none */
+static const Declared *page_namer(const Program *program, int *name) {
+    for (size_t i = 0; i < program->declared.length; i++) {
+        const Declared *entry = program->declared.at[i];
+        const char *names = strcmp(entry->kind, "statement") ? NULL : page_fact(entry, "names");
+        for (int t = 2; names && t + 2 < entry->words.length; t++)
+            if (!strcmp(entry->words.at[t].text, names) && !strcmp(entry->words.at[1].text, ",")) return *name = t, entry;
+    }
+    return NULL;
+}
+static void page_named(Page *page, Line *line) {
+    if (!page->namer) return;
+    const Tokens *words = &page->namer->words;
+    const char *text = line->text, *end = text + strlen(text), *past;
+    char sign = end > text && strchr("?;", end[-1]) ? *--end : 0;
+    const char *stop = page_comma(text, end, words, page->name, false, &past);
+    if (!stop) return;
+    List old = line->pieces;
+    Naming n = {.page = page, .line = line, .old = &old, .start = text};
+    for (const char *comma = stop; comma;) {
+        const char *name = past, *after = name;
+        while (page_letter(*after)) after++;
+        const char *value = after > name ? page_said(after, words, page->name + 1, words->length - 1) : NULL;
+        comma = value ? page_comma(value, end, words, page->name, true, &past) : NULL;
+        const char *ends = comma ? comma : end;
+        while (value && ends > value && page_blank(ends[-1])) ends--;
+        if (!value || ends <= value)
+            PAGE_WRONG(page, line, NULL, "after `where` comes a name of this sentence and what it is: `say half, where half is total / 2`. To take only some of a list, say `each ... in ... that ...`");
+        if (n.count == 8) PAGE_WRONG(page, line, NULL, "this sentence has more than 8 names after `where`: set some in sentences before it");
+        for (int i = 0; i < n.count; i++)
+            if (n.named[i].name.length == (size_t)(after - name) && !strncmp(n.named[i].name.at, name, after - name)) PAGE_WRONG(page, line, NULL, "`%.*s` is said twice after `where`", (int)(after - name), name);
+        n.named[n.count++] = (Named){{name, after - name}, {value, ends - value}, false, false};
+    }
+    page_put(&n, text, stop);
+    for (int i = 0; i < n.count; i++) {
+        const Named *named = &n.named[i];
+        if (!named->used) PAGE_WRONG(page, line, NULL, "`%.*s` does not stand in the sentence before `where`", (int)named->name.length, named->name.at);
+        FactKept *kept = take(sizeof *kept);
+        *kept = (FactKept){"named", copy(named->name.at, named->name.length), line};
+        push(&line->facts, kept);
+    }
+    if (sign) add(&n.text, "%c", sign);
+    line->text = n.text.at, line->pieces = n.pieces;
 }
 /* to the next line when this one is done: false when there is none */
 static bool page_next(Page *page) {
@@ -229,10 +365,6 @@ static List page_sentences(Page around, const List *lines) {
     return made;
 }
 
-static const char *page_fact(const Declared *entry, const char *fact) {
-    for (size_t f = 0; f + 1 < entry->facts.length; f += 2) if (!strcmp(entry->facts.at[f], fact)) return entry->facts.at[f + 1];
-    return NULL;
-}
 static PageKind page_kind(const Program *program, const List *own, const char *text) {
     size_t length;
     if (page_begins(text, "language") || page_begins(text, "statement") || page_begins(text, "mistake")) return PAGE_RAW;
@@ -324,6 +456,7 @@ static void page_of(Program *program, List *lines) {
     List made = {0}, said = {0}, capitals = page_capitals(program), own = page_own(lines, false), titles = page_own(lines, true);
     push(&titles, (void *)title_of(program));
     Page page = {.program = program, .capitals = &capitals, .titles = &titles, .own = &own};
+    page.namer = page_namer(program, &page.name);
     for (size_t i = 0; i <= lines->length; i++) {
         Line *line = i < lines->length ? lines->at[i] : NULL;
         PageKind kind = line ? page_kind(program, &own, line->text) : PAGE_RAW;

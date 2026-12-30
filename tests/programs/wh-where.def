@@ -1,0 +1,22 @@
+A name said after `where` stands for what it is, as brackets around it would.
+=============================================================================
+
+Card is "10♥". Total is 7.
+Say the part of card from 1 to end, where end is the length of card - 1.
+Say top / 2 + more, where top is 1 + 5, and more is twice * 2, and twice is 1 + 1.
+Say greeting in upper case, where greeting is "Hello, " card "!".
+Card = whole, where whole is "10" "♥"? Say "high".
+Say "where, where a is b".
+Repeat while less > 3, where less is total - 1:
+    Total is less, where less is total - 1.
+Say total.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/lists
+    lib/text
+    lib/math
+    lib/comparison
+    lib/joined

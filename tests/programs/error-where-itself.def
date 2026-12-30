@@ -1,0 +1,13 @@
+A name of `where` is not said by itself.
+========================================
+
+Say end, where end is end + 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists

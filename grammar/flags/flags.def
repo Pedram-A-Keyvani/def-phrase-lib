@@ -102,6 +102,13 @@ statement NAME decides
     hook define WORD
         WORD["decides"] is "NAME".
 
+`is said as a value`: the yes or no that the word gives may go where any value goes, as `Low is whether chips < 10.` Another
+truth goes only where a question is asked.
+----------------------------------------------------------------------------------------------------------------------------
+statement is said as a value
+    hook define WORD
+        WORD["is a value"] is true.
+
 `ends the word`: the word's C may end the word it is said in, with END(PLACE), and that place's value is what
 that word gives, as `finish with VALUE` does.
 -------------------------------------------------------------------------------------------------------------

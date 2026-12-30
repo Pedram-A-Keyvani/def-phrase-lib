@@ -100,11 +100,16 @@ machine MADE of each ITEM in ITEMS
             ADD(MADE);
         }
 
-The same, for each item of ITEMS that QUESTION is true of.
+The same, for each item of ITEMS that QUESTION is true of. `who` is for people, `whose` asks about a part, `whose odds is more than 5`,
+and more is asked after `and that` or `or that`.
 Example: the length of each word in ["a", "bcd"] that starts with "b"
          → [3]
----------------------------------------------------------------------
+Example: each n in numbers from 1 to 9 that is more than 6 and that is less than 9
+         → [7, 8]
+---------------------------------------------------------------------------------------------------------------------------------------
 machine MADE of each ITEM in ITEMS that QUESTION
+machine MADE of each ITEM in ITEMS who QUESTION
+machine MADE of each ITEM in ITEMS whose QUESTION
         MADE is worked out later.
         QUESTION is worked out later.
         ITEM is set.
@@ -133,6 +138,22 @@ machine MADE of each ITEM in ITEMS that QUESTION
             SET(ITEM, item);
             if (QUESTION) ADD(MADE);
         }
+
+Whether both are so of the one that comes: OTHER is asked only when QUESTION is true.
+-------------------------------------------------------------------------------------
+machine QUESTION and that OTHER
+        QUESTION is worked out later.
+        OTHER is worked out later.
+    given bool, bool, gives bool
+        GIVE(QUESTION && OTHER);
+
+Whether one of them is so of the one that comes: OTHER is asked only when QUESTION is not true.
+-----------------------------------------------------------------------------------------------
+machine QUESTION or that OTHER
+        QUESTION is worked out later.
+        OTHER is worked out later.
+    given bool, bool, gives bool
+        GIVE(QUESTION || OTHER);
 
 NAME names the value of VALUE. A list or table is kept as a copy of its own.
 ----------------------------------------------------------------------------
@@ -173,6 +194,17 @@ machine repeat while QUESTION BODY
         while (QUESTION) BODY
     Proofs:
     QUESTION.
+    Not QUESTION when it ends.
+
+Does STEP again and again, as long as QUESTION is true: it is asked before each time.
+Example: Add a card to hand while the count of hand < 5.
+-------------------------------------------------------------------------------------
+machine STEP while QUESTION
+        STEP is worked out later.
+        QUESTION is worked out later.
+    given nothing, bool
+        while (QUESTION) { STEP; }
+    Proofs:
     Not QUESTION when it ends.
 
 Does what is under it until QUESTION is true: it is asked before each time.

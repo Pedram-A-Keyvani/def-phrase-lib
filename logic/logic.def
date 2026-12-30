@@ -38,6 +38,19 @@ machine not QUESTION
     Proofs:
     Answers not.
 
+The answer to QUESTION itself, yes or no, for a name to have or a word to give.
+Example: whether 3 > 2
+         → True
+-------------------------------------------------------------------------------
+machine whether QUESTION
+        QUESTION is worked out later.
+        is said as a value.
+    given bool, gives bool
+        GIVE(QUESTION);
+    Proofs:
+    Either not the result or QUESTION.
+    Either the result or not QUESTION.
+
 The answer yes.
 Example: true
          → True

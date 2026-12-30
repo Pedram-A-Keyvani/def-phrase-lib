@@ -1,0 +1,3 @@
+error-whose-part.def, line 5: no word here says `the speed of ...`, so nothing has it as a part
+    say each horse in horses whose speed is 3
+                                   ^^^^^

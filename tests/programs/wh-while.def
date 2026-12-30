@@ -1,0 +1,23 @@
+`while` after a sentence, and `whether`: a yes or no that a name can have.
+==========================================================================
+
+Hand is [2]. Chips is 7.
+Add 3 to hand while the count of hand < 5.
+Say hand.
+Chips is chips - 1 while chips > 3.
+Say chips.
+Low is whether chips < 10.
+Say low.
+Say whether both chips > 1 and chips < 3.
+Low? Say "it is low".
+Add whether chips = 3 to hand. Say hand.
+Say 1 while chips > 5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/lists
+    lib/math
+    lib/comparison
+    lib/logic

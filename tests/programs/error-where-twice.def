@@ -1,0 +1,13 @@
+A name of `where` with work in it stands once.
+==============================================
+
+Say end + end, where end is 1 + 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists

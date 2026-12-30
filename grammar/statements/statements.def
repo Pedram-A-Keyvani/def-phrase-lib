@@ -133,6 +133,13 @@ statement ( PART from FILES )
         LINE["prefer within"] is "FILES".
         LINE["part"] is "PART".
 
+`The part of card from 1 to end, where end is the length of card - 1.`: a part of the sentence is said after it, by a name. It is
+worked out where the name stands, and costs nothing. More names come after `, and`.
+---------------------------------------------------------------------------------------------------------------------------------
+statement SENTENCE, where NAME is VALUE
+    hook line LINE
+        LINE["names"] is "NAME".
+
 What always holds once the word ends, a question each: `The result is at least 0.`. The compiler proves each line
 from the body, the needs, and what the phrases in them prove of themselves.
 -----------------------------------------------------------------------------------------------------------------

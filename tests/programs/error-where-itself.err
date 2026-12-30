@@ -1,0 +1,2 @@
+error-where-itself.def, line 4: `end` is what it is said to be: say it without its own name, or take another name
+    say end, where end is end + 1

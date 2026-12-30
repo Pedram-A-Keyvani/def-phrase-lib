@@ -1,0 +1,2 @@
+error-that-mixed.def, line 5: what is said of each is joined by `and` or by `or`, not by both: say some of it in a list of its own
+    say each horse in horses whose odds > 3 and whose name = "a" or whose odds < 2

@@ -251,9 +251,9 @@ Sets ITEM to the first item of ITEMS for which QUESTION is true, or to nothing i
 the items are cut into parts that look at the same time, each in a process of its own, and the
 parts after the one that finds it are stopped. What the questions say comes out in the order of
 the list, up to the item found.
-Example: find request in requests in parallel where request is answered
+Example: find request in requests in parallel that is answered
 ------------------------------------------------------------------------------------------------
-machine find ITEM in ITEMS in parallel where QUESTION
+machine find ITEM in ITEMS in parallel that QUESTION
         QUESTION is worked out later.
         ITEM is set.
     given value, list, bool

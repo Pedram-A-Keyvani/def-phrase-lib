@@ -67,10 +67,21 @@ static void read_given(Word *word, Line *line) {
     if (!first && keeps != word->keeps) fail(line, "every `given` line keeps the same places: `kept` after each, or after none");
     word->keeps = keeps;
 }
+/* the C of a word with places worked out later is written where the word is used: `return` there would end the word around it */
+static void no_return(const List *lines) {
+    for (size_t i = 0; i < lines->length; i++) {
+        const Line *line = lines->at[i];
+        size_t length = strlen("return");
+        for (const char *at = strstr(line->text, "return"); at; at = strstr(at + length, "return"))
+            if ((at == line->text || strchr(" ;{(", at[-1])) && strchr(" ;(", at[length])) fail(line, "a word with a place that is worked out later, or is under it, is written where it is used: give its value with `GIVE(...)`, as `return` would end the word around it");
+        no_return(&line->below);
+    }
+}
 static void read_machine(Word *word, const List *lines) {
     for (size_t i = 0; i < lines->length; i++) {
         if (is_answers(lines->at[i])) fail(lines->at[i], "what a word `answers` is a promise of its C: it goes under its `Proofs:`");
         read_given(word, lines->at[i]);
+        if (later_places(word)) no_return(&((Line *)lines->at[i])->below);
     }
     if (!word->versions.length) fail(word->line, "a C body needs a `given` line");
     List proofs = word->proofs;

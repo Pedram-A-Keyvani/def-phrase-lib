@@ -1,0 +1,13 @@
+`where` does not hide a name that is set.
+=========================================
+
+Total is 7. Say total + 1, where total is 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists

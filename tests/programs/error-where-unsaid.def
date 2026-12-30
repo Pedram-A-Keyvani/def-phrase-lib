@@ -1,0 +1,13 @@
+`where` names what is in its sentence.
+======================================
+
+Say 3, where end is 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists

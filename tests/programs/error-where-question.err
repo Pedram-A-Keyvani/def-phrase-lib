@@ -1,0 +1,2 @@
+error-where-question.def, line 4: after `where` comes a name of this sentence and what it is: `say half, where half is total / 2`. To take only some of a list, say `each ... in ... that ...`
+    say total, where total > 5

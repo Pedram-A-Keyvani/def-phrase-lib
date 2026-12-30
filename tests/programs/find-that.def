@@ -1,0 +1,19 @@
+`find ... in parallel` asks of the one it looks at with `that` and `whose`.
+===========================================================================
+
+A horse has name and odds.
+Horses is [a horse with name "Fig" and odds 3, a horse with name "Pip" and odds 9].
+Find horse in horses in parallel whose odds is more than 5.
+Say the name of horse.
+Find n in numbers from 1 to 9 in parallel that is more than 3 and that is less than 6.
+Say n.
+
+resources
+    lib/grammar
+    lib/console
+    lib/things
+    lib/parallel
+    lib/math
+    lib/comparison
+    lib/lists
+    lib/forms

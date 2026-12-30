@@ -5,7 +5,7 @@
 
 static bool in_parallel(const Word *word) {
     const char *phrase = phrase_text(word, 0);
-    return !strcmp(phrase, "for each ITEM in ITEMS in parallel BODY") || !strcmp(phrase, "find ITEM in ITEMS in parallel where QUESTION");
+    return !strcmp(phrase, "for each ITEM in ITEMS in parallel BODY") || !strcmp(phrase, "find ITEM in ITEMS in parallel that QUESTION");
 }
 
 static void no_ending(const Line *line, const Node *node);

@@ -1,0 +1,13 @@
+`where` only names.
+===================
+
+Total is 7. Say total, where total > 5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists

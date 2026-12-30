@@ -1,0 +1,2 @@
+error-where-twice.def, line 4: `end` stands twice in this sentence, and what it is would be worked out twice: set it in a sentence before this one, `end is 1 + 2`
+    say end + end, where end is 1 + 2

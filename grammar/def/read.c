@@ -379,8 +379,9 @@ static Kinds place_takes(const Program *program, const Word *word, const char *g
     if (sign_of(program, word)) return INT | FLOAT;
     return step || word->answers == ASKS_KIND ? k : k & ~BOOL;
 }
-/* a truth fills a place that does not ask for one when it is one word, or in brackets */
-static bool plain_truth(const Alt *alt) { return alt->paren || alt->to - alt->from == 1; }
+/* a truth fills a place that does not ask for one when it is one word, in brackets, or said as a value: `whether chips < 10` */
+static bool has_fact(const Word *word, const char *name);
+static bool plain_truth(const Alt *alt) { return alt->paren || alt->to - alt->from == 1 || (alt->word && has_fact(alt->word, "is a value")); }
 /* when no reading fits a line, it is read again: 1 lets any kind into a place, and running checks it
  * with its own message; 2 lets a step into a place, and the line fails saying where steps go */
 static int loose;
@@ -475,7 +476,7 @@ static void check_facts(const Program *program) {
         const Word *word = program->words.at[w];
         for (size_t i = 0; i < word->facts.length; i++) {
             const FactKept *fact = word->facts.at[i];
-            if (strcmp(fact->name, "within") && !read_where_set(fact->line->file, fact->name))
+            if (strcmp(fact->name, "within") && strcmp(fact->name, "is a value") && !read_where_set(fact->line->file, fact->name))
                 fail(fact->line, "nothing reads the fact `%s`: a word has none, and the file that sets it says it nowhere else, in its C or in `self`", fact->name);
         }
         for (size_t i = 0; word->does == TREE && !word->promise_of && i < word->needs.length; i++) { /* a line that starts with a name in capitals speaks of a place */
@@ -627,7 +628,7 @@ static bool says_is(const Word *word) {
 }
 static char role_of(const Word *word, const Alt *made) {
     if (decides_place(word) >= 0 && !made->step) return 'c'; /* a choice: `A if Q otherwise B` */
-    if (logic(word)) return 'l';
+    if (logic(word) || has_fact(word, "is a value")) return 'l'; /* it takes a whole question */
     if (symbol(word)) return 's';
     if (made->step || (word->does != TREE && word->does != CCODE) || joins(word)) return 'o';
     return (word->does == CCODE && made->gives == BOOL) || says_is(word) ? 'q' : 'p';
@@ -898,8 +899,8 @@ static bool joined;
 static bool asks_before(const Word *word) {
     if (word->does != CCODE || word->takes != 1 || later_places(word) != 1 || block_places(word) || word->ends) return false;
     for (size_t v = 0; v < word->versions.length; v++) {
-        const char *given = ((const Version *)word->versions.at[v])->gives;
-        if (!given || strcmp(given, "bool")) return false;
+        const Version *version = word->versions.at[v];
+        if (!version->gives || strcmp(version->gives, "bool") || strcmp(version->given[0], "nothing")) return false; /* a step, and a yes or no */
     }
     return true;
 }
@@ -1308,6 +1309,88 @@ static void placed(Node *node, int from, int at, int up, int to) {
     for (int i = 0; i < node->length; i++) placed(node->at[i], from, at, up, to);
 }
 static const char *part_text(const Reading *r, int from, int to);
+/* ---- What is said of each, after `each card in hand`: `that is red`, `who has won`, `whose odds is more than 5`, and more of it after
+ * `and that` or `or whose`. It is a question about THING, the one that comes. */
+typedef struct { const char *text; int *from, length; } Asked; /* a question, and the token of the line that each of its own is, or -1 */
+static bool of_each(Token token) { return is(token, "that") || is(token, "who") || is(token, "whose"); }
+/* the first `that`, `who` or `whose` from AT on, outside brackets; TO when there is none */
+static int said_of_each(const Tokens *tokens, int at, int to) {
+    for (int depth = 0; at < to; at++) {
+        depth += step(tokens->at[at]);
+        if (!depth && of_each(tokens->at[at])) return at;
+    }
+    return to;
+}
+static void ask_more(Asked *asked, Text *text, const char *said, int from, int tokens) { /* TOKENS more: those of the line FROM on, or none of it */
+    int *grown = take((asked->length + tokens) * sizeof *grown);
+    if (asked->length) memcpy(grown, asked->from, asked->length * sizeof *grown);
+    for (int i = 0; i < tokens; i++) grown[asked->length + i] = from < 0 ? -1 : from + i;
+    asked->from = grown, asked->length += tokens;
+    if (*said) add(text, "%s%s", text->length && text->at[text->length - 1] != '(' && *said != ')' ? " " : "", said);
+}
+static void ask_thing(const Reading *r, Asked *asked, Text *text, const char *thing, int at) { /* a name with signs in it is several tokens */
+    ask_more(asked, text, thing, at, 1);
+    for (int more = tokens_of(r->line, thing).length; more > 1; more--) ask_more(asked, text, "", at, 1);
+}
+/* one of them, from its `that` at AT up to END. Of `whose` the part is the fewest words that name one: `the odds of THING` */
+static bool ask_one(Reading *r, Asked *asked, Text *text, int at, int end, const char *thing) {
+    if (at + 1 >= end) return false;
+    if (!is(r->tokens.at[at], "whose")) {
+        ask_thing(r, asked, text, thing, at), ask_more(asked, text, span_text(r, at + 1, end), at + 1, end - at - 1);
+        return true;
+    }
+    for (int k = at + 2; k < end && k < at + 6 && r->tokens.at[k - 1].kind == WORD; k++) {
+        const char *part = span_text(r, at + 1, k);
+        Reading tried = apart(r, take(sizeof(Line)), form("the %s of %s", part, thing));
+        const List *found = readings(&tried, 0, tried.tokens.length);
+        if (!found->length || !((Alt *)found->at[0])->word) continue;
+        ask_more(asked, text, "(", -1, 1), ask_more(asked, text, "the", -1, 1), ask_more(asked, text, part, at + 1, k - at - 1);
+        ask_more(asked, text, "of", -1, 1), ask_thing(r, asked, text, thing, at), ask_more(asked, text, ")", -1, 1);
+        ask_more(asked, text, span_text(r, k, end), k, end - k);
+        return true;
+    }
+    return false;
+}
+/* the question from AT up to TO; its text is NULL when it is none */
+static Asked asked_of(Reading *r, int at, int to, const char *thing) {
+    Asked asked = {0};
+    Text text = {0};
+    const char *join = NULL;
+    int next = to;
+    for (int from = at; from < to; from = next) {
+        next = to;
+        for (int t = from + 1, depth = 0; t + 1 < to && next == to; t++) {
+            depth += step(r->tokens.at[t]);
+            if (!depth && (is(r->tokens.at[t], "and") || is(r->tokens.at[t], "or")) && of_each(r->tokens.at[t + 1])) next = t;
+        }
+        int first = from == at ? from : from + 1;
+        if (from == at && next == to) { if (!ask_one(r, &asked, &text, first, to, thing)) return asked; break; }
+        if (from != at) {
+            if (join && strcmp(join, r->tokens.at[from].text)) fail(r->line, "what is said of each is joined by `and` or by `or`, not by both: say some of it in a list of its own");
+            join = r->tokens.at[from].text;
+            ask_more(&asked, &text, join, from, 1), ask_more(&asked, &text, "that", from + 1, 1);
+        }
+        ask_more(&asked, &text, "(", -1, 1);
+        if (!ask_one(r, &asked, &text, first, next, thing)) return asked;
+        ask_more(&asked, &text, ")", -1, 1);
+    }
+    asked.text = text.at;
+    return asked;
+}
+/* NODE was read from ASKED: the tokens it has are those of the line */
+static void placed_in(Node *node, const Asked *asked) {
+    if (!node) return;
+    int from = 0, to = 0;
+    for (int t = node->from; t < node->to && t < asked->length; t++) {
+        int one = asked->from[t];
+        if (one < 0) continue;
+        if (to <= from || one < from) from = one;
+        if (one + 1 > to) to = one + 1;
+    }
+    node->from = from, node->to = to;
+    for (int i = 0; i < node->length; i++) placed_in(node->at[i], asked);
+}
+static void check_each(const Reading *r);
 static void one_for_each(Reading *r, int from, int to, List *out) {
     int each = -1, in = -1, that = -1;
     for (int i = from, depth = 0; i < to; i++) {
@@ -1315,19 +1398,23 @@ static void one_for_each(Reading *r, int from, int to, List *out) {
         if (depth || r->tokens.at[i].kind != WORD) continue;
         if (each < 0) each = is(r->tokens.at[i], "each") && !(i && is(r->tokens.at[i - 1], "for")) ? i : -1;
         else if (in < 0) in = is(r->tokens.at[i], "in") ? i : -1;
-        else if (that < 0) that = is(r->tokens.at[i], "that") ? i : -1;
+        else if (that < 0) that = of_each(r->tokens.at[i]) ? i : -1;
     }
     if (each < 0 || in < 0 || in + 1 >= to || !(r->tokens.at[each + 1].kind == WORD || r->tokens.at[each + 1].kind == SIGN) || in != spelled_to(&r->tokens, each + 1, to)) return;
     int end = that < 0 ? to : that;
     if (end == in + 1 || end + 1 == to) return;
-    Word *word = word_like(r->program, r->line, that < 0 ? "A0 of each A1 in A2" : "A0 of each A1 in A2 that A3");
+    Word *word = word_like(r->program, r->line, that < 0 ? "A0 of each A1 in A2" : form("A0 of each A1 in A2 %s A3", r->tokens.at[that].text));
     if (!word) return;
     const char *thing = form("each-%s-%d", part_text(r, each + 1, in), r->tokens.at[each].at); /* a name of its own: the line's other names stay */
     if (find(r->scope, thing, NULL) < 0) name_it(r->scope, thing, NULL);
     Reading asked, value = apart(r, take(sizeof(Line)), form("%s %s", span_text(r, from, each), thing));
     List *questions = NULL, *values = readings(&value, 0, value.tokens.length), *all = readings(r, in + 1, end);
+    Asked about = {0};
     if (that >= 0) {
-        asked = apart(r, take(sizeof(Line)), form("%s %s", thing, span_text(r, that + 1, to)));
+        about = asked_of(r, that, to, thing);
+        if (!about.text) return;
+        asked = apart(r, take(sizeof(Line)), about.text);
+        if (asked.tokens.length != about.length) return;
         questions = readings(&asked, 0, asked.tokens.length);
     }
     for (size_t v = 0; v < values->length; v++) {
@@ -1344,7 +1431,7 @@ static void one_for_each(Reading *r, int from, int to, List *out) {
                 made->at[0] = built(&value, one), placed(made->at[0], from, each - from, each, to);
                 made->at[1] = node(VARIABLE, thing, 0), made->at[1]->variable = variable_of(r, thing), made->at[1]->from = each + 1, made->at[1]->to = in;
                 made->at[2] = built(r, items);
-                if (question) made->at[3] = built(&asked, question), placed(made->at[3], that, asked.tokens.length + 1, that, to);
+                if (question) made->at[3] = built(&asked, question), placed_in(made->at[3], &about);
                 const char *pretty = one->pretty, *is_here = strstr(pretty, thing);
                 alt->what = CALL, alt->word = word, alt->made = made, alt->each = true, alt->bare = that < 0 && !one->word, alt->role = 'p', alt->gives = LIST;
                 alt->from = from, alt->to = to, alt->split = each;
@@ -2728,7 +2815,21 @@ static void check_entries(const Reading *r) {
     }
 }
 
+/* `whose` with no part of each after it */
+static void check_each(const Reading *r) {
+    for (int t = 0; t < r->tokens.length; t++) {
+        if (!is(r->tokens.at[t], "whose") || t < 4) continue;
+        int k = t + 1;
+        while (k < r->tokens.length && r->tokens.at[k].kind == WORD && !is(r->tokens.at[k], "is") && !is(r->tokens.at[k], "has")) k++;
+        if (k == t + 1 || k == r->tokens.length) FAIL_AT(r->line, r->tokens.at[t], "after `whose` comes a part of each and what is so of it, as `whose odds is more than 5`");
+        const char *part = copy(r->line->text + r->tokens.at[t + 1].at, r->tokens.at[k - 1].at + r->tokens.at[k - 1].length - r->tokens.at[t + 1].at), *said = form("the %s of ", part);
+        bool known = false;
+        for (size_t w = 0; w < r->program->words.length && !known; w++) known = !strncmp(phrase_text(r->program->words.at[w], 0), said, strlen(said));
+        if (!known) FAIL_AT(r->line, r->tokens.at[t + 1], "no word here says `the %s of ...`, so nothing has it as a part", part);
+    }
+}
 static void say_why(Reading *r) {
+    check_each(r);
     check_entries(r);
     check_brackets(r);
     check_mistakes(r);
@@ -2944,6 +3045,26 @@ static bool change_part(Program *program, Line *line, const Tokens *tokens, List
     return false;
 }
 
+/* where the `that` is of a line that picks one with a word such as `find ITEM in ITEMS in parallel that QUESTION`, or 0 */
+static int picks_one(const Reading *r) {
+    int that = said_of_each(&r->tokens, 0, r->tokens.length), n;
+    if (that < 4 || that >= r->tokens.length || !is(r->tokens.at[2], "in")) return 0;
+    for (size_t w = 0; w < r->program->words.length; w++) {
+        const Word *word = r->program->words.at[w];
+        const Tokens *p = word->patterns.length ? word->patterns.at[0] : NULL;
+        if (p && p->length > 5 && is(p->at[0], r->tokens.at[0].text) && is_slot(p->at[1].text, &n) && word->naming == n + 1 && is(p->at[2], "in")
+            && is(p->at[p->length - 2], "that") && is_slot(p->at[p->length - 1].text, &n) && later_places(word) & 1u << n && sees(r->line, word)) return that;
+    }
+    return 0;
+}
+/* what a line asks of THING from its `that` on */
+static const char *asked_of_line(Reading *r, int that, const char *thing) {
+    size_t cells = (size_t)(r->tokens.length + 1) * (r->tokens.length + 1);
+    r->memo = take(cells * sizeof *r->memo), r->done = take(cells);
+    const char *question = asked_of(r, that, r->tokens.length, thing).text;
+    if (!question) check_each(r), fail(r->line, "say what is so of each after `%s`, as `that is red`", r->tokens.at[that].text);
+    return question;
+}
 static List statements(Program *program, List *lines, Scope *scope) {
     bool bare = no_lines_needed;
     no_lines_needed = false;
@@ -2952,6 +3073,10 @@ static List statements(Program *program, List *lines, Scope *scope) {
     for (size_t i = 0; i < lines->length; i++) {
         Line *line = lines->at[i];
         if (line->wrong) note(line->wrong->help), fail(line->wrong->line, "%s", line->wrong->said);
+        for (size_t f = 0; f < line->facts.length; f++) { /* `..., where end is ...` */
+            const FactKept *kept = line->facts.at[f];
+            if (!strcmp(kept->name, "named") && find(scope, kept->value, NULL) >= 0) fail(line, "`%s` has a value here already: take another name after `where`", kept->value);
+        }
         Reading said = {program, scope, line, tokens_of(line, line->text), NULL, NULL, 0, preferred, {{0}}, 0};
         check_parts(program, line, &said.tokens);
         bool below = false;
@@ -2977,17 +3102,24 @@ static List statements(Program *program, List *lines, Scope *scope) {
         int asked = 0;
         Word *again = again_before(program, line, &said.tokens, &asked);
         if (again) { repeat_before(program, line, &said.tokens, again, asked, &read, scope); continue; }
+        int picks = picks_one(&said);
+        if (picks) { /* `find card in hand in parallel that is red`: its question is of `card` */
+            const char *question = asked_of_line(&said, picks, said.tokens.at[1].text);
+            Line *all = take(sizeof *all);
+            *all = *line;
+            all->text = form("%s that (%s)", copy(line->text, said.tokens.at[picks - 1].at + said.tokens.at[picks - 1].length), question);
+            line = all, said.line = all, said.tokens = tokens_of(all, all->text);
+        }
         if (line->below.length && said.tokens.length > 6 && is(said.tokens.at[0], "for") && is(said.tokens.at[1], "each") && is(said.tokens.at[3], "in")) {
-            for (int t = 5, depth = 0; t + 1 < said.tokens.length; t++) { /* `for each card in hand that is red`: its lines are under `card is red?` */
-                depth += step(said.tokens.at[t]);
-                if (depth || !is(said.tokens.at[t], "that")) continue;
+            int that = said_of_each(&said.tokens, 5, said.tokens.length);
+            if (that < said.tokens.length) { /* `for each card in hand that is red`: its lines are under `card is red?` */
                 Line *all = take(sizeof *all), *asked = take(sizeof *asked);
                 *all = *asked = *line;
-                all->text = copy(line->text, said.tokens.at[t - 1].at + said.tokens.at[t - 1].length);
-                asked->text = form("%s %s?", said.tokens.at[2].text, line->text + said.tokens.at[t + 1].at);
+                all->text = copy(line->text, said.tokens.at[that - 1].at + said.tokens.at[that - 1].length);
+                const char *question = asked_of_line(&said, that, said.tokens.at[2].text);
+                asked->text = form("%s?", question);
                 all->below = (List){0}, push(&all->below, asked);
                 line = all, said.line = all, said.tokens = tokens_of(all, all->text);
-                break;
             }
         }
         if (!line->below.length && change_part(program, line, &said.tokens, &read, scope)) continue;

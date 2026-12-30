@@ -1,0 +1,14 @@
+`whose` asks about a part there is.
+===================================
+
+A horse has name and odds. Horses is [a horse with name "Fig" and odds 3].
+Say each horse in horses whose speed is 3.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists

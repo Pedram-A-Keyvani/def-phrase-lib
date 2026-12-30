@@ -1,0 +1,14 @@
+What is said of each is joined one way.
+=======================================
+
+A horse has name and odds. Horses is [a horse with name "Fig" and odds 3].
+Say each horse in horses whose odds > 3 and whose name = "a" or whose odds < 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/things
+    lib/math
+    lib/comparison
+    lib/lists
