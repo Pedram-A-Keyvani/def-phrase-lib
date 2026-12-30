@@ -11,127 +11,64 @@ def an empty text
     Proofs:
     The result is a text.
 
-shared c
-    /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
-    static size_t dl_space_other(const unsigned char *u, size_t left) {
-        if (left >= 2 && u[0] == 0xC2 && (u[1] == 0x85 || u[1] == 0xA0)) return 2;
-        if (left < 3) return 0;
-        if (u[0] == 0xE1 && u[1] == 0x9A && u[2] == 0x80) return 3;
-        if (u[0] == 0xE2 && u[1] == 0x80 && ((u[2] >= 0x80 && u[2] <= 0x8A) || u[2] == 0xA8 || u[2] == 0xA9 || u[2] == 0xAF)) return 3;
-        if (u[0] == 0xE2 && u[1] == 0x81 && u[2] == 0x9F) return 3;
-        return u[0] == 0xE3 && u[1] == 0x80 && u[2] == 0x80 ? 3 : 0;
-    }
-    /* how many bytes of space start at s: 0 for none */
-    static inline size_t dl_space(const char *s, size_t left) {
-        unsigned char c = (unsigned char)s[0];
-        if (__builtin_expect(c < 0x80, 1)) return c <= ' ' && UINT64_C(0x1F0003E00) >> c & 1; /* tab to CR, 28 to 31, ' ' */
-        return dl_space_other((const unsigned char *)s, left);
-    }
-    /* the first 8 bytes of the n bytes at s, or all n of them with zeros after; `left` can be read */
-    static inline uint64_t dl_eight(const char *s, size_t n, size_t left) {
-        uint64_t v = 0;
-        if (__builtin_expect(left >= 8, 1)) {
-            memcpy(&v, s, 8);
-            if (n < 8) v &= __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ ? (UINT64_C(1) << 8 * n) - 1 : ~(~UINT64_C(0) >> 8 * n);
-        } else memcpy(&v, s, n < left ? n : left);
-        return v;
-    }
-    /* where the word that starts at `at` ends. Eight bytes are passed at once while none of them
-     * can start a space: only a byte up to ' ' or past ASCII can. */
-    static inline size_t dl_word_end(const char *s, size_t at, size_t length) {
-        const uint64_t ones = UINT64_C(0x0101010101010101), highs = ones << 7;
-        while (at < length) {
-            if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ && at + 8 <= length) {
-                uint64_t v;
-                memcpy(&v, s + at, 8);
-                uint64_t may = (((v - ones * 0x21) & ~v) | v) & highs;
-                if (!may) { at += 8; continue; }
-                at += __builtin_ctzll(may) >> 3; /* the first such byte */
-            }
-            if (dl_space(s + at, length - at)) break;
-            at++;
-        }
-        return at;
-    }
-    static inline uint64_t dl_word_hash(const char *s, size_t length, uint64_t first, size_t left) {
-        uint64_t h = (first ^ length) * UINT64_C(0x9E3779B97F4A7C15);
-        for (size_t i = 8; i < length; i += 8) h = (h ^ (h >> 29) ^ dl_eight(s + i, length - i, left - i)) * UINT64_C(0x9E3779B97F4A7C15);
-        return h ^ (h >> 32);
-    }
-    /* Equal words share one text, so a long text of few different words costs little: each word
-     * met is kept in `known`, found by its hash. */
-    typedef struct { struct dl_known_word { uint64_t hash, first; dl_text text; } *known; size_t room, used; } dl_known_words;
-    static void dl_known_words_free(dl_known_words *seen) {
-        for (size_t i = 0; i < seen->room; i++) if (seen->known[i].text) dl_drop(dl_of_text(seen->known[i].text));
-        free(seen->known);
-    }
-    /* the word of t that follows *place, the caller's own, and *place moves past it; NULL after the last */
-    static inline __attribute__((always_inline)) dl_text dl_next_word(dl_text t, size_t *place, dl_known_words *seen) {
-        size_t at = *place, n;
-        while (at < t->length && (n = dl_space(t->at + at, t->length - at))) at += n;
-        size_t from = at, left = t->length - from, length = 0;
-        uint64_t first = 0;
-        if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ && left > 8) { /* a word of up to 7 bytes and a space of one: in one read */
-            const uint64_t ones = UINT64_C(0x0101010101010101);
-            uint64_t v;
-            memcpy(&v, t->at + from, 8);
-            uint64_t may = (((v - ones * 0x21) & ~v) | v) & ones << 7; /* the bytes up to ' ' or past ASCII */
-            size_t end = may ? (size_t)__builtin_ctzll(may) >> 3 : 0;
-            if (end && dl_space(t->at + from + end, 1)) length = end, first = v & ((UINT64_C(1) << 8 * end) - 1), *place = from + end + 1;
-        }
-        if (!length) {
-            at = dl_word_end(t->at, at, t->length);
-            if (at == from) return *place = at, NULL;
-            *place = at + (at < t->length && (unsigned char)t->at[at] < 0x80); /* past the space after it, when that is one byte */
-            length = at - from;
-            first = dl_eight(t->at + from, length, left);
-        }
-        if (seen->used * 2 >= seen->room) { /* grow */
-            size_t more = seen->room ? seen->room * 2 : 64;
-            struct dl_known_word *bigger = calloc(more, sizeof *bigger);
-            if (!bigger) dl_error(NULL, "out of memory");
-            for (size_t i = 0; i < seen->room; i++) if (seen->known[i].text) {
-                size_t j = seen->known[i].hash & (more - 1);
-                while (bigger[j].text) j = (j + 1) & (more - 1);
-                bigger[j] = seen->known[i];
-            }
-            free(seen->known), seen->known = bigger, seen->room = more;
-        }
-        struct dl_known_word *known = seen->known;
-        uint64_t hash = dl_word_hash(t->at + from, length, first, left);
-        size_t i = hash & (seen->room - 1);
-        for (; known[i].text; i = (i + 1) & (seen->room - 1)) /* a word of up to 8 bytes is its `first` */
-            if (known[i].first == first && known[i].text->length == length && (length <= 8 || !memcmp(known[i].text->at + 8, t->at + from + 8, length - 8))) break;
-        if (!known[i].text) known[i] = (struct dl_known_word){hash, first, dl_text_part(t, from, length)}, seen->used++;
-        known[i].text->count++; /* one for the caller */
-        return known[i].text;
-    }
-    /* `words of` gives its words as a stream: a loop takes them one at a time, and needs no list.
-     * Written out in the loop, its state stays in registers. */
-    static inline __attribute__((always_inline)) bool dl_words_next(dl_stream s, dl_value *item) {
-        if (!s->state && !(s->state = calloc(1, sizeof(dl_known_words)))) dl_error(NULL, "out of memory");
-        dl_text word = dl_next_word(s->whole, &s->at, s->state);
-        if (word) *item = dl_of_text(word);
-        return word != NULL;
-    }
-    static dl_list dl_words_rest(dl_stream s) {
-        dl_known_words seen = s->state ? *(dl_known_words *)s->state : (dl_known_words){0};
-        size_t at = s->at;
-        dl_list words = dl_list_new();
-        for (dl_text word; (word = dl_next_word(s->whole, &at, &seen));) dl_list_add(words, dl_of_text(word));
-        dl_known_words_free(&seen);
-        free(s->state), s->state = NULL, s->at = at;
-        return words;
-    }
-    static void dl_words_done(dl_stream s) {
-        if (s->state) dl_known_words_free(s->state), free(s->state);
-    }
+The words of a text, split at spaces. Equal words are one text, so a long text of few different words costs little, and a table
+finds them at once.
+Example: the words of " milk and  eggs"
+         → ["milk", "and", "eggs"]
+------------------------------------------------------------------------------------------------------------------------------
+def the words of TEXT
+    All is TEXT as a text. Last is bytes in all.
+    Words is an empty list. Known is a new table.
+    From is 1.
+    Repeat while from <= last:
+        Space is space bytes at from of all.
+        If space > 0:
+            From is from + space.
+        Otherwise:
+            Next is the byte after the word at byte from of all.
+            Add (the text of bytes from to (next - 1) of all shared in known) to words.
+            From is next.
+    Words.
+    Proofs:
+    The result is a list.
 
-The words of a text, split at spaces.
--------------------------------------
-machine the words of TEXT
-    given value, gives stream
-        return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
+The byte just past the word that starts at byte FROM of TEXT: a space, or past the end of TEXT.
+-----------------------------------------------------------------------------------------------
+def the byte after the word at byte FROM of TEXT
+        Only in this chapter.
+    Next is where a space may be in TEXT from byte (FROM + 1).
+    Repeat while next <= bytes in TEXT:
+        Finish with next when (space bytes at next of TEXT) > 0.
+        Next is where a space may be in TEXT from byte (next + 1).
+    Next.
+
+The first byte of TEXT, from byte FROM on, that a space may start at: one up to 32, or past ASCII. It is past the end of TEXT
+when there is none. Eight bytes are read at a time.
+-----------------------------------------------------------------------------------------------------------------------------
+machine where a space may be in TEXT from byte FROM
+        Only in this chapter.
+    given text, int, gives int
+        const char *s = TEXT->at;
+        size_t at = (size_t)FROM - 1, length = TEXT->length;
+        const uint64_t ones = UINT64_C(0x0101010101010101);
+        for (uint64_t v; at + 8 <= length; at += 8) {
+            memcpy(&v, s + at, 8);
+            uint64_t may = (((v - ones * 0x21) & ~v) | v) & ones << 7; /* a mark in each such byte, and maybe in later ones */
+            if (may && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) return (int64_t)(at + (__builtin_ctzll(may) >> 3)) + 1;
+            if (may) break;
+        }
+        while (at < length && (unsigned char)(s[at] - 33) < 95) at++;
+        return (int64_t)at + 1;
+
+Bytes FROM to TO of TEXT as a text: the very text KNOWN has when it has an equal one, and KNOWN has it from then on.
+--------------------------------------------------------------------------------------------------------------------
+machine the text of bytes FROM to TO of TEXT shared in KNOWN
+        Only in this chapter.
+        KNOWN is changed.
+    given int, int, text, table, gives text
+        dl_text one = dl_table_name(KNOWN, TEXT, (size_t)FROM - 1, (size_t)(TO - FROM + 1));
+        one->count++;
+        return one;
 
 VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
 Example: 42 as a text
@@ -836,3 +773,4 @@ resources
     numbers
     errors
     kinds
+    tables

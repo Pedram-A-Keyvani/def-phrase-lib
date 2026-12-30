@@ -1,16 +1,11 @@
 Testing: what a program should give, said as sentences. A test that fails says its line and what it got, and the next goes on.
 ==============================================================================================================================
 
+How many tests there were until now, and how many of them failed.
+-----------------------------------------------------------------
 shared c
     static int64_t dl_tests, dl_tests_failed;
-    /* one more test, at the line of the program: when it did not hold, SAID and the line are said */
-    static void dl_tested(bool held, const char *said, size_t length, const dl_site *where) {
-        dl_tests++;
-        if (held) return;
-        dl_tests_failed++;
-        if (where->library && dl_user) where = dl_user;
-        printf("%s, line %d: %.*s\n    %s\n", where->file, where->line, (int)length, said, where->text);
-    }
+    static struct dl_text_object dl_test_worked = {1, 27, "this worked, and should not", NULL};
 
 A test: VALUE is what is worked out, and EXPECTED what it has to be, as `=` compares them.
 Example: 1 + 1 should be 2.
@@ -27,9 +22,11 @@ Example: (delete file "no such file") should not work.
 machine STEP should not work
         STEP is worked out later.
     given nothing
-        dl_tested(!TRY(STEP), "this worked, and should not", 27, where);
+        if (TRY(STEP)) dl_test_failed(&dl_test_worked, where);
+        else dl_test_held(where);
     given value
-        dl_tested(!TRY(STEP), "this worked, and should not", 27, where);
+        if (TRY(STEP)) dl_test_failed(&dl_test_worked, where);
+        else dl_test_held(where);
 
 Ends the tests: says how many there were, or gives up when some failed, so that whoever ran the program knows.
 Example: End the tests.
@@ -42,16 +39,20 @@ def end the tests
 Counts a test that held.
 ------------------------
 machine count a test that held
+        c calls it dl_test_held.
         Only in this chapter.
     given nothing
-        dl_tested(true, "", 0, where);
+        dl_tests++;
 
 Counts a test that failed: SAID is said, and the line of the program.
 ---------------------------------------------------------------------
 machine count a test that failed as SAID
+        c calls it dl_test_failed.
         Only in this chapter.
     given text
-        dl_tested(false, SAID->at, SAID->length, where);
+        const dl_site *line = where->library && dl_user ? dl_user : where;
+        dl_tests++, dl_tests_failed++;
+        printf("%s, line %d: %.*s\n    %s\n", line->file, line->line, (int)SAID->length, SAID->at, line->text);
 
 How many tests there were until now.
 ------------------------------------

@@ -2,33 +2,6 @@ Talking with the person who runs the program: `say`, `give` and `ask for`, the e
 program runs in, and waiting.
 ==============================================================================================
 
-shared c
-    #include <stdio.h>
-    /* the next line typed, its length in *LENGTH; free it */
-    static char *dl_typed(size_t *length, const dl_site *where) {
-        #ifndef _WIN32
-        char *line = NULL;
-        size_t room = 0;
-        ssize_t got = getline(&line, &room, stdin);
-        *length = got < 0 ? 0 : (size_t)got;
-        #else /* the one system without it */
-        size_t room = 128;
-        char *line = dl_allocate(NULL, room, 1);
-        for (*length = 0;; line = dl_allocate(line, room *= 2, 1)) {
-            /* fgets ends what it read with a 0, and what is read may hold one: the room is filled with
-             * line ends first, so the first line end there is the one read when a 0 comes after it */
-            char *at = line + *length, *end = line + room;
-            memset(at, '\n', (size_t)(end - at));
-            if (!fgets(at, (int)(end - at), stdin)) break;
-            char *stop = memchr(at, '\n', (size_t)(end - at));
-            if (stop) return *length = (size_t)(stop - line) - (stop + 1 == end || stop[1]), line; /* or the end of all there is */
-            *length = room - 1;
-        }
-        #endif
-        if (!*length) dl_error(where, "the input ended");
-        return line;
-    }
-
 Prints a value.
 Example: say "Hello world!"
 ---------------------------
@@ -39,24 +12,46 @@ machine say VALUE
 Asks for a value and gives it the name NAME. A number typed is a number, anything else a text.
 Example: ask for weight
 ----------------------------------------------------------------------------------------------
-machine give NAME
-machine ask for NAME
+def give NAME
+def ask for NAME
         NAME is set.
         Can differ each time.
-    given text, gives int or float or text
-        printf("   %.*s? ", (int)NAME->length, NAME->at);
+    Write "   " NAME "? ".
+    Typed is the next line typed trimmed.
+    Found is the number typed holds.
+    typed when found is nothing;
+    otherwise typed as a number.
+
+Writes TEXT where the last text ended, with no end of the line: what a person types comes right after it.
+---------------------------------------------------------------------------------------------------------
+machine write TEXT
+        Only in this chapter.
+    given text
+        fwrite(TEXT->at, 1, TEXT->length, stdout);
         if (fflush(stdout)) exit(1);
-        size_t from = 0, to;
-        char *line = dl_typed(&to, where);
-        while (from < to && strchr(" \t\r\n", line[from])) from++;
-        while (to > from && strchr(" \t\r\n", line[to - 1])) to--;
-        dl_text text = dl_text_new(line + from, to - from);
+
+The next line typed, with its line end; it is an error when there is no more.
+-----------------------------------------------------------------------------
+machine the next line typed
+        Only in this chapter.
+        Can differ each time.
+    given nothing, gives text
+        size_t length = 0, room = 0;
+        char *line = NULL;
+        #ifndef _WIN32
+        ssize_t got = getline(&line, &room, stdin);
+        length = got < 0 ? 0 : (size_t)got;
+        #else /* the one system without it: a letter at a time */
+        for (int c; (c = getc(stdin)) != EOF;) {
+            if (length == room) line = dl_allocate(line, room = room * 2 + 128, 1);
+            line[length++] = (char)c;
+            if (c == '\n') break;
+        }
+        #endif
+        if (!length) dl_error(where, "the input ended");
+        dl_text typed = dl_text_new(line, length);
         free(line);
-        dl_value number = dl_read_number(text, where);
-        if (number.tag == DL_NOTHING) return dl_of_text(text);
-        if (number.tag == DL_TEXT) dl_error(where, "the number does not fit in 64 bits");
-        dl_drop(dl_of_text(text));
-        return number;
+        return typed;
 
 What the environment variable NAME holds, or nothing when it is not set.
 Example: port is the environment "PORT"
@@ -80,17 +75,12 @@ def the environment NAME or else ELSE
 Waits until the person has pressed enter COUNT times.
 Example: wait until enter is pressed 2 times
 -----------------------------------------------------
-machine wait until enter is pressed COUNT times
-machine wait COUNT times
-machine wait COUNT
+def wait until enter is pressed COUNT times
+def wait COUNT times
+def wait COUNT
         Can differ each time.
-    given value
-        dl_value n = dl_number(COUNT, where);
-        if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");
-        for (int64_t i = 0; i < n.as.i; i++) {
-            size_t length;
-            free(dl_typed(&length, where));
-        }
+    Give up because "wait for a whole number of times" when COUNT is not a whole number.
+    Repeat COUNT times: typed is the next line typed.
 
 How a line is written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).
@@ -101,6 +91,10 @@ mistake print VALUE
 
 resources
     grammar
+    errors
     forms
+    joined
     kinds
+    logic
     numbers
+    text

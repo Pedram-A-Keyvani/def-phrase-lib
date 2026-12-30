@@ -8,18 +8,14 @@ A record is a line: how deep, the name, the kind of value, and the value.
 
 shared c
     #include <stdio.h>
-    /* the file the compiler named in the environment variable NAME, opened as MODE says, or NULL */
-    static FILE *dl_told(const char *name, const char *mode) {
-        const char *path = getenv(name);
-        return path ? fopen(path, mode) : NULL;
-    }
 
 The records the compiler gave, as one text: an empty text when it gave none. What lines say while compiling is
 kept by them, so reading them is not reaching outside, as a file is.
 --------------------------------------------------------------------------------------------------------------
 machine the records of the compiler
     given nothing, gives text
-        FILE *file = dl_told("DEF_PHRASE_STATE", "rb");
+        const char *path = getenv("DEF_PHRASE_STATE");
+        FILE *file = path ? fopen(path, "rb") : NULL;
         char *data = NULL;
         size_t length = 0, room = 0, got = 0;
         if (file) do {
@@ -146,7 +142,8 @@ Writes RECORDS for the compiler to read, when a hook runs the program.
 machine write RECORDS for the compiler
         Only in this chapter.
     given text
-        FILE *file = dl_told("DEF_PHRASE_TOLD", "wb");
+        const char *path = getenv("DEF_PHRASE_TOLD");
+        FILE *file = path ? fopen(path, "wb") : NULL;
         if (!file) dl_error(where, "only the compiler can be told");
         bool failed = fwrite(RECORDS->at, 1, RECORDS->length, file) != RECORDS->length;
         failed |= fclose(file) != 0;
