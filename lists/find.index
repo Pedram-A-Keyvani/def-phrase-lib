@@ -46,17 +46,23 @@ phrase the last item of LIST
 description The last item of a list.
 example the last item of [3, 9, 2] → 2
 
+phrase move item FROM of LIST to place TO
+description Moves the item at place FROM of the list LIST to place TO: those between move one place, all at once.
+example move item 1 of list to place 3 → list is ["eggs", "tea", "milk"], when it was ["milk", "eggs", "tea"]
+alias reorder shift swap position
+
+phrase remove the last item of LIST
+description Removes the last item of the list LIST.
+example remove the last item of list → list is ["milk"], when it was ["milk", "eggs"]
+
 phrase remove item PLACE of LIST
 description Removes the item at place PLACE of the list LIST.
+example remove item 1 of list → list is ["eggs"], when it was ["milk", "eggs"]
 
 phrase remove ITEM from LIST
 description Removes ITEM from the list LIST; an error if it isn't there.
 example remove "milk" from list → list is ["eggs"], when it was ["milk", "eggs"]
 alias delete drop
-
-phrase remove the last item of LIST
-description Removes the last item of the list LIST.
-example remove the last item of list → list is ["milk"], when it was ["milk", "eggs"]
 
 phrase the smallest of NUMBERS
 description The smallest number in a list.

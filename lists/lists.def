@@ -140,19 +140,48 @@ def the last item of LIST
     Proofs:
     The result is one of LIST.
 
-Removes the item at place PLACE of the list LIST.
--------------------------------------------------
-machine remove item PLACE of LIST
+Moves the item at place FROM of the list LIST to place TO: those between move one place, all at once.
+Example: move item 1 of list to place 3
+         → list is ["eggs", "tea", "milk"], when it was ["milk", "eggs", "tea"]
+-----------------------------------------------------------------------------------------------------
+machine move item FROM of LIST to place TO
         LIST is changed.
-    given value, list
-        dl_value place = dl_number(PLACE, where);
-        if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > LIST->length) dl_error(where, "there is no item to remove there");
-        size_t at = (size_t)place.as.i - 1;
-        dl_value gone = dl_list_at(LIST, at);
-        if (LIST->kind == DL_MIXED) memmove(&LIST->items.mixed[at], &LIST->items.mixed[at + 1], (LIST->length - at - 1) * sizeof(dl_value));
-        else memmove(&LIST->items.same[at], &LIST->items.same[at + 1], (LIST->length - at - 1) * sizeof(dl_payload));
+    given value, list, value
+        dl_value a = dl_number(FROM, where), b = dl_number(TO, where);
+        if (a.tag != DL_INT || b.tag != DL_INT) dl_error(where, "an item is found by a whole number");
+        if (a.as.i < 1 || (uint64_t)a.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)a.as.i, LIST->length);
+        if (b.as.i < 1 || (uint64_t)b.as.i > LIST->length) dl_error(where, "there is no place %lld: the list has %zu", (long long)b.as.i, LIST->length);
+        size_t from = (size_t)a.as.i - 1, to = (size_t)b.as.i - 1, each = LIST->kind == DL_MIXED ? sizeof(dl_value) : sizeof(dl_payload);
+        char *items = LIST->kind == DL_MIXED ? (char *)LIST->items.mixed : (char *)LIST->items.same;
+        dl_value moved;
+        memcpy(&moved, items + from * each, each);
+        if (from < to) memmove(items + from * each, items + (from + 1) * each, (to - from) * each);
+        else memmove(items + (to + 1) * each, items + to * each, (from - to) * each);
+        memcpy(items + to * each, &moved, each);
+    Proofs:
+    LIST is a list when it ends.
+
+Removes the last item of the list LIST.
+Example: remove the last item of list
+         → list is ["milk"], when it was ["milk", "eggs"]
+---------------------------------------------------------
+machine remove the last item of LIST
+        LIST is changed.
+    given list
+        if (!LIST->length) dl_error(where, "there is no item to remove: the list is empty");
+        dl_value gone = dl_list_at(LIST, LIST->length - 1);
         LIST->length--;
         dl_drop(gone);
+    Proofs:
+    LIST is a list when it ends.
+
+Removes the item at place PLACE of the list LIST.
+Example: remove item 1 of list
+         → list is ["eggs"], when it was ["milk", "eggs"]
+---------------------------------------------------------
+def remove item PLACE of LIST
+    Move item PLACE of LIST to place (the count of LIST).
+    Remove the last item of LIST.
     Proofs:
     LIST is a list when it ends.
 
@@ -164,15 +193,6 @@ def remove ITEM from LIST
     Place is the place of ITEM in LIST.
     Give up because ITEM " is not in the list" when place = 0.
     Remove item place of LIST.
-    Proofs:
-    LIST is a list when it ends.
-
-Removes the last item of the list LIST.
-Example: remove the last item of list
-         → list is ["milk"], when it was ["milk", "eggs"]
----------------------------------------------------------
-def remove the last item of LIST
-    Remove item (the count of LIST) of LIST.
     Proofs:
     LIST is a list when it ends.
 

@@ -4,6 +4,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **`move item 1 of list to place 3`**, in `lists`, moves all the items between at once. `remove item PLACE of LIST` is told with it, as fast as
+  its C was, and `remove the last item of LIST` is faster.
+
+## 2026-12-30: grammar v0.7.0, system, folders, store and testing v0.1.0
+
 - **`system` is new, and `files`, `folders`, `store`, `web`, `time` and `random` have no C left.** Each word of `system` asks the operating system
   for one thing, `what the system reads from PATH`, and what differs between systems is there once. A chapter that needs the system uses it.
 - `the lines of TEXT`, in `text`.

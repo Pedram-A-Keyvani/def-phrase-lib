@@ -21,7 +21,7 @@ Take the first that is enough:
 |---|---|---|
 | something that is said already | nothing: add how you asked for it as an `alias` in the [find index](grammar/def/INDEX.md) | the chapter's `find.index` |
 | a new phrase | a `def` | the chapter of its subject |
-| what def-phrase cannot do, or not fast enough | a `machine`, in C | the same |
+| what def-phrase cannot do, or not fast enough | a `machine`, in C, for that one step | the same |
 | a loop, a choice, a way to end a word | a `machine` whose places are lines | [forms](forms/forms.def) |
 | something new to say of a word | a flag: a `statement` with `hook define` | [grammar/flags/flags.def](grammar/flags/flags.def), or the chapter that needs it |
 | a sentence that stands for others | a `statement` that writes them | [grammar/statements/statements.def](grammar/statements/statements.def), or that chapter |
@@ -141,6 +141,8 @@ Output: `8`, then `8`
 - **Fail with** `dl_error(where, ...)`, after freeing what the C holds.
 - **Ask the system through [`system`](system/system.def)**: files, folders, the network, the clock. When it lacks a word, add it there, one thing it asks for,
   and write your chapter in def-phrase.
+- **C does one step, and a phrase uses it.** When a word is slow without C, look for the step that is missing, and tell the word with it:
+  `remove item PLACE of LIST` was C, and is `move item PLACE of LIST to place (the count of LIST)`, then `remove the last item of LIST`.
 - **Share C** as a word with a C name (`c calls it dl_number`), so it is written once. Small helpers go under `shared c`.
 - **Say what the compiler can count on:** under `Proofs:`, `Answers +.` for a word that is C's `+`, and `Answers int.` for a
   question about a kind; over the C, `LIST is changed`. The lines under `Proofs:` of a word in C are taken as true, and tested with odd values: whole numbers past 2⁵³, fractions near 0, mixed

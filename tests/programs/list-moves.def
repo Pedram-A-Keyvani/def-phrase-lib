@@ -1,0 +1,35 @@
+Items moved, and removed by moving them: of few kind, of many, pieces of a text, and at both ends.
+==================================================================================================
+
+Nums is [1, 2, 3, 4, 5].
+Move item 2 of nums to place 4. Say nums.
+Move item 4 of nums to place 2. Say nums.
+Move item 1 of nums to place 5. Say nums.
+Move item 3 of nums to place 3. Say nums.
+Move item 5 of nums to place 1. Say nums.
+Remove item 1 of nums. Say nums.
+Remove item 4 of nums. Say nums.
+Remove item 2 of nums. Say nums.
+
+Mixed is [1, "two", [3, 4], 5.5]. Same is mixed.
+Move item 3 of mixed to place 1. Say mixed. Say same.
+Remove item 2 of mixed. Say mixed.
+Remove the last item of mixed. Say mixed.
+
+Told is "one two three four" split by " ".
+Move item 1 of told to place 3. Remove item 2 of told. Say told.
+
+Few is ["only"]. Remove item 1 of few. Say few.
+(remove item 1 of few) should not work.
+(remove the last item of few) should not work.
+(move item 1 of nums to place 9) should not work.
+(move item 0 of nums to place 1) should not work.
+End the tests.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/lists
+    lib/text
+    lib/testing
