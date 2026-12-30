@@ -171,7 +171,7 @@ counts instructions, which do not change from run to run as times do.
 | say `given int, int` for a sign | without it a loop took 7 times as many instructions |
 | say `given list of int` where it helps | the loop reads plain C numbers |
 | say `kept` for a value a C word keeps | it is not copied when it is read for the last time: 20% fewer on `json` |
-| give a stream, as `the words of` does | no list is made between: 12% fewer on `count`, and 28% less memory |
+| give a stream, as `the words of` does | no list is made between: 28% fewer on `count` |
 | say `Answers +.` for a word that is C's `+` | the check for overflow goes where both numbers are small |
 | keep `for each ... in numbers from ... to ...` out of a word called for each letter | the range is made at every call: 57% more on `letter` |
 
@@ -194,7 +194,7 @@ What was measured, in instructions for each one of C, on the
 | `sorted` | 200,000 numbers, and texts | the same | `move item` for runs of 16, then a merge |
 | `sorted` | 20 numbers | 1.3 | the same; a loop that counts asks for no memory |
 | `in the order of` | 200,000 names, and 20 | 1.2, and 1.6 | the same, by places, each mark looked up |
-| `the words of` | `count` | 3.2, so in C | C gives equal words one text, so a table finds a word by its place in memory |
+| `the words of` | `count` | 1.4, so in C | a stream makes no list; both give equal words one text, which a table finds by its place in memory |
 
 `the count of` is in C to count letters 8 bytes at a time, and `has` so that `comparison` can use `tables`.
 

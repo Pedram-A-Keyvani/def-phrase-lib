@@ -39,23 +39,23 @@
 18	=	say the odds of horse	say (the odds of horse)	0:18:0
 15	6-8	0-5,9-20	NAME is VALUE
 15	9-10,11-14,15-20		a new table
-15	=	thing is a new table	thing is (a new table)	0:15:0
+15	=	thing is a new table	thing is (a new table)	
 15	0-3,9-11,18-20	4-8,12-17,21-27	put VALUE in TABLE at KEY
-15	=	put ODDS in thing at "odds"	put ODDS in thing at "odds"	0:15:0
+15	=	put ODDS in thing at "odds"	put ODDS in thing at "odds"	
 15	0-3,9-11,18-20	4-8,12-17,21-27	put VALUE in TABLE at KEY
-15	=	put NAME in thing at "name"	put NAME in thing at "name"	0:15:0
-15	=	thing	thing	0:15:0
+15	=	put NAME in thing at "name"	put NAME in thing at "name"	
+15	=	thing	thing	
 15	0-4,12-14	5-11,15-20	part KEY of THING
-15	=	part "odds" of HORSE	part "odds" of HORSE	0:15:0
+15	=	part "odds" of HORSE	part "odds" of HORSE	
 15	17-21	0-16,22-47	RULE when QUESTION
 15	6-9	0-5,10-16	TABLE has KEY
 15		22-47	not QUESTION
 15	33-35,36-39,40-47	22-32	VALUE is nothing
-15	=	HORSE has "odds" when the result is not nothing	(HORSE has "odds") when ((the result is not nothing))	0:15:0
+15	=	HORSE has "odds" when the result is not nothing	(HORSE has "odds") when ((the result is not nothing))	
 15	0-4,12-14	5-11,15-20	part KEY of THING
-15	=	part "name" of HORSE	part "name" of HORSE	0:15:0
+15	=	part "name" of HORSE	part "name" of HORSE	
 15	17-21	0-16,22-47	RULE when QUESTION
 15	6-9	0-5,10-16	TABLE has KEY
 15		22-47	not QUESTION
 15	33-35,36-39,40-47	22-32	VALUE is nothing
-15	=	HORSE has "name" when the result is not nothing	(HORSE has "name") when ((the result is not nothing))	0:15:0
+15	=	HORSE has "name" when the result is not nothing	(HORSE has "name") when ((the result is not nothing))	

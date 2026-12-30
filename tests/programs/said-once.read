@@ -44,34 +44,34 @@
 14	=	say the bet of a player with hand (3) and bet 5 and chips 7	say (the bet of (a player with hand (3) and bet 5 and chips 7))	0:14:0
 4	6-8	0-5,9-20	NAME is VALUE
 4	9-10,11-14,15-20		a new table
-4	=	thing is a new table	thing is (a new table)	0:4:0
+4	=	thing is a new table	thing is (a new table)	
 4	0-3,9-11,18-20	4-8,12-17,21-27	put VALUE in TABLE at KEY
-4	=	put HAND in thing at "hand"	put HAND in thing at "hand"	0:4:0
+4	=	put HAND in thing at "hand"	put HAND in thing at "hand"	
 4	0-3,8-10,17-19	4-7,11-16,20-25	put VALUE in TABLE at KEY
-4	=	put BET in thing at "bet"	put BET in thing at "bet"	0:4:0
+4	=	put BET in thing at "bet"	put BET in thing at "bet"	
 4	0-3,10-12,19-21	4-9,13-18,22-29	put VALUE in TABLE at KEY
-4	=	put CHIPS in thing at "chips"	put CHIPS in thing at "chips"	0:4:0
-4	=	thing	thing	0:4:0
+4	=	put CHIPS in thing at "chips"	put CHIPS in thing at "chips"	
+4	=	thing	thing	
 4	0-4,12-14	5-11,15-21	part KEY of THING
-4	=	part "hand" of PLAYER	part "hand" of PLAYER	0:4:0
+4	=	part "hand" of PLAYER	part "hand" of PLAYER	
 4	18-22	0-17,23-48	RULE when QUESTION
 4	7-10	0-6,11-17	TABLE has KEY
 4		23-48	not QUESTION
 4	34-36,37-40,41-48	23-33	VALUE is nothing
-4	=	PLAYER has "hand" when the result is not nothing	(PLAYER has "hand") when ((the result is not nothing))	0:4:0
+4	=	PLAYER has "hand" when the result is not nothing	(PLAYER has "hand") when ((the result is not nothing))	
 4	0-4,11-13	5-10,14-20	part KEY of THING
-4	=	part "bet" of PLAYER	part "bet" of PLAYER	0:4:0
+4	=	part "bet" of PLAYER	part "bet" of PLAYER	
 4	17-21	0-16,22-47	RULE when QUESTION
 4	7-10	0-6,11-16	TABLE has KEY
 4		22-47	not QUESTION
 4	33-35,36-39,40-47	22-32	VALUE is nothing
-4	=	PLAYER has "bet" when the result is not nothing	(PLAYER has "bet") when ((the result is not nothing))	0:4:0
+4	=	PLAYER has "bet" when the result is not nothing	(PLAYER has "bet") when ((the result is not nothing))	
 4	0-4,13-15	5-12,16-22	part KEY of THING
-4	=	part "chips" of PLAYER	part "chips" of PLAYER	0:4:0
+4	=	part "chips" of PLAYER	part "chips" of PLAYER	
 4	19-23	0-18,24-49	RULE when QUESTION
 4	7-10	0-6,11-18	TABLE has KEY
 4		24-49	not QUESTION
 4	35-37,38-41,42-49	24-34	VALUE is nothing
-4	=	PLAYER has "chips" when the result is not nothing	(PLAYER has "chips") when ((the result is not nothing))	0:4:0
+4	=	PLAYER has "chips" when the result is not nothing	(PLAYER has "chips") when ((the result is not nothing))	
 17	4-5	0-3,6-7	A * B
 17	=	BET * 3	BET * 3	0:17:0

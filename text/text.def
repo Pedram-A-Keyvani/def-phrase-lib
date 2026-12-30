@@ -11,64 +11,58 @@ def an empty text
     Proofs:
     The result is a text.
 
-The words of a text, split at spaces. Equal words are one text, so a long text of few different words costs little, and a table
-finds them at once.
+The words of a text, split at spaces. They come one at a time, so a loop over them makes no list. Equal words are one text: a long
+text of few different words costs little, and a table finds them at once.
+This is in C for its speed: told as a def, which makes a list, counting 5 million words took a third longer.
 Example: the words of " milk and  eggs"
          → ["milk", "and", "eggs"]
-------------------------------------------------------------------------------------------------------------------------------
-def the words of TEXT
-    All is TEXT as a text. Last is bytes in all.
-    Words is an empty list. Known is a new table.
-    From is 1.
-    Repeat while from <= last:
-        Space is space bytes at from of all.
-        If space > 0:
-            From is from + space.
-        Otherwise:
-            Next is the byte after the word at byte from of all.
-            Add (the text of bytes from to (next - 1) of all shared in known) to words.
-            From is next.
-    Words.
-    Proofs:
-    The result is a list.
+----------------------------------------------------------------------------------------------------------------------------------
+machine the words of TEXT
+    given value, gives stream
+        return dl_stream_new(dl_shown(TEXT), dl_words_next, dl_words_rest, dl_words_done);
 
-The byte just past the word that starts at byte FROM of TEXT: a space, or past the end of TEXT.
------------------------------------------------------------------------------------------------
-def the byte after the word at byte FROM of TEXT
-        Only in this chapter.
-    Next is where a space may be in TEXT from byte (FROM + 1).
-    Repeat while next <= bytes in TEXT:
-        Finish with next when (space bytes at next of TEXT) > 0.
-        Next is where a space may be in TEXT from byte (next + 1).
-    Next.
-
-The first byte of TEXT, from byte FROM on, that a space may start at: one up to 32, or past ASCII. It is past the end of TEXT
-when there is none. Eight bytes are read at a time.
------------------------------------------------------------------------------------------------------------------------------
-machine where a space may be in TEXT from byte FROM
-        Only in this chapter.
-    given text, int, gives int
-        const char *s = TEXT->at;
-        size_t at = (size_t)FROM - 1, length = TEXT->length;
+How the words come: the next one, all that are left as a list, and the end. The stream keeps a table of the words that came.
+----------------------------------------------------------------------------------------------------------------------------
+shared c
+    /* how many bytes of space start at s, 0 for none, as `space bytes at PLACE of TEXT` says it */
+    static size_t dl_space_other(const unsigned char *u, size_t left) {
+        if (left >= 2 && u[0] == 0xC2 && (u[1] == 0x85 || u[1] == 0xA0)) return 2;
+        if (left < 3) return 0;
+        uint32_t c = (uint32_t)u[0] << 16 | u[1] << 8 | u[2];
+        return c == 0xE19A80 || (c >= 0xE28080 && c <= 0xE2808A) || c == 0xE280A8 || c == 0xE280A9 || c == 0xE280AF || c == 0xE2819F || c == 0xE38080 ? 3 : 0;
+    }
+    static inline size_t dl_space(const char *s, size_t left) {
+        unsigned char c = (unsigned char)s[0];
+        return __builtin_expect(c < 0x80, 1) ? c <= ' ' && UINT64_C(0x1F0003E00) >> c & 1 : dl_space_other((const unsigned char *)s, left);
+    }
+    static inline __attribute__((always_inline)) bool dl_words_next(dl_stream s, dl_value *item) {
         const uint64_t ones = UINT64_C(0x0101010101010101);
-        for (uint64_t v; at + 8 <= length; at += 8) {
-            memcpy(&v, s + at, 8);
-            uint64_t may = (((v - ones * 0x21) & ~v) | v) & ones << 7; /* a mark in each such byte, and maybe in later ones */
-            if (may && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) return (int64_t)(at + (__builtin_ctzll(may) >> 3)) + 1;
-            if (may) break;
+        const char *text = s->whole->at;
+        size_t at = s->at, n, length = s->whole->length;
+        while (at < length && (n = dl_space(text + at, length - at))) at += n;
+        if (at == length) return s->at = at, false;
+        size_t from = at;
+        for (;; at++) { /* on to the next byte that a space may start at, up to ' ' or past ASCII: eight are passed at once */
+            for (uint64_t v, may; __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ && at + 8 <= length; at += 8) {
+                memcpy(&v, text + at, 8);
+                if ((may = (((v - ones * 0x21) & ~v) | v) & ones << 7)) { at += (size_t)__builtin_ctzll(may) >> 3; break; }
+            }
+            while (at < length && (unsigned char)(text[at] - 33) < 95) at++;
+            if (at < length && text[at] == ' ') { s->at = at + 1; break; } /* mostly: known before it is read, as the processor guesses it */
+            if (at == length || dl_space(text + at, length - at)) { s->at = at; break; }
         }
-        while (at < length && (unsigned char)(s[at] - 33) < 95) at++;
-        return (int64_t)at + 1;
-
-Bytes FROM to TO of TEXT as a text: the very text KNOWN has when it has an equal one, and KNOWN has it from then on.
---------------------------------------------------------------------------------------------------------------------
-machine the text of bytes FROM to TO of TEXT shared in KNOWN
-        Only in this chapter.
-        KNOWN is changed.
-    given int, int, text, table, gives text
-        dl_text one = dl_table_name(KNOWN, TEXT, (size_t)FROM - 1, (size_t)(TO - FROM + 1));
-        one->count++;
-        return one;
+        if (!s->state) s->state = dl_table_new();
+        dl_text word = dl_table_name(s->state, s->whole, from, at - from);
+        word->count++;
+        return *item = dl_of_text(word), true;
+    }
+    static dl_list dl_words_rest(dl_stream s) {
+        struct dl_stream_object here = *s; /* where the C compiler sees that nothing else changes it */
+        dl_list words = dl_list_new();
+        for (dl_value word; dl_words_next(&here, &word);) dl_list_add(words, word);
+        return *s = here, words;
+    }
+    static void dl_words_done(dl_stream s) { if (s->state) dl_drop(dl_of_table(s->state)); }
 
 VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.
 Example: 42 as a text
@@ -773,4 +767,3 @@ resources
     numbers
     errors
     kinds
-    tables

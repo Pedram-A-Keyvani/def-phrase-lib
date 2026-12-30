@@ -73,10 +73,6 @@ machine numbers from FIRST to LAST
     ITEM >= LOW when both ITEM is one of (numbers from FIRST to LAST) and (both FIRST >= LOW and LAST >= LOW).
     HIGH >= ITEM when both ITEM is one of (numbers from FIRST to LAST) and (both HIGH >= FIRST and HIGH >= LAST).
 
-shared c
-    /* whether A OP B does not fit in 64 bits, with RESULT set to A OP B: OP is add, sub or mul */
-    #define dl_overflows(OP, A, B, RESULT) __builtin_##OP##_overflow((A), (B), &(RESULT))
-
 A and B worked out with the sign whose letter code is CODE: `+`, `-`, `*` or `/`. Whole numbers
 stay exact, and a result too big for 64 bits stops with an error.
 Example: 7 and 2 worked out with the sign 47
@@ -89,8 +85,8 @@ machine A and B worked out with the sign CODE
         dl_value x = dl_number(A, where), y = dl_number(B, where);
         if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
             int64_t r;
-            bool over = CODE == '+' ? dl_overflows(add, x.as.i, y.as.i, r)
-                      : CODE == '-' ? dl_overflows(sub, x.as.i, y.as.i, r) : dl_overflows(mul, x.as.i, y.as.i, r);
+            bool over = CODE == '+' ? __builtin_add_overflow(x.as.i, y.as.i, &r)
+                      : CODE == '-' ? __builtin_sub_overflow(x.as.i, y.as.i, &r) : __builtin_mul_overflow(x.as.i, y.as.i, &r);
             if (over) dl_error(where, "the result does not fit in 64 bits");
             return dl_int(r);
         }
@@ -104,7 +100,7 @@ compiler sees that it always fits (a count that goes up by one), it writes C's +
 machine A + B
     given int, int, gives int
         int64_t r;
-        if (dl_overflows(add, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
+        if (__builtin_add_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
         return dl_arithmetic(A, B, '+', where);
@@ -120,7 +116,7 @@ A minus B, in the same way.
 machine A - B
     given int, int, gives int
         int64_t r;
-        if (dl_overflows(sub, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
+        if (__builtin_sub_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
         return dl_arithmetic(A, B, '-', where);
@@ -151,7 +147,7 @@ A times B.
 machine A * B
     given int, int, gives int
         int64_t r;
-        if (dl_overflows(mul, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
+        if (__builtin_mul_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
         return dl_arithmetic(A, B, '*', where);

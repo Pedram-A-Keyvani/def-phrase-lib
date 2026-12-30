@@ -6,7 +6,8 @@ example an empty text → ""
 alias string
 
 phrase the words of TEXT
-description The words of a text, split at spaces.
+description The words of a text, split at spaces. They come one at a time, so a loop over them makes no list. Equal words are one text: a long text of few different words costs little, and a table finds them at once. This is in C for its speed: told as a def, which makes a list, counting 5 million words took a third longer.
+example the words of " milk and  eggs" → ["milk", "and", "eggs"]
 
 phrase VALUE as a text
 description VALUE as a text, written as `say` writes it: a text is given as it is, with nothing copied.

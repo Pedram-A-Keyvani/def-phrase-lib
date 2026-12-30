@@ -2,81 +2,6 @@ A thing and its parts: `a size has width and height` introduces it, and its part
 How an entry and its hooks are written: see def-phrase's KERNEL.md.
 =====================================================================================================
 
-What the hooks below share: the lines they write.
--------------------------------------------------
-c for hooks
-    #include <ctype.h>
-    static bool thing_words(const char *text) { /* only small letters, digits, spaces and `-`, and a letter first */
-        for (const char *at = text; *at; at++)
-            if (!islower((unsigned char)*at) && !isdigit((unsigned char)*at) && *at != ' ' && *at != '-') return false;
-        return islower((unsigned char)*text);
-    }
-    static const char *thing_place(const char *part) { /* the place of a part: BACKCOLOR */
-        Text name = {0};
-        for (const char *at = part; *at; at++)
-            if (*at != ' ' && *at != '-') add(&name, "%c", toupper((unsigned char)*at));
-        return name.at;
-    }
-    static Line *thing_line(const Hook *self, const char *text, List *under, struct Source *home) {
-        Line *made = take(sizeof *made);
-        *made = *self->line;
-        made->text = text, made->below = (List){0}, made->words_of = home;
-        if (under) push(under, made), made->indent += 4, made->file = home->path; /* a mistake is said of the line that used it */
-        return made;
-    }
-    static void thing_introduced(Hook *self) {
-        const char *text = self->line->text, *has = strstr(text, " has ");
-        const char *start = strchr(text, ' ') + 1; /* past `a` */
-        if (!has || has < start || self->line->below.length) { self->declined = true; return; }
-        const char *thing = copy(start, has - start), *parts[8];
-        if (!thing_words(thing)) { self->declined = true; return; }
-        int count = 0;
-        for (const char *at = has + 5; *at;) { /* its parts, with `,` and `and` between them */
-            while (*at == ' ') at++;
-            const char *comma = strchr(at, ','), *and = strstr(at, " and "), *end = at + strlen(at), *next = end;
-            if (comma) end = comma, next = comma + 1;
-            if (and && and < end) end = and, next = and + 5;
-            while (end > at && end[-1] == ' ') end--;
-            const char *part = copy(at, end - at);
-            if (!strncmp(part, "and ", 4)) part += 4;
-            if (!strncmp(part, "a ", 2) || !strncmp(part, "an ", 3) || !strncmp(part, "the ", 4)) part = strchr(part, ' ') + 1;
-            if (!thing_words(part)) fail(self->line, "a part is named in small letters, as in `a size has width and height`: `%s`", part);
-            if (count == 8) fail(self->line, "a thing has up to eight parts: make some of them a thing of their own");
-            for (int i = 0; i < count; i++)
-                if (!strcmp(parts[i], part)) fail(self->line, "`%s` is said twice", part);
-            parts[count++] = part, at = next;
-        }
-        if (!count) { self->declined = true; return; }
-        struct Source *home = NULL; /* this file: the lines below are read with its words */
-        for (size_t d = 0; d < self->program->declared.length; d++) {
-            const Declared *entry = self->program->declared.at[d];
-            if (!strcmp(entry->kind, "statement") && !strncmp(entry->name, "a THING has", 11)) home = entry->home;
-        }
-        Text phrase = {0};
-        add(&phrase, "def %.*s %s with", (int)(start - 1 - text), text, thing);
-        for (int i = 0; i < count; i++) add(&phrase, "%s%s %s", i ? " and " : " ", parts[i], thing_place(parts[i]));
-        Line *made = thing_line(self, phrase.at, NULL, home);
-        thing_line(self, "thing is a new table", &made->below, home);
-        for (int i = 0; i < count; i++) thing_line(self, form("put %s in thing at \"%s\"", thing_place(parts[i]), parts[i]), &made->below, home);
-        thing_line(self, "thing", &made->below, home);
-        push(&self->replace, made);
-        for (int i = 0; i < count; i++) { /* a part another thing of this file has is said already */
-            const char *said = form("the %s of ", parts[i]);
-            bool again = false;
-            for (size_t w = 0; w < self->program->words.length && !again; w++) {
-                const Word *word = self->program->words.at[w];
-                again = word->line && word->line->source == self->line->source && word->line->below.length == 3
-                     && !strncmp(((const Line *)word->line->below.at[0])->text, "part \"", 6) && !strncmp(phrase_text(word, 0), said, strlen(said));
-            }
-            if (again) continue;
-            Line *part = thing_line(self, form("def %s%s", said, thing_place(thing)), NULL, home);
-            thing_line(self, form("part \"%s\" of %s", parts[i], thing_place(thing)), &part->below, home);
-            thing_line(self, "Proofs:", &part->below, home);
-            thing_line(self, form("%s has \"%s\" when the result is not nothing", thing_place(thing), parts[i]), &part->below, home);
-            push(&self->replace, part);
-        }
-    }
-
 `a size has width and height` makes these lines read, in this file and in those that use it:
 `a size with width 3 and height 2` is one, and `the width of floor` is a part of it, which
 `the width of floor is 4` sets. A thing has up to eight parts, each said without `a`:
@@ -84,44 +9,138 @@ c for hooks
 `a size with width and height`. Two things may have a part of the same name.
 --------------------------------------------------------------------------------------------
 statement a THING has PARTS
-    hook line
-        thing_introduced(self);
+    hook line LINE
+        Known is self["words"].
+        Fits is both ("THING" is a small name) and (LINE["text"] is empty).
+        LINE["is not mine"] is not fits.
+        fits?
+            For each written in the lines for "a" ("THING") with ("PARTS") beside known: add written to LINE["instead"].
 
 statement an THING has PARTS
-    hook line
-        thing_introduced(self);
+    hook line LINE
+        Known is self["words"].
+        Fits is both ("THING" is a small name) and (LINE["text"] is empty).
+        LINE["is not mine"] is not fits.
+        fits?
+            For each written in the lines for "an" ("THING") with ("PARTS") beside known: add written to LINE["instead"].
 
-Stops because THING has no part KEY. A text of the runtime has its length, and no zero at its end.
---------------------------------------------------------------------------------------------------
-shared c
-    static _Noreturn void dl_no_part(const dl_site *where, dl_text key, dl_value thing) {
-        dl_text shown = dl_shown(thing);
-        size_t size = key->length + shown->length + sizeof "this has no : ";
-        char *said = malloc(size);
-        if (!said) abort();
-        int length = snprintf(said, size, "this has no %.*s: %.*s", (int)key->length, key->at, (int)shown->length, shown->at);
-        dl_text why = dl_text_new(said, (size_t)length);
-        free(said);
-        dl_drop(dl_of_text(shown));
-        dl_fail(where, why);
-    }
+`is a part of a thing`, for the words that a thing brings: two things of a file may share one.
+----------------------------------------------------------------------------------------------
+statement is a part of a thing
+    hook define WORD
+        WORD["is a part"] is true.
 
 What THING has as its part KEY; a thing without that part is an error.
 ----------------------------------------------------------------------
-machine part KEY of THING
+def part KEY of THING
         Only in this chapter.
-    given text, table, gives value
-        const dl_value *found = dl_table_find(THING, KEY);
-        if (!found) dl_no_part(where, KEY, dl_of_table(THING));
-        return dl_keep(*found);
-    given text, value, gives value
-        dl_no_part(where, KEY, THING);
+    Give up because ("this has no " KEY ": " THING) when not (THING has KEY).
+    THING at KEY.
     Proofs:
     THING has KEY when the result is not nothing.
 
+The line that keeps the part NAME, said in its place PLACE.
+-----------------------------------------------------------
+template the line that keeps NAME of PLACE
+        Only in this chapter.
+    put PLACE in thing at "NAME"
+
+The line that finds the part NAME of the thing in the place THING.
+------------------------------------------------------------------
+template the line that finds NAME of THING
+        Only in this chapter.
+    part "NAME" of THING
+
+What is so of the part NAME that was found in the place THING.
+--------------------------------------------------------------
+template the proof that finds NAME of THING
+        Only in this chapter.
+    THING has "NAME" when the result is not nothing
+
+The lines that the sentence `ARTICLE THING has PARTS` stands for, in a file that knows the words WORDS.
+-------------------------------------------------------------------------------------------------------
+def the lines for ARTICLE THING with PARTS beside WORDS
+        Only in this chapter.
+    Parts is the parts said by PARTS.
+    Phrases is an empty list. Kept is an empty list.
+    For each part1 in parts:
+        Add (part1 " " (part1 as a place)) to phrases.
+        Add (the line that keeps part1 of (part1 as a place)) to kept.
+    All is [("def " ARTICLE " " THING " with " (phrases joined with " and ")),
+    "    thing is a new table"].
+    For each line1 in kept: add ("    " line1) to all.
+    Add "    thing" to all.
+    For each part1 in parts:
+        Part1 is new among WORDS?
+            Add ("def the " part1 " of " (THING as a place)) to all.
+            Add "        is a part of a thing" to all.
+            Add ("    " (the line that finds part1 of (THING as a place))) to all.
+            Add "    Proofs:" to all.
+            Add ("    " (the proof that finds part1 of (THING as a place))) to all.
+    All.
+
+The parts that PARTS says, with `,` and `and` between them, each without `a`, `an` or `the`.
+--------------------------------------------------------------------------------------------
+def the parts said by PARTS
+        Only in this chapter.
+    Found is an empty list.
+    For each said in ((PARTS with " and " replaced by ",") split by ","):
+        Said is not empty?
+            Name is said without its article.
+            Give up because ("a part is named in small letters, as in `a size has width and height`: `"
+            name "`")
+            when name is not a small name.
+            Give up because ("`" name "` is said twice") when found contains name.
+            Add name to found.
+    Give up because "a thing has up to eight parts: make some of them a thing of their own"
+    when the count of found > 8.
+    Found.
+
+NAME without the `a`, `an`, `the` or `and` it starts with.
+----------------------------------------------------------
+def NAME without its article
+        Only in this chapter.
+    For each article in ["and ", "a ", "an ", "the "]:
+        NAME starts with article?
+            Finish with (the part of NAME from ((the length of article) + 1) to the length of NAME).
+    NAME.
+
+Whether NAME has only small letters, digits, spaces and `-`, a letter first.
+----------------------------------------------------------------------------
+def NAME is a small name
+        Only in this chapter.
+    Finish with false when NAME is empty.
+    Finish with false when "abcdefghijklmnopqrstuvwxyz" does not contain letter 1 of NAME.
+    For each letter1 in the letters of NAME:
+        Finish with false when "abcdefghijklmnopqrstuvwxyz0123456789 -" does not contain letter1.
+    True.
+
+The place for the part NAME in a phrase: BACKCOLOR for `back color`.
+--------------------------------------------------------------------
+def NAME as a place
+        Only in this chapter.
+    ((NAME with " " replaced by "") with "-" replaced by "") in upper case.
+
+Whether no word of WORDS is a part NAME that another thing of this file has.
+----------------------------------------------------------------------------
+def NAME is new among WORDS
+        Only in this chapter.
+    For each phrase1 in the names of WORDS:
+        Phrase1 starts with ("the " NAME " of ")?
+            Found is WORDS at phrase1.
+            Found has "is a part"? Finish with false when found at "is here".
+    True.
+
 resources
     grammar
+    comparison
+    errors
     forms
+    joined
+    kernel as self
     kinds
+    lists
     logic
+    math
     tables
+    text

@@ -19,7 +19,7 @@ def ask for NAME
     Write "   " NAME "? ".
     Typed is the next line typed trimmed.
     Found is the number typed holds.
-    typed when found is nothing;
+    Typed when found is nothing;
     otherwise typed as a number.
 
 Writes TEXT where the last text ended, with no end of the line: what a person types comes right after it.

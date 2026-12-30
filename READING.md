@@ -231,7 +231,7 @@ compiler knows:
 
 | In `self` | What it is | Changing it |
 |---|---|---|
-| `["words"][PHRASE]` | every word: `has its name`, `language`, `is seen`, and the facts libraries keep | changes the first |
+| `["words"][PHRASE]` | every word: `has its name`, `language`, `is seen`, `is here`, and the facts libraries keep | changes the first |
 | `["languages"]`, `["statements"]`, `["flags"]` | the entries, by name (a flag is a statement about a word) | a new name set to an existing one is another name for it |
 | `"last word"` | the word defined last | no effect |
 | `"definition"` | in a def written before a definition, the word being made (its argument) | changes it |

@@ -21,32 +21,6 @@ machine add ITEM to LIST
     The count of LIST > 0 when it ends.
     LIST is a list when it ends.
 
-shared c
-    /* how many letters a long text has: its bytes less those that go on a letter, 10xxxxxx. Read 8
-     * at a time, a 1 for each such byte is added in that byte's own lane of `on`, summed before it fills. */
-    __attribute__((noinline)) static size_t dl_letters_long(const char *s, const char *end) {
-        size_t n = (size_t)(end - s);
-        while (end - s >= 8) {
-            uint64_t on = 0;
-            for (int i = 0; i < 255 && end - s >= 8; i++, s += 8) {
-                uint64_t x;
-                memcpy(&x, s, 8);
-                on += (x & ~(x << 1) & 0x8080808080808080u) >> 7;
-            }
-            on = (on & 0x00FF00FF00FF00FFu) + (on >> 8 & 0x00FF00FF00FF00FFu); /* in 4 lanes of 16 bits */
-            n -= (size_t)((on * 0x0001000100010001u) >> 48);
-        }
-        for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
-        return n;
-    }
-    /* how many letters TEXT has: one shorter than 16 bytes is read a byte at a time */
-    static inline int64_t dl_letters(dl_text text) {
-        if (text->length >= 16) return (int64_t)dl_letters_long(text->at, text->at + text->length);
-        int64_t n = 0;
-        for (size_t i = 0; i < text->length; i++) n += ((unsigned char)text->at[i] & 0xC0) != 0x80;
-        return n;
-    }
-
 How many items a list has, names a table has, or letters a text has.
 --------------------------------------------------------------------
 machine the count of ITEMS
@@ -55,9 +29,40 @@ machine the count of ITEMS
     given table, gives int
         return ITEMS->length;
     given text, gives int
-        return dl_letters(ITEMS);
+        return dl_letters(ITEMS, where);
     Proofs:
     The count of ITEMS >= 0.
+
+How many letters TEXT has: its bytes less those that go on a letter, 10xxxxxx. Eight are read at a time, with a 1 for each such
+byte in that byte's own part of `on`, which are added up before one of them fills. The last eight may have been read in part.
+-------------------------------------------------------------------------------------------------------------------------------
+machine how many letters TEXT has
+        c calls it dl_letters.
+        Only in this chapter.
+    given text, gives int
+        #define ON(V) (((V) & ~((V) << 1) & 0x8080808080808080u) >> 7)
+        const char *s = TEXT->at, *end = s + TEXT->length;
+        int64_t n = (int64_t)TEXT->length;
+        uint64_t v, on = 0;
+        if (n < 4) {
+            for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
+            return n;
+        }
+        if (n < 8) { /* its first four and its last four, without those that are in both */
+            uint32_t first, last;
+            memcpy(&first, s, 4), memcpy(&last, end - 4, 4);
+            v = __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ ? (uint64_t)last >> 8 * (8 - n) : (uint32_t)((uint64_t)last << 8 * (8 - n));
+            v |= (uint64_t)first << 32;
+            return n - (int64_t)(ON(v) * 0x0101010101010101u >> 56);
+        }
+        while (end - s >= 8) {
+            for (int i = 0; i < 255 && end - s >= 8; i++, s += 8) memcpy(&v, s, 8), on += ON(v);
+            on = (on & 0x00FF00FF00FF00FFu) + (on >> 8 & 0x00FF00FF00FF00FFu); /* in 4 parts of 16 bits */
+            n -= (int64_t)((on * 0x0001000100010001u) >> 48), on = 0;
+        }
+        for (; s < end; s++) n -= ((unsigned char)*s & 0xC0) == 0x80;
+        #undef ON
+        return n;
 
 True if VALUE has nothing in it: an empty text, list or table.
 Example: [] is empty
