@@ -11,8 +11,12 @@ shared c
     #include <time.h>
     #include <unistd.h>
     #ifdef _WIN32
+    #define WIN32_LEAN_AND_MEAN
     #include <winsock2.h>
     #include <direct.h>
+    #undef near /* Windows' own headers take these words, from the days of 16 bits */
+    #undef far
+    #undef small
     __declspec(dllimport) int __stdcall MoveFileExA(const char *, const char *, unsigned long);
     int rand_s(unsigned *);
     static int getentropy(void *into, size_t length) {
@@ -184,14 +188,14 @@ machine the system moves PATH to PLACE
     given value, value, gives bool
         char *path = dl_path_of(PATH), *place = dl_path_of(PLACE);
         #ifdef _WIN32 /* there, `rename` does not take the place of a file */
-        bool failed = !MoveFileExA(path, place, 1), far = failed && GetLastError() == ERROR_NOT_SAME_DEVICE;
+        bool failed = !MoveFileExA(path, place, 1), apart = failed && GetLastError() == ERROR_NOT_SAME_DEVICE;
         const char *why = "Windows does not let it";
         #else
-        bool failed = rename(path, place) != 0, far = failed && errno == EXDEV;
+        bool failed = rename(path, place) != 0, apart = failed && errno == EXDEV;
         const char *why = strerror(errno);
         #endif
         free(place);
-        if (failed && !far) dl_refused("move", path, why, where);
+        if (failed && !apart) dl_refused("move", path, why, where);
         free(path);
         return !failed;
 
