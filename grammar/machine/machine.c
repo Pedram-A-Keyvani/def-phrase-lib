@@ -1,4 +1,4 @@
-/* The body of a `machine` (grammar/machine.def): a `given` line for each version of the word, with the C under it, and under its
+/* The body of a `machine` (grammar/machine/machine.def): a `given` line for each version of the word, with the C under it, and under its
  * proofs what it `answers`. The kernel is told the kinds and where the C is, and knows none of these words. */
 
 /* `Answers int or float.`: what the compiler may work out itself, in place of the C */

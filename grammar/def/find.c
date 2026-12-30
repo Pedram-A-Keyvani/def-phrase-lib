@@ -2496,11 +2496,11 @@ void index_words(Program *program, bool for_models) {
     Program *all = load_all();
     const char *from = program->top->path, *group = NULL;
     Text out = {0};
-    for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, in grammar/def.def */
+    for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, with its page beside it */
         const Declared *entry = program->declared.at[i];
         if (strcmp(entry->kind, "language") || strcmp(entry->name, "def") || !entry->home) continue;
         const char *path = entry->home->path, *slash = strrchr(path, '/');
-        page_into(&out, form("%.*s/def/MODELS.md", slash ? (int)(slash - path) : 1, slash ? path : "."));
+        page_into(&out, form("%.*s/MODELS.md", slash ? (int)(slash - path) : 1, slash ? path : "."));
         break;
     }
     add(&out, "# Phrases\n\nEvery phrase the libraries give, by the resource that brings it. A place in capitals\n(`ITEM`) takes a value; `e.g.` shows a phrase at work and what it gives.\n");

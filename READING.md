@@ -9,7 +9,7 @@ The exact rules, for who wants to know why a sentence reads as it does, or write
 | Words that hold sentences | [how they are made](#words-that-hold-sentences), [rules](#rules), [`until it`](#until-it), [`it did not work?`](#it-did-not-work), [`each`](#each), [things](#things) |
 | Writing words | [clean words](#clean-words), [questions answered while compiling](#questions-answered-while-compiling), [sentences that run while compiling](#sentences-that-run-while-compiling) |
 
-def-phrase is itself a word of this library: `language def`, in [def.def](grammar/def.def), with its reader in
+def-phrase is itself a word of this library: `language def`, in [def.def](grammar/def/def.def), with its reader in
 [grammar/def/](grammar/def).
 
 ## Sentences
@@ -42,8 +42,8 @@ too: a file that names `shapes` still names `lib/math` to write `2 * 3`. A sente
 
 | Under `resources` | Brings in |
 |---|---|
-| `NAME` | the file `NAME.def` or the folder `NAME`, beside this file or at the top of the app |
-| `BOOK/CHAPTER` | a chapter that `package.txt` lists: `lib/math` |
+| `NAME` | the file `NAME.def` or the folder `NAME`, beside this file or in a folder above it, up to the top of the app |
+| `BOOK/CHAPTER` | a chapter that `package.txt` lists: `lib/math`, with [its parts](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/PACKAGES.md#the-shape-of-an-app) |
 | `PACKAGE`, `PACKAGE/FILE` | every file of a package without chapters, or one |
 
 A word written [inside another](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md#a-word-inside-a-word) is seen by

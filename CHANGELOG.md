@@ -4,7 +4,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
-- **Each language of `grammar` has a folder of its own for its C**: `def/`, `machine/` and `template/`, and `flags/` for the flags. All of it was in `def/`.
+- **Each part of `grammar` has a folder of its own**, with its `.def` and its C: `def`, `machine`, `template`, `flags`, `result` and
+  `statements`. Programs write `lib/grammar` as before. It needs def-phrase v0.62.0.
 - **The comment over `language machine` lists the words of its lines**, `given`, `gives`, `kept`, `of`, `or` and `answers`, with what each means. The
   editor colors and explains them from there, and names none of them itself.
 - **Every chapter has a new version**, made for def-phrase v0.61.0: one that had not changed still used older versions of the others, which that

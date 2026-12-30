@@ -6,13 +6,13 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 def-phrase's reader, its commands and the errors that know it (grammar/def/).
 -----------------------------------------------------------------------------
 c for hooks
-    #include "def/read.c"
-    #include "def/page.c"
-    #include "def/find.c"
-    #include "def/show.c"
-    #include "def/describe.c"
-    #include "def/check.c"
-    #include "def/parts.c"
+    #include "read.c"
+    #include "page.c"
+    #include "find.c"
+    #include "show.c"
+    #include "describe.c"
+    #include "check.c"
+    #include "parts.c"
 
 A word whose body is sentences of def-phrase. A file that uses this one is told in sentences; the files beside it are read before
 there are any, and set only facts, a line each.

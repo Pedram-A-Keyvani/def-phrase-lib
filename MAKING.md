@@ -23,8 +23,8 @@ Take the first that is enough:
 | a new phrase | a `def` | the chapter of its subject |
 | what def-phrase cannot do, or not fast enough | a `machine`, in C | the same |
 | a loop, a choice, a way to end a word | a `machine` whose places are lines | [forms](forms/forms.def) |
-| something new to say of a word | a flag: a `statement` with `hook define` | [grammar/flags.def](grammar/flags.def), or the chapter that needs it |
-| a sentence that stands for others | a `statement` that writes them | [grammar/statements.def](grammar/statements.def), or that chapter |
+| something new to say of a word | a flag: a `statement` with `hook define` | [grammar/flags/flags.def](grammar/flags/flags.def), or the chapter that needs it |
+| a sentence that stands for others | a `statement` that writes them | [grammar/statements/statements.def](grammar/statements/statements.def), or that chapter |
 | to tell someone what to write instead | a `mistake` | beside the word it is about |
 | a body that is not sentences, as text or HTML | a `language` | [grammar](grammar) when any program may want it, else a chapter |
 
@@ -192,7 +192,7 @@ What was measured, in instructions for each one of C, on the
 ## Chapters
 
 - **A chapter is a subject**, a folder with a file of its name: `random/random.def`. How the language itself is written is one subject,
-  `grammar`: its languages, flags and statements.
+  `grammar`: each language, the flags and the statements are a part of it, a folder with its `.def` and its C.
 - **A new word goes in the chapter of its subject.** A new chapter is for a new subject, not for one more word.
 - **A file names only what it needs** under `resources`. Whoever takes a chapter gets all it uses.
 - **A new chapter** has a row in [the README](README.md#the-chapters), and starts at `v0.1.0`.

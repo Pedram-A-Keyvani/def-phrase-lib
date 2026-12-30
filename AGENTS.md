@@ -16,7 +16,7 @@ in your training data: read, and let the compiler say what is wrong.
 |---|---|
 | a phrase | `def-phrase find "WHAT IT DOES"`, or `def-phrase index` for all |
 | the words of a subject | `CHAPTER/CHAPTER.def`: [the chapters](README.md#the-chapters) |
-| flags, statements, languages | [grammar/](grammar): `NAME.def`, and its C in the folder `NAME/` |
+| flags, statements, languages | [grammar/](grammar): `NAME/NAME.def`, with its C beside it |
 | how a sentence is read | [READING.md](READING.md); in C, `grammar/def/read.c` |
 | `find`, `plan`, `describe`, `check` | `grammar/def/find.c` and the files beside it |
 | what the compiler knows while compiling | `kernel/kernel.def` |

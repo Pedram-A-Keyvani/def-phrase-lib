@@ -6,7 +6,7 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 What the hook below shares: a text as C writes it, and the C of a word that fills one in.
 -----------------------------------------------------------------------------------------
 c for hooks
-    #include "template/template.c"
+    #include "template.c"
 
 A word whose body is text: what it gives is the text as written, blank lines too, with the name of each
 place written as its value.

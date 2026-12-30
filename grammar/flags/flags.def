@@ -6,7 +6,7 @@ How an entry and its hooks are written: see def-phrase's KERNEL.md.
 What two of the flags do: they make other words of the one they are written in.
 -------------------------------------------------------------------------------
 c for hooks
-    #include "flags/flags.c"
+    #include "flags.c"
 
 `HTML is a word`: HTML is part of the phrase, though it is in capitals, and not a place, as in `def VALUE as HTML`.
 -------------------------------------------------------------------------------------------------------------------

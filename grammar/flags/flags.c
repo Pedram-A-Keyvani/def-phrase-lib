@@ -1,4 +1,4 @@
-/* The flags that make other words of the one they are written in (grammar/flags.def): each gives the lines that are read in the
+/* The flags that make other words of the one they are written in (grammar/flags/flags.def): each gives the lines that are read in the
  * place of the word's own. It is all done while compiling, so the app has plain words. */
 #include <ctype.h>
 
