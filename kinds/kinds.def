@@ -80,6 +80,15 @@ machine no value
     given nothing, gives value
         return dl_nothing();
 
+What kind VALUE is, in words: "a whole number", "a text", "a list".
+Example: the kind of [1, 2]
+         → "a list"
+-------------------------------------------------------------------
+machine the kind of VALUE
+    given value, gives text
+        const char *said = dl_kind(VALUE);
+        return dl_text_new(said, strlen(said));
+
 resources
     grammar
     forms

@@ -31,3 +31,8 @@ example a new table at "missing" is nothing → True
 phrase no value
 description No value: what a table gives for a name it does not have.
 example no value is nothing → True
+
+phrase the kind of VALUE
+description What kind VALUE is, in words: "a whole number", "a text", "a list".
+example the kind of [1, 2] → "a list"
+alias type typeof what

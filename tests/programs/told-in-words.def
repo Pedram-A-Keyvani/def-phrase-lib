@@ -1,7 +1,8 @@
 Powers, factorials, whole division and joined lists, at the ends of what they take: they were in C, and are told now.
 =====================================================================================================================
 
-Say 2 to the power of 10. Say 2 to the power of 0. Say 0 to the power of 0. Say 2 to the power of (0 - 1). Say 2 to the power of 0.5.
+Say 2 to the power of 10. Say 2 to the power of 0. Say 0 to the power of 0.
+Say 2 to the power of (0 - 1). Say 2 to the power of 0.5.
 Say 1.5 to the power of 2. Say "3" to the power of "39". Say (0 - 3) to the power of 3.
 Say the factorial of 0. Say the factorial of 1. Say the factorial of 20. Say the factorial of "5".
 Say the whole part of 7 divided by 2. Say the whole part of (0 - 7) divided by 2.

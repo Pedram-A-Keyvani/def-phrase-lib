@@ -191,6 +191,9 @@ What was measured, in instructions for each one of C, on the
 | `as json` | `json` | 1.9 | writing into the caller's text |
 | `joined with` | 100,000 numbers | faster, 0.6 of the time | a text that grows, with room to begin with |
 | `to the power of` | powers up to 20 | faster, 0.7 of the time | `the whole part of A divided by B`, which stays a whole number |
+| `sorted` | 200,000 numbers, and texts | 1.1, and the same | `move item` for runs of 16, then a merge |
+| `sorted` | 20 numbers | 1.9 | the same: checks that each item is there are what is left |
+| `in the order of` | 200,000 names, and 20 | 1.3, and 2.5 | the same, by places, each mark looked up |
 | `the words of` | `count` | 3.2, so in C | C gives equal words one text, so a table finds a word by its place in memory |
 
 `the count of` is in C to count letters 8 bytes at a time, and `has` so that `comparison` can use `tables`.

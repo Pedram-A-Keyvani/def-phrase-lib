@@ -208,55 +208,6 @@ def the smallest of NUMBERS
     Proofs:
     The result is one of NUMBERS.
 
-shared c
-    /* what an item is put in order by: a number, or a text; and the place it had */
-    typedef struct { dl_value key; size_t place; } dl_ranked;
-    static inline int dl_small(unsigned char c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
-    /* below 0, 0 or above 0 as the text A comes before B, with it or after it: capitals count only between texts that are alike but for them */
-    static int dl_texts_ranked(dl_text a, dl_text b) {
-        size_t least = a->length < b->length ? a->length : b->length;
-        for (size_t i = 0; i < least; i++) {
-            int x = dl_small((unsigned char)a->at[i]), y = dl_small((unsigned char)b->at[i]);
-            if (x != y) return x - y;
-        }
-        if (a->length != b->length) return a->length < b->length ? -1 : 1;
-        return memcmp(a->at, b->at, least);
-    }
-    static inline __attribute__((always_inline)) bool dl_goes_after(const dl_ranked *a, const dl_ranked *b, uint64_t kind) {
-        if (kind == DL_INT) return a->key.as.i > b->key.as.i;
-        if (kind == DL_TEXT) return dl_texts_ranked(a->key.as.text, b->key.as.text) > 0;
-        long double x = a->key.tag == DL_INT ? (long double)a->key.as.i : (long double)a->key.as.f;
-        long double y = b->key.tag == DL_INT ? (long double)b->key.as.i : (long double)b->key.as.f;
-        return x > y;
-    }
-    /* the error SAID, with the text A and the value B in it, after the first COUNT of ROOM are let go of */
-    static _Noreturn void dl_no_order(dl_ranked *room, size_t count, const char *said, const char *a, size_t length, dl_value b, const dl_site *where) {
-        dl_text shown = dl_shown(b);
-        size_t size = strlen(said) + length + shown->length + 1;
-        char *all = dl_allocate(NULL, size, 1);
-        dl_text why = dl_text_new(all, (size_t)snprintf(all, size, said, (int)length, a, (int)shown->length, shown->at));
-        free(all), dl_drop(dl_of_text(shown));
-        for (size_t i = 0; i < count; i++) dl_drop(room[i].key);
-        free(room);
-        dl_fail(where, why);
-    }
-    /* runs of one, then of two, four and more, are merged from one half of the room to the other; items that rank alike stay as they were */
-    static inline __attribute__((always_inline)) dl_ranked *dl_merged(dl_ranked *from, dl_ranked *to, size_t count, uint64_t kind) {
-        for (size_t run = 1; run < count; run *= 2) {
-            for (size_t start = 0; start < count; start += 2 * run) {
-                size_t a = start, middle = start + run < count ? start + run : count, b = middle, end = start + 2 * run < count ? start + 2 * run : count;
-                if (middle == end || !dl_goes_after(&from[middle - 1], &from[middle], kind)) { /* in order already */
-                    memcpy(to + start, from + start, (end - start) * sizeof *to);
-                    continue;
-                }
-                for (size_t at = start; at < end; at++) to[at] = b == end || (a < middle && !dl_goes_after(&from[a], &from[b], kind)) ? from[a++] : from[b++];
-            }
-            dl_ranked *other = from;
-            from = to, to = other;
-        }
-        return from;
-    }
-
 The items of a list in the order of KEYS, a list with a value for each of them: the item whose value is the smallest number
 first. When the values are texts, they go by the alphabet, small letters and capitals alike; letters past `z`, as `é`, come
 after it. Texts that all hold numbers go as numbers. Items whose values are alike stay in the order they had.
@@ -265,36 +216,20 @@ Example: ["Bo", "Alexander", "Cy"] in the order of [2, 9, 2]
 Example: ["a", "b"] in the order of [1, "x"]
          → error: a text and a number have no order: "x" and 1
 ---------------------------------------------------------------------------------------------------------------------------
-machine ITEMS in the order of KEYS
-    given list, list, gives list
-        size_t count = KEYS->length, texts = 0, whole = 0;
-        if (ITEMS->length != count) dl_error(where, "%zu items cannot be put in the order of %zu values: each needs one", ITEMS->length, count);
-        dl_ranked *room = dl_allocate(NULL, 2 * count + 1, sizeof *room);
-        dl_value odd = dl_unset(), held = dl_unset(); /* a text that holds no number, and a value that is one */
-        for (size_t i = 0; i < count; i++) {
-            dl_value key = dl_list_get(KEYS, i), number = key.tag == DL_TEXT ? dl_read_number(key.as.text, where) : key;
-            bool plain = number.tag == DL_INT || number.tag == DL_FLOAT;
-            room[i] = (dl_ranked){key, i};
-            if (!plain && key.tag != DL_TEXT) dl_no_order(room, i + 1, "only numbers and texts have an order, not %.*s: %.*s", dl_kind(key), strlen(dl_kind(key)), key, where);
-            if (key.tag == DL_TEXT) dl_drop(number); /* a long one is a text still */
-            if (!plain && odd.tag == DL_UNSET) odd = key;
-            if (key.tag != DL_TEXT && held.tag == DL_UNSET) held = key;
-            whole += key.tag == DL_INT, texts += key.tag == DL_TEXT;
-        }
-        if (odd.tag != DL_UNSET && held.tag != DL_UNSET)
-            dl_no_order(room, count, "a text and a number have no order: \"%.*s\" and %.*s", odd.as.text->at, odd.as.text->length, held, where);
-        if (texts && odd.tag == DL_UNSET) for (size_t i = 0; i < count; i++) if (room[i].key.tag == DL_TEXT) {
-            dl_value number = dl_read_number(room[i].key.as.text, where);
-            dl_drop(room[i].key), room[i].key = number;
-        }
-        dl_ranked *ranked = whole == count ? dl_merged(room, room + count, count, DL_INT)
-            : odd.tag != DL_UNSET ? dl_merged(room, room + count, count, DL_TEXT) : dl_merged(room, room + count, count, DL_MIXED);
-        dl_list out = dl_list_new();
-        for (size_t i = 0; i < count; i++) dl_list_add(out, dl_list_get(ITEMS, ranked[i].place)), dl_drop(ranked[i].key);
-        free(room);
-        return out;
+def ITEMS in the order of KEYS
+    Give up because ("only a list is put in order, not " (the kind of ITEMS))
+    when ITEMS is not a list.
+    Give up because ("only a list says an order, not " (the kind of KEYS)) when KEYS is not a list.
+    Size is the count of ITEMS. Wanted is the count of KEYS.
+    Give up because (size " items cannot be put in the order of " wanted " values: each needs one")
+    when not (size = wanted).
+    Marks is KEYS.
+    KEYS are numbers told as texts? Marks is the numbers told by KEYS.
+    Finish with [] when size = 0.
+    Made is []. For each place in the places of marks in order: add (item place of ITEMS) to made.
+    Made.
     Proofs:
-    The count of the result = the count of ITEMS.
+    The result is a list.
 
 A list from its smallest number to its largest, or its texts by the alphabet.
 Example: [10, 9, 2.5] sorted
@@ -303,7 +238,124 @@ Example: ["pear", "Fig", "apple"] sorted
          → ["apple", "Fig", "pear"]
 -----------------------------------------------------------------------------
 def ITEMS sorted
-    ITEMS in the order of ITEMS.
+    Give up because ("only a list is sorted, not " (the kind of ITEMS)) when ITEMS is not a list.
+    Finish with ITEMS in the order of ITEMS when ITEMS are numbers told as texts.
+    Row is []. For each item in ITEMS: add item to row.
+    Last is the count of row.
+    Finish with [] when last = 0.
+    For each n in numbers from 1 to last:
+        First is n - (the remainder of (n - 1) divided by 16).
+        Move item n of row to place (the right place of item n of row from first).
+    Run is 16.
+    Repeat while run < last:
+        Row is row merged in runs of run.
+        Run is run * 2.
+    Row.
+    Proofs:
+    The result is a list.
+
+Where the item N of ROW belongs among those before it, which are in order from the place FIRST on.
+--------------------------------------------------------------------------------------------------
+def the right place of item N of ROW from FIRST
+        Only in this chapter.
+    Finish with N when N = FIRST.
+    Item is item N of ROW.
+    For each place in numbers from (N - 1) to FIRST:
+        Finish with place + 1 when not (item comes before (item place of ROW)).
+    FIRST.
+
+ROW, in order from each RUN items to the next, in order from each two of these runs to the next: the smaller of the two items
+in front goes first, and the one of the left run when they are alike.
+-----------------------------------------------------------------------------------------------------------------------------
+def ROW merged in runs of RUN
+        Only in this chapter.
+    Made is []. Last is the count of ROW. Left is 1.
+    Repeat while left <= last:
+        Middle is left + RUN. Middle is last + 1 when middle > last + 1.
+        Right is middle. End is middle + RUN. End is last + 1 when end > last + 1.
+        Repeat while right < end:
+            Next is item right of ROW.
+            Repeat while both left < middle and not (next comes before (item left of ROW)):
+                Add (item left of ROW) to made. Left is left + 1.
+            Add next to made. Right is right + 1.
+        Repeat while left < middle:
+            Add (item left of ROW) to made. Left is left + 1.
+        Left is end.
+    Made.
+    Proofs:
+    The result is a list.
+
+The places of MARKS, from that of the smallest mark to that of the largest: put in order as a list is that is sorted, with each
+mark found by its place.
+-------------------------------------------------------------------------------------------------------------------------------
+def the places of MARKS in order
+        Only in this chapter.
+    Places is []. For each n in numbers from 1 to the count of MARKS: add n to places.
+    Last is the count of MARKS.
+    For each n in numbers from 1 to last:
+        First is n - (the remainder of (n - 1) divided by 16).
+        Move item n of places to place (the right place of mark n of MARKS in places from first).
+    Run is 16.
+    Repeat while run < last:
+        Places is places merged in runs of run by MARKS.
+        Run is run * 2.
+    Places.
+
+Where the place N belongs among those before it in PLACES, whose marks are in order from FIRST on.
+--------------------------------------------------------------------------------------------------
+def the right place of mark N of MARKS in PLACES from FIRST
+        Only in this chapter.
+    Finish with N when N = FIRST.
+    Mark is item N of MARKS.
+    For each place in numbers from (N - 1) to FIRST:
+        Finish with place + 1 when not (mark comes before (item (item place of PLACES) of MARKS)).
+    FIRST.
+
+PLACES merged as the items of a list are, by the mark each place has in MARKS.
+------------------------------------------------------------------------------
+def PLACES merged in runs of RUN by MARKS
+        Only in this chapter.
+    Made is []. Last is the count of PLACES. Left is 1.
+    Repeat while left <= last:
+        Middle is left + RUN. Middle is last + 1 when middle > last + 1.
+        Right is middle. End is middle + RUN. End is last + 1 when end > last + 1.
+        Repeat while right < end:
+            Next is item right of PLACES. Mark is item next of MARKS.
+            Repeat while both left < middle and
+            not (mark comes before (item (item left of PLACES) of MARKS)):
+                Add (item left of PLACES) to made. Left is left + 1.
+            Add next to made. Right is right + 1.
+        Repeat while left < middle:
+            Add (item left of PLACES) to made. Left is left + 1.
+        Left is end.
+    Made.
+    Proofs:
+    The result is a list.
+
+True if every text of KEYS holds a number and there is one: "10" comes after "9" then. It is an error when KEYS have no order.
+------------------------------------------------------------------------------------------------------------------------------
+def KEYS are numbers told as texts
+        Only in this chapter.
+    Told is false. Word is no value. Amount is no value.
+    For each key in KEYS:
+        If key is a text:
+            Told is true.
+            Word is nothing? Word is key when (the number key holds) is not a number.
+        Otherwise:
+            Give up because ("only numbers and texts have an order, not " (the kind of key) ": "
+            key) when key is not a number.
+            Amount is key when amount is nothing.
+    Give up because (["a text and a number have no order: ", a quotation mark, word,
+    a quotation mark, " and ", amount] joined with "")
+    when not (either (word is nothing) or (amount is nothing)).
+    Both told and (word is nothing).
+
+The number that each text of KEYS holds, and its numbers as they are.
+---------------------------------------------------------------------
+def the numbers told by KEYS
+        Only in this chapter.
+    Read is []. For each key in KEYS: add (key as a number) to read.
+    Read.
     Proofs:
     The result is a list.
 

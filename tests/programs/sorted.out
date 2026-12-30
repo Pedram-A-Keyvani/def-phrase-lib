@@ -16,3 +16,6 @@ only numbers and texts have an order, not a list: [1]
 only things are sorted by a part, not 1
 there is no age to sort by in {"name": "Bolt", "odds": 7}
 2 items cannot be put in the order of 1 values: each needs one
+only a list is sorted, not a text
+only a list says an order, not a text
+only a list is put in order, not a whole number

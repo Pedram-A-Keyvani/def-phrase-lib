@@ -30,6 +30,11 @@ Say horses sorted by age. It did not work?
     Say the reason.
 Say [1, 2] in the order of [1]. It did not work?
     Say the reason.
+Why not "cab".
+Say ["a", "b"] in the order of "ba". It did not work?
+    Say the reason.
+Say 5 in the order of [1]. It did not work?
+    Say the reason.
 
 resources
     lib/grammar

@@ -252,6 +252,28 @@ def ITEM is one of ITEMS
     Proofs:
     ITEMS contains ITEM when ITEM is one of ITEMS.
 
+Texts go by the alphabet, small letters and capitals alike; letters past `z`, as `é`, come after it, and a capital comes first
+only between texts that are alike but for it. Numbers go by size.
+Example: "Fig" comes before "pear"
+         → True
+------------------------------------------------------------------------------------------------------------------------------
+machine A comes before B
+    given int, int, gives bool
+        return A < B;
+    given float, float, gives bool
+        return A < B;
+    given value, value, gives bool
+        if (A.tag != DL_TEXT || B.tag != DL_TEXT) return dl_compare(A, B, where) < 0;
+        dl_text a = A.as.text, b = B.as.text;
+        size_t least = a->length < b->length ? a->length : b->length;
+        for (size_t i = 0; i < least; i++) {
+            int x = (unsigned char)a->at[i], y = (unsigned char)b->at[i];
+            if (x >= 'A' && x <= 'Z') x += 'a' - 'A';
+            if (y >= 'A' && y <= 'Z') y += 'a' - 'A';
+            if (x != y) return x < y;
+        }
+        return a->length != b->length ? a->length < b->length : memcmp(a->at, b->at, least) < 0;
+
 resources
     grammar
     logic

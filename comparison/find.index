@@ -50,3 +50,8 @@ example "hello" contains "ell" → True
 
 phrase ITEM is one of ITEMS
 description True if ITEM is an item of ITEMS.
+
+phrase A comes before B
+description Texts go by the alphabet, small letters and capitals alike; letters past `z`, as `é`, come after it, and a capital comes first only between texts that are alike but for it. Numbers go by size.
+example "Fig" comes before "pear" → True
+alias alphabetical order earlier precedes
