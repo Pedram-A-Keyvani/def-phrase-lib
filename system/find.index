@@ -1,0 +1,80 @@
+def-phrase index v1
+
+phrase what the system reads from PATH
+description All that is in the file at PATH.
+example what the system reads from "notes.txt"
+
+phrase COUNT bytes the system reads from PATH after SKIPPED
+description COUNT bytes of the file at PATH, after its first SKIPPED: fewer at its end, and none past it. A long file is read so, piece by piece.
+example COUNT bytes the system reads from "film.mp4" after 0
+
+phrase the system writes TEXT to PATH
+description TEXT is all that the file at PATH holds from now on; it is made when it is not there.
+example the system writes "milk" to "notes.txt"
+
+phrase the system adds TEXT to PATH
+description TEXT is at the end of the file at PATH; it is made when it is not there.
+example the system adds "eggs" to "notes.txt"
+
+phrase the size the system has for PATH
+description How many bytes the file at PATH holds.
+example the size the system has for "notes.txt"
+
+phrase the system lets the same people use PLACE as PATH
+description Who may read, write and run the file at PLACE is as it is for the file at PATH. Windows has no such thing.
+example the system lets the same people use "copy.sh" as "run.sh"
+
+phrase the system finds PATH
+description True if there is a file or a folder at PATH.
+example the system finds "no/such/file" → False
+
+phrase the system finds folder PATH
+description True if there is a folder at PATH.
+example the system finds folder "no/such/folder" → False
+
+phrase the system moves PATH to PLACE
+description What is at PATH is at PLACE from now on, in place of a file that is there. False when PLACE is on another disk: nothing is moved then.
+example the system moves "draft.txt" to "letter.txt"
+
+phrase the system removes PATH
+description The file at PATH, or the empty folder, is gone, for good.
+example the system removes "draft.txt"
+
+phrase the system makes folder PATH
+description There is a folder at PATH from now on, in a folder that is there.
+example the system makes folder "notes"
+
+phrase the names the system finds in PATH
+description The names of what is in the folder at PATH, in no order.
+example the names the system finds in "notes"
+
+phrase the port the system opens at PORT
+description The port PORT of this computer, open for programs on it alone: a number that the words below know it by.
+example door is the port the system opens at 8000
+
+phrase the connection the system waits for at DOOR
+description Waits until a program connects to the open port DOOR, and gives a number that the words below know the two ends by.
+example line is the next connection of door
+
+phrase COUNT bytes the system hears on LINE within MILLISECONDS
+description What comes in on LINE next: at most COUNT bytes, and none when nothing comes for so many MILLISECONDS or the other end is done.
+example COUNT bytes the system hears on line within 2000
+
+phrase the system says TEXT on LINE within MILLISECONDS
+description TEXT goes out on LINE. What the other end does not take for so many MILLISECONDS is left out.
+example the system says "hello" on line within 2000
+
+phrase the system is done talking on LINE
+description The other end of LINE hears that nothing more comes; it can still be heard.
+example the system is done talking on line
+
+phrase the system closes LINE
+description LINE is no more, at both ends.
+example the system closes line
+
+phrase the clock of the system as FORMAT
+description The time where the program runs, written as FORMAT says, as C's strftime writes it: `%H:%M` is like 14:05.
+example the clock of the system as "%H:%M" → "14:05", the time now (not checked)
+
+phrase random bits of the system
+description 63 random bits, as a whole number from 0: the first come from the system, and each next from the ones before.

@@ -1,23 +1,15 @@
 The clock: the time now and today's date.
 =========================================
 
-shared c
-    #include <time.h>
-
 The time now where the program runs, written as FORMAT says, as C's strftime writes it: `%H:%M`
 is like 14:05.
 Example: the time now as "%H:%M"
          → "14:05", the time now (not checked)
 -----------------------------------------------------------------------------------------------
-machine the time now as FORMAT
-        c calls it dl_now.
-        Can differ each time.
-    given text, gives text
-        char format[64], shown[256];
-        if (FORMAT->length >= sizeof format) dl_error(where, "a format for the time is shorter than 64 letters");
-        memcpy(format, FORMAT->at, FORMAT->length), format[FORMAT->length] = 0;
-        time_t now = time(NULL);
-        return dl_text_new(shown, strftime(shown, sizeof shown, format, localtime(&now)));
+def the time now as FORMAT
+    The clock of the system as (FORMAT as a text).
+    Proofs:
+    The result is a text.
 
 The current time, like 14:05.
 Example: the time
@@ -39,4 +31,6 @@ def today
 
 resources
     grammar
+    system
+    text
     kinds

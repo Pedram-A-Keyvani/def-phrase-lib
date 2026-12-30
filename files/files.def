@@ -3,216 +3,121 @@ program runs in unless it starts with `/`. A file that cannot be read or written
 names it and says why.
 =================================================================================================
 
-shared c
-    #include <errno.h>
-    #include <stdio.h>
-    #include <sys/stat.h>
-    /* PATH as a C string, for the C library; free it */
-    static char *dl_path_of(dl_value path) {
-        dl_text shown = dl_shown(path);
-        char *out = dl_allocate(NULL, shown->length + 1, 1);
-        memcpy(out, shown->at, shown->length), out[shown->length] = 0;
-        dl_drop(dl_of_text(shown));
-        return out;
-    }
-    /* the error that the file at PATH could not be worked with, and WHY; lets go of PATH */
-    static _Noreturn void dl_no_file(const char *does, char *path, const char *why, const dl_site *where) {
-        size_t room = strlen(does) + strlen(path) + strlen(why) + 32;
-        char *said = dl_allocate(NULL, room, 1);
-        size_t length = (size_t)snprintf(said, room, "cannot %s the file %s%s%s", does, path, *why ? ": " : "", why);
-        dl_text text = dl_text_new(said, length);
-        free(said), free(path);
-        dl_fail(where, text);
-    }
-    /* the file at PATH opened as MODE says, or an error that says why not */
-    static FILE *dl_open(char *path, const char *mode, const dl_site *where) {
-        FILE *file = fopen(path, mode);
-        if (!file) dl_no_file(*mode == 'r' ? "read" : "write", path, strerror(errno), where);
-        return file;
-    }
-    /* what the system knows of the file at PATH, or an error that says why DOES cannot be done; a folder is not a file */
-    static void dl_file_seen(const char *does, char *path, struct stat *seen, const dl_site *where) {
-        if (stat(path, seen)) dl_no_file(does, path, strerror(errno), where);
-        if (S_ISDIR(seen->st_mode)) dl_no_file(does, path, "it is a folder", where);
-    }
-    /* an error when there is no file FROM, or something at TO already; lets go of both then */
-    static void dl_file_free(char *from, char *to, const dl_site *where) {
-        struct stat seen;
-        if (stat(from, &seen) || S_ISDIR(seen.st_mode)) free(to), dl_file_seen("read", from, &seen, where);
-        if (!stat(to, &seen)) free(from), dl_no_file("write", to, "there is one already", where);
-    }
-    /* the file FROM written at TO too, with who may use it; lets go of both on an error */
-    static void dl_file_copied(const char *does, char *from, char *to, const dl_site *where) {
-        char *block = dl_allocate(NULL, 65536, 1);
-        FILE *in = fopen(from, "rb"), *out = in ? fopen(to, "wb") : NULL;
-        int why = errno;
-        bool failed = !out;
-        for (size_t got; !failed && (got = fread(block, 1, 65536, in));) failed = fwrite(block, 1, got, out) != got, why = errno;
-        if (in && !failed && ferror(in)) failed = true, why = errno;
-        if (in) fclose(in);
-        if (out && fclose(out) && !failed) failed = true, why = errno;
-        free(block);
-        if (failed) {
-            if (out) remove(to); /* half a copy is none */
-            else if (in) free(from), dl_no_file("write", to, strerror(why), where);
-            free(to), dl_no_file(does, from, strerror(why), where);
-        }
-    #ifndef _WIN32
-        struct stat seen;
-        if (!stat(from, &seen)) (void)!chmod(to, seen.st_mode & 07777);
-    #endif
-    }
-    /* TEXT put in the file at PATH: as a line at its end when ADDING, else as the whole of it */
-    static void dl_file_put(dl_value text, dl_value path, bool adding, const dl_site *where) {
-        char *name = dl_path_of(path);
-        FILE *file = dl_open(name, adding ? "ab" : "wb", where);
-        dl_text shown = dl_shown(text);
-        bool failed = fwrite(shown->at, 1, shown->length, file) != shown->length || (adding && fputc('\n', file) == EOF);
-        failed |= fclose(file) != 0;
-        dl_drop(dl_of_text(shown));
-        if (failed) dl_no_file("write", name, strerror(errno), where);
-        free(name);
-    }
-
 Reads the text in the file at PATH.
 Example: the text of file "notes.txt"
 -------------------------------------
-machine the text of file PATH
-        c calls it dl_file_text.
-        Can differ each time.
-    given value, gives text
-        char *name = dl_path_of(PATH);
-        FILE *file = dl_open(name, "rb", where);
-        char *data = NULL;
-        size_t length = 0, room = 0, got;
-        do {
-            if (length + 65536 > room) data = dl_allocate(data, room = (length + 65536) * 2, 1);
-            got = fread(data + length, 1, room - length, file);
-            length += got;
-        } while (got);
-        bool failed = ferror(file);
-        fclose(file);
-        if (failed) free(data), dl_no_file("read", name, "", where);
-        free(name);
-        dl_text text = dl_text_new(data ? data : "", length);
-        free(data);
-        return text;
+def the text of file PATH
+    What the system reads from PATH.
+    Proofs:
+    The result is a text.
 
 Reads the file at PATH: its lines, without their line ends, and none for an empty file.
 Example: For each line in the lines of file "notes.txt": say line.
 ---------------------------------------------------------------------------------------
-machine the lines of file PATH
-        Can differ each time.
-    given value, gives list
-        dl_text all = dl_file_text(PATH, where);
-        dl_list lines = dl_list_new();
-        for (size_t from = 0; from < all->length;) {
-            const char *end = memchr(all->at + from, '\n', all->length - from);
-            size_t to = end ? (size_t)(end - all->at) : all->length, last = to;
-            if (last > from && all->at[last - 1] == '\r') last--; /* a file written on Windows */
-            dl_list_add_piece(lines, all, from, last - from);
-            from = to + 1;
-        }
-        dl_drop(dl_of_text(all));
-        return lines;
+def the lines of file PATH
+    The lines of (the text of file PATH).
+    Proofs:
+    The result is a list.
 
 Writes TEXT as the whole of the file at PATH, making it if it is not there: what it held is gone.
 Example: write (books as json) to file "books.json"
 -------------------------------------------------------------------------------------------------
-machine write TEXT to file PATH
-        Can differ each time.
-    given value, value
-        dl_file_put(TEXT, PATH, false, where);
+def write TEXT to file PATH
+    The system writes TEXT to PATH.
 
 Adds TEXT as a line at the end of the file at PATH, making it if it is not there.
 Example: append "read Dune" to file "log.txt"
 ---------------------------------------------------------------------------------
-machine append TEXT to file PATH
-        Can differ each time.
-    given value, value
-        dl_file_put(TEXT, PATH, true, where);
+def append TEXT to file PATH
+    The system adds (TEXT "" a line break) to PATH.
 
 How many bytes the file at PATH holds: a letter past ASCII takes more than one.
 Example: the size of file "notes.txt"
 -------------------------------------------------------------------------------
-machine the size of file PATH
-        Can differ each time.
-    given value, gives int
-        char *name = dl_path_of(PATH);
-        struct stat seen;
-        dl_file_seen("read", name, &seen, where);
-        free(name);
-        return (int64_t)seen.st_size;
+def the size of file PATH
+    Give up because ("cannot read the file " PATH ": it is a folder")
+    when the system finds folder PATH.
+    The size the system has for PATH.
+    Proofs:
+    The result is a whole number.
 
 The name of the file or folder at PATH, without the folders it is in.
 Example: the name of file "notes/today.txt"
          → "today.txt"
 ---------------------------------------------------------------------
-machine the name of file PATH
-    given value, gives text
-        dl_text path = dl_shown(PATH);
-        size_t end = path->length, from;
-        while (end > 1 && path->at[end - 1] == '/') end--; /* `notes/` is the folder `notes` */
-        for (from = end; from && path->at[from - 1] != '/';) from--;
-        dl_text name = dl_text_new(path->at + from, end - from);
-        dl_drop(dl_of_text(path));
-        return name;
+def the name of file PATH
+    Name is "".
+    For each part in PATH split exactly by "/":
+        Not (part = "")?
+            Name is part.
+    Name as a text.
+    Proofs:
+    The result is a text.
 
 Copies the file at PATH to PLACE, a path too. A file that is there already is an error, and stays as it is.
 Example: copy file "notes.txt" to "notes-of-monday.txt"
 -----------------------------------------------------------------------------------------------------------
-machine copy file PATH to PLACE
-        Can differ each time.
-    given value, value
-        char *from = dl_path_of(PATH), *to = dl_path_of(PLACE);
-        dl_file_free(from, to, where);
-        dl_file_copied("copy", from, to, where);
-        free(from), free(to);
+def copy file PATH to PLACE
+    PATH may go to PLACE.
+    The system writes "" to PLACE.
+    Fill PLACE with what is in PATH.
+    It did not work?
+        Why is the reason.
+        The system removes PLACE. Give up because why.
+    The system lets the same people use PLACE as PATH.
 
 Moves the file at PATH to PLACE, a path too: so it gets another name, or another folder. A file that is there already is an
 error, and stays as it is.
 Example: move file "draft.txt" to "done/letter.txt"
 ---------------------------------------------------------------------------------------------------------------------------
-machine move file PATH to PLACE
-        Can differ each time.
-    given value, value
-        char *from = dl_path_of(PATH), *to = dl_path_of(PLACE);
-        dl_file_free(from, to, where);
-        if (rename(from, to)) {
-            if (errno != EXDEV) {
-                const char *why = strerror(errno);
-                free(to), dl_no_file("move", from, why, where);
-            }
-            dl_file_copied("move", from, to, where); /* another disk */
-            remove(from);
-        }
-        free(from), free(to);
+def move file PATH to PLACE
+    PATH may go to PLACE.
+    Not (the system moves PATH to PLACE)?
+        Copy file PATH to PLACE. Delete file PATH.
 
 Deletes the file at PATH, for good. It is an error when there is none.
 Example: delete file "draft.txt"
 ----------------------------------------------------------------------
-machine delete file PATH
-        Can differ each time.
-    given value
-        char *name = dl_path_of(PATH);
-        struct stat seen;
-        dl_file_seen("delete", name, &seen, where);
-        if (remove(name)) dl_no_file("delete", name, strerror(errno), where);
-        free(name);
+def delete file PATH
+    Give up because ("cannot delete the file " PATH ": it is a folder")
+    when the system finds folder PATH.
+    The system removes PATH.
 
 True if there is a file (or a folder) at PATH.
 Example: file "no/such/file.txt" exists
          → False
 ----------------------------------------------
-machine file PATH exists
-        Can differ each time.
-    given value, gives bool
-        char *name = dl_path_of(PATH);
-        struct stat seen;
-        bool there = stat(name, &seen) == 0;
-        free(name);
-        return there;
+def file PATH exists
+    The system finds PATH.
+
+There is a file at PATH, and nothing at PLACE yet.
+--------------------------------------------------
+def PATH may go to PLACE
+        Only in this chapter.
+    Give up because ("cannot read the file " PATH ": there is none")
+    when not (the system finds PATH).
+    Give up because ("cannot read the file " PATH ": it is a folder")
+    when the system finds folder PATH.
+    Give up because ("cannot write the file " PLACE ": there is one already")
+    when the system finds PLACE.
+
+What is in the file at PATH added to the file at PLACE, a million bytes at a time.
+----------------------------------------------------------------------------------
+def fill PLACE with what is in PATH
+        Only in this chapter.
+    Done is 0.
+    Repeat while done < the size the system has for PATH:
+        The system adds (1000000 bytes the system reads from PATH after done) to PLACE.
+        Done goes up by 1000000.
 
 resources
-    logic
     grammar
+    system
+    comparison
+    errors
+    forms
+    joined
+    logic
+    math
+    kinds
+    text

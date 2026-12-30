@@ -125,6 +125,10 @@ description The parts of the text TEXT between each SEPARATOR, as they are: the 
 example "visits, time" split exactly by "," → ["visits", " time"]
 alias cut
 
+phrase the lines of TEXT
+description The lines of a text, without their line ends; an empty text has none.
+example the lines of "milk" → ["milk"]
+
 phrase ITEMS put together
 description The items of a list as one text, one right after another.
 example ["milk", "eggs"] put together → "milkeggs"

@@ -38,6 +38,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `dates` | `3 weeks after today`, the days from one date to another, the weekday, a date in words |
 | `web` | a web server for your own computer: the next request, and the answer to it |
 | `random` | chance |
+| `system` | what only the operating system can do; the chapters above are written with it |
 
 | Numbers | |
 |---|---|

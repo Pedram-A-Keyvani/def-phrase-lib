@@ -1,127 +1,43 @@
 A web server: the next request, and the answer to it. It is for this computer only (127.0.0.1), and answers one request at a time.
-The C below only talks to the network; reading a request and writing an answer is def-phrase.
 ==================================================================================================================================
 
-The network is the same on every system, but Windows has other names for some of it: they are given
-here, so that the words below are written once.
----------------------------------------------------------------------------------------------------
-shared c
-    #include <errno.h>
-    #ifdef _WIN32
-    #include <winsock2.h>
-    #define ALONE SO_EXCLUSIVEADDRUSE /* there, SO_REUSEADDR lets two programs have one port */
-    #define SENT_ALL SD_SEND
-    #else
-    #include <netinet/in.h>
-    #include <signal.h>
-    #include <sys/socket.h>
-    #include <sys/time.h>
-    #include <unistd.h>
-    typedef int SOCKET;
-    #define INVALID_SOCKET (-1)
-    #define closesocket close
-    #define ALONE SO_REUSEADDR /* a port just left can be had again at once */
-    #define SENT_ALL SHUT_WR
-    #endif
-    static SOCKET dl_listener = INVALID_SOCKET, dl_visitor = INVALID_SOCKET;
-    /* before the network is used */
-    static void dl_network_ready(void) {
-    #ifdef _WIN32
-        WSADATA about;
-        WSAStartup(MAKEWORD(2, 2), &about);
-    #else
-        signal(SIGPIPE, SIG_IGN); /* a visitor who leaves does not end the program */
-    #endif
-    }
-    /* why the network could not do what it was asked last */
-    static const char *dl_network_said(void) {
-    #ifdef _WIN32
-        static char number[40];
-        int said = WSAGetLastError();
-        bool taken = said == WSAEADDRINUSE, kept = said == WSAEACCES;
-        snprintf(number, sizeof number, "Windows says error %d", said);
-        const char *other = number;
-    #else
-        bool taken = errno == EADDRINUSE, kept = errno == EACCES;
-        const char *other = strerror(errno);
-    #endif
-        return taken ? "another program is using it" : kept ? "the system keeps it for itself" : other;
-    }
-    /* SOCKET waits at most so many MILLISECONDS, to receive (SO_RCVTIMEO) or to send (SO_SNDTIMEO) */
-    static void dl_wait_at_most(SOCKET socket, int what, int milliseconds) {
-    #ifdef _WIN32
-        DWORD wait = (DWORD)milliseconds;
-    #else
-        struct timeval wait = {milliseconds / 1000, milliseconds % 1000 * 1000};
-    #endif
-        setsockopt(socket, SOL_SOCKET, what, (const char *)&wait, sizeof wait);
-    }
+The open port, and the visitor that is answered now; 0 is none.
+---------------------------------------------------------------
+Shared door is 0.
+Shared visitor is 0.
 
-what def-phrase cannot do for itself: the network
--------------------------------------------------
-
-Listens on the port PORT of this computer, the first time it is asked.
-Example: listen on port 8000
-----------------------------------------------------------------------
-machine listen on port PORT
+Opens the port PORT of this computer, the first time it is asked.
+-----------------------------------------------------------------
+def listen on port PORT
         Only in this chapter.
-    given int
-        if (dl_listener != INVALID_SOCKET) return;
-        dl_network_ready();
-        struct sockaddr_in here = {.sin_family = AF_INET, .sin_port = htons((uint16_t)PORT), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
-        int again = 1;
-        dl_listener = socket(AF_INET, SOCK_STREAM, 0);
-        if (PORT < 1 || PORT > 65535 || dl_listener == INVALID_SOCKET || setsockopt(dl_listener, SOL_SOCKET, ALONE, (const char *)&again, sizeof again)
-            || bind(dl_listener, (struct sockaddr *)&here, sizeof here) || listen(dl_listener, 16)) {
-            const char *why = PORT < 1 || PORT > 65535 ? "a port is a number from 1 to 65535" : dl_network_said();
-            if (dl_listener != INVALID_SOCKET) closesocket(dl_listener), dl_listener = INVALID_SOCKET;
-            dl_error(where, "cannot listen on port %lld: %s", (long long)PORT, why);
-        }
+    Port is PORT as a number.
+    Give up because ("cannot listen on port " PORT ": a port is a number from 1 to 65535")
+    when port is not between 1 and 65535.
+    Door is the port the system opens at port when door = 0.
 
 Waits for the next visitor, and gives what it sent, up to the empty line that ends a request:
-at most 8 KB, or what came in 2 seconds, so a silent visitor does not hold up the others.
+at most 8 KB, and it may be silent for 2 seconds, so it does not hold up the others.
 ---------------------------------------------------------------------------------------------
-machine what the next visitor asks
+def what the next visitor asks
         Only in this chapter.
-    given nothing, gives text
-        if (dl_listener == INVALID_SOCKET) dl_error(where, "listen on a port first");
-        if (dl_visitor != INVALID_SOCKET) closesocket(dl_visitor);
-        do dl_visitor = accept(dl_listener, NULL, NULL); while (dl_visitor == INVALID_SOCKET);
-        dl_wait_at_most(dl_visitor, SO_RCVTIMEO, 2000);
-        dl_wait_at_most(dl_visitor, SO_SNDTIMEO, 2000);
-        char asked[8192];
-        size_t length = 0;
-        ssize_t got;
-        while (length < sizeof asked - 1 && (got = recv(dl_visitor, asked + length, sizeof asked - 1 - length, 0)) > 0) {
-            length += (size_t)got;
-            asked[length] = 0;
-            if (strstr(asked, "\r\n\r\n")) break;
-        }
-        return dl_text_new(asked, length);
-
-Sends TEXT to the visitor, as it is.
-------------------------------------
-machine write TEXT to the visitor
-        Only in this chapter.
-    given text
-        for (size_t at = 0; dl_visitor != INVALID_SOCKET && at < TEXT->length;) {
-            ssize_t sent = send(dl_visitor, TEXT->at + at, TEXT->length - at, 0);
-            if (sent <= 0) break; /* the visitor left */
-            at += (size_t)sent;
-        }
+    Visitor is the connection the system waits for at door.
+    Asked is an empty text.
+    Repeat while both (asked never ended) and not (asked was cut off):
+        Heard is (8191 - bytes in asked) bytes the system hears on visitor within 2000.
+        Finish with asked when heard = "".
+        Add heard to the end of asked.
+    Asked.
 
 Ends the answer: the visitor has all of it. What it sent that was not read (a request too long)
 is read away first, for at most a fifth of a second: closing with it unread would lose the answer.
 --------------------------------------------------------------------------------------------------
-machine close the visitor
+def close the visitor
         Only in this chapter.
-    given nothing
-        if (dl_visitor == INVALID_SOCKET) return;
-        shutdown(dl_visitor, SENT_ALL);
-        dl_wait_at_most(dl_visitor, SO_RCVTIMEO, 200);
-        char unread[4096];
-        for (int n = 0; n < 16 && recv(dl_visitor, unread, sizeof unread, 0) > 0; n++) {}
-        closesocket(dl_visitor), dl_visitor = INVALID_SOCKET;
+    The system is done talking on visitor.
+    Repeat 16 times:
+        (4096 bytes the system hears on visitor within 200) = ""?
+            Finish.
+    The system closes visitor.
 
 The number TEXT holds, or TEXT if it holds none.
 Example: the number or text in "70"
@@ -131,9 +47,6 @@ def the number or text in TEXT
         Only in this chapter.
     Number is the number TEXT holds.
     TEXT if number is nothing otherwise number.
-
-the rest is def-phrase
-----------------------
 
 Waits for a visitor of the port PORT, and gives the address asked for, like "/bmi?weight=70".
 A visitor that asks for no address gets its answer here, and the next one is waited for.
@@ -256,11 +169,14 @@ def respond STATUS with BODY typed TYPE
     Allow is ("Allow: GET" line) if STATUS starts with "405" otherwise "".
     Head is ["HTTP/1.1 " STATUS, "Content-Type: " TYPE,
     "Content-Length: " (bytes in BODY), allow "Connection: close"].
-    Write ((head joined with line) "" line "" line) to the visitor.
-    Write BODY to the visitor. Close the visitor.
+    The system says ((head joined with line) "" line "" line) on visitor within 2000.
+    The system says (BODY as a text) on visitor within 2000.
+    Close the visitor.
 
 resources
     grammar
+    errors
+    system
     things
     forms
     comparison

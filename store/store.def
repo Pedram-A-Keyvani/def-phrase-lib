@@ -50,29 +50,11 @@ def all that is remembered
 Writes TEXT as the whole of the file at PATH, at once: whoever reads the file finds all of what it held, or all of TEXT, also
 when the program ends halfway.
 -----------------------------------------------------------------------------------------------------------------------------
-machine keep TEXT in place of file PATH
+def keep TEXT in place of file PATH
         Only in this chapter.
-        Can differ each time.
-    given text, text
-        char *path = dl_c_text(PATH->at, PATH->length), *new = dl_allocate(NULL, PATH->length + 5, 1);
-        memcpy(new, path, PATH->length), memcpy(new + PATH->length, ".new", 5);
-        dl_value fresh = dl_of_text(dl_text_new(new, PATH->length + 4));
-        dl_file_put(dl_of_text(TEXT), fresh, false, where);
-        dl_drop(fresh);
-        bool failed = dl_put_in_place(new, path);
-        const char *why = strerror(errno);
-        if (failed) remove(new);
-        free(new);
-        if (failed) dl_no_file("write", path, why, where);
-        free(path);
-
-shared c
-    #ifdef _WIN32 /* there, `rename` does not take the place of a file */
-    __declspec(dllimport) int __stdcall MoveFileExA(const char *, const char *, unsigned long);
-    static bool dl_put_in_place(const char *new, const char *path) { return !MoveFileExA(new, path, 1); }
-    #else
-    static bool dl_put_in_place(const char *new, const char *path) { return rename(new, path) != 0; }
-    #endif
+    New is PATH ".new".
+    The system writes TEXT to new.
+    Give up because "remembered.json cannot be kept" when not (the system moves new to PATH).
 
 resources
     grammar
@@ -82,6 +64,7 @@ resources
     formats
     forms
     kinds
+    joined
     logic
-    numbers
+    system
     tables

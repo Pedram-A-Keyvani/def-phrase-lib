@@ -1,0 +1,373 @@
+What only the operating system can do: files, folders, the network, the clock and chance. Each word here asks it for one thing,
+and says why when it will not. The chapters about these are written with them, and need no C. What differs between systems is here.
+A path is a text, with `/` between its parts on every system, from the folder the program runs in unless it starts with `/`.
+===================================================================================================================================
+
+shared c
+    #include <errno.h>
+    #include <stdio.h>
+    #include <sys/stat.h>
+    #include <dirent.h>
+    #include <time.h>
+    #include <unistd.h>
+    #ifdef _WIN32
+    #include <winsock2.h>
+    #include <direct.h>
+    __declspec(dllimport) int __stdcall MoveFileExA(const char *, const char *, unsigned long);
+    int rand_s(unsigned *);
+    static int getentropy(void *into, size_t length) {
+        for (size_t i = 0; i < length / sizeof(unsigned); i++) if (rand_s((unsigned *)into + i)) return -1;
+        return 0;
+    }
+    #define dl_make_folder(path) _mkdir(path)
+    #define fseeko _fseeki64
+    #define SO_REUSEADDR_ALONE SO_EXCLUSIVEADDRUSE /* there, SO_REUSEADDR lets two programs have one port */
+    #define SHUT_WR SD_SEND
+    #else
+    #include <netinet/in.h>
+    #include <signal.h>
+    #include <sys/random.h>
+    #include <sys/socket.h>
+    #include <sys/time.h>
+    #define dl_make_folder(path) mkdir(path, 0777)
+    #define SO_REUSEADDR_ALONE SO_REUSEADDR /* a port just left can be had again at once */
+    #define closesocket close
+    #endif
+    /* PATH as a C string, for the C library; free it */
+    static char *dl_path_of(dl_value path) {
+        dl_text shown = dl_shown(path);
+        char *out = dl_c_text(shown->at, shown->length);
+        dl_drop(dl_of_text(shown));
+        return out;
+    }
+    /* the error that the system does not do DOES (`read the file`) to PATH, and WHY; lets go of PATH */
+    static _Noreturn void dl_refused(const char *does, char *path, const char *why, const dl_site *where) {
+        size_t room = strlen(does) + strlen(path) + strlen(why) + 16;
+        char *said = dl_allocate(NULL, room, 1);
+        dl_text text = dl_text_new(said, (size_t)snprintf(said, room, "cannot %s %s: %s", does, path, why));
+        free(said), free(path);
+        dl_fail(where, text);
+    }
+    /* what is at PATH: 0 nothing, 1 a file, 2 a folder */
+    static int dl_found(const char *path) {
+        struct stat seen;
+        return stat(path, &seen) ? 0 : S_ISDIR(seen.st_mode) ? 2 : 1;
+    }
+
+files
+-----
+
+All that is in the file at PATH.
+Example: what the system reads from "notes.txt"
+-----------------------------------------------
+machine what the system reads from PATH
+        Can differ each time.
+    given value, gives text
+        char *path = dl_path_of(PATH), *data = NULL;
+        FILE *file = fopen(path, "rb");
+        if (!file) dl_refused("read the file", path, strerror(errno), where);
+        size_t length = 0, room = 0, got;
+        do {
+            if (length + 65536 > room) data = dl_allocate(data, room = (length + 65536) * 2, 1);
+            got = fread(data + length, 1, room - length, file);
+            length += got;
+        } while (got);
+        int why = ferror(file) ? errno : 0;
+        fclose(file);
+        if (why) free(data), dl_refused("read the file", path, strerror(why), where);
+        free(path);
+        dl_text text = dl_text_new(data, length);
+        free(data);
+        return text;
+
+COUNT bytes of the file at PATH, after its first SKIPPED: fewer at its end, and none past it. A long file is read so, piece by piece.
+Example: COUNT bytes the system reads from "film.mp4" after 0
+-------------------------------------------------------------------------------------------------------------------------------------
+machine COUNT bytes the system reads from PATH after SKIPPED
+        Can differ each time.
+    given int, value, int, gives text
+        char *path = dl_path_of(PATH), *data = dl_allocate(NULL, (size_t)COUNT + 1, 1);
+        FILE *file = fopen(path, "rb");
+        size_t got = file && !fseeko(file, SKIPPED, SEEK_SET) ? fread(data, 1, (size_t)COUNT, file) : 0;
+        int why = !file || ferror(file) ? errno : 0;
+        if (file) fclose(file);
+        if (why) free(data), dl_refused("read the file", path, strerror(why), where);
+        free(path);
+        dl_text text = dl_text_new(data, got);
+        free(data);
+        return text;
+
+TEXT is all that the file at PATH holds from now on; it is made when it is not there.
+Example: the system writes "milk" to "notes.txt"
+-------------------------------------------------------------------------------------
+machine the system writes TEXT to PATH
+        Can differ each time.
+    given value, value
+        dl_written(TEXT, PATH, "wb", where);
+
+TEXT is at the end of the file at PATH; it is made when it is not there.
+Example: the system adds "eggs" to "notes.txt"
+------------------------------------------------------------------------
+machine the system adds TEXT to PATH
+        Can differ each time.
+    given value, value
+        dl_written(TEXT, PATH, "ab", where);
+
+shared c
+    static void dl_written(dl_value value, dl_value at, const char *mode, const dl_site *where) {
+        char *path = dl_path_of(at);
+        FILE *file = fopen(path, mode);
+        if (!file) dl_refused("write the file", path, strerror(errno), where);
+        dl_text text = dl_shown(value);
+        bool failed = fwrite(text->at, 1, text->length, file) != text->length;
+        failed |= fclose(file) != 0;
+        dl_drop(dl_of_text(text));
+        if (failed) dl_refused("write the file", path, strerror(errno), where);
+        free(path);
+    }
+
+How many bytes the file at PATH holds.
+Example: the size the system has for "notes.txt"
+------------------------------------------------
+machine the size the system has for PATH
+        Can differ each time.
+    given value, gives int
+        char *path = dl_path_of(PATH);
+        struct stat seen;
+        if (stat(path, &seen)) dl_refused("read the file", path, strerror(errno), where);
+        free(path);
+        return (int64_t)seen.st_size;
+
+Who may read, write and run the file at PLACE is as it is for the file at PATH. Windows has no such thing.
+Example: the system lets the same people use "copy.sh" as "run.sh"
+----------------------------------------------------------------------------------------------------------
+machine the system lets the same people use PLACE as PATH
+        Can differ each time.
+    given value, value
+        char *path = dl_path_of(PATH), *place = dl_path_of(PLACE);
+        struct stat seen;
+        if (!stat(path, &seen)) (void)!chmod(place, seen.st_mode & 07777);
+        free(path), free(place);
+
+files and folders
+-----------------
+
+True if there is a file or a folder at PATH.
+Example: the system finds "no/such/file"
+         → False
+--------------------------------------------
+machine the system finds PATH
+        Can differ each time.
+    given value, gives bool
+        char *path = dl_path_of(PATH);
+        int found = dl_found(path);
+        free(path);
+        return found != 0;
+
+True if there is a folder at PATH.
+Example: the system finds folder "no/such/folder"
+         → False
+-------------------------------------------------
+machine the system finds folder PATH
+        Can differ each time.
+    given value, gives bool
+        char *path = dl_path_of(PATH);
+        int found = dl_found(path);
+        free(path);
+        return found == 2;
+
+What is at PATH is at PLACE from now on, in place of a file that is there. False when PLACE is on another disk: nothing is moved then.
+Example: the system moves "draft.txt" to "letter.txt"
+--------------------------------------------------------------------------------------------------------------------------------------
+machine the system moves PATH to PLACE
+        Can differ each time.
+    given value, value, gives bool
+        char *path = dl_path_of(PATH), *place = dl_path_of(PLACE);
+        #ifdef _WIN32 /* there, `rename` does not take the place of a file */
+        bool failed = !MoveFileExA(path, place, 1), far = failed && GetLastError() == ERROR_NOT_SAME_DEVICE;
+        const char *why = "Windows does not let it";
+        #else
+        bool failed = rename(path, place) != 0, far = failed && errno == EXDEV;
+        const char *why = strerror(errno);
+        #endif
+        free(place);
+        if (failed && !far) dl_refused("move", path, why, where);
+        free(path);
+        return !failed;
+
+The file at PATH, or the empty folder, is gone, for good.
+Example: the system removes "draft.txt"
+---------------------------------------------------------
+machine the system removes PATH
+        Can differ each time.
+    given value
+        char *path = dl_path_of(PATH);
+        bool folder = dl_found(path) == 2;
+        if (folder ? rmdir(path) : remove(path))
+            dl_refused(folder ? "delete the folder" : "delete the file", path, strerror(errno == EEXIST ? ENOTEMPTY : errno), where);
+        free(path);
+
+There is a folder at PATH from now on, in a folder that is there.
+Example: the system makes folder "notes"
+-----------------------------------------------------------------
+machine the system makes folder PATH
+        Can differ each time.
+    given value
+        char *path = dl_path_of(PATH);
+        if (dl_make_folder(path)) dl_refused("make the folder", path, strerror(errno), where);
+        free(path);
+
+The names of what is in the folder at PATH, in no order.
+Example: the names the system finds in "notes"
+--------------------------------------------------------
+machine the names the system finds in PATH
+        Can differ each time.
+    given value, gives list
+        char *path = dl_path_of(PATH);
+        DIR *folder = opendir(*path ? path : ".");
+        if (!folder) dl_refused("read the folder", path, strerror(errno), where);
+        dl_list names = dl_list_new();
+        for (struct dirent *entry; (entry = readdir(folder));)
+            if (strcmp(entry->d_name, ".") && strcmp(entry->d_name, "..")) dl_list_add(names, dl_of_text(dl_text_new(entry->d_name, strlen(entry->d_name))));
+        closedir(folder), free(path);
+        return names;
+
+the network
+-----------
+
+shared c
+    /* why the network could not do what it was asked last */
+    static const char *dl_network_said(void) {
+    #ifdef _WIN32
+        static char number[40];
+        int said = WSAGetLastError();
+        bool taken = said == WSAEADDRINUSE, kept = said == WSAEACCES;
+        snprintf(number, sizeof number, "Windows says error %d", said);
+        const char *other = number;
+    #else
+        bool taken = errno == EADDRINUSE, kept = errno == EACCES;
+        const char *other = strerror(errno);
+    #endif
+        return taken ? "another program is using it" : kept ? "the system keeps it for itself" : other;
+    }
+
+The port PORT of this computer, open for programs on it alone: a number that the words below know it by.
+Example: door is the port the system opens at 8000
+--------------------------------------------------------------------------------------------------------
+machine the port the system opens at PORT
+        Can differ each time.
+    given int, gives int
+        #ifdef _WIN32
+        WSADATA about;
+        WSAStartup(MAKEWORD(2, 2), &about);
+        #else
+        signal(SIGPIPE, SIG_IGN); /* one who leaves does not end the program */
+        #endif
+        struct sockaddr_in here = {.sin_family = AF_INET, .sin_port = htons((uint16_t)PORT), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+        int again = 1;
+        int64_t door = (int64_t)socket(AF_INET, SOCK_STREAM, 0);
+        if (door < 0 || setsockopt(door, SOL_SOCKET, SO_REUSEADDR_ALONE, (const char *)&again, sizeof again)
+            || bind(door, (struct sockaddr *)&here, sizeof here) || listen(door, 16)) {
+            const char *why = dl_network_said();
+            if (door >= 0) closesocket(door);
+            dl_error(where, "cannot listen on port %lld: %s", (long long)PORT, why);
+        }
+        return door;
+
+Waits until a program connects to the open port DOOR, and gives a number that the words below know the two ends by.
+Example: line is the next connection of door
+-------------------------------------------------------------------------------------------------------------------
+machine the connection the system waits for at DOOR
+        Can differ each time.
+    given int, gives int
+        int64_t line;
+        do line = (int64_t)accept(DOOR, NULL, NULL); while (line < 0);
+        return line;
+
+What comes in on LINE next: at most COUNT bytes, and none when nothing comes for so many MILLISECONDS or the other end is done.
+Example: COUNT bytes the system hears on line within 2000
+-------------------------------------------------------------------------------------------------------------------------------
+machine COUNT bytes the system hears on LINE within MILLISECONDS
+        Can differ each time.
+    given int, int, int, gives text
+        dl_patient(LINE, SO_RCVTIMEO, MILLISECONDS);
+        char *data = dl_allocate(NULL, (size_t)COUNT + 1, 1);
+        ssize_t got = recv(LINE, data, (size_t)COUNT, 0);
+        dl_text text = dl_text_new(data, got > 0 ? (size_t)got : 0);
+        free(data);
+        return text;
+
+TEXT goes out on LINE. What the other end does not take for so many MILLISECONDS is left out.
+Example: the system says "hello" on line within 2000
+---------------------------------------------------------------------------------------------
+machine the system says TEXT on LINE within MILLISECONDS
+        Can differ each time.
+    given text, int, int
+        dl_patient(LINE, SO_SNDTIMEO, MILLISECONDS);
+        ssize_t sent;
+        for (size_t at = 0; at < TEXT->length && (sent = send(LINE, TEXT->at + at, TEXT->length - at, 0)) > 0;) at += (size_t)sent;
+
+shared c
+    /* LINE waits at most so many MILLISECONDS, to receive (SO_RCVTIMEO) or to send (SO_SNDTIMEO) */
+    static void dl_patient(int64_t line, int what, int64_t milliseconds) {
+    #ifdef _WIN32
+        DWORD wait = (DWORD)milliseconds;
+    #else
+        struct timeval wait = {milliseconds / 1000, milliseconds % 1000 * 1000};
+    #endif
+        setsockopt(line, SOL_SOCKET, what, (const char *)&wait, sizeof wait);
+    }
+
+The other end of LINE hears that nothing more comes; it can still be heard.
+Example: the system is done talking on line
+---------------------------------------------------------------------------
+machine the system is done talking on LINE
+        Can differ each time.
+    given int
+        shutdown(LINE, SHUT_WR);
+
+LINE is no more, at both ends.
+Example: the system closes line
+-------------------------------
+machine the system closes LINE
+        Can differ each time.
+    given int
+        closesocket(LINE);
+
+the clock and chance
+--------------------
+
+The time where the program runs, written as FORMAT says, as C's strftime writes it: `%H:%M` is like 14:05.
+Example: the clock of the system as "%H:%M"
+         → "14:05", the time now (not checked)
+----------------------------------------------------------------------------------------------------------
+machine the clock of the system as FORMAT
+        Can differ each time.
+    given text, gives text
+        char format[64], shown[256];
+        if (FORMAT->length >= sizeof format) dl_error(where, "a format for the time is shorter than 64 letters");
+        memcpy(format, FORMAT->at, FORMAT->length), format[FORMAT->length] = 0;
+        time_t now = time(NULL);
+        return dl_text_new(shown, strftime(shown, sizeof shown, format, localtime(&now)));
+
+63 random bits, as a whole number from 0: the first come from the system, and each next from the ones before.
+-------------------------------------------------------------------------------------------------------------
+machine random bits of the system
+        Can differ each time.
+    given nothing, gives int
+        if (!dl_chance_state) {
+            if (getentropy(&dl_chance_state, sizeof dl_chance_state)) dl_chance_state = (uint64_t)time(NULL) * 2654435761u;
+            dl_chance_state |= 1;
+        }
+        uint64_t x = dl_chance_state;
+        x ^= x << 13, x ^= x >> 7, x ^= x << 17;
+        return (int64_t)((dl_chance_state = x) >> 1);
+    Proofs:
+    Random bits of the system >= 0.
+
+shared c
+    static uint64_t dl_chance_state;
+
+resources
+    grammar
+    comparison

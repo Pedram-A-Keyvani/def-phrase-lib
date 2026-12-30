@@ -1,36 +1,13 @@
 Chance: a random whole number between two, and a random item of a list.
 =======================================================================
 
-shared c
-    #include <time.h>
-    #include <unistd.h>
-    #ifdef _WIN32 /* the same, under another name */
-    int rand_s(unsigned *);
-    static int getentropy(void *into, size_t length) {
-        for (size_t i = 0; i < length / sizeof(unsigned); i++)
-            if (rand_s((unsigned *)into + i)) return -1;
-        return 0;
-    }
-    #else
-    #include <sys/random.h>
-    #endif
-    static uint64_t dl_chance_state;
-
 A whole number from 0 to the largest whole number, each as likely as another: 63 random bits, the first seeded from the system.
 -------------------------------------------------------------------------------------------------------------------------------
-machine a random whole number
-        c calls it dl_chance.
-        Can differ each time.
-    given nothing, gives int
-        if (!dl_chance_state) {
-            if (getentropy(&dl_chance_state, sizeof dl_chance_state)) dl_chance_state = (uint64_t)time(NULL) * 2654435761u;
-            dl_chance_state |= 1;
-        }
-        uint64_t x = dl_chance_state;
-        x ^= x << 13, x ^= x >> 7, x ^= x << 17;
-        return (int64_t)((dl_chance_state = x) >> 1);
+def a random whole number
+    Random bits of the system.
     Proofs:
-    A random whole number >= 0.
+    The result >= 0.
+    The result is a whole number.
 
 The largest whole number there is: 9223372036854775807, 63 bits.
 Example: the largest whole number
@@ -86,6 +63,7 @@ def a random item of LIST
 
 resources
     grammar
+    system
     lists
     numbers
     forms

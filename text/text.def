@@ -750,6 +750,26 @@ def TEXT split exactly by SEPARATOR
     Proofs:
     The result is a list.
 
+The lines of a text, without their line ends; an empty text has none.
+Example: the lines of "milk"
+         → ["milk"]
+---------------------------------------------------------------------
+def the lines of TEXT
+    All is TEXT as a text.
+    Lines is an empty list.
+    Ending is a line break.
+    From is 1.
+    End is bytes in all.
+    Repeat while from <= end:
+        Next is where ending or the end is in all from byte from.
+        Last is next - 1.
+        Last goes down by 1 when both last >= from and byte last of all = 13.
+        Keep bytes from to last of all in lines.
+        From is next + 1.
+    Lines.
+    Proofs:
+    The result is a list.
+
 The items of a list as one text, one right after another.
 Example: ["milk", "eggs"] put together
          → "milkeggs"

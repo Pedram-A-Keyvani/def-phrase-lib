@@ -139,6 +139,8 @@ Output: `8`, then `8`
 - **Borrow, keep, give.** C borrows what it is given, and the caller owns what it returns. `dl_keep` keeps a value; `kept` after a kind takes
   it over. A test fails when anything is left unfreed.
 - **Fail with** `dl_error(where, ...)`, after freeing what the C holds.
+- **Ask the system through [`system`](system/system.def)**: files, folders, the network, the clock. When it lacks a word, add it there, one thing it asks for,
+  and write your chapter in def-phrase.
 - **Share C** as a word with a C name (`c calls it dl_number`), so it is written once. Small helpers go under `shared c`.
 - **Say what the compiler can count on:** under `Proofs:`, `Answers +.` for a word that is C's `+`, and `Answers int.` for a
   question about a kind; over the C, `LIST is changed`. The lines under `Proofs:` of a word in C are taken as true, and tested with odd values: whole numbers past 2⁵³, fractions near 0, mixed
