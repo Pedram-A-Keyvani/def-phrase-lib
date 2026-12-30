@@ -4,12 +4,12 @@ Testing: what a program should give, said as sentences. A test that fails says i
 shared c
     static int64_t dl_tests, dl_tests_failed;
     /* one more test, at the line of the program: when it did not hold, SAID and the line are said */
-    static void dl_tested(bool held, const char *said, const dl_site *where) {
+    static void dl_tested(bool held, const char *said, size_t length, const dl_site *where) {
         dl_tests++;
         if (held) return;
         dl_tests_failed++;
         if (where->library && dl_user) where = dl_user;
-        printf("%s, line %d: %s\n    %s\n", where->file, where->line, said, where->text);
+        printf("%s, line %d: %.*s\n    %s\n", where->file, where->line, (int)length, said, where->text);
     }
 
 A test: VALUE is what is worked out, and EXPECTED what it has to be, as `=` compares them.
@@ -27,9 +27,9 @@ Example: (delete file "no such file") should not work.
 machine STEP should not work
         STEP is worked out later.
     given nothing
-        dl_tested(!TRY(STEP), "this worked, and should not", where);
+        dl_tested(!TRY(STEP), "this worked, and should not", 27, where);
     given value
-        dl_tested(!TRY(STEP), "this worked, and should not", where);
+        dl_tested(!TRY(STEP), "this worked, and should not", 27, where);
 
 Ends the tests: says how many there were, or gives up when some failed, so that whoever ran the program knows.
 Example: End the tests.
@@ -44,14 +44,14 @@ Counts a test that held.
 machine count a test that held
         Only in this chapter.
     given nothing
-        dl_tested(true, "", where);
+        dl_tested(true, "", 0, where);
 
 Counts a test that failed: SAID is said, and the line of the program.
 ---------------------------------------------------------------------
 machine count a test that failed as SAID
         Only in this chapter.
     given text
-        dl_tested(false, SAID->at, where);
+        dl_tested(false, SAID->at, SAID->length, where);
 
 How many tests there were until now.
 ------------------------------------

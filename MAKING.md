@@ -138,6 +138,7 @@ Output: `8`, then `8`
 - **Order the versions** from the narrow to the wide: `given list of int` before `given list`, `value` last. The first that fits is taken.
 - **Borrow, keep, give.** C borrows what it is given, and the caller owns what it returns. `dl_keep` keeps a value; `kept` after a kind takes
   it over. A test fails when anything is left unfreed.
+- **A text has no zero at its end.** Print it with its length: `%.*s` with `(int)TEXT->length, TEXT->at`.
 - **Fail with** `dl_error(where, ...)`, after freeing what the C holds.
 - **Ask the system through [`system`](system/system.def)**: files, folders, the network, the clock. When it lacks a word, add it there, one thing it asks for,
   and write your chapter in def-phrase.
