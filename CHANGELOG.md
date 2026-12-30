@@ -2,7 +2,7 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
-## Next
+## 2026-12-30: every chapter has a new version, as it needs def-phrase v0.64.0: grammar and comparison v0.9.0, lists, math, text and kinds v0.8.0, things v0.7.0, console v0.5.0
 
 - **C is written in machines, a small step each.** `things` has no C: `a size has width and height` is told in def-phrase. In `console`, `kernel`,
   `joined`, `lists` and `math` no C is shared between words any more; in `testing` only its two counters are.
@@ -11,7 +11,6 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - `parallel` sends its values as bytes, not as JSON.
 - **`things` leaves other sentences alone**: a line such as `(PLAYER has a blackjack) and ...` is not taken for a new thing.
 - `the count of` is faster for short words, and `the words of` for all: 4 to 7% fewer instructions on `words`, `count` and `letter`.
-- It needs def-phrase v0.64.0.
 
 ## 2026-12-30: grammar and comparison v0.8.0, lists, math, text and kinds v0.7.0, numbers v0.6.0, testing v0.2.0
 
