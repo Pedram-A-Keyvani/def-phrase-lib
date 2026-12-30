@@ -1,0 +1,128 @@
+def-phrase index v1
+
+phrase VALUE is a date
+description True if VALUE is a date: a year, a month and a day that the month has.
+example "2026-02-28" is a date → True Example: "2026-02-29" is a date → False
+alias valid check
+
+phrase the date of day DAY in month MONTH of YEAR
+description A year, a month and a day as a date.
+example the date of day 4 in month 7 of 2026 → "2026-07-04" Example: the date of day 31 in month 6 of 2026 → error: month 6 of 2026 has no day 31
+
+phrase the year of DATE
+description The year of a date.
+example the year of "2026-11-21" → 2026
+
+phrase the month of DATE
+description The month of a date, from 1 to 12.
+example the month of "2026-11-21" → 11
+
+phrase the day of DATE
+description The day of the month of a date, from 1 to 31.
+example the day of "2026-11-21" → 21
+
+phrase the weekday of DATE
+description The day of the week of a date.
+example the weekday of "2026-11-21" → "Saturday"
+alias what day of the week is it
+
+phrase the month name of DATE
+description The name of the month of a date.
+example the month name of "2026-11-21" → "November"
+
+phrase DATE in words
+description A date as it is said.
+example "2026-11-21" in words → "21 November 2026"
+alias format show written out
+
+phrase COUNT days after DATE
+description The date COUNT days after DATE.
+example 10 days after "2026-12-25" → "2027-01-04" Example: 1 day after "2028-02-28" → "2028-02-29"
+alias add later from now tomorrow
+
+phrase COUNT day after DATE
+description The date COUNT days after DATE.
+example 10 days after "2026-12-25" → "2027-01-04" Example: 1 day after "2028-02-28" → "2028-02-29"
+
+phrase COUNT days before DATE
+description The date COUNT days before DATE.
+example 1 day before "2026-03-01" → "2026-02-28"
+alias ago earlier subtract yesterday
+
+phrase COUNT day before DATE
+description The date COUNT days before DATE.
+example 1 day before "2026-03-01" → "2026-02-28"
+
+phrase COUNT weeks after DATE
+description The date COUNT weeks after DATE.
+example 2 weeks after "2026-11-21" → "2026-12-05"
+
+phrase COUNT week after DATE
+description The date COUNT weeks after DATE.
+example 2 weeks after "2026-11-21" → "2026-12-05"
+
+phrase COUNT weeks before DATE
+description The date COUNT weeks before DATE.
+example 1 week before "2026-11-21" → "2026-11-14"
+
+phrase COUNT week before DATE
+description The date COUNT weeks before DATE.
+example 1 week before "2026-11-21" → "2026-11-14"
+
+phrase COUNT months after DATE
+description The date COUNT months after DATE: the same day, or the last of a month that is shorter.
+example 3 months after "2026-11-30" → "2027-02-28"
+
+phrase COUNT month after DATE
+description The date COUNT months after DATE: the same day, or the last of a month that is shorter.
+example 3 months after "2026-11-30" → "2027-02-28"
+
+phrase COUNT months before DATE
+description The date COUNT months before DATE: the same day, or the last of a month that is shorter.
+example 1 month before "2026-03-31" → "2026-02-28"
+
+phrase COUNT month before DATE
+description The date COUNT months before DATE: the same day, or the last of a month that is shorter.
+example 1 month before "2026-03-31" → "2026-02-28"
+
+phrase COUNT years after DATE
+description The date COUNT years after DATE: 29 February becomes the 28th in a year without it.
+example 1 year after "2028-02-29" → "2029-02-28"
+
+phrase COUNT year after DATE
+description The date COUNT years after DATE: 29 February becomes the 28th in a year without it.
+example 1 year after "2028-02-29" → "2029-02-28"
+
+phrase COUNT years before DATE
+description The date COUNT years before DATE.
+example 18 years before "2026-11-21" → "2008-11-21"
+
+phrase COUNT year before DATE
+description The date COUNT years before DATE.
+example 18 years before "2026-11-21" → "2008-11-21"
+
+phrase the days from START to END
+description How many days it is from START to END, below 0 when END comes first.
+example the days from "2026-11-21" to "2026-12-25" → 34
+alias how many days until between left
+
+phrase the years from START to END
+description How many whole years it is from START to END, as someone's age is counted; below 0 when END comes first.
+example the years from "2000-12-01" to "2026-11-21" → 25
+alias age old how many years between
+
+phrase DATE is before OTHER
+description True if DATE comes before OTHER.
+example "2026-11-21" is before "2026-12-25" → True
+
+phrase DATE is after OTHER
+description True if DATE comes after OTHER.
+example "2026-11-21" is after "2026-12-25" → False
+
+phrase YEAR is a leap year
+description True if YEAR has a 29 February.
+example 2028 is a leap year → True Example: 2100 is a leap year → False
+
+phrase the days in month MONTH of YEAR
+description How many days a month has, from 1, January, to 12.
+example the days in month 2 of 2028 → 29

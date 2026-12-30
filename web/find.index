@@ -1,0 +1,22 @@
+def-phrase index v1
+
+phrase the next request on port PORT
+description Waits for a visitor of the port PORT, and gives the address asked for, like "/bmi?weight=70". A visitor that asks for no address gets its answer here, and the next one is waited for.
+example the next request on port 8000
+alias server listen serve http wait visitor
+
+phrase a refusal with error ERROR
+description What an answer says when it has nothing else to say: what is wrong.
+
+phrase the error of REFUSAL
+description What an answer says when it has nothing else to say: what is wrong.
+
+phrase NAME asked in ADDRESS
+description What NAME is in the address ADDRESS: a number or a text, empty if it is not there. What follows the first `?` is `name=value` pairs with `&` between; the first pair for NAME counts.
+example "weight" asked in "/api/bmi?weight=70" → 70
+alias query parameter url
+
+phrase respond STATUS with BODY typed TYPE
+description Answers the visitor with the status STATUS and BODY, of the type TYPE, and sees them out. A 405 says which method is answered.
+example respond "404 Not Found" with "<p>lost</p>" typed "text/html"
+alias answer send reply http server

@@ -1,0 +1,43 @@
+Lists in order: numbers by size, texts by the alphabet, things by a part, and what has no order.
+================================================================================================
+
+A horse has name and odds.
+
+What a list that cannot be put in order says.
+---------------------------------------------
+def why not ITEMS
+    Say ITEMS sorted. It did not work?
+        Say the reason.
+
+Horses is [a horse with name "Bolt" and odds 7, a horse with name "Ash" and odds 2,
+a horse with name "Cy" and odds 7].
+For each horse in horses sorted by odds: say the name of horse.
+Say the names of (item 1 of (horses sorted by name)).
+Say [10, 9.5, 2, 9007199254740993, 9007199254740992] sorted.
+Say ["10", "9", 3] sorted.
+Say ["b", "B", "a", "é", "z", ""] sorted.
+Say ("b a c" split by " ") sorted.
+Say (numbers from 5 to 1) sorted.
+Say [5, 1, 5, 2] sorted in reverse.
+Say [] sorted.
+Say the first 9 items of [3, 1].
+Say [1, "1", 1.0, [1], [1.0], "a", "a", ["b"], ["b"], ["c"]] without repeats.
+Why not ["a", 3].
+Why not [3, 4, [1]].
+Say [1, 2] sorted by odds. It did not work?
+    Say the reason.
+Say horses sorted by age. It did not work?
+    Say the reason.
+Say [1, 2] in the order of [1]. It did not work?
+    Say the reason.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/things
+    lib/lists
+    lib/text
+    lib/math
+    lib/errors
+    lib/tables

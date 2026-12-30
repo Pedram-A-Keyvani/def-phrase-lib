@@ -63,6 +63,34 @@ description The smallest number in a list.
 example the smallest of [3, 9, 2] → 2
 alias lowest minimum
 
+phrase ITEMS in the order of KEYS
+description The items of a list in the order of KEYS, a list with a value for each of them: the item whose value is the smallest number first. When the values are texts, they go by the alphabet, small letters and capitals alike; letters past `z`, as `é`, come after it. Texts that all hold numbers go as numbers. Items whose values are alike stay in the order they had.
+example ["Bo", "Alexander", "Cy"] in the order of [2, 9, 2] → ["Bo", "Cy", "Alexander"] Example: ["a", "b"] in the order of [1, "x"] → error: a text and a number have no order: "x" and 1
+
+phrase ITEMS sorted
+description A list from its smallest number to its largest, or its texts by the alphabet.
+example [10, 9, 2.5] sorted → [2.5, 9, 10] Example: ["pear", "Fig", "apple"] sorted → ["apple", "Fig", "pear"]
+alias sort order rank arrange alphabetical ascending
+
+phrase THINGS sorted by PART
+description Things, or tables, from the one whose part PART is the smallest to the largest: `horses sorted by odds`.
+alias sort order rank arrange
+
+phrase ITEMS in reverse
+description A list from its last item to its first.
+example [1, 2, 3] in reverse → [3, 2, 1]
+alias backwards descending reversed flip
+
+phrase the first COUNT items of LIST
+description The first COUNT items of a list, or all of them when it has no more.
+example the first 2 items of [5, 6, 7] → [5, 6]
+alias top take limit
+
+phrase ITEMS without repeats
+description A list with each item once, where it came first; two items are the same when `=` says so.
+example ["tea", "milk", "tea"] without repeats → ["tea", "milk"] Example: [2, 2.0, "2"] without repeats → [2]
+alias unique duplicates distinct once
+
 phrase ITEMS joined with BETWEEN
 description The items of a list as one text, with BETWEEN between them, built in one go.
 example ["milk", "eggs"] joined with ", " → "milk, eggs"

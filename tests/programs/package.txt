@@ -1,6 +1,7 @@
 lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     comparison    v0.1.0
     console       v0.1.0
+    dates         v0.1.0
     errors        v0.1.0
     files         v0.1.0
     formats       v0.1.0
@@ -21,5 +22,6 @@ lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     text          v0.1.0
     things        v0.1.0
     time          v0.1.0
+    web           v0.1.0
 
 replace github.com/Pedram-A-Keyvani/def-phrase-lib => ../..

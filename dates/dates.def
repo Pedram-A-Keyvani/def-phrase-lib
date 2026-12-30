@@ -1,0 +1,307 @@
+Dates: days, weeks, months and years before and after one, how far apart two are, and what day of the week it is.
+A date is a text, `2026-11-21`, as `today` gives it, from the year 1 to 9999. The calendar is the one of today, also for
+the years before it was used.
+========================================================================================================================
+
+True if VALUE is a date: a year, a month and a day that the month has.
+Example: "2026-02-28" is a date
+         → True
+Example: "2026-02-29" is a date
+         → False
+----------------------------------------------------------------------
+def VALUE is a date
+    Finish with false when VALUE is not a text.
+    Parts is VALUE split exactly by "-".
+    Finish with false when not ((the length of each part in parts) = [4, 2, 2]).
+    For each part in parts:
+        For each letter in the letters of part:
+            Finish with false when "0123456789" does not contain letter.
+    Year is (item 1 of parts) as a number.
+    Month is (item 2 of parts) as a number.
+    Day is (item 3 of parts) as a number.
+    Finish with false when not (both year > 0 and (month is between 1 and 12)).
+    Day is between 1 and the days in month month of year.
+
+A year, a month and a day as a date.
+Example: the date of day 4 in month 7 of 2026
+         → "2026-07-04"
+Example: the date of day 31 in month 6 of 2026
+         → error: month 6 of 2026 has no day 31
+-----------------------------------------------
+def the date of day DAY in month MONTH of YEAR
+    Give up because ("month " MONTH " of " YEAR " has no day " DAY)
+    when not (DAY is between 1 and the days in month MONTH of YEAR).
+    Written YEAR and MONTH and DAY.
+
+The year of a date.
+Example: the year of "2026-11-21"
+         → 2026
+---------------------------------
+def the year of DATE
+    (item 1 of the numbers of DATE) as a number.
+    Proofs:
+    The result is a number.
+
+The month of a date, from 1 to 12.
+Example: the month of "2026-11-21"
+         → 11
+----------------------------------
+def the month of DATE
+    (item 2 of the numbers of DATE) as a number.
+    Proofs:
+    The result is a number.
+
+The day of the month of a date, from 1 to 31.
+Example: the day of "2026-11-21"
+         → 21
+---------------------------------------------
+def the day of DATE
+    (item 3 of the numbers of DATE) as a number.
+    Proofs:
+    The result is a number.
+
+The day of the week of a date.
+Example: the weekday of "2026-11-21"
+         → "Saturday"
+------------------------------------
+def the weekday of DATE
+    Weekdays is ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].
+    Item (1 + the remainder of the day number of DATE divided by 7) of weekdays.
+
+The name of the month of a date.
+Example: the month name of "2026-11-21"
+         → "November"
+---------------------------------------
+def the month name of DATE
+    Months is ["January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"].
+    Item (the month of DATE) of months.
+
+A date as it is said.
+Example: "2026-11-21" in words
+         → "21 November 2026"
+------------------------------
+def DATE in words
+    (the day of DATE) " " (the month name of DATE) " " (the year of DATE).
+    Proofs:
+    The result is a text.
+
+The date COUNT days after DATE.
+Example: 10 days after "2026-12-25"
+         → "2027-01-04"
+Example: 1 day after "2028-02-28"
+         → "2028-02-29"
+-----------------------------------
+def COUNT days after DATE
+def COUNT day after DATE
+    The date of day number ((the day number of DATE) + COUNT).
+    Proofs:
+    The result is a text.
+
+The date COUNT days before DATE.
+Example: 1 day before "2026-03-01"
+         → "2026-02-28"
+----------------------------------
+def COUNT days before DATE
+def COUNT day before DATE
+    The date of day number ((the day number of DATE) - COUNT).
+    Proofs:
+    The result is a text.
+
+The date COUNT weeks after DATE.
+Example: 2 weeks after "2026-11-21"
+         → "2026-12-05"
+-----------------------------------
+def COUNT weeks after DATE
+def COUNT week after DATE
+    (COUNT * 7) days after DATE.
+    Proofs:
+    The result is a text.
+
+The date COUNT weeks before DATE.
+Example: 1 week before "2026-11-21"
+         → "2026-11-14"
+-----------------------------------
+def COUNT weeks before DATE
+def COUNT week before DATE
+    (COUNT * 7) days before DATE.
+    Proofs:
+    The result is a text.
+
+The date COUNT months after DATE: the same day, or the last of a month that is shorter.
+Example: 3 months after "2026-11-30"
+         → "2027-02-28"
+---------------------------------------------------------------------------------------
+def COUNT months after DATE
+def COUNT month after DATE
+    Give up because ("months are counted in whole numbers, not " COUNT)
+    when not (COUNT = (COUNT rounded)).
+    Months is (the year of DATE) * 12 + (the month of DATE) - 1 + COUNT.
+    Year is (months / 12) rounded down.
+    Month is months - year * 12 + 1.
+    Last is the days in month month of year.
+    Day is the day of DATE.
+    Written year and month and (last if day > last otherwise day).
+
+The date COUNT months before DATE: the same day, or the last of a month that is shorter.
+Example: 1 month before "2026-03-31"
+         → "2026-02-28"
+----------------------------------------------------------------------------------------
+def COUNT months before DATE
+def COUNT month before DATE
+    (0 - COUNT) months after DATE.
+
+The date COUNT years after DATE: 29 February becomes the 28th in a year without it.
+Example: 1 year after "2028-02-29"
+         → "2029-02-28"
+-----------------------------------------------------------------------------------
+def COUNT years after DATE
+def COUNT year after DATE
+    (COUNT * 12) months after DATE.
+
+The date COUNT years before DATE.
+Example: 18 years before "2026-11-21"
+         → "2008-11-21"
+-------------------------------------
+def COUNT years before DATE
+def COUNT year before DATE
+    (COUNT * 12) months before DATE.
+
+How many days it is from START to END, below 0 when END comes first.
+Example: the days from "2026-11-21" to "2026-12-25"
+         → 34
+--------------------------------------------------------------------
+def the days from START to END
+    The day number of END - the day number of START.
+    Proofs:
+    The result is a number.
+
+How many whole years it is from START to END, as someone's age is counted; below 0 when END comes first.
+Example: the years from "2000-12-01" to "2026-11-21"
+         → 25
+--------------------------------------------------------------------------------------------------------
+def the years from START to END
+    Finish with 0 - the years from END to START when START is after END.
+    Years is the year of END - the year of START.
+    Years - 1 when (years years after START) is after END;
+    otherwise years.
+
+True if DATE comes before OTHER.
+Example: "2026-11-21" is before "2026-12-25"
+         → True
+--------------------------------------------
+def DATE is before OTHER
+    The day number of DATE < the day number of OTHER.
+
+True if DATE comes after OTHER.
+Example: "2026-11-21" is after "2026-12-25"
+         → False
+-------------------------------------------
+def DATE is after OTHER
+    OTHER is before DATE.
+
+True if YEAR has a 29 February.
+Example: 2028 is a leap year
+         → True
+Example: 2100 is a leap year
+         → False
+-------------------------------
+def YEAR is a leap year
+    Both (the remainder of YEAR divided by 4) = 0
+    and either (not ((the remainder of YEAR divided by 100) = 0))
+    or (the remainder of YEAR divided by 400) = 0.
+
+How many days a month has, from 1, January, to 12.
+Example: the days in month 2 of 2028
+         → 29
+--------------------------------------------------
+def the days in month MONTH of YEAR
+    Give up because ("a year has the months 1 to 12, not " MONTH)
+    when not (MONTH is between 1 and 12).
+    29 when both MONTH = 2 and YEAR is a leap year;
+    otherwise (item MONTH of [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) as a number.
+    Proofs:
+    The result is a number.
+
+how days are counted
+--------------------
+
+The numbers of a date.
+----------------------
+def the numbers of DATE
+        Only in this chapter.
+    Give up because ("a date is written like 2026-11-21, not " DATE) when DATE is not a date.
+    Numbers is [].
+    For each part in DATE split exactly by "-":
+        Add (part as a number) to numbers.
+    Numbers.
+
+A date as it is written, with zeros before a short number.
+----------------------------------------------------------
+def written YEAR and MONTH and DAY
+        Only in this chapter.
+    Give up because "a date is in a year from 1 to 9999" when not (YEAR is between 1 and 9999).
+    [(the part of (10000 + YEAR) from 2 to 5), (the part of (100 + MONTH) from 2 to 3),
+    (the part of (100 + DAY) from 2 to 3)] joined with "-".
+    Proofs:
+    The result is a text.
+
+How many days DATE is after 1 January of the year 1, a Monday.
+--------------------------------------------------------------
+def the day number of DATE
+        Only in this chapter.
+    Parts is the numbers of DATE.
+    Month is item 2 of parts.
+    Early is month < 3.
+    Year is (item 1 of parts) - (1 if early otherwise 0).
+    Place is month + (9 if early otherwise -3).
+    The first day of year year + the first day of month place + item 3 of parts - 307.
+    Proofs:
+    The result is a number.
+
+The date that is NUMBER days after 1 January of the year 1.
+-----------------------------------------------------------
+def the date of day number NUMBER
+        Only in this chapter.
+    Give up because ("days are counted in whole numbers, not " NUMBER)
+    when not (NUMBER = (NUMBER rounded)).
+    Day is NUMBER + 306.
+    Year is (day / 365.2425) rounded down.
+    Year goes up by 1 when day >= the first day of year (year + 1).
+    Year goes down by 1 when day < the first day of year year.
+    Left is day - the first day of year year.
+    Place is ((5 * left + 2) / 153) rounded down.
+    Late is place > 9.
+    Written (year + (1 if late otherwise 0)) and (place + (-9 if late otherwise 3))
+    and (left - the first day of month place + 1).
+    Proofs:
+    The result is a text.
+
+A year is counted from March here, so that the day a leap year adds is its last: how many days there are before the year YEAR.
+------------------------------------------------------------------------------------------------------------------------------
+def the first day of year YEAR
+        Only in this chapter.
+    365 * YEAR + (YEAR / 4) rounded down - (YEAR / 100) rounded down + (YEAR / 400) rounded down.
+    Proofs:
+    The result is a number.
+
+How many days there are before the month at place PLACE, from 0, March, to 11, February: 31, 30, 31, 30, 31, and again.
+-----------------------------------------------------------------------------------------------------------------------
+def the first day of month PLACE
+        Only in this chapter.
+    ((153 * PLACE + 2) / 5) rounded down.
+    Proofs:
+    The result is a number.
+
+resources
+    grammar
+    comparison
+    errors
+    forms
+    joined
+    kinds
+    lists
+    logic
+    math
+    numbers
+    text

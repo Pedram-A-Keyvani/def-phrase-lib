@@ -1,6 +1,6 @@
-Lists: an empty list, adding and removing items, an item by its place, the first and the last, and
-their count, sum, average, largest and smallest.
-==================================================================================================
+Lists: an empty list, adding and removing items, an item by its place, the first and the last, their
+count, sum, average, largest and smallest, and a list sorted, in reverse or without repeats.
+====================================================================================================
 
 A list with no items in it yet, as [] is.
 Example: an empty list
@@ -188,6 +188,174 @@ def the smallest of NUMBERS
     Proofs:
     The result is one of NUMBERS.
 
+shared c
+    /* what an item is put in order by: a number, or a text; and the place it had */
+    typedef struct { dl_value key; size_t place; } dl_ranked;
+    static inline int dl_small(unsigned char c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
+    /* below 0, 0 or above 0 as the text A comes before B, with it or after it: capitals count only between texts that are alike but for them */
+    static int dl_texts_ranked(dl_text a, dl_text b) {
+        size_t least = a->length < b->length ? a->length : b->length;
+        for (size_t i = 0; i < least; i++) {
+            int x = dl_small((unsigned char)a->at[i]), y = dl_small((unsigned char)b->at[i]);
+            if (x != y) return x - y;
+        }
+        if (a->length != b->length) return a->length < b->length ? -1 : 1;
+        return memcmp(a->at, b->at, least);
+    }
+    static inline __attribute__((always_inline)) bool dl_goes_after(const dl_ranked *a, const dl_ranked *b, uint64_t kind) {
+        if (kind == DL_INT) return a->key.as.i > b->key.as.i;
+        if (kind == DL_TEXT) return dl_texts_ranked(a->key.as.text, b->key.as.text) > 0;
+        long double x = a->key.tag == DL_INT ? (long double)a->key.as.i : (long double)a->key.as.f;
+        long double y = b->key.tag == DL_INT ? (long double)b->key.as.i : (long double)b->key.as.f;
+        return x > y;
+    }
+    /* the error SAID, with the text A and the value B in it, after the first COUNT of ROOM are let go of */
+    static _Noreturn void dl_no_order(dl_ranked *room, size_t count, const char *said, const char *a, size_t length, dl_value b, const dl_site *where) {
+        dl_text shown = dl_shown(b);
+        size_t size = strlen(said) + length + shown->length + 1;
+        char *all = dl_allocate(NULL, size, 1);
+        dl_text why = dl_text_new(all, (size_t)snprintf(all, size, said, (int)length, a, (int)shown->length, shown->at));
+        free(all), dl_drop(dl_of_text(shown));
+        for (size_t i = 0; i < count; i++) dl_drop(room[i].key);
+        free(room);
+        dl_fail(where, why);
+    }
+    /* runs of one, then of two, four and more, are merged from one half of the room to the other; items that rank alike stay as they were */
+    static inline __attribute__((always_inline)) dl_ranked *dl_merged(dl_ranked *from, dl_ranked *to, size_t count, uint64_t kind) {
+        for (size_t run = 1; run < count; run *= 2) {
+            for (size_t start = 0; start < count; start += 2 * run) {
+                size_t a = start, middle = start + run < count ? start + run : count, b = middle, end = start + 2 * run < count ? start + 2 * run : count;
+                if (middle == end || !dl_goes_after(&from[middle - 1], &from[middle], kind)) { /* in order already */
+                    memcpy(to + start, from + start, (end - start) * sizeof *to);
+                    continue;
+                }
+                for (size_t at = start; at < end; at++) to[at] = b == end || (a < middle && !dl_goes_after(&from[a], &from[b], kind)) ? from[a++] : from[b++];
+            }
+            dl_ranked *other = from;
+            from = to, to = other;
+        }
+        return from;
+    }
+
+The items of a list in the order of KEYS, a list with a value for each of them: the item whose value is the smallest number
+first. When the values are texts, they go by the alphabet, small letters and capitals alike; letters past `z`, as `é`, come
+after it. Texts that all hold numbers go as numbers. Items whose values are alike stay in the order they had.
+Example: ["Bo", "Alexander", "Cy"] in the order of [2, 9, 2]
+         → ["Bo", "Cy", "Alexander"]
+Example: ["a", "b"] in the order of [1, "x"]
+         → error: a text and a number have no order: "x" and 1
+---------------------------------------------------------------------------------------------------------------------------
+machine ITEMS in the order of KEYS
+    given list, list, gives list
+        size_t count = KEYS->length, texts = 0, whole = 0;
+        if (ITEMS->length != count) dl_error(where, "%zu items cannot be put in the order of %zu values: each needs one", ITEMS->length, count);
+        dl_ranked *room = dl_allocate(NULL, 2 * count + 1, sizeof *room);
+        dl_value odd = dl_unset(), held = dl_unset(); /* a text that holds no number, and a value that is one */
+        for (size_t i = 0; i < count; i++) {
+            dl_value key = dl_list_get(KEYS, i), number = key.tag == DL_TEXT ? dl_read_number(key.as.text, where) : key;
+            bool plain = number.tag == DL_INT || number.tag == DL_FLOAT;
+            room[i] = (dl_ranked){key, i};
+            if (!plain && key.tag != DL_TEXT) dl_no_order(room, i + 1, "only numbers and texts have an order, not %.*s: %.*s", dl_kind(key), strlen(dl_kind(key)), key, where);
+            if (key.tag == DL_TEXT) dl_drop(number); /* a long one is a text still */
+            if (!plain && odd.tag == DL_UNSET) odd = key;
+            if (key.tag != DL_TEXT && held.tag == DL_UNSET) held = key;
+            whole += key.tag == DL_INT, texts += key.tag == DL_TEXT;
+        }
+        if (odd.tag != DL_UNSET && held.tag != DL_UNSET)
+            dl_no_order(room, count, "a text and a number have no order: \"%.*s\" and %.*s", odd.as.text->at, odd.as.text->length, held, where);
+        if (texts && odd.tag == DL_UNSET) for (size_t i = 0; i < count; i++) if (room[i].key.tag == DL_TEXT) {
+            dl_value number = dl_read_number(room[i].key.as.text, where);
+            dl_drop(room[i].key), room[i].key = number;
+        }
+        dl_ranked *ranked = whole == count ? dl_merged(room, room + count, count, DL_INT)
+            : odd.tag != DL_UNSET ? dl_merged(room, room + count, count, DL_TEXT) : dl_merged(room, room + count, count, DL_MIXED);
+        dl_list out = dl_list_new();
+        for (size_t i = 0; i < count; i++) dl_list_add(out, dl_list_get(ITEMS, ranked[i].place)), dl_drop(ranked[i].key);
+        free(room);
+        return out;
+    Proofs:
+    The count of the result = the count of ITEMS.
+
+A list from its smallest number to its largest, or its texts by the alphabet.
+Example: [10, 9, 2.5] sorted
+         → [2.5, 9, 10]
+Example: ["pear", "Fig", "apple"] sorted
+         → ["apple", "Fig", "pear"]
+-----------------------------------------------------------------------------
+def ITEMS sorted
+    ITEMS in the order of ITEMS.
+    Proofs:
+    The result is a list.
+
+Things, or tables, from the one whose part PART is the smallest to the largest: `horses sorted by odds`.
+--------------------------------------------------------------------------------------------------------
+def THINGS sorted by PART
+        PART is taken as written.
+    Keys is [].
+    For each thing in THINGS:
+        Give up because ("only things are sorted by a part, not " thing) when thing is not a table.
+        Give up because ("there is no " PART " to sort by in " thing) when thing does not have PART.
+        Add (thing at PART) to keys.
+    THINGS in the order of keys.
+    Proofs:
+    The result is a list.
+
+A list from its last item to its first.
+Example: [1, 2, 3] in reverse
+         → [3, 2, 1]
+---------------------------------------
+def ITEMS in reverse
+    Turned is [].
+    Place is the count of ITEMS.
+    Repeat while place > 0:
+        Add item place of ITEMS to turned.
+        Place goes down by 1.
+    Turned.
+    Proofs:
+    The result is a list.
+
+The first COUNT items of a list, or all of them when it has no more.
+Example: the first 2 items of [5, 6, 7]
+         → [5, 6]
+--------------------------------------------------------------------
+def the first COUNT items of LIST
+    Some is [].
+    For each item in LIST:
+        Finish with some when the count of some >= COUNT.
+        Add item to some.
+    Some.
+    Proofs:
+    The result is a list.
+
+A list with each item once, where it came first; two items are the same when `=` says so.
+Example: ["tea", "milk", "tea"] without repeats
+         → ["tea", "milk"]
+Example: [2, 2.0, "2"] without repeats
+         → [2]
+-----------------------------------------------------------------------------------------
+def ITEMS without repeats
+    Kept is [].
+    Seen is a new table.
+    For each item in ITEMS:
+        Mark is the mark of item.
+        Alike is seen at mark.
+        Alike is [] when alike is nothing.
+        Alike does not contain item?
+            Add item to kept.
+            Add item to alike.
+            Put alike in seen at mark.
+    Kept.
+
+What ITEM shares with every item it equals: its number, or its text. Lists and tables all have one.
+---------------------------------------------------------------------------------------------------
+def the mark of ITEM
+        Only in this chapter.
+    Finish with "" when either (ITEM is a list) or (ITEM is a table).
+    Written is ITEM as a text.
+    Number is the number written holds.
+    Written when number is nothing;
+    otherwise (number + 0.0) as a text.
+
 The items of a list as one text, with BETWEEN between them, built in one go.
 Example: ["milk", "eggs"] joined with ", "
          → "milk, eggs"
@@ -224,3 +392,4 @@ resources
     numbers
     text
     kinds
+    tables

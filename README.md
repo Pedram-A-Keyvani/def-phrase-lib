@@ -33,6 +33,8 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `console` | say, ask for, wait |
 | `files` | read, write, append; does a file exist |
 | `time` | the clock |
+| `dates` | `3 weeks after today`, the days from one date to another, the weekday, a date in words |
+| `web` | a web server for your own computer: the next request, and the answer to it |
 | `random` | chance |
 
 | Numbers | |
@@ -46,7 +48,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 |---|---|
 | `text` | words of, length of, part of, split by, replace, upper and lower case |
 | `joined` | texts joined: `"Hello " name` |
-| `lists` | add, remove, item, count, sum, largest, average |
+| `lists` | add, remove, item, count, sum, largest, average; sorted, in reverse, without repeats |
 | `tables` | put, at, has, a new table |
 | `formats` | HTML and JSON |
 

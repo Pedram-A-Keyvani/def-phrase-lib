@@ -4,6 +4,10 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
+- **Lists are sorted**: `numbers sorted`, `horses sorted by odds`, `names in the order of the length of each name in names`. Also
+  `ITEMS in reverse`, `ITEMS without repeats` and `the first 3 items of LIST`.
+- **`dates` is new**: `10 days after today`, `the days from START to END`, `the weekday of DATE`, `DATE in words`.
+- **`web` is new**: the web server of the website sample, `the next request on port 8000` and `respond "200 OK" with PAGE typed "text/html"`.
 - **`html`, `css` and `javascript` are in `grammar`**: words whose body is a page, a style sheet or a script. They were the website sample's.
   Each may take values now, as a `template` does: `html the page about NAME`.
 - **Each part of `grammar` has a folder of its own**, with its `.def` and its C: `def`, `machine`, `template`, `flags`, `result` and
