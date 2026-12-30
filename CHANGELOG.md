@@ -11,8 +11,9 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - `the whole part of 7 divided by 2`, in `math`: 3, always a whole number.
 - `VALUE as a number` of a whole number is known to be one, and a text that grows begins with more room: both make programs faster.
 - A def between two places that ends in `If` and `Otherwise` with steps under them is a step, as one that ends in a step is.
-- **Sorting is told in def-phrase**: `sorted`, `in the order of` and `sorted by` are `def`s now. Long lists of texts take the time they took, of
-  numbers a tenth more, by another list a third more; lists of 20 take two times as long, or two and a half. What is not a list says so.
+- **Sorting is told in def-phrase**: `sorted`, `in the order of` and `sorted by` are `def`s now. Long lists take about the time they took, by
+  another list a fifth more; lists of 20 take a quarter more, by another list half as much again. What is not a list says so.
+- **`N is n * 2.` sets `n`**: a name of one letter loses the capital that starts a sentence, as any name does.
 - `"Fig" comes before "pear"`, in `comparison`: texts by the alphabet, numbers by size. `the kind of VALUE`, in `kinds`: "a list".
 
 ## 2026-12-30: grammar v0.7.0, system, folders, store and testing v0.1.0

@@ -67,9 +67,9 @@ static bool page_has_place(const char *header, char place) {
         if (*s == place && page_blank(s[1]) && (s == header || page_blank(s[-1]))) return true;
     return false;
 }
-/* whether the word at S starts a sentence with a capital: `Say`, and `A` where the word has no place A */
+/* whether the word at S starts a sentence with a capital: `Say`, and `N` where the word has no place N */
 static bool page_starts(const Page *page, const char *s) {
-    if (*s == 'A' && s[1] == ' ') return !page_has_place(page->header, 'A');
+    if (page_upper(*s) && s[1] == ' ') return !page_has_place(page->header, *s);
     if (!page_upper(*s) || !page_lower(s[1])) return false;
     size_t length = page_word(s);
     for (size_t i = 0; i < page->capitals->length; i++) {

@@ -151,13 +151,18 @@ machine move item FROM of LIST to place TO
         if (a.tag != DL_INT || b.tag != DL_INT) dl_error(where, "an item is found by a whole number");
         if (a.as.i < 1 || (uint64_t)a.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)a.as.i, LIST->length);
         if (b.as.i < 1 || (uint64_t)b.as.i > LIST->length) dl_error(where, "there is no place %lld: the list has %zu", (long long)b.as.i, LIST->length);
-        size_t from = (size_t)a.as.i - 1, to = (size_t)b.as.i - 1, each = LIST->kind == DL_MIXED ? sizeof(dl_value) : sizeof(dl_payload);
-        char *items = LIST->kind == DL_MIXED ? (char *)LIST->items.mixed : (char *)LIST->items.same;
-        dl_value moved;
-        memcpy(&moved, items + from * each, each);
-        if (from < to) memmove(items + from * each, items + (from + 1) * each, (to - from) * each);
-        else memmove(items + (to + 1) * each, items + to * each, (from - to) * each);
-        memcpy(items + to * each, &moved, each);
+        size_t from = (size_t)a.as.i - 1, to = (size_t)b.as.i - 1, many = from < to ? to - from : from - to;
+        size_t rest = from < to ? from + 1 : to, there = from < to ? from : to + 1; /* what lies between makes room */
+        if (!many) return;
+        if (LIST->kind == DL_MIXED) {
+            dl_value moved = LIST->items.mixed[from];
+            memmove(LIST->items.mixed + there, LIST->items.mixed + rest, many * sizeof moved);
+            LIST->items.mixed[to] = moved;
+        } else {
+            dl_payload moved = LIST->items.same[from];
+            memmove(LIST->items.same + there, LIST->items.same + rest, many * sizeof moved);
+            LIST->items.same[to] = moved;
+        }
     Proofs:
     LIST is a list when it ends.
 
@@ -223,10 +228,10 @@ def ITEMS in the order of KEYS
     Size is the count of ITEMS. Wanted is the count of KEYS.
     Give up because (size " items cannot be put in the order of " wanted " values: each needs one")
     when not (size = wanted).
-    Marks is KEYS.
-    KEYS are numbers told as texts? Marks is the numbers told by KEYS.
     Finish with [] when size = 0.
-    Made is []. For each place in the places of marks in order: add (item place of ITEMS) to made.
+    Finish with ITEMS in the order of (the numbers told by KEYS)
+    when KEYS are numbers told as texts.
+    Made is []. For each place in the places of KEYS in order: add (item place of ITEMS) to made.
     Made.
     Proofs:
     The result is a list.

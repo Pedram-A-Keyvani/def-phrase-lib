@@ -49,11 +49,6 @@ description A times B.
 phrase A / B
 description A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 
-phrase the whole part of A divided by B
-description How many times B goes into A whole, for whole numbers: what is left over is the remainder.
-example the whole part of 7 divided by 2 → 3
-alias integer division quotient floor div
-
 phrase the remainder of A divided by B
 description The remainder of A divided by B, for whole numbers: it has the sign of A.
 example the remainder of 7 divided by 3 → 1
@@ -61,6 +56,7 @@ example the remainder of 7 divided by 3 → 1
 phrase the whole part of A divided by B
 description How many times B goes into A whole, for whole numbers: what is left over is the remainder.
 example the whole part of 7 divided by 2 → 3
+alias integer division quotient floor div
 
 phrase NUMBER squared
 description NUMBER times itself.
