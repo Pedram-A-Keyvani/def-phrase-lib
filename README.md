@@ -54,6 +54,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `lists` | add, remove, item, count, sum, largest, average; sorted, in reverse, without repeats |
 | `tables` | put, at, has, a new table |
 | `formats` | HTML and JSON |
+| `csv` | the tables of spreadsheets: `the text of file "horses.csv", read as csv`, `horses as csv` |
 
 | Questions | |
 |---|---|

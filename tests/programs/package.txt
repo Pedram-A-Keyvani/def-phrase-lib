@@ -5,6 +5,7 @@ lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     store         v0.1.0
     folders       v0.1.0
     console       v0.1.0
+    csv           v0.1.0
     dates         v0.1.0
     errors        v0.1.0
     files         v0.1.0

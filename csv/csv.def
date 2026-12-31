@@ -1,0 +1,214 @@
+Tables of a file, as spreadsheets write them: a row on each line, commas between its fields, and names in the first line.
+A file is read with a comma before the last words: `horses is the text of file "horses.csv", read as csv`.
+=========================================================================================================================
+
+The rows of a csv text, each a table by the names in its first line. Every value is a text: `as a number` makes a number of it.
+A row with more or fewer fields than there are names is an error, and so is a name that is there twice.
+Example: ["name,odds", "Comet,3"] joined with a line break, read as csv
+         → [{name: "Comet", odds: "3"}]
+-------------------------------------------------------------------------------------------------------------------------------
+def TEXT read as csv
+    Lines is TEXT split as csv.
+    Finish with lines when lines is empty.
+    Names is the first item of lines.
+    Width is the count of names.
+    Give up because "this text is not csv: its first line has a name twice"
+    when the count of different < width, where different is names without repeats.
+    Rows is an empty list.
+    For each n in numbers from 2 to the count of lines:
+        Fields is item n of lines.
+        Found is the count of fields.
+        Give up because "this text is not csv: row {n} has not as many fields as the first line, {found} and not {width}"
+        when not found = width.
+        Row is a new table.
+        For each place in numbers from 1 to width:
+            Put item place of fields in row at item place of names.
+        Add row to rows.
+    Rows.
+    Proofs:
+    The result is a list.
+
+The rows of a csv text, each a list of its fields, the first line like the others. A field in quotes may hold commas, line
+breaks, and a quote written twice. Lines with nothing in them are left out, and so is the mark some spreadsheets start with.
+Example: ["a,b", "1,2"] joined with a line break, split as csv
+         → [["a", "b"], ["1", "2"]]
+----------------------------------------------------------------------------------------------------------------------------
+def TEXT split as csv
+    All is TEXT as a text.
+    Last is bytes in all.
+    Rows is an empty list.
+    At is 4 if (bytes 1 to 3 of all) = the letter with code 65279 otherwise 1.
+    Comma is 0.
+    Repeat while at <= last:
+        Fields is the csv row at byte at of all before the comma at comma.
+        Add fields to rows when fields is not empty.
+    Rows.
+    Proofs:
+    The result is a list.
+
+The fields of the row at byte AT of TEXT, none for a line with nothing in it. AT is moved to the row after it. COMMA is where
+the next comma is, once it is looked for: it may be some rows further on.
+-----------------------------------------------------------------------------------------------------------------------------
+def the csv row at byte AT of TEXT before the comma at COMMA
+        AT is changed.
+        COMMA is changed.
+        Only in this chapter.
+    Fields is an empty list.
+    Line is 0.
+    Repeat while true:
+        If (the csv byte AT of TEXT) = 34:
+            Add the csv quote at byte AT of TEXT to fields.
+        Otherwise:
+            COMMA is the byte of TEXT with "," from byte AT when COMMA < AT.
+            Line is the byte of TEXT with a line break from byte AT when line < AT.
+            To is COMMA if COMMA < line otherwise line.
+            Field is the csv field from byte AT to to of TEXT.
+            AT is to.
+            Both to = line and both fields is empty and field is empty?
+                AT is AT + 1.
+                Finish with fields.
+            Add field to fields.
+        AT is AT + 1.
+        Finish with fields when not (the csv byte (AT - 1) of TEXT) = 44.
+    Proofs:
+    The result is a list.
+
+Byte AT of TEXT, or 0 past its end.
+-----------------------------------
+def the csv byte AT of TEXT
+        Only in this chapter.
+    Byte AT of TEXT if AT <= bytes in TEXT otherwise 0.
+
+The byte of TEXT where PART is, from byte FROM on, or the byte just past its end.
+Example: the byte of "a,b" with "," from byte 3
+         → 4
+---------------------------------------------------------------------------------
+def the byte of TEXT with PART from byte FROM
+        Only in this chapter.
+    Found is where PART is in TEXT from byte FROM.
+    (bytes in TEXT) + 1 if found = 0 otherwise found.
+
+The field of TEXT from byte FROM up to byte TO, a comma or the end of its line, without the carriage return some systems
+write before a line break.
+------------------------------------------------------------------------------------------------------------------------
+def the csv field from byte FROM to TO of TEXT
+        Only in this chapter.
+    Finish with an empty text when FROM >= TO.
+    Bytes FROM to (TO - 2) of TEXT when (byte (TO - 1) of TEXT) = 13;
+    otherwise bytes FROM to (TO - 1) of TEXT.
+
+The field in quotes at byte AT of TEXT. AT is moved to the comma or the line break after it, or past the end.
+-------------------------------------------------------------------------------------------------------------
+def the csv quote at byte AT of TEXT
+        AT is changed.
+        Only in this chapter.
+    Out is an empty text.
+    Last is bytes in TEXT.
+    Start is AT.
+    Repeat while true:
+        To is where a quotation mark is in TEXT from byte (AT + 1).
+        Give up because the csv mistake "a quote with no end" at byte start of TEXT when to = 0.
+        Copy bytes (AT + 1) to (to - 1) of TEXT to the end of out.
+        AT is to + 1.
+        Finish with out when AT > last.
+        b is byte AT of TEXT.
+        AT is AT + 1 when b = 13.
+        Finish with out when either b = 44 or either b = 10 or b = 13.
+        Give up because the csv mistake "more after a quote" at byte AT of TEXT when not b = 34.
+        Add a quotation mark to the end of out.
+    Proofs:
+    The result is a text.
+
+The error for a text that is not csv: what is wrong, and the line of byte AT.
+-----------------------------------------------------------------------------
+def the csv mistake WHAT at byte AT of TEXT
+        Only in this chapter.
+    "this text is not csv: {WHAT} in line {number}",
+    where number is the count of before split exactly by a line break,
+    where before is bytes 1 to AT of TEXT.
+
+ROWS as a csv text, a line each. Of tables, the first line has the names of the first one: a row without one of them has an
+empty field there, and a row with another name is an error. Of lists, the lines are their items. Nothing is an empty field.
+Example: the lines of written, where written is [[1, "a"], [2, "b, c"]] as csv
+         → ["1,a", '2,"b, c"']
+---------------------------------------------------------------------------------------------------------------------------
+def ROWS as csv
+    Out is an empty text.
+    Finish with out when ROWS is empty.
+    First is the first item of ROWS.
+    First is a table?
+        Names is the names of first.
+        Add the csv line of names to the end of out.
+        For each row in ROWS:
+            For each name in the names of row:
+                Give up because "a row of csv has {name}, and the first row has not"
+                when not first has name.
+            Fields is row at each name in names.
+            Add the csv line of fields to the end of out.
+        Finish with out.
+    For each row in ROWS:
+        Add the csv line of row to the end of out.
+    Out.
+    Proofs:
+    The result is a text.
+
+Adds the fields FIELDS to the end of the text OUT, with commas between them and a line break after. An empty field that is
+alone is in quotes, as its line would have nothing in it.
+--------------------------------------------------------------------------------------------------------------------------
+def add the csv line of FIELDS to the end of OUT
+        OUT is changed.
+        Only in this chapter.
+    Alone is the count of FIELDS = 1.
+    Mark is a quotation mark.
+    First is true.
+    For each field in FIELDS:
+        Add "," to the end of OUT when not first.
+        First is false.
+        Shown is the csv field of field.
+        Add shown to the end of OUT.
+        Add "{mark}{mark}" to the end of OUT when both alone and shown is empty.
+    Add a line break to the end of OUT.
+    Proofs:
+    OUT is a text when it ends.
+
+VALUE as a field of a csv text: in quotes when it has a comma, a quote, a line break or a space at an end.
+Example: the csv field of "a, b"
+         → '"a, b"'
+----------------------------------------------------------------------------------------------------------
+def the csv field of VALUE
+        Only in this chapter.
+    Finish with an empty text when VALUE is nothing.
+    Give up because "a field of csv has one value, not {VALUE}"
+    when either VALUE is a list or VALUE is a table.
+    Field is VALUE as a text.
+    Finish with field when not field needs csv quotes.
+    Mark is a quotation mark.
+    "{mark}{doubled}{mark}", where doubled is field with mark replaced by "{mark}{mark}".
+    Proofs:
+    The result is a text.
+
+True if the field FIELD of a csv text has to be in quotes.
+Example: "b, c" needs csv quotes
+         → True
+----------------------------------------------------------
+def FIELD needs csv quotes
+        Only in this chapter.
+    Finish with true when where "," is in FIELD from byte 1 > 0.
+    Finish with true when where a quotation mark is in FIELD from byte 1 > 0.
+    Finish with true when where a line break is in FIELD from byte 1 > 0.
+    Finish with true when where the text of byte 13 is in FIELD from byte 1 > 0.
+    Finish with false when FIELD is empty.
+    Either (byte 1 of FIELD) = 32 or (byte last of FIELD) = 32, where last is bytes in FIELD.
+
+resources
+    grammar
+    forms
+    joined
+    kinds
+    lists
+    tables
+    text
+    comparison
+    logic
+    math
+    errors

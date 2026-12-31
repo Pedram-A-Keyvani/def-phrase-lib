@@ -2325,7 +2325,7 @@ static bool bracketed(const char *text) {
 }
 /* TEXT, a line made here, with its brackets that are no formula said another way: the last is left out, as a phrase takes all that comes
  * after it, and another is a name: `add part to list, where part is the first item of other` */
-static const char *brackets_said(const char *text) {
+static const char *brackets_apart(const char *text, bool inner) {
     static const char *names[] = {"part", "other", "third", "fourth"};
     size_t length = strlen(text), ends = length;
     while (ends && strchr(".?:;", text[ends - 1])) ends--;
@@ -2354,12 +2354,16 @@ static const char *brackets_said(const char *text) {
         if (formula) continue;
         const char *part = copy(said + from + 1, i - from - 1);
         if (!said[after] && !count) { said = (char *)form("%.*s%s", from, said, part); break; }
-        if (count || named == 4) continue; /* the one around it says it */
+        if ((count && !inner) || named == 4) continue; /* the one around it says it */
         add(&told, ", %s %s is %s", named ? "and" : "where", names[named], part);
         said = (char *)form("%.*s%s%s", from, said, names[named], said + i + 1);
         i = from + (int)strlen(names[named++]) - 1;
     }
     return form("%s%s%s", said, told.length ? told.at : "", sign);
+}
+static const char *brackets_said(const char *text) {
+    const char *said = brackets_apart(text, false);
+    return strcmp(said, text) ? said : brackets_apart(text, true); /* the one around it is a formula's, and stays */
 }
 typedef struct { const Line *line; Tokens tokens; List formulas; bool worded; } Rewriting;
 /* NODE as written, its phrases that a formula says written as the formula */

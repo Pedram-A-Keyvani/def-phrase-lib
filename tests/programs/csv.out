@@ -1,0 +1,31 @@
+Comet: fast, they say
+Bella: the "best" one
+Dusty: two
+lines
+16
+name,odds,said
+Comet,3,"fast, they say"
+Bella,5,"the ""best"" one"
+Dusty,8,"two
+lines"
+
+two
+lines
+True
+[["a", "b"], ["1", ""], ["", "2"]]
+alone
+""
+""
+""""
+
+1.5,True,," a"
+
+
+0
+[]
+this text is not csv: row 2 has not as many fields as the first line, 1 and not 2
+this text is not csv: its first line has a name twice
+this text is not csv: a quote with no end in line 2
+this text is not csv: more after a quote in line 1
+a row of csv has age, and the first row has not
+a field of csv has one value, not [1, 2]

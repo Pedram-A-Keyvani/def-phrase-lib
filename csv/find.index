@@ -1,0 +1,16 @@
+def-phrase index v1
+
+phrase TEXT read as csv
+description The rows of a csv text, each a table by the names in its first line. Every value is a text: `as a number` makes a number of it. A row with more or fewer fields than there are names is an error, and so is a name that is there twice.
+example ["name,odds", "Comet,3"] joined with a line break, read as csv → [{name: "Comet", odds: "3"}]
+alias open a spreadsheet parse text as csv load a table from csv
+
+phrase TEXT split as csv
+description The rows of a csv text, each a list of its fields, the first line like the others. A field in quotes may hold commas, line breaks, and a quote written twice. Lines with nothing in them are left out, and so is the mark some spreadsheets start with.
+example ["a,b", "1,2"] joined with a line break, split as csv → [["a", "b"], ["1", "2"]]
+alias the cells of a spreadsheet
+
+phrase ROWS as csv
+description ROWS as a csv text, a line each. Of tables, the first line has the names of the first one: a row without one of them has an empty field there, and a row with another name is an error. Of lists, the lines are their items. Nothing is an empty field.
+example the lines of written, where written is [[1, "a"], [2, "b, c"]] as csv → ["1,a", '2,"b, c"']
+alias write a spreadsheet export rows to csv

@@ -1,0 +1,69 @@
+A table of a file: read, worked with, written, and read again as it was
+=======================================================================
+
+A horse has name, odds and said.
+Q is a quotation mark.
+Text is ["name,odds,said", "Comet,3,{q}fast, they say{q}", "Bella,5,{q}the {q}{q}best{q}{q} one{q}",
+"", "Dusty,8,{q}two", "lines{q}", ""] joined with a line break.
+Horses is text read as csv.
+For each horse in horses:
+    Say "{who}: {words}", where who is the name of horse, and words is the said of horse.
+    The odds of horse is the odds of horse, as a number.
+Say the sum of the odds of each horse in horses.
+Written is horses as csv.
+Say written.
+Again is written read as csv.
+Say the said of the last item of again.
+Say whether again as csv = written.
+
+Lines of Windows, the mark at the start, an empty field at the end, and no line break after the last line
+---------------------------------------------------------------------------------------------------------
+End is "{return}{down}", where return is the text of byte 13, and down is a line break.
+Say "{mark}a,b{end}1,{end},2" split as csv, where mark is the letter with code 65279.
+
+What is written
+---------------
+Say [["alone"], [""], [no value], [q]] as csv.
+Say [[1.5, true, no value, " a"], []] as csv.
+Say bytes in none, where none is [] as csv.
+Say "" read as csv.
+
+What is no csv
+--------------
+Say "a,b{down}1" read as csv, where down is a line break.
+It did not work?
+    Say the reason.
+Say "a,a{down}1,2" read as csv, where down is a line break.
+It did not work?
+    Say the reason.
+Say "a{down}{q}b" split as csv, where down is a line break.
+It did not work?
+    Say the reason.
+Say "{q}b{q}c" split as csv.
+It did not work?
+    Say the reason.
+Bad is again.
+Put 1 in the last item of bad at "age".
+Say bad as csv.
+It did not work?
+    Say the reason.
+Say [[[1, 2]]] as csv.
+It did not work?
+    Say the reason.
+
+resources
+    lib/grammar
+    lib/console
+    lib/csv
+    lib/forms
+    lib/joined
+    lib/lists
+    lib/math
+    lib/numbers
+    lib/tables
+    lib/text
+    lib/comparison
+    lib/logic
+    lib/errors
+    lib/things
+    lib/kinds
