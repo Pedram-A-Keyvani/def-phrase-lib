@@ -183,6 +183,18 @@ static List said_of(const Word *word, size_t k) {
     return said;
 }
 
+/* the phrase of a word that is one for each pair, as its def writes it: `AMOUNT UNIT in OTHER` for `AMOUNT km in miles`, or NULL */
+static const char *pair_phrase(const Word *word, size_t k) { return fact_in(&((const Line *)word->headers.at[k])->facts, "one of"); }
+/* whether a list of phrases has shown WORD, one for each pair, with another pair: SHOWN is where each was written */
+static bool shown_pair(Map *shown, const Word *word, size_t k) {
+    if (!pair_phrase(word, k)) return false;
+    const Line *header = word->headers.at[k];
+    const char *key = form("%s:%d", header->source->path, header->number);
+    if (map_get(shown, key)) return true;
+    map_put(shown, key, (void *)1);
+    return false;
+}
+
 /* every loaded word, once, for the find index and the phrase list */
 static Program *all_of(void) { return all_loaded ? all_loaded : (all_loaded = formula_all_program()); }
 static void index_words_into(List *words, const char *text) {
@@ -245,7 +257,7 @@ static void define_phrases(void) {
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Line *header = word->headers.at[k];
             const Package *package = package_at(header->source->path);
-            const char *key = phrase_key(package, said_phrase(word, k));
+            const char *key = phrase_key(package, pair_phrase(word, k) ? pair_phrase(word, k) : said_phrase(word, k));
             if (!map_get(&defined_phrases, key)) map_put(&defined_phrases, key, (void *)1);
         }
     }
@@ -437,7 +449,7 @@ static SeedCache *seeds_for(Program *program, const Line *asking) {
                 const Line *header = word->headers.at[k];
                 Hit *seed = take(sizeof *seed);
                 *seed = (Hit){word, k, info->phrase, header->source->path, header->number, !pass, false, 0, 0, 0, NULL};
-                seed->index = index_for(info->full, info->package);
+                seed->index = index_for(pair_phrase(word, k) ? pair_phrase(word, k) : info->full, info->package);
                 push(&fresh.seeds, seed);
             }
         }
@@ -580,7 +592,8 @@ static List best(Program *program, const Line *asking, const List *query, bool l
 
 static void show_hit(Text *out, const Hit *hit, const char *from, bool details) {
     const char *home = hit->in_scope ? "" : form("  resource %s", use_name(from, hit->path));
-    add(out, "%-40s %s:%d%s\n", hit->phrase, file_of(hit->path), hit->number, home);
+    const char *pair = hit->word ? pair_phrase(hit->word, hit->k) : NULL;
+    add(out, "%-40s %s:%d%s\n", pair ? pair : hit->phrase, file_of(hit->path), hit->number, home);
     if (!details) return;
     List comment = about(hit->word, hit->k);
     size_t example = comment.length;
@@ -2419,11 +2432,12 @@ void write_indexes(Program *program) {
     (void)program;
     Program *all = all_of();
     List packages = package_list();
-    Map by_package = {0}; /* folder -> List of PhraseAt, in source order */
+    Map pairs = {0}, by_package = {0}; /* folder -> List of PhraseAt, in source order */
     for (size_t w = 0; w < all->words.length; w++) {
         const Word *word = all->words.at[w];
         if (word->own) continue; /* a step of its package's words: no program finds it */
         for (size_t k = 0; k < word->patterns.length; k++) {
+            if (shown_pair(&pairs, word, k)) continue;
             const Line *header = word->headers.at[k];
             const Package *owner = package_at(header->source->path);
             List *phrases = map_get(&by_package, owner->folder);
@@ -2455,7 +2469,7 @@ void write_indexes(Program *program) {
             const PhraseAt *at = phrases->at[i];
             const Word *word = at->word;
             size_t k = at->k;
-            const char *phrase = said_phrase(word, k);
+            const char *phrase = pair_phrase(word, k) ? pair_phrase(word, k) : said_phrase(word, k);
             List comment = about(word, k);
             size_t example = comment.length;
             for (size_t c = 0; c < comment.length; c++)
@@ -2503,6 +2517,7 @@ void index_words(Program *program, bool for_models) {
     Program *all = load_all();
     const char *from = program->top->path, *group = NULL;
     Text out = {0};
+    Map pairs = {0};
     for (size_t i = 0; for_models && i < program->declared.length; i++) { /* the language `def`, with its page beside it */
         const Declared *entry = program->declared.at[i];
         if (strcmp(entry->kind, "language") || strcmp(entry->name, "def") || !entry->home) continue;
@@ -2515,6 +2530,7 @@ void index_words(Program *program, bool for_models) {
         const Word *word = all->words.at[i];
         if (word->own && package_at(word->line->source->path) != package_at(from)) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
+            if (shown_pair(&pairs, word, k)) continue;
             const Line *header = word->headers.at[k];
             const char *use = use_name(from, header->source->path);
             if (!group || strcmp(group, use)) add(&out, "\n## `%s`\n\n", use);
@@ -2523,7 +2539,7 @@ void index_words(Program *program, bool for_models) {
             size_t example = comment.length;
             for (size_t c = 0; c < comment.length; c++)
                 if (!strncmp(comment.at[c], "Example:", 8)) { example = c; break; }
-            add(&out, "- `%s`", said_phrase(word, k));
+            add(&out, "- `%s`", pair_phrase(word, k) ? pair_phrase(word, k) : said_phrase(word, k));
             Text summary = {0};
             for (size_t c = 0; c < example; c++) add(&summary, "%s%s", c ? " " : "", (char *)comment.at[c]);
             if (summary.length) { /* its first sentence */

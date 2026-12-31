@@ -1,0 +1,24 @@
+Amounts in other units: a whole number where it can be, and the largest amounts too
+===================================================================================
+Distance is 42.195.
+Say distance km in miles.
+Say 36 inches in feet.
+Say 50 inches in cm.
+Say 1 foot in cm.
+Say 381.89 mm in cm.
+Say 10000000000 tonnes in pounds.
+Say 1 pound in ounces.
+Say -3 miles in km.
+Say 90 minutes in hours + 1.
+Say 180 cm in feet, rounded to 1 place.
+Say "{1.5 days in hours} hours, and {20 celsius in fahrenheit} degrees".
+For each d in [1, 5, 10]:
+    Say "{d} km are {far} miles", where far is d km in miles, rounded to 2 places.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/joined
+    lib/math
+    lib/units

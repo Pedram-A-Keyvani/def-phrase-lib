@@ -1,0 +1,37 @@
+def-phrase index v1
+
+phrase AMOUNT LENGTH in OTHER
+defined AMOUNT mm in mm
+description A length in another unit: mm, cm, m, km, inches, feet, yards or miles. A unit is told by how many tenths of a millimetre it is: the inch is 254 since 1959, so each is whole.
+example 5 km in miles → 3.1068559611866697 Example: 6 feet in cm → 182.88 Example: 36 inches in feet → 3
+alias convert kilometres to miles how far is it in metres change inches to centimetres
+
+phrase AMOUNT WEIGHT in OTHER
+defined AMOUNT mg in mg
+description A weight in another unit: mg, g, kg, tonnes, ounces, pounds or stone. A unit is told by how many sixteenths of 10 micrograms it is, so that the ounce is whole too.
+example 150 pounds in kg → 68.0388555 Example: 2 kg in g → 2000 Example: 1 pound in ounces → 16
+alias convert pounds to kilograms change grams to ounces
+
+phrase AMOUNT TIME in OTHER
+defined AMOUNT second in seconds
+description A time in another unit: seconds, minutes, hours, days or weeks. Months and years are not here, as they are not all as long: see `dates`.
+example 90 minutes in hours → 1.5 Example: 1 week in hours → 168
+alias convert minutes to hours how many seconds are in a day
+
+phrase DEGREES celsius in fahrenheit
+description A temperature in celsius, in fahrenheit.
+example 20 celsius in fahrenheit → 68
+alias convert the temperature to fahrenheit
+
+phrase DEGREES fahrenheit in celsius
+description A temperature in fahrenheit, in celsius.
+example 212 fahrenheit in celsius → 100
+alias convert the temperature to celsius
+
+phrase DEGREES celsius in kelvin
+description A temperature in celsius, in kelvin, which starts at the coldest there is.
+example 20 celsius in kelvin → 293.15
+
+phrase DEGREES kelvin in celsius
+description A temperature in kelvin, in celsius.
+example 0 kelvin in celsius → -273.15

@@ -23,6 +23,8 @@ static void one_for_each(Hook *self, const char *names, const char *items) {
     if (length < 3 || items[0] != '[' || items[length - 1] != ']') fail(self->line, "write `for each NAME in [a, b]`");
     char *name[8], *rest, *left;
     int count = 0;
+    bool more = false; /* with another of these the word is one for each pair: lists of phrases show it once, as it is written (find.c) */
+    for (size_t i = 0; i < self->line->about && !more; i++) more = !strncasecmp(((Line *)self->line->below.at[i])->text, "for each ", 9);
     for (char *one = strtok_r(copy(names, strlen(names)), " ", &rest); one && count < 8; one = strtok_r(NULL, " ", &rest)) name[count++] = one;
     for (char *item = strtok_r(copy(items + 1, length - 2), ",", &left); item; item = strtok_r(NULL, ",", &left)) {
         Line *made = self->line;
@@ -30,6 +32,12 @@ static void one_for_each(Hook *self, const char *names, const char *items) {
         for (int n = 0; n < count; n++, value = strtok_r(NULL, " ", &rest)) {
             if (!value) fail(self->line, "each item needs one word for each name");
             made = hook_substitute(made, 0, name[n], value);
+        }
+        if (more && !fact_in(&made->facts, "one of")) {
+            List facts = {0};
+            for (size_t i = 0; i < made->facts.length; i++) push(&facts, made->facts.at[i]);
+            made->facts = facts;
+            keep_fact(&made->facts, "one of", self->phrase, self->line);
         }
         push(&self->replace, made);
     }

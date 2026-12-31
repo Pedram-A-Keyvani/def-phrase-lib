@@ -16,8 +16,8 @@ statement NAMES is a word
 
 `for each SIGN in [<, >]` makes one word for each: `machine A SIGN B` with it is `A < B` and
 `A > B`. SIGN is written as that value in the phrase and in the body. Several names take several words of each:
-`for each X Y in [a b, c d]`.
----------------------------------------------------------------------------------------------------------------
+`for each X Y in [a b, c d]`. Said twice, it makes one for each pair, and lists of phrases show the def as it is written.
+-------------------------------------------------------------------------------------------------------------------------
 statement for each NAMES in ITEMS
     hook define WORD
         WORD["one for each"] is "NAMES in ITEMS".

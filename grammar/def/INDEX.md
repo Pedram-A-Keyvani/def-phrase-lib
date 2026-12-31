@@ -14,7 +14,8 @@ A second line, `last`, says that the chapter is for writing other chapters, as `
 fit nearly as well. You write it, and the generator keeps it.
 
 After that, blank lines and lines starting with `#` are ignored. Every phrase a package defines
-gets an entry, including each `def`/`machine` header stacked over the same body. An entry starts with `phrase PHRASE`; its other lines follow, in
+gets an entry, including each `def`/`machine` header stacked over the same body. A word with two
+`for each`, one for each pair, has one, with the phrase as its def writes it: `AMOUNT LENGTH in OTHER`. An entry starts with `phrase PHRASE`; its other lines follow, in
 any order:
 
 | Line | Says |

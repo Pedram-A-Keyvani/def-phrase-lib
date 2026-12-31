@@ -1,0 +1,158 @@
+Amounts in another unit: lengths, weights, times and temperatures. The unit is said where the amount is: `distance km in miles`, of a
+number `distance`. Units that do not fit together, as kilograms in miles, are no phrase, so they are an error before the program runs.
+======================================================================================================================================
+
+A length in another unit: mm, cm, m, km, inches, feet, yards or miles. A unit is told by how many tenths of a millimetre it is: the inch is 254 since 1959, so each is whole.
+Example: 5 km in miles
+         → 3.1068559611866697
+Example: 6 feet in cm
+         → 182.88
+Example: 36 inches in feet
+         → 3
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def AMOUNT LENGTH in OTHER
+        For each LENGTH SIZE in [mm 10, cm 100, m 10000, km 10000000, inch 254, inches 254,
+        foot 3048, feet 3048, yard 9144, yards 9144, mile 16093440, miles 16093440].
+        For each OTHER PIECE in [mm 10, cm 100, m 10000, km 10000000, inches 254, feet 3048,
+        yards 9144, miles 16093440].
+    AMOUNT of size SIZE in pieces of PIECE.
+    Proofs:
+    The result is a number.
+
+A weight in another unit: mg, g, kg, tonnes, ounces, pounds or stone. A unit is told by how many sixteenths of 10 micrograms it is, so that the ounce is whole too.
+Example: 150 pounds in kg
+         → 68.0388555
+Example: 2 kg in g
+         → 2000
+Example: 1 pound in ounces
+         → 16
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def AMOUNT WEIGHT in OTHER
+        For each WEIGHT SIZE in [mg 1600, g 1600000, kg 1600000000, tonne 1600000000000,
+        tonnes 1600000000000, ounce 45359237, ounces 45359237, pound 725747792,
+        pounds 725747792, stone 10160469088].
+        For each OTHER PIECE in [mg 1600, g 1600000, kg 1600000000, tonnes 1600000000000,
+        ounces 45359237, pounds 725747792, stone 10160469088].
+    AMOUNT of size SIZE in pieces of PIECE.
+    Proofs:
+    The result is a number.
+
+A time in another unit: seconds, minutes, hours, days or weeks. Months and years are not here, as they are not all as long: see `dates`.
+Example: 90 minutes in hours
+         → 1.5
+Example: 1 week in hours
+         → 168
+----------------------------------------------------------------------------------------------------------------------------------------
+def AMOUNT TIME in OTHER
+        For each TIME SIZE in [second 1, seconds 1, minute 60, minutes 60, hour 3600, hours 3600,
+        day 86400, days 86400, week 604800, weeks 604800].
+        For each OTHER PIECE in [seconds 1, minutes 60, hours 3600, days 86400, weeks 604800].
+    AMOUNT of size SIZE in pieces of PIECE.
+    Proofs:
+    The result is a number.
+
+A temperature in celsius, in fahrenheit.
+Example: 20 celsius in fahrenheit
+         → 68
+----------------------------------------
+def DEGREES celsius in fahrenheit
+    DEGREES * 9 / 5 + 32.
+    Proofs:
+    The result is a number.
+
+A temperature in fahrenheit, in celsius.
+Example: 212 fahrenheit in celsius
+         → 100
+----------------------------------------
+def DEGREES fahrenheit in celsius
+    (DEGREES - 32) * 5 / 9.
+    Proofs:
+    The result is a number.
+
+A temperature in celsius, in kelvin, which starts at the coldest there is.
+Example: 20 celsius in kelvin
+         → 293.15
+--------------------------------------------------------------------------
+def DEGREES celsius in kelvin
+    DEGREES + 273.15.
+    Proofs:
+    The result is a number.
+
+A temperature in kelvin, in celsius.
+Example: 0 kelvin in celsius
+         → -273.15
+------------------------------------
+def DEGREES kelvin in celsius
+    DEGREES - 273.15.
+    Proofs:
+    The result is a number.
+
+AMOUNT things of size SIZE, told in pieces of size PIECE. It is rounded once, and a whole number where it can be: 36 inches are 36 / 12
+feet. Which of the three ways it is, is known while compiling, so the app does one of them.
+Example: 36 of size 254 in pieces of 3048
+         → 3
+---------------------------------------------------------------------------------------------------------------------------------------
+machine AMOUNT of size SIZE in pieces of PIECE
+        Only in this chapter.
+    given value, int, int, gives int or float
+        double amount = dl_real(dl_number(AMOUNT, where), where);
+        return dl_tidy(PIECE % SIZE == 0 ? amount / (PIECE / SIZE) : SIZE % PIECE == 0 ? amount * (SIZE / PIECE) : amount * SIZE / PIECE, where);
+
+Units that do not fit together, or that are not here.
+-----------------------------------------------------
+mistake a length in another unit
+    words START mm in OTHER
+    words START cm in OTHER
+    words START m in OTHER
+    words START km in OTHER
+    words START inch in OTHER
+    words START inches in OTHER
+    words START foot in OTHER
+    words START feet in OTHER
+    words START yard in OTHER
+    words START yards in OTHER
+    words START mile in OTHER
+    words START miles in OTHER
+    write say 5 km in miles
+    because a length is told in mm, cm, m, km, inches, feet, yards or miles
+
+mistake a weight in another unit
+    words START mg in OTHER
+    words START g in OTHER
+    words START kg in OTHER
+    words START tonne in OTHER
+    words START tonnes in OTHER
+    words START ounce in OTHER
+    words START ounces in OTHER
+    words START pound in OTHER
+    words START pounds in OTHER
+    words START stone in OTHER
+    write say 150 pounds in kg
+    because a weight is told in mg, g, kg, tonnes, ounces, pounds or stone
+
+mistake a time in another unit
+    words START second in OTHER
+    words START seconds in OTHER
+    words START minute in OTHER
+    words START minutes in OTHER
+    words START hour in OTHER
+    words START hours in OTHER
+    words START day in OTHER
+    words START days in OTHER
+    words START week in OTHER
+    words START weeks in OTHER
+    write say 90 minutes in hours
+    because a time is told in seconds, minutes, hours, days or weeks
+
+mistake a temperature in another unit
+    words START celsius in OTHER
+    words START fahrenheit in OTHER
+    words START kelvin in OTHER
+    write say 20 celsius in fahrenheit
+    because a temperature is told in celsius, and in fahrenheit or kelvin from it
+
+resources
+    grammar
+    math
+    numbers
+    kinds
