@@ -33,6 +33,7 @@ language def
         parts_checked(&self->body->lines);
     hook command
         if (!strcmp(self->args[0], "help")) help_commands();
+        else if ((!strcmp(self->args[0], "read") || !strcmp(self->args[0], "check")) && self->args[1]) fail(NULL, "there is no file or folder called %s here", self->args[1]);
         else if (!strcmp(self->args[0], "read")) show_reading(self->program);
         else if (!strcmp(self->args[0], "check")) self->status = check_program(self->program);
         else if (!strcmp(self->args[0], "index") && self->args[1] && !strcmp(self->args[1], "--write")) write_indexes(self->program);

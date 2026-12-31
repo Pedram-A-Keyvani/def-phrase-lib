@@ -6,7 +6,7 @@ The exact rules, for who wants to know why a sentence reads as it does, or write
 | Part | |
 |---|---|
 | Reading | [sentences](#sentences), [what a file can see](#what-a-file-can-see), [how a sentence is grouped](#how-a-sentence-is-grouped), [two phrases alike](#two-phrases-alike), [when a sentence cannot be read](#when-a-sentence-cannot-be-read) |
-| Words that hold sentences | [how they are made](#words-that-hold-sentences), [rules](#rules), [`until it`](#until-it), [`it did not work?`](#it-did-not-work), [`each`](#each), [things](#things) |
+| Words that hold sentences | [how they are made](#words-that-hold-sentences), [rules](#rules), [`until it`](#until-it), [`it did not work?`](#it-did-not-work), [`each`](#each), [`where` and the like](#where-and-the-like), [things](#things) |
 | Writing words | [clean words](#clean-words), [questions answered while compiling](#questions-answered-while-compiling), [sentences that run while compiling](#sentences-that-run-while-compiling) |
 
 def-phrase is itself a word of this library: `language def`, in [def.def](grammar/def/def.def), with its reader in
@@ -64,7 +64,8 @@ gets what it takes is kept:
    `say both total > 2 and total < 9` is `say (both (total > 2) and (total < 9))`.
 3. **Signs and comparisons** join whole phrases, `* /` before `+ -`, from the left:
    `say the count of names + 1 > 2` is `say (((the count of names) + 1) > 2)`.
-4. **A phrase that starts with a word** takes all that follows it: `twice 1 plus 2` is `twice (1 plus 2)`.
+4. **A phrase that starts with a word** takes all that follows it: `twice 1 plus 2` is `twice (1 plus 2)`. When the sentence reads in no way so,
+   it ends at the nearest name: `the hand of player is bust` is `(the hand of player) is bust`.
 5. **A phrase with places at both ends** reads from the left: `1 plus 2 minus 3` is `(1 plus 2) minus 3`.
 6. **A comma** closes all before it, as far as it can: `total / 3, rounded to 1 place` is `(total / 3), rounded to 1 place`.
 7. **A place that may be left out** is left out only where nothing is there for it: with `NAME is "friend" when left out` for `def hello NAME`,
@@ -75,9 +76,13 @@ gets what it takes is kept:
 9. **A place with the name of the word before it** can be left to that word: with `with bet BET`, `with bet` gives BET your `bet`. It is so only
    where no value comes next, the name is set, and a word of the phrase or the end follows.
 
-A sentence that still reads two ways is an error that shows both, and brackets choose: `2 pounds x pence` could be `(2 pounds x) pence`,
-as `x` is known only when the program runs, so write `2 pounds (x pence)`. Brackets and commas only group, so no phrase has `(`, `)`, `[`, `]` or
-`,` in it. A `:` can be a word of a phrase, said in brackets.
+A sentence that still reads two ways is an error that shows both, and a name chooses: `2 pounds x pence` could be `(2 pounds x) pence`,
+as `x` is known only when the program runs, so write `2 pounds rest, where rest is x pence`.
+
+**Brackets are for formulas**, with a sign in them or beside them: `2 * (a + b)`, `√(the area of SIZE)`. Anywhere else they are an error that shows
+how to say it. They and commas only group, so no phrase has `(`, `)`, `[`, `]` or `,` in it. A `:` can be a word of a phrase, said in brackets.
+
+**A text holds values** between `{` and `}`: `"You have {chips} chips."` is its parts joined, by `lib/joined`. `{{` and `}}` are the signs themselves.
 
 ## Two phrases alike
 
@@ -141,7 +146,7 @@ A place for sentences can be in the middle of a phrase: in `if QUESTION THEN oth
 ```
 def the address in ASKED
     Hung up when ASKED never ended;
-    turned away with "405 Method Not Allowed" saying "Only GET is answered." when not ((the method of ASKED) = "GET");
+    turned away with "405 Method Not Allowed" saying "Only GET is answered." when not the method of ASKED = "GET";
     otherwise the address of ASKED.
 ```
 
@@ -179,13 +184,32 @@ refused.
 
 `each item in basket that is cheap` keeps the items it is true of, and `for each` before it does what is under it for those.
 
+### `where` and the like
+
+Each says one thing, of what is nearest before it:
+
+| Word | Says | Example |
+|---|---|---|
+| `where` | what a name of the sentence is | `The part of CARD from 1 to end, where end is the length of CARD - 1.` |
+| `that` | which ones | `each n in numbers that is more than 6 and that is less than 9` |
+| `who` | the same, of people | `each player in players who has a blackjack` |
+| `whose` | which ones, by a part | `each horse in horses whose odds is more than 5` |
+| `when` | only if so | `Say "low" when chips < 10.` |
+| `while` | again, as long as it is so | `Add a card to hand while the count of hand < 5.` |
+| `whether` | the yes or no itself | `Low is whether chips < 10.` |
+
+- **`where` only names.** Its value is read where the name stands, as if it was in brackets there, so it costs nothing. A name with more than one
+  word of value stands once, and is not one that is set already. More come after `, and NAME is ...`.
+- **`where` goes last**, after a `when`, and before the sign that ends the sentence.
+- **`whose`** takes the fewest words that name a part. What is asked of each is joined by `and` or by `or`, not by both.
+
 ### Things
 
 `A size has width and height.` writes three words: `a size with width WIDTH and height HEIGHT`, `the width of SIZE` and
 `the height of SIZE`. A part can be set (`the width of size is 3`) and changed (`the width of size goes up by 1`). A thing is a table,
 so the words of `lib/tables` read it too.
 
-A value that has the name of its part is said once: `Player is a player with hand (two cards from deck) and bet and chips.` takes your
+A value that has the name of its part is said once: `Player is a player with hand two cards from deck and bet and chips.` takes your
 `bet` and `chips`. `def-phrase check` finds `bet bet`.
 
 ## Clean words

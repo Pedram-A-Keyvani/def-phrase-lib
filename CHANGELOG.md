@@ -2,6 +2,19 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
+## Next: every chapter has a new version, as it needs def-phrase v0.65.0
+
+- **`where` says a part of a sentence by a name, after it:** `The part of card from 1 to end, where end is the length of card - 1.` It costs nothing:
+  the apps are the same.
+- **`that`, `who` and `whose` pick**: `each horse in horses whose odds is more than 5`, `each player in players who has a blackjack`, and more after
+  `and that` or `or that`.
+- **`while` goes after a step**, `Add a card to hand while the count of hand < 5.`, and `whether QUESTION` is the yes or no itself.
+- **A text holds values:** `"You have {chips} chips."`; `{{` and `}}` are the signs themselves.
+- **Brackets are for formulas only**, with a sign in them or beside them: `2 * (a + b)`. Anywhere else they are an error, which shows the sentence without
+  them. To change a program: leave them out, close a part with a comma, or name it after `where`.
+- A phrase in the middle ends at the nearest name when the sentence reads in no other way: `the hand of player is bust`.
+- `def-phrase read` tells the words of `each ... in ... that`, and it and `check` say when a file is not there.
+
 ## 2026-12-30: every chapter has a new version, as it needs def-phrase v0.64.0: grammar and comparison v0.9.0, lists, math, text and kinds v0.8.0, things v0.7.0, console v0.5.0
 
 - **C is written in machines, a small step each.** `things` has no C: `a size has width and height` is told in def-phrase. In `console`, `kernel`,

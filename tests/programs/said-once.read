@@ -15,7 +15,7 @@
 8	52-55,56-60,61-63	64-70	the hand of PLAYER
 8	=	say the bet of player ", " the chips of player ", " the hand of player	say (((the bet of player) ", " (the chips of player)) ", " (the hand of player))	0:8:0
 9	7-9	0-6,10-58	NAME is VALUE
-9	10-11,12-18,19-23,24-28,33-36,37-40,49-52,53-58	29-32,41-48,53-58	a player with hand HAND and bet BET and chips CHIPS
+9	10-11,12-18,19-23,24-28,33-36,37-40,41-44,49-52,53-58	29-32,45-48,53-58	a player with hand HAND and bet BET and chips CHIPS
 9	45-46	41-44,47-48	A * B
 9	=	player is a player with hand [3] and bet bet * 2 and chips	player is (a player with hand [3] and bet (bet * 2) and chips)	0:9:0
 10	0-3	4-70	say VALUE

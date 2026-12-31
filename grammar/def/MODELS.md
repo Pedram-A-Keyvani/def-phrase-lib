@@ -239,7 +239,7 @@ def invite NAME to EVENT
 - A thing of several parts is said in one sentence, `a THING has PART and PART` (resource `lib/things`). It gives
   `a size with width W and height H`, which makes one, and `the width of SIZE` for each part, which also
   sets it: `the width of size is 4`, `the width of size goes up by 1`. The parts are joined with `and`, and
-  a value of more than one word goes in brackets:
+  a value may have any words:
 
 ```
 The size of a floor, in meters.
@@ -247,7 +247,7 @@ The size of a floor, in meters.
 A size has width and height.
 
 The area of SIZE, in square meters.
-Example: area of (a size with width 3 and height 2)
+Example: area of a size with width 3 and height 2
          → 6
 ---------------------------------------------------
 def area of SIZE
@@ -280,7 +280,11 @@ def area of SIZE
 | `For each ITEM in ITEMS:` | what is under it, for each item |
 | `Repeat COUNT times:`, `Repeat while QUESTION:`, `Repeat until QUESTION:` | what is under it, again and again |
 | `Until it QUESTION.` | does the sentence before it again, until what that names is so; with a `:`, what is under it is done in between |
-| `SAID of each ITEM in ITEMS` | a list of what is said of each: `the price of each item in basket`; `each item in basket that is cheap` keeps some |
+| `SAID of each ITEM in ITEMS` | a list of what is said of each: `the price of each item in basket` |
+| `each ITEM in ITEMS that …`, `who …`, `whose PART …` | only those it is so of: `that is cheap`, `who has won`, `whose price is more than 5`; more after `and that`, `or whose` |
+| `SENTENCE, where NAME is VALUE` | what a name in the sentence is: `Say half, where half is total / 2.`; more after `, and NAME is VALUE` |
+| `STEP while QUESTION` | the step again and again: `Add a card to hand while the count of hand < 5.` |
+| `whether QUESTION` | the yes or no itself, to keep or to give: `Low is whether chips < 10.` |
 | `NAME goes up by AMOUNT` | a number changes; `goes down by` too (resource `lib/math`) |
 | `It did not work?` | what is beside or under it is done when the sentence before could not be; `the reason` says why |
 | `give up because MESSAGE` | stops, and says the message, unless a sentence asks `It did not work?` |
@@ -294,7 +298,11 @@ Words say nothing about grouping: a line is read the one way where every word ge
 - A phrase that starts with a word takes all that follows: `say "x: " x` is `say ("x: " x)`;
   `half of n squared` is `half of (n squared)`.
 - A comma closes all before it: `w / h squared, rounded to 1 place`.
-- When unsure, use parentheses: `(x2 - x1) squared + (y2 - y1) squared`.
+- A phrase in the middle ends at the nearest name when the sentence reads in no other way: `the hand of player is bust`.
+- Brackets are for formulas only, with a sign in them or beside them: `(x2 - x1) squared + (y2 - y1) squared`. Anywhere else they are an
+  error: leave them out, close a part with a comma, or name it after `where`.
+- A text holds values between `{` and `}`: `"You have {chips} chips."` (resource `lib/joined`). `{{` and `}}` are the signs themselves. A value with
+  a text of its own in it is named after `where`.
 
 ## Comments
 
@@ -362,7 +370,7 @@ Numbers is [].
 Ask for number.
 Until it equals zero:
     Add number to numbers.
-Say "You gave " (the count of numbers) " numbers.".
+Say "You gave {the count of numbers} numbers.".
 Say "Their average is " the average of numbers.
 Say "The largest is " the largest of numbers.
 
@@ -382,7 +390,7 @@ Request: i have a basket with tea for 3 and jam for 5, tell me what is over 4 an
 An item has name and price.
 
 True if ITEM costs more than PRICE.
-Example: (an item with name "jam" and price 5) is over 4
+Example: an item with name "jam" and price 5, is over 4
          → True
 --------------------------------------------------------
 def ITEM is over PRICE
@@ -390,7 +398,7 @@ def ITEM is over PRICE
 
 Basket is [an item with name "tea" and price 3, an item with name "jam" and price 5].
 For each item in basket that is over 4:
-    Say the name of item " costs " the price of item.
+    Say "{the name of item} costs {the price of item}".
 Say "Together: " the sum of the price of each item in basket.
 
 resources

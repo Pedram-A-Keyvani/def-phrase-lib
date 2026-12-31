@@ -67,10 +67,10 @@ Also said OTHER: the word is said as OTHER too.
 statement also said OTHER
     hook define WORD
         Add "def OTHER" to WORD["instead"].
-        Add ("    " WORD["phrase"]) to WORD["instead"].
-        Add ("def " WORD["phrase"]) to WORD["instead"].
-        For each line in (WORD["text"] split exactly by a line break):
-            Add ("    " line) to WORD["instead"].
+        Add "    {phrase}" to WORD["instead"], where phrase is WORD["phrase"].
+        Add "def {phrase}" to WORD["instead"], where phrase is WORD["phrase"].
+        For each line in WORD["text"] split exactly by a line break:
+            Add "    {line}" to WORD["instead"].
 
 Twice STEP: does STEP two times.
 --------------------------------
@@ -120,7 +120,7 @@ Output: `8`, then `8`
 **How it reads**
 
 - Put a word between two places: `paid AMOUNT on BET`, not `paid AMOUNT BET`.
-- Try it inside other phrases: `the count of (your phrase) + 1`, `not (your phrase)`, `each` of it. `def-phrase read FILE` shows the
+- Try it inside other phrases: `the count of your phrase + 1`, `not your phrase`, `each` of it. `def-phrase read FILE` shows the
   groups.
 - Look for a phrase that starts alike. Two that fit one sentence make it an error for whoever uses both.
 
@@ -143,7 +143,7 @@ Output: `8`, then `8`
 - **Ask the system through [`system`](system/system.def)**: files, folders, the network, the clock. When it lacks a word, add it there, one thing it asks for,
   and write your chapter in def-phrase.
 - **C does one step, and a phrase uses it.** When a word is slow without C, look for the step that is missing, and tell the word with it:
-  `remove item PLACE of LIST` was C, and is `move item PLACE of LIST to place (the count of LIST)`, then `remove the last item of LIST`.
+  `remove item PLACE of LIST` was C, and is `move item PLACE of LIST to place last, where last is the count of LIST`, then `remove the last item of LIST`.
 - **Share C** as a word with a C name (`c calls it dl_number`), so it is written once. Small helpers go under `shared c`.
 - **Say what the compiler can count on:** under `Proofs:`, `Answers +.` for a word that is C's `+`, and `Answers int.` for a
   question about a kind; over the C, `LIST is changed`. The lines under `Proofs:` of a word in C are taken as true, and tested with odd values: whole numbers past 2⁵³, fractions near 0, mixed

@@ -64,12 +64,23 @@ static const char *phrase_of(const Word *word, Tokens tokens, const char *own) {
     }
     return first ? first : "";
 }
+/* whether the word of WORD's phrase right before its place N is TEXT: `that` of `each ITEM in ITEMS that QUESTION` */
+static bool word_before(const Word *word, int n, const char *text) {
+    int at;
+    for (size_t p = 0; p < word->patterns.length; p++) {
+        const Tokens *pattern = word->patterns.at[p];
+        for (int t = 1; t < pattern->length; t++)
+            if (is_slot(pattern->at[t].text, &at) && at == n && !strcmp(pattern->at[t - 1].text, text)) return true;
+    }
+    return false;
+}
 static void shown_phrases(const Program *program, const Line *line, Tokens tokens, const Node *node, int *opens, int *closes, bool root, bool print) {
     if (!node) return;
     if (node->word && node->to > node->from) {
         char *own = take(tokens.length + 1);
         memset(own + node->from, 1, node->to - node->from);
         Text parts = {0}, fixed = {0};
+        int around = -1, first = node->to; /* the place that has all of it, `the price of each item in basket`, and where the first of the others starts */
         for (int i = 0; i < node->length; i++) {
             const Node *inside = node->at[i];
             int from, to;
@@ -77,9 +88,13 @@ static void shown_phrases(const Program *program, const Line *line, Tokens token
             widen(tokens, inside, &from, &to);
             if (to <= from) continue;
             if (from < node->from || to > node->to) from = inside->from, to = inside->to;
-            if (times_said(node->word, tokens, node, i) != 1) memset(own + from, 0, to - from); /* `with bet` is a word of the phrase and its value */
+            if (to - from > 1 && word_before(node->word, i, tokens.at[from].text)) from++; /* it is that word, and what is asked about */
+            if (from == node->from && to == node->to) around = i;
+            else if (from < first) first = from;
+            if (around != i && times_said(node->word, tokens, node, i) != 1) memset(own + from, 0, to - from); /* `with bet` is a word of the phrase and its value */
             span(&parts, line->text, tokens, from, to);
         }
+        if (around >= 0) memset(own + node->from, 0, (first < node->to ? first - 1 : node->to) - node->from); /* its own words are around the others */
         for (int i = node->from; i < node->to; i++)
             if (own[i] && tokens.at[i].length) span(&fixed, line->text, tokens, i, i + 1);
         if (print) printf("%d\t%s\t%s\t%s\n", line->number, fixed.length ? fixed.at : "", parts.length ? parts.at : "", phrase_of(node->word, tokens, own));
