@@ -12,6 +12,16 @@ machine give up because MESSAGE
     given value
         dl_fail(where, dl_shown(MESSAGE));
 
+Ends the app here because of MESSAGE, which is said to whoever runs it where errors go, and nothing of the program: for what they did,
+as `give up` is for what the program cannot do. The code it ends with is 1.
+--------------------------------------------------------------------------------------------------------------------------------------
+machine end the app because MESSAGE
+        Never goes on.
+    given text
+        fflush(stdout);
+        fprintf(stderr, "%.*s\n", (int)MESSAGE->length, MESSAGE->at);
+        exit(1);
+
 Ends the app here, with CODE for whoever started it: 0 when all went well, else what went wrong, from 1 to 255. What it said is said.
 Example: end the app with code 0
 -------------------------------------------------------------------------------------------------------------------------------------

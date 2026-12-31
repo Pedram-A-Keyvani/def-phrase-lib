@@ -1,0 +1,557 @@
+`def-phrase describe LINE PROGRAM`: a draft of the comment over the def at LINE, a line for each of its lines. A word written with a
+sign, as `N * 2`, is said as its comment says it, `N times 2`; any other as it is written. Why a def is there is left for its writer.
+=====================================================================================================================================
+
+The program that is looked at, as the compiler tells it: see `A command` in def-phrase's KERNEL.md.
+---------------------------------------------------------------------------------------------------
+A program has asked, files and glossary.
+A source has path and vocabulary.
+A word has phrases, headers, places, holds, body, comment and sentences.
+A role has sets, ends, gives, place and made.
+A sentence has line, text, asks, says and sentences.
+A saying has word, written, given and under.
+
+A line of the draft: what it says, how far in it is, and the line of the program that it says.
+----------------------------------------------------------------------------------------------
+A step has step, depth and line.
+
+What an editor is told.
+-----------------------
+A drafted has phrase, line, draft and steps.
+
+The sentences that a word holds, and the words of its phrase before them, as `otherwise`: none before the first, or "first" when the
+phrase starts with them.
+------------------------------------------------------------------------------------------------------------------------------------
+A block has lead and inside.
+
+One of the values that a def gives, as it is written, and when: its place against a number, `BMI < 18.5`. The sign is empty when it
+cannot be said so.
+-----------------------------------------------------------------------------------------------------------------------------------
+An outcome has value, sign and number.
+
+The words that are said in the program, by their numbers.
+---------------------------------------------------------
+Shared glossary is a new table.
+
+Says the draft for the line that was asked, as JSON for an editor.
+------------------------------------------------------------------
+def describe what is asked of PROGRAM
+    Asked is the asked of PROGRAM.
+    Text is asked at "LINE".
+    Line is text read as a line.
+    Glossary is the glossary of PROGRAM.
+    Word is the word at line of PROGRAM.
+    Phrase1 is the first item of the phrases of word.
+    Steps is what word does.
+    Draft is the few values word gives.
+    Draft is steps as a draft when draft is empty.
+    Draft is draft underlined.
+    End is a line break.
+    If asked at "--json":
+        Draft is "{draft}{end}".
+        Answer is a drafted with phrase phrase1 and line and draft and steps.
+        Say answer as json.
+    Otherwise:
+        Say draft.
+
+The number of the line that was asked, ASKED.
+---------------------------------------------
+def ASKED read as a line
+    End the app because "write `def-phrase describe [--json] LINE [PROGRAM]`: LINE is the number of the def's line"
+    when not ASKED is a line number.
+    ASKED as a number.
+
+Whether TEXT is a number of a line: digits alone, and not 0.
+------------------------------------------------------------
+def TEXT is a line number
+    For each letter in the letters of TEXT:
+        Finish with false when "0123456789" does not contain letter.
+    Both TEXT is not empty and not TEXT as a number = 0.
+
+The word whose def is at LINE of the file that was asked for, when it is one that can be described.
+---------------------------------------------------------------------------------------------------
+def the word at LINE of PROGRAM
+    Source is the first item of the files of PROGRAM.
+    Path is the path of source.
+    For each number in the vocabulary of source:
+        Word is glossary at number.
+        Headers is the headers of word.
+        Headers contains LINE?
+            Said is the first item of the phrases of word.
+            Body is the body of word.
+            End the app because "`{said}` is made anew for each use, from what is written in it: say what it does yourself"
+            when body = "made anew".
+            End the app because "`{said}` is not written in def-phrase: say what it does yourself"
+            when body = "C".
+            Finish with word.
+    End the app because "no word is defined at line {LINE} of {path}: give the line of its `def`".
+
+A line for each of the sentences of WORD, and for those under them. The last says what WORD gives, when it is a value and not
+something done.
+-----------------------------------------------------------------------------------------------------------------------------
+def what WORD does
+    Steps is an empty list.
+    Sentences is the sentences of WORD.
+    Here is 0.
+    For each sentence1 in sentences:
+        Here goes up by 1.
+        Says is the says of sentence1.
+        Start is "".
+        Here = the count of sentences?
+            Start is "gives " when both not the asks of sentence1 and says gives a value.
+        Add the steps of sentence1 to steps at depth 0 after start.
+    Steps.
+
+What SENTENCE does, said after START, then what is under it. What its phrase starts with was done before: the sentence that
+`it did not work?` asks about.
+---------------------------------------------------------------------------------------------------------------------------
+def add the steps of SENTENCE to STEPS at depth DEPTH after START
+    Line is the line of SENTENCE.
+    Deeper is DEPTH + 1.
+    Says is the says of SENTENCE.
+    Blocks is the blocks in says.
+    For each block1 in blocks:
+        The lead of block1 = "first"?
+            For each sentence1 in the inside of block1:
+                Add the steps of sentence1 to STEPS at depth DEPTH after "".
+    Step is what SENTENCE does after START.
+    Add a step with step and depth DEPTH and line to STEPS.
+    For each block1 in blocks:
+        Lead is the lead of block1.
+        Not lead = "first"?
+            Lead is not empty? Add a step with step lead and depth DEPTH and line to STEPS.
+            For each sentence1 in the inside of block1:
+                Add the steps of sentence1 to STEPS at depth deeper after "".
+    For each sentence1 in the sentences of SENTENCE:
+        Add the steps of sentence1 to STEPS at depth deeper after "".
+
+SENTENCE in words, after START.
+-------------------------------
+def what SENTENCE does after START
+    Says is the says of SENTENCE.
+    Said is says in words.
+    Said is the text of SENTENCE when said is empty.
+    "{START}{said}?" when the asks of SENTENCE;
+    otherwise "{START}{said}".
+
+The blocks that SAYING holds, in the order of its phrase.
+---------------------------------------------------------
+def the blocks in SAYING
+    Finish with [] when SAYING is a text.
+    Word is glossary at the word of SAYING.
+    Places is the places of word.
+    Under is the under of SAYING.
+    Blocks is [].
+    Before is [].
+    Begun is false.
+    For each part1 in the words of the first item of the phrases of word:
+        Under has part1?
+            Lead is "".
+            Lead is before joined with " " when blocks is not empty.
+            Lead is "first" when not begun.
+            Add a block with lead and inside under at part1 to blocks.
+        Begun is true.
+        If places contains part1:
+            Before is [].
+        Otherwise:
+            Add part1 to before.
+    Blocks.
+
+Whether SAYING is a value: one that is written, or a word of C that gives one and names nothing.
+------------------------------------------------------------------------------------------------
+def SAYING gives a value
+    SAYING is a text? Finish with true.
+    Word is glossary at the word of SAYING.
+    Finish with false when either not the body of word = "C" or the holds of word is not empty.
+    Both the sets of word is empty and the gives of word is not empty.
+
+What SAYING says, a word with a sign as its comment says it, when that names all its places: only to its first comma, when that is
+enough. Anything else as it is written.
+----------------------------------------------------------------------------------------------------------------------------------
+def SAYING in words
+    Finish with SAYING when SAYING is a text.
+    SAYING has a sign?
+        Word is glossary at the word of SAYING.
+        Said is what the comment of word says first.
+        For each part1 in [the first item of said split exactly by ", ", said]:
+            Filled is part1 completed from SAYING.
+            Finish with filled when filled is not empty.
+    SAYING as it is written.
+
+Whether SAYING is written with a sign: a mark of its own but brackets and commas.
+---------------------------------------------------------------------------------
+def SAYING has a sign
+    For each piece in the pieces of SAYING:
+        For each letter in the letters of piece: finish with true when letter is a sign.
+    False.
+
+What is written of SAYING itself, without what is in its places.
+----------------------------------------------------------------
+def the pieces of SAYING
+    Pieces is an empty list.
+    Written is the written of SAYING.
+    For each here in numbers from 1 to the count of written:
+        Add item here of written to pieces when the remainder of here divided by 2 = 1.
+    Pieces.
+
+Whether LETTER is a mark, not of a word or a text, nor a bracket or a comma.
+----------------------------------------------------------------------------
+def LETTER is a sign
+    Both not LETTER is of a word and "()[],' " does not contain LETTER.
+
+Whether LETTER may be in a word.
+--------------------------------
+def LETTER is of a word
+    "abcdefghijklmnopqrstuvwxyz0123456789_" contains small, where small is LETTER in lower case.
+
+SAYING as it is written, with what is in its places said in words.
+------------------------------------------------------------------
+def SAYING as it is written
+    Finish with SAYING when SAYING is a text.
+    Out is "".
+    Named is false.
+    For each piece in the written of SAYING:
+        Add piece to the end of out when not named.
+        Add part1 to the end of out when named, where part1 is what is in piece of SAYING after out.
+        Named is not named.
+    Out.
+
+What is in the place NAME of SAYING, for the end of BEFORE: in brackets when its words have an `and` or an `or` that were a sign
+as it was written, so that they are not read with the words around them.
+--------------------------------------------------------------------------------------------------------------------------------
+def what is in NAME of SAYING after BEFORE
+    Given is the given of SAYING.
+    Part1 is given at NAME.
+    Said is part1 in words.
+    Finish with said when either BEFORE ends with "(" or not said has an and.
+    Written is the wording of part1.
+    Finish with said when written has an and.
+    "({said})".
+
+Whether TEXT joins two things with `and` or `or`.
+-------------------------------------------------
+def TEXT has an and
+    Either TEXT contains " and " or TEXT contains " or ".
+
+SAYING exactly as it is on its line.
+------------------------------------
+def the wording of SAYING
+    Finish with SAYING when SAYING is a text.
+    Given is the given of SAYING.
+    Out is "".
+    Named is false.
+    For each piece in the written of SAYING:
+        Add piece to the end of out when not named.
+        Add the wording of part1 to the end of out when named, where part1 is given at piece.
+        Named is not named.
+    Out.
+
+SAID with what is in the places of SAYING for their names; an empty text when it does not name each of them.
+------------------------------------------------------------------------------------------------------------
+def SAID completed from SAYING
+    Given is the given of SAYING.
+    Out is "". Word1 is "". Named is an empty list.
+    All is "{SAID} ".
+    For each letter in the letters of all:
+        If letter is of a word:
+            Add letter to the end of word1.
+        Otherwise:
+            Given has word1?
+                Add word1 to named.
+                Word1 is what is in word1 of SAYING after "(".
+            Add word1 to the end of out.
+            Add letter to the end of out.
+            Word1 is "".
+    Finish with "" when the count of named without repeats < the count of the names of given.
+    Out without " " at the end.
+
+What the comment of WORD says first: to the end of its first sentence, or its first `:` or `;`. Words made one for each sign share
+a comment, `A plus B, or A minus B`: each says its own part of it.
+----------------------------------------------------------------------------------------------------------------------------------
+def what the comment of WORD says first
+    Comment is the comment of WORD.
+    Said is the first sentence of the description in comment.
+    Said is the part of said from 9 to the length of said when said starts with "True if ".
+    Parts is [said].
+    Parts is said split exactly by ", or " when the made of WORD > 1.
+    Finish with "" when not the count of parts = the made of WORD.
+    Place is the place of WORD.
+    Part1 is item place of parts.
+    Part1 starting small.
+
+COMMENT to its first example, as one line.
+------------------------------------------
+def the description in COMMENT
+    Kept is an empty list.
+    For each line in COMMENT split exactly by a line break:
+        Finish with kept joined with " " when line starts with "Example:".
+        Add line to kept.
+    Kept joined with " ".
+
+TEXT to the first `.`, `:` or `;` that ends a word and is not inside marks of code.
+-----------------------------------------------------------------------------------
+def the first sentence of TEXT
+    All is "{TEXT} ".
+    Letters is the letters of all.
+    Quoted is false. Out is "". Here is 0.
+    For each letter in the letters of TEXT:
+        Here goes up by 1.
+        Quoted is not quoted when letter = "`".
+        Next is item here + 1 of letters.
+        Ending is whether both ".:;" contains letter and next = " ".
+        Finish with out when both ending and not quoted.
+        Add letter to the end of out.
+    Out.
+
+TEXT for the middle of a sentence: `The item` is `the item`, but a place, `ITEM`, stays.
+----------------------------------------------------------------------------------------
+def TEXT starting small
+    Finish with TEXT when the length of TEXT < 2.
+    Second is letter 2 of TEXT.
+    Finish with TEXT when second = second in upper case.
+    Rest is the part of TEXT from 2 to the length of TEXT.
+    First is letter 1 of TEXT in lower case.
+    "{first}{rest}".
+
+The comment over WORD when it gives one of a few values, each written as it is, in the order they come as its one place grows:
+"underweight", "healthy" or "overweight" for a BMI. An empty text when its sentences are not so.
+------------------------------------------------------------------------------------------------------------------------------
+def the few values WORD gives
+    Outcomes is the outcomes of WORD.
+    Finish with "" when the count of outcomes < 2.
+    Places is the places of WORD.
+    Numbered is whether both the count of places = 1 and outcomes are each against a number.
+    Values is [].
+    Numbered?
+        For each number in the numbers to try for outcomes:
+            Outcome is what outcomes give for number.
+            Add the value of outcome to values.
+    For each outcome in outcomes: add the value of outcome to values.
+    Said is values without repeats as a choice.
+    Names is the mention of each place in places.
+    Names is names joined with " and for ".
+    Said is "{said} for {names}." when places is not empty.
+    Lines is [said].
+    Numbered?
+        For each line in the example of WORD with outcomes: add line to lines.
+    Lines joined with a line break.
+
+What WORD gives, when its sentences are `VALUE when QUESTION.` and then `otherwise VALUE.`, or `finish with VALUE when QUESTION.` and
+then a value, each written as it is, in the order of its lines. An empty list when they are not so.
+-------------------------------------------------------------------------------------------------------------------------------------
+def the outcomes of WORD
+    Outcomes is [].
+    For each sentence1 in the sentences of WORD:
+        Finish with [] when either the asks of sentence1 or the sentences of sentence1 is not empty.
+        Finish with [] when outcomes has its last.
+        Says is the says of sentence1.
+        Outcome is what says gives for WORD.
+        Finish with [] when the value of outcome is empty.
+        Add outcome to outcomes.
+    Finish with [] when not outcomes has its last.
+    Outcomes.
+
+Whether the last of OUTCOMES is one for all that the others are not for.
+------------------------------------------------------------------------
+def OUTCOMES has its last
+    Finish with false when OUTCOMES is empty.
+    The sign of the last item of OUTCOMES = "otherwise".
+
+The outcome that SAYING, a sentence of WORD, is; one with an empty value when it is none.
+-----------------------------------------------------------------------------------------
+def what SAYING gives for WORD
+    None is an outcome with value "" and sign "" and number 0.
+    SAYING is a text?
+        Finish with an outcome with value SAYING and sign "otherwise" and number 0
+        when SAYING is written out.
+    Finish with none when SAYING is a text.
+    Rule is glossary at the word of SAYING.
+    Phrase1 is the first item of the phrases of rule.
+    Given is the given of SAYING.
+    Finish with none when not given has "RULE".
+    Value is given at "RULE".
+    Phrase1 = "RULE when QUESTION"?
+        Finish with none when value is a text.
+        Finisher is glossary at the word of value.
+        Finish with none when not the ends of finisher.
+        Values is what is in the places of value.
+        Finish with none when not the count of values = 1.
+        Value is the first item of values.
+    Finish with none when value is a table.
+    Finish with none when value is not written out.
+    Finish with an outcome with value and sign "otherwise" and number 0
+    when phrase1 = "otherwise RULE.".
+    Finish with none when not phrase1 is one of ["RULE when QUESTION", "RULE when QUESTION."].
+    Outcome is an outcome with value and sign "none" and number 0.
+    Compare question for WORD into outcome, where question is given at "QUESTION".
+    Outcome.
+
+What is in each of the places of SAYING, in the order they are written.
+-----------------------------------------------------------------------
+def what is in the places of SAYING
+    Given is the given of SAYING.
+    Values is [].
+    For each name in the names of given: add given at name to values.
+    Values.
+
+Whether TEXT is a value written out: a text in quotes or a number.
+------------------------------------------------------------------
+def TEXT is written out
+    Finish with false when TEXT is empty.
+    First is letter 1 of TEXT.
+    Either "'0123456789" contains first or first = a quotation mark.
+
+QUESTION as the place of WORD against a number, `BMI < 18.5` or `18.5 > BMI`, kept in OUTCOME.
+----------------------------------------------------------------------------------------------
+def compare QUESTION for WORD into OUTCOME
+    Finish when QUESTION is a text.
+    Pieces is the pieces of QUESTION.
+    Sign is pieces joined with "".
+    Sign is sign trimmed.
+    Finish when not sign is one of ["<", "<=", ">", ">=", "="].
+    Values is what is in the places of QUESTION.
+    Finish when not the count of values = 2.
+    Place is item 1 of values. Number is item 2 of values.
+    Finish when either place is a table or number is a table.
+    Place is written out?
+        Sign is sign the other way round.
+        Number is item 1 of values. Place is item 2 of values.
+    Finish when either not number is a number written out or not name is one of the places of WORD,
+    where name is place in upper case.
+    The sign of OUTCOME is sign.
+    The number of OUTCOME is number as a number.
+
+SIGN between the two in the other order: 3 < 5 is 5 > 3.
+--------------------------------------------------------
+def SIGN the other way round
+    SIGN with ">" replaced by "<" when SIGN contains ">";
+    otherwise SIGN with "<" replaced by ">".
+
+Whether TEXT is a number, written out.
+--------------------------------------
+def TEXT is a number written out
+    Finish with false when TEXT is empty.
+    "0123456789" contains letter 1 of TEXT.
+
+Whether each of OUTCOMES but the last is for a place against a number.
+----------------------------------------------------------------------
+def OUTCOMES are each against a number
+    For each outcome in OUTCOMES: finish with false when the sign of outcome = "none".
+    True.
+
+Which of OUTCOMES there is when the place is NUMBER: the first whose question holds, else the last.
+---------------------------------------------------------------------------------------------------
+def what OUTCOMES give for NUMBER
+    For each outcome in OUTCOMES:
+        Sign is the sign of outcome. Limit is the number of outcome.
+        Finish with outcome when both sign = "<" and NUMBER < limit.
+        Finish with outcome when both sign = "<=" and NUMBER <= limit.
+        Finish with outcome when both sign = ">" and NUMBER > limit.
+        Finish with outcome when both sign = ">=" and NUMBER >= limit.
+        Finish with outcome when both sign = "=" and NUMBER = limit.
+    The last item of OUTCOMES.
+
+The numbers of OUTCOMES, from the smallest.
+-------------------------------------------
+def the limits of OUTCOMES
+    Limits is [].
+    For each outcome in OUTCOMES:
+        Add the number of outcome to limits when not the sign of outcome = "otherwise".
+    Limits sorted.
+
+A round number between each two numbers of LIMITS, those not included.
+----------------------------------------------------------------------
+def the numbers between LIMITS
+    Between is [].
+    Low is the first item of LIMITS.
+    For each high in LIMITS:
+        Middle is (low + high) / 2.
+        Whole is middle rounded.
+        Middle is whole when both whole > low and whole < high.
+        Add middle to between when low < high.
+        Low is high.
+    Between.
+
+What to try for each of OUTCOMES: the numbers they are against, those between them, and one below and one above them all.
+-------------------------------------------------------------------------------------------------------------------------
+def the numbers to try for OUTCOMES
+    Limits is the limits of OUTCOMES.
+    Tried is the numbers between limits.
+    For each limit in limits: add limit to tried.
+    Lowest is the first item of limits. Highest is the last item of limits.
+    Below is lowest rounded down. Above is highest rounded down.
+    Add below - 1 to tried.
+    Add above + 1 to tried.
+    Tried sorted.
+
+An example of WORD that gives the last of OUTCOMES, for a number between two of theirs when one does: no line when none does.
+-----------------------------------------------------------------------------------------------------------------------------
+def the example of WORD with OUTCOMES
+    Phrase1 is the first item of the phrases of WORD.
+    Name is the first item of the places of WORD.
+    Value is the value of the last item of OUTCOMES.
+    Limits is the limits of OUTCOMES.
+    Tried is the numbers between limits.
+    For each number in the numbers to try for OUTCOMES: add number to tried.
+    For each number in tried:
+        Outcome is what OUTCOMES give for number.
+        Said is phrase1 with name replaced by "{number}".
+        Finish with ["Example: {said}", "         → {value}"]
+        when the sign of outcome = "otherwise".
+    [].
+
+VALUES joined as a choice of one: `1, 2 or 3`.
+----------------------------------------------
+def VALUES as a choice
+    Finish with item 1 of VALUES when the count of VALUES = 1.
+    Last is the last item of VALUES.
+    Size is the count of VALUES.
+    Most is the first count1 items of VALUES, where count1 is size - 1.
+    Others is most joined with ", ".
+    "{others} or {last}".
+
+NAME, a place, after `a` or `an` as it is said: `a BMI`, `an AGE`, `an N`.
+--------------------------------------------------------------------------
+def the mention of NAME
+    Vowels is "AEIOU" if the length of NAME > 1 otherwise "AEFHILMNORSX".
+    Article is "an" if vowels contains letter 1 of NAME otherwise "a".
+    "{article} {NAME}".
+
+STEPS a line each, as far in as each is.
+----------------------------------------
+def STEPS as a draft
+    Lines is [].
+    For each step1 in STEPS:
+        Step is the step of step1.
+        Repeat the depth of step1 times: step is "    {step}".
+        Add step to lines.
+    Lines joined with a line break.
+
+DRAFT with marks under it, as wide as its widest line, so that it is a comment.
+-------------------------------------------------------------------------------
+def DRAFT underlined
+    Widest is 3.
+    For each line in DRAFT split exactly by a line break:
+        Widest is the length of line when the length of line > widest.
+    Marks is "".
+    Repeat widest times: add "-" to the end of marks.
+    End is a line break.
+    "{DRAFT}{end}{marks}".
+
+resources
+    comparison
+    console
+    errors
+    formats
+    grammar
+    forms
+    joined
+    kernel
+    kinds
+    lists
+    logic
+    math
+    numbers
+    tables
+    text
+    things

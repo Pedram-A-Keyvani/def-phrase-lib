@@ -11,8 +11,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - **`money` is a new chapter**: an amount is a whole number of cents, so nothing is ever a cent off. `12.50 euros`, `price as euros`, and shares that add
   up to the whole again: `bill shared among 3`, `bill shared by [50, 30, 20]`. A part of a cent is an error until it is said how it is rounded.
 - `NUMBER rounded half up`, in `math`, as bills are rounded; `rounded` takes the even one of the two.
-- **`def-phrase check` is told in def-phrase**, in `grammar/commands/check.def`. Its C is gone.
-- `end the app with code CODE`, in `errors`: an app that says to whoever started it how it went.
+- **`def-phrase check` and `describe` are told in def-phrase**, in `grammar/commands/`. Their C is gone.
+- `def-phrase describe` says the sentence that `it did not work?` or `until it` is about, which it left out.
+- `end the app with code CODE` and `end the app because MESSAGE`, in `errors`: how an app says to whoever runs it how it went, with nothing of its
+  own lines.
+- What the compiler tells a library is as it was written: spaces at the ends of a text were lost. It is read six times as fast.
 - Compiling is faster: `black-jack` in 30 ms instead of 40, `website` in 49 instead of 114. A sentence such as `words is the words of TEXT` had the whole
   library read each time, to see what else might say it.
 - A word for each pair, with two `for each`, is one phrase in the index, not hundreds.

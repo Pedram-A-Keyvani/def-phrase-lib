@@ -28,77 +28,58 @@ machine the records of the compiler
         free(data);
         return text;
 
-VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
---------------------------------------------------------------------------------------
-def VALUE from a record
-    Finish with VALUE when VALUE does not contain "\".
-    Pieces is an empty list.
-    For each piece in VALUE split exactly by "\\":
-        Piece is piece with "\t" replaced by a tab.
-        Piece is piece with "\n" replaced by a line break.
-        Add piece with "\" replaced by an empty text to pieces.
-    Pieces joined with "\".
+The text from one letter of a record to another: \\, \t and \n in it are a backslash, a tab and a line break again.
+-------------------------------------------------------------------------------------------------------------------
+shared c
+    static dl_text from_record(const char *from, const char *to) {
+        if (!memchr(from, '\\', to - from)) return dl_text_new(from, to - from);
+        char *said = dl_allocate(NULL, to - from, 1);
+        size_t length = 0;
+        for (; from < to; from++) said[length++] = *from != '\\' || ++from == to ? *from : *from == 't' ? '\t' : *from == 'n' ? '\n' : *from;
+        dl_text text = dl_text_new(said, length);
+        free(said);
+        return text;
+    }
 
-The value of the record at place AT of RECORDS, with what is inside it.
------------------------------------------------------------------------
-def the record AT of RECORDS
+TEXT of a record as it was before it was written there.
+-------------------------------------------------------
+machine TEXT from a record
+    given text, gives text
+        return from_record(TEXT->at, TEXT->at + TEXT->length);
+
+The values that RECORDS tell, as one table: a record is in the one before it that is a level less deep. The compiler tells tens of
+thousands of them, each time a command or a line runs that reads `self`, so this is C.
+----------------------------------------------------------------------------------------------------------------------------------
+machine the values told by RECORDS
         Only in this chapter.
-    Record is item AT of RECORDS.
-    Kind is item 3 of record.
-    Written is item 4 of record.
-    A new table filled from record AT of RECORDS when kind = "t";
-    an empty list filled from record AT of RECORDS when kind = "l";
-    written as a number when either kind = "i" or kind = "f";
-    written = "1" when kind = "b";
-    written from a record when kind = "s";
-    otherwise a new table at an empty text.
-
-The place of the first record that is not read yet: what is inside a record is read with it, so each is read once.
-------------------------------------------------------------------------------------------------------------------
-Shared reached is 0.
-
-INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS.
-At place 0 there is none: those at depth 0 go in.
----------------------------------------------------------------------------------------
-def INSIDE filled from record AT of RECORDS
-        Only in this chapter.
-    All is INSIDE.
-    Depth is the depth of record AT of RECORDS.
-    Reached is AT + 1.
-    Repeat while the depth of record reached of RECORDS > depth:
-        Here is reached.
-        Reached is here + 1.
-        All is a list?
-            Add the record here of RECORDS to all.
-        All is a table?
-            Put the record here of RECORDS in all at the name of record here of RECORDS.
-    All.
-
-How deep the record at place AT of RECORDS is: -1 where there is none, as at place 0 and past
-the last one.
----------------------------------------------------------------------------------------------
-def the depth of record AT of RECORDS
-        Only in this chapter.
-    -1 when either AT < 1 or AT > the count of RECORDS;
-    otherwise item 1 of item AT of RECORDS as a number.
-
-The name of the record at place AT of RECORDS, as it was before the record wrote it.
-------------------------------------------------------------------------------------
-def the name of record AT of RECORDS
-        Only in this chapter.
-    Item 2 of item AT of RECORDS, from a record.
+    given text, gives table
+        dl_table all = dl_table_new();
+        dl_value holders[1000] = {dl_of_table(all)}; /* the last table or list of each depth */
+        const char *at = RECORDS->at, *end = at + RECORDS->length;
+        for (const char *line; at < end; at = line + 1) {
+            line = memchr(at, '\n', end - at);
+            char *name;
+            const long depth = strtol(at, &name, 10);
+            const char *kind = line ? memchr(++name, '\t', line - name) : NULL;
+            if (!kind || line - kind < 3 || depth < 0 || depth > 998) dl_error(where, "this is no record of the compiler");
+            const char *said = kind + 3;
+            dl_value value = kind[1] == 't' ? dl_of_table(dl_table_new()) : kind[1] == 'l' ? dl_of_list(dl_list_new())
+                : kind[1] == 's' ? dl_of_text(from_record(said, line)) : kind[1] == 'i' ? dl_int(strtoll(said, NULL, 10))
+                : kind[1] == 'f' ? dl_float(strtod(said, NULL)) : kind[1] == 'b' ? dl_bool(*said == '1') : dl_nothing();
+            holders[depth + 1] = value;
+            if (holders[depth].tag == DL_LIST) dl_list_add(holders[depth].as.list, value);
+            else if (holders[depth].tag == DL_TABLE) {
+                dl_text called = from_record(name, kind);
+                dl_table_put(holders[depth].as.table, called, value);
+                dl_drop(dl_of_text(called));
+            } else dl_error(where, "this is no record of the compiler");
+        }
+        return all;
 
 `self` as the compiler has it.
 ------------------------------
 def the language as it is
-    Found is an empty list.
-    For each line in the records of the compiler split by a line break:
-        Fields is line split by a tab.
-        The count of fields = 3?
-            Add an empty text to fields.
-        The count of fields = 4?
-            Add fields to found.
-    A new table filled from record 0 of found.
+    The values told by the records of the compiler.
 
 The program a command was asked about, for one that is told in def-phrase: see `A command` in KERNEL.md.
 --------------------------------------------------------------------------------------------------------

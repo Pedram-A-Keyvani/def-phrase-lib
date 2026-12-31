@@ -4,11 +4,11 @@ either vocabulary, said again and again, or a step of the job, said once to name
 
 The program that is looked at, as the compiler tells it: see `A command` in def-phrase's KERNEL.md.
 ---------------------------------------------------------------------------------------------------
-A program has start and files.
-A source has path, name, vocabulary, block and calls.
+A program has start, files and glossary.
+A source has path, name, vocabulary, block and sentences.
 A word has phrases, headers, line, places, uses, origin, comment and block.
-A sentence has line, text and block.
-A call has line, text, phrases and given.
+A sentence has line, text, block, says and sentences.
+A saying has word, written, given and under.
 
 A sentence, and the file it is in. One with no text stands between two blocks.
 ------------------------------------------------------------------------------
@@ -19,9 +19,14 @@ What was found: a line of a file, and what would be cleaner there.
 A finding has file, line and advice.
 Shared findings is [].
 
+The words that are said in the program, by their numbers.
+---------------------------------------------------------
+Shared glossary is a new table.
+
 Says all that could be cleaner in PROGRAM, a line each, and how many there are. The app ends with 1 when there is one.
 ----------------------------------------------------------------------------------------------------------------------
 def say what is unclean in PROGRAM
+    Glossary is the glossary of PROGRAM.
     For each source in the files of PROGRAM: look at source.
     The start of PROGRAM is not empty? Look at the story of PROGRAM.
     Look at repeats in PROGRAM.
@@ -47,7 +52,8 @@ The words that SOURCE defines, but those that a line of it made: nobody says the
 -------------------------------------------------------------------------------------------
 def the own words of SOURCE
     Own is an empty list.
-    For each word in the vocabulary of SOURCE:
+    For each number in the vocabulary of SOURCE:
+        Word is glossary at number.
         Add word to own when not the origin of word = "made by a line".
     Own.
 
@@ -59,8 +65,10 @@ def look at SOURCE
         Look at the phrases of word in file.
         Look at the comment of word in file.
         Look at the use of word in file.
-        Look at the calls of word in file.
-    Look at the calls of SOURCE in file.
+        Sentences is the sentences of word.
+        Look at what sentences say in file.
+    Sentences is the sentences of SOURCE.
+    Look at what sentences say in file.
 
 A phrase of more than 6 words is hard to say.
 ---------------------------------------------
@@ -95,26 +103,45 @@ def look at the use of WORD in FILE
         Advise "`{said}` is used once and takes {takes} things: give it one table of them, or let it do less"
         at line of FILE.
 
-A place that is called as its value takes it from its name: `with bet` says `with bet bet`.
--------------------------------------------------------------------------------------------
-def look at the calls of TELLER in FILE
-    For each call1 in the calls of TELLER:
-        Line is the line of call1.
-        Given is the given of call1.
-        For each place in the names of given:
-            Value is given at place.
-            Advise "`{value} {value}`: say it once, `{value}`, and it is the value of that name"
-            at line of FILE
-            when call1 says value twice for place.
+What is given in the places of what SENTENCES say, and of those under them. One of a package is not looked at, but what is in it.
+---------------------------------------------------------------------------------------------------------------------------------
+def look at what SENTENCES say in FILE
+    For each sentence1 in SENTENCES:
+        Says is the says of sentence1.
+        Place is the line of sentence1.
+        Place is 0 when sentence1 has "path".
+        Look at saying says at line place of FILE.
+        Under is the sentences of sentence1.
+        Look at what under say in FILE.
 
-Whether CALL says VALUE for its place PLACE and before it, where its phrase has the name of that place.
--------------------------------------------------------------------------------------------------------
-def CALL says VALUE twice for PLACE
-    Said is the text of CALL.
-    " {said} " does not contain " {VALUE} {VALUE} "? Finish with false.
-    For each phrase1 in the phrases of CALL:
-        Finish with true when both VALUE in upper case = PLACE and " {phrase1} "
-        contains " {VALUE} {PLACE} ".
+What is in the places of SAYING, a phrase with what it is given, or a value as it is written.
+---------------------------------------------------------------------------------------------
+def look at saying SAYING at line LINE of FILE
+    SAYING is a table?
+        Before is "".
+        Given is the given of SAYING.
+        For each piece in the written of SAYING:
+            If given has piece:
+                Value is given at piece.
+                Advise "`{value} {value}`: say it once, `{value}`, and it is the value of that name"
+                at LINE of FILE
+                when both LINE > 0 and value is said twice for piece of SAYING after before.
+                Look at saying value at line LINE of FILE.
+            Otherwise:
+                Before is piece.
+        Under is the under of SAYING.
+        For each name in the names of under:
+            Sentences is under at name.
+            Look at what sentences say in FILE.
+
+Whether VALUE is the name of its place PLACE of SAYING, and is said BEFORE it too, where the phrase has that name.
+------------------------------------------------------------------------------------------------------------------
+def VALUE is said twice for PLACE of SAYING after BEFORE
+    Finish with false when either VALUE is a table or not VALUE in upper case = PLACE.
+    " {BEFORE}" does not end with " {VALUE} "? Finish with false.
+    Word is glossary at the word of SAYING.
+    For each phrase1 in the phrases of word:
+        Finish with true when " {phrase1} " contains " {VALUE} {PLACE} ".
     False.
 
 An app is its story, the file it starts in, and its chapters, each a folder of its own: the story has no words of its own, and
@@ -155,7 +182,7 @@ Sentences that come again, in the same order, are a word not written yet. Where 
 places that start alike are compared.
 --------------------------------------------------------------------------------------------------------------------------------
 def look at repeats in PROGRAM
-    Places is the sentences of PROGRAM.
+    Places is every sentence of PROGRAM.
     Last is the count of places.
     Starts is a new table.
     For each here in numbers from 2 to last:
@@ -195,7 +222,7 @@ def how long PLACES repeat THERE at HERE
 
 The sentences of all the words of PROGRAM, then those of its files, one block after another.
 --------------------------------------------------------------------------------------------
-def the sentences of PROGRAM
+def every sentence of PROGRAM
     Places is an empty list.
     For each source in the files of PROGRAM:
         For each word in the own words of source: keep the block of word of source in places.

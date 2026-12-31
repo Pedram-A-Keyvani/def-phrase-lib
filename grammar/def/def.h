@@ -28,8 +28,6 @@ static void index_words(Program *program, bool for_models); /* every phrase of t
 static void write_indexes(Program *program); /* `def-phrase index --write`: write each library package's standard find index */
 static void plan_words(Program *program, const char *plan, bool json); /* `def-phrase plan`: a program drafted from a plan */
 static void help_commands(void); /* `def-phrase help`: the commands of the language */
-/* describe.c: `def-phrase describe`, a draft of the comment over the def at line AT of the program's file */
-static void describe_def(Program *program, const char *at, bool json);
 static const char *suggest(Program *program, const Line *line); /* "" when nothing is close */
 /* a line nothing reads, written as phrases would say it: the best first, each with the resources it needs */
 typedef struct { const char *text, *uses; } Rewrite;

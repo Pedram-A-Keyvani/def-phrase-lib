@@ -4,6 +4,9 @@ phrase give up because MESSAGE
 description Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not go on, nor the words that asked for it, until a sentence asks whether `it did not work?`; when none does, the program stops and says MESSAGE.
 example give up because "no " 1 + 1 → error: no 2
 
+phrase end the app because MESSAGE
+description Ends the app here because of MESSAGE, which is said to whoever runs it where errors go, and nothing of the program: for what they did, as `give up` is for what the program cannot do. The code it ends with is 1.
+
 phrase end the app with code CODE
 description Ends the app here, with CODE for whoever started it: 0 when all went well, else what went wrong, from 1 to 255. What it said is said.
 example end the app with code 0
