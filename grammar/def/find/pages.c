@@ -39,7 +39,8 @@ static void add_entry(Text *out, const PhraseAt *at, const Map *before) {
 /* writes the find index of PACKAGE from its PHRASES, keeping `last` and the alias lines it had before */
 static void write_index(const Package *package, const List *phrases) {
     const char *path = form("%s/find.index", package->folder);
-    const IndexRead old = is_there(path) ? index_read(package, path) : (IndexRead){0};
+    struct stat there;
+    const IndexRead old = !stat(path, &there) ? index_read(package, path) : (IndexRead){0};
     Map before = {0};
     each(IndexEntry, entry, &old.entries) if (!map_get(&before, entry->phrase)) map_put(&before, entry->phrase, entry);
     Text out = {0};
