@@ -10,6 +10,10 @@ example 22.857 rounded to 1 place → 22.9
 
 phrase NUMBER rounded
 
+phrase NUMBER rounded half up
+description NUMBER as the nearest whole number, as bills round it: a half goes away from 0, where `rounded` takes the even one of the two.
+example 2.5 rounded half up → 3 Example: -2.5 rounded half up → -3
+
 phrase NUMBER rounded down
 description NUMBER as the whole number just below it, or as it is when it is whole.
 example 3.7 rounded down → 3

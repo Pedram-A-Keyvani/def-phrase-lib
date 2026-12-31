@@ -46,6 +46,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `formulas` | as mathematics writes it: `x²`, `√`, `∑`, `π`, `×`, `÷`, `n!`, `\|x\|`, `≤`, `≠`, `∈` |
 | `numbers` | a text as a number |
 | `units` | `5 km in miles`, `weight pounds in kg`, `90 minutes in hours`, `20 celsius in fahrenheit` |
+| `money` | whole cents, never one off: `12.50 euros`, `price as euros`, `bill shared among 3` |
 | `number-words` | numbers in words: `two thousand three hundred` |
 
 | Texts, lists and tables | |

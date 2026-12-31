@@ -1,0 +1,163 @@
+Amounts of money, never a cent off. An amount is a whole number of cents: `12.50 euros` is 1250, so amounts are added, compared and
+sorted as any whole numbers are, and `price as euros` shows one. A part of a cent is an error, until it is said how it is rounded:
+`19 percent of price, rounded half up`. An amount does not know its currency, so keep those of each apart.
+===================================================================================================================================
+
+An amount of money, in cents: of euros, dollars or pounds.
+Example: 12.50 euros
+         → 1250
+Example: 19.99 dollars
+         → 1999
+Example: 0.125 pounds
+         → error: 0.125 has a part of a cent
+----------------------------------------------------------
+def AMOUNT CURRENCY
+        For each CURRENCY in [euros, euro, dollars, dollar, pounds, pound].
+    The cents of AMOUNT.
+    Proofs:
+    The result is a number.
+
+An amount of a few cents.
+Example: 1 euro + 5 cents
+         → 105
+-------------------------
+def COUNT cents
+def COUNT cent
+    Refuse a part of a cent in COUNT.
+    COUNT.
+
+Gives up when CENTS is not a whole number of cents.
+---------------------------------------------------
+def refuse a part of a cent in CENTS
+        Only in this chapter.
+    Give up because "{CENTS} cents has a part of a cent: say how it is rounded, as in `19 percent of price, rounded half up`"
+    when CENTS is not a whole number.
+
+AMOUNT, of any currency with a hundred cents, in cents. It is for a word of your own, as `def AMOUNT francs`.
+Example: the cents of 0.07
+         → 7
+-------------------------------------------------------------------------------------------------------------
+def the cents of AMOUNT
+    Cents is AMOUNT * 100, rounded.
+    Give up because "{AMOUNT} has a part of a cent: say how it is rounded, as in `price rounded to 2 places`"
+    when not cents / 100 = AMOUNT.
+    Cents.
+    Proofs:
+    The result is a number.
+
+The amount CENTS as it is written, with its sign.
+Example: 123456 as euros
+         → "€1,234.56"
+Example: 5 as dollars
+         → "$0.05"
+-------------------------------------------------
+def CENTS as CURRENCY
+        For each CURRENCY SIGN in [euros €, dollars $, pounds £].
+    CENTS as money with "SIGN".
+    Proofs:
+    The result is a text.
+
+The amount CENTS as it is written, with the sign SIGN before it. It is for a word of your own, as `def CENTS as francs`.
+Example: -250 as money with "CHF "
+         → "-CHF 2.50"
+Example: 2.5 as money with "€"
+         → error: 2.5 cents has a part of a cent
+------------------------------------------------------------------------------------------------------------------------
+def CENTS as money with SIGN
+    Refuse a part of a cent in CENTS.
+    Size is the absolute value of CENTS.
+    Minus is "-" if CENTS < 0 otherwise "".
+    "{minus}{SIGN}{units}.{rest}",
+    where units is the whole part of size divided by 100, with commas,
+    and rest is the digits of size under 100.
+    Proofs:
+    The result is a text.
+
+The whole number NUMBER with a comma before each three digits.
+Example: 1234567 with commas
+         → "1,234,567"
+--------------------------------------------------------------
+def NUMBER with commas
+        Only in this chapter.
+    NUMBER as a text when NUMBER < 1000;
+    otherwise "{thousands},{rest}",
+    where thousands is the whole part of NUMBER divided by 1000, with commas,
+    and rest is the digits of NUMBER under 1000.
+    Proofs:
+    The result is a text.
+
+What the last digits of the whole number NUMBER are, those that count under SCALE: 10, 100 or 1000, with each 0.
+Example: the digits of 1205 under 100
+         → "05"
+----------------------------------------------------------------------------------------------------------------
+def the digits of NUMBER under SCALE
+        SCALE > 0.
+        Only in this chapter.
+    Digits is SCALE + the remainder of NUMBER divided by SCALE.
+    The part of digits from 2 to the length of digits.
+    Proofs:
+    The result is a text.
+
+AMOUNT in COUNT shares that add up to it again: where it does not divide, the first ones are a cent more.
+Example: 100 shared among 3
+         → [34, 33, 33]
+Example: -100 shared among 3
+         → [-33, -33, -34]
+---------------------------------------------------------------------------------------------------------
+def AMOUNT shared among COUNT
+    Give up because "it is shared among 1 or more, not {COUNT}" when COUNT < 1.
+    Refuse a part of a cent in AMOUNT.
+    Least is (AMOUNT / COUNT) rounded down.
+    Left is AMOUNT - least * COUNT.
+    Shares is an empty list.
+    For each place in numbers from 1 to COUNT:
+        Add least + more to shares, where more is 1 if place <= left otherwise 0.
+    Shares.
+    Proofs:
+    The result is a list.
+
+AMOUNT in shares as large as PARTS say, one for each, that add up to it again. Each is less than a cent off.
+Example: 1000 shared by [50, 30, 20]
+         → [500, 300, 200]
+Example: 100 shared by [1, 1, 1]
+         → [33, 34, 33]
+------------------------------------------------------------------------------------------------------------
+def AMOUNT shared by PARTS
+    Refuse a part of a cent in AMOUNT.
+    All is the sum of PARTS.
+    Give up because "money is shared by 1 part or more, not none" when PARTS is empty.
+    Shares is an empty list.
+    Given is 0.
+    Reached is 0.
+    For each part in PARTS:
+        Give up because "money is shared by parts of 0 or more, not {part}" when part < 0.
+        Reached is reached + part.
+        Due is what reached parts of all get of AMOUNT.
+        Add due - given to shares.
+        Given is due.
+    Shares.
+    Proofs:
+    The result is a list.
+
+What COUNT parts get of AMOUNT, when it has ALL parts, to the nearest cent.
+Example: what 2 parts of 3 get of 100
+         → 67
+---------------------------------------------------------------------------
+def what COUNT parts of ALL get of AMOUNT
+        Only in this chapter.
+    Give up because "the parts that money is shared by add up to 0" when ALL = 0.
+    (AMOUNT * COUNT / ALL) rounded.
+    Proofs:
+    The result is a number.
+
+resources
+    grammar
+    comparison
+    errors
+    forms
+    joined
+    kinds
+    lists
+    logic
+    math
+    text

@@ -1,0 +1,17 @@
+€17.29
+€3.29 of tax, €20.58 in all
+€6.86
+€6.86
+€6.86
+True
+2058
+True
+-$0.05
+£1,234,567.89
+CHF 0.01
+1.005 has a part of a cent: say how it is rounded, as in `price rounded to 2 places`
+328.51 cents has a part of a cent: say how it is rounded, as in `19 percent of price, rounded half up`
+it is shared among 1 or more, not 0
+money is shared by parts of 0 or more, not -1
+the parts that money is shared by add up to 0
+money is shared by 1 part or more, not none

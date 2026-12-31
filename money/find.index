@@ -1,0 +1,64 @@
+def-phrase index v1
+
+phrase AMOUNT euros
+description An amount of money, in cents: of euros, dollars or pounds.
+example 12.50 euros → 1250 Example: 19.99 dollars → 1999 Example: 0.125 pounds → error: 0.125 has a part of a cent
+
+phrase AMOUNT euro
+description An amount of money, in cents: of euros, dollars or pounds.
+example 12.50 euros → 1250 Example: 19.99 dollars → 1999 Example: 0.125 pounds → error: 0.125 has a part of a cent
+
+phrase AMOUNT dollars
+description An amount of money, in cents: of euros, dollars or pounds.
+example 12.50 euros → 1250 Example: 19.99 dollars → 1999 Example: 0.125 pounds → error: 0.125 has a part of a cent
+
+phrase AMOUNT dollar
+description An amount of money, in cents: of euros, dollars or pounds.
+example 12.50 euros → 1250 Example: 19.99 dollars → 1999 Example: 0.125 pounds → error: 0.125 has a part of a cent
+
+phrase AMOUNT pounds
+description An amount of money, in cents: of euros, dollars or pounds.
+example 12.50 euros → 1250 Example: 19.99 dollars → 1999 Example: 0.125 pounds → error: 0.125 has a part of a cent
+
+phrase AMOUNT pound
+description An amount of money, in cents: of euros, dollars or pounds.
+example 12.50 euros → 1250 Example: 19.99 dollars → 1999 Example: 0.125 pounds → error: 0.125 has a part of a cent
+
+phrase COUNT cents
+description An amount of a few cents.
+example 1 euro + 5 cents → 105
+
+phrase COUNT cent
+description An amount of a few cents.
+example 1 euro + 5 cents → 105
+
+phrase the cents of AMOUNT
+description AMOUNT, of any currency with a hundred cents, in cents. It is for a word of your own, as `def AMOUNT francs`.
+example the cents of 0.07 → 7
+
+phrase CENTS as euros
+description The amount CENTS as it is written, with its sign.
+example 123456 as euros → "€1,234.56" Example: 5 as dollars → "$0.05"
+alias show a price with its sign format an amount of money
+
+phrase CENTS as dollars
+description The amount CENTS as it is written, with its sign.
+example 123456 as euros → "€1,234.56" Example: 5 as dollars → "$0.05"
+
+phrase CENTS as pounds
+description The amount CENTS as it is written, with its sign.
+example 123456 as euros → "€1,234.56" Example: 5 as dollars → "$0.05"
+
+phrase CENTS as money with SIGN
+description The amount CENTS as it is written, with the sign SIGN before it. It is for a word of your own, as `def CENTS as francs`.
+example -250 as money with "CHF " → "-CHF 2.50" Example: 2.5 as money with "€" → error: 2.5 cents has a part of a cent
+
+phrase AMOUNT shared among COUNT
+description AMOUNT in COUNT shares that add up to it again: where it does not divide, the first ones are a cent more.
+example 100 shared among 3 → [34, 33, 33] Example: -100 shared among 3 → [-33, -33, -34]
+alias split the bill between 3 people
+
+phrase AMOUNT shared by PARTS
+description AMOUNT in shares as large as PARTS say, one for each, that add up to it again. Each is less than a cent off.
+example 1000 shared by [50, 30, 20] → [500, 300, 200] Example: 100 shared by [1, 1, 1] → [33, 34, 33]
+alias split an amount by percentages

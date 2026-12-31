@@ -1,0 +1,50 @@
+A bill: added, taxed, shared and shown, and never a cent off
+============================================================
+Prices is [12.50 euros, 3.99 euros, 80 cents].
+Total is the sum of prices.
+Say total as euros.
+Tax is 19 percent of total, rounded half up.
+Bill is total + tax.
+Say "{tax as euros} of tax, {bill as euros} in all".
+Shares is bill shared among 3.
+For each share in shares:
+    Say share as euros.
+Say (the sum of shares) = bill.
+Say the sum of parts, where parts is bill shared by [0.5, 0.3, 0.2].
+Say 0.1 euros + 0.2 euros = 0.3 euros.
+Say -5 as dollars.
+Say 123456789 as pounds.
+Say 1 as money with "CHF ".
+
+What is no amount of money
+--------------------------
+Say 1.005 euros.
+It did not work?
+    Say the reason.
+Say 19 percent of total, as euros.
+It did not work?
+    Say the reason.
+Say bill shared among 0.
+It did not work?
+    Say the reason.
+Say bill shared by [1, -1, 1].
+It did not work?
+    Say the reason.
+Say bill shared by [0].
+It did not work?
+    Say the reason.
+Say bill shared by [].
+It did not work?
+    Say the reason.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/comparison
+    lib/forms
+    lib/joined
+    lib/lists
+    lib/logic
+    lib/math
+    lib/money

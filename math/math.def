@@ -25,6 +25,16 @@ machine NUMBER rounded
     NUMBER rounded >= 0 when NUMBER >= 0.
     0 >= NUMBER rounded when 0 >= NUMBER.
 
+NUMBER as the nearest whole number, as bills round it: a half goes away from 0, where `rounded` takes the even one of the two.
+Example: 2.5 rounded half up
+         → 3
+Example: -2.5 rounded half up
+         → -3
+------------------------------------------------------------------------------------------------------------------------------
+def NUMBER rounded half up
+    (NUMBER + 0.5) rounded down when NUMBER >= 0;
+    otherwise (NUMBER - 0.5) rounded up.
+
 NUMBER as the whole number just below it, or as it is when it is whole.
 Example: 3.7 rounded down
          → 3

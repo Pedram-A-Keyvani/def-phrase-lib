@@ -19,6 +19,7 @@ lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     lists         v0.1.0
     logic         v0.1.0
     math          v0.1.0
+    money         v0.1.0
     number-words  v0.1.0
     numbers       v0.1.0
     parallel      v0.1.0

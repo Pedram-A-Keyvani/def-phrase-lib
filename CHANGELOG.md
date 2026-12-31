@@ -8,6 +8,9 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   told in def-phrase alone, and reads 300,000 rows in a third of a second.
 - **`units` is a new chapter**: lengths, weights, times and temperatures in another unit, `distance km in miles`. Units that do not fit together are
   an error while compiling, and the app only multiplies or divides.
+- **`money` is a new chapter**: an amount is a whole number of cents, so nothing is ever a cent off. `12.50 euros`, `price as euros`, and shares that add
+  up to the whole again: `bill shared among 3`, `bill shared by [50, 30, 20]`. A part of a cent is an error until it is said how it is rounded.
+- `NUMBER rounded half up`, in `math`, as bills are rounded; `rounded` takes the even one of the two.
 - A word for each pair, with two `for each`, is one phrase in the index, not hundreds.
 - The error for a bracket inside the bracket of a formula says a name for it: it repeated the sentence.
 
