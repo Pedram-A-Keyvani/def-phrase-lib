@@ -22,7 +22,7 @@ static const char *said_phrase(const Word *word, size_t k); /* a phrase of it, a
 /* show.c: `def-phrase read`, and how a line was grouped, said with an error */
 static void show_reading(Program *program);
 static const char *read_as(const Program *program, const Line *line, const Node *node);
-/* find.c: `def-phrase find`, and the phrases a line that nothing reads may have meant */
+/* find.c: `def-phrase find` and `plan`, and the phrases a line that nothing reads may have meant */
 static void find_words(Program *program, const char *query, bool json); /* json: one JSON object, for a tool */
 static void index_words(Program *program, bool for_models); /* every phrase of the libraries, as a page to read; for a model, how the language reads first */
 static void write_indexes(Program *program); /* `def-phrase index --write`: write each library package's standard find index */

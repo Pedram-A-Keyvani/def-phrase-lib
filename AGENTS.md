@@ -19,7 +19,7 @@ in your training data: read, and let the compiler say what is wrong.
 | flags, statements, languages | [grammar/](grammar): `NAME/NAME.def`, with its C beside it |
 | how a sentence is read | [READING.md](READING.md); in C, `grammar/def/read.c`, which says what each file of `grammar/def/read/` does |
 | `check`, `describe` | `grammar/commands/NAME.def`: commands told in def-phrase |
-| `find`, `plan` | `grammar/def/find.c` and the files beside it |
+| `find`, `plan` | `grammar/def/find.c`, which says what each file of `grammar/def/find/` does |
 | what the compiler knows while compiling | `kernel/kernel.def` |
 
 ## Rules

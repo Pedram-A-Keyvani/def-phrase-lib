@@ -20,6 +20,7 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   library read each time, to see what else might say it.
 - **`find` and `plan` take two thirds of the time they took**, and `problems` five sixths. Trying whether a sentence reads
   copied all that the compiler knew; now only what the try changes is kept, and put back.
+- A long request to `find` or `plan`, of two or three lines, is answered up to fifteen times as fast: in 0.8 s instead of 12.
 - `describe` reads the one word it is asked about, so it takes 15 ms in any program, and works while another sentence is wrong.
 - `in upper case` and `in lower case` are one step for the whole text, not one for each letter.
 - A list or a table that is made and then named is not copied: it is taken as it is.
