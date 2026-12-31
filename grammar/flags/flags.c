@@ -79,7 +79,7 @@ static void left_out(Hook *self, const char *name, const char *value) {
     Line *made = without_place(self->line, name, value);
     made->text = form("%.*s%s", (int)(strlen(self->line->text) - strlen(self->phrase)), self->line->text, rest.length ? rest.at : "");
     made->facts = (List){0};
-    keep_fact(&made->facts, "left out", name, self->line); /* two ways to read a sentence: the one that leaves out less is taken (read.c) */
+    keep_fact(&made->facts, "left out", name, self->line); /* two ways to read a sentence: the one that leaves out less is taken (read/alike.c) */
     for (size_t i = 0; i < made->below.length; i++) nested |= ((Line *)made->below.at[i])->nested;
     if (nested) made->below = said_in_full(made, flag_written(self->phrase, name, form("(%s)", value), true));
     push(&self->replace, self->line);

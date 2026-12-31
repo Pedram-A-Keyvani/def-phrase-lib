@@ -40,7 +40,7 @@ static List rewrites_of(Program *program, const Line *line, size_t most);
 static bool article(const Token *token) {
     return token->kind == WORD && (!strcasecmp(token->text, "the") || !strcasecmp(token->text, "a") || !strcasecmp(token->text, "an"));
 }
-/* read.c: TEXT written as a formula (`√(dx² + dy²)`), with the resource it needs in USE (NULL when
+/* read/formulas.c: TEXT written as a formula (`√(dx² + dy²)`), with the resource it needs in USE (NULL when
  * the program has it); TEXT itself when it reads and no phrase of it is a formula; NULL when it does
  * not read */
 static const char *formula_of(Program *program, const char *text, const char **use);
