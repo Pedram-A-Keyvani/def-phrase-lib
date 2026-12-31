@@ -2,7 +2,7 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
-## Next: every chapter has a new version, as it needs def-phrase v0.65.0
+## 2026-12-31: every chapter has a new version, as it needs def-phrase v0.65.0: grammar and comparison v0.10.0, lists, math, text and kinds v0.9.0, things v0.8.0, forms v0.7.0
 
 - **`where` says a part of a sentence by a name, after it:** `The part of card from 1 to end, where end is the length of card - 1.` It costs nothing:
   the apps are the same.
