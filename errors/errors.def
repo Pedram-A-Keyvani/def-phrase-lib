@@ -12,6 +12,16 @@ machine give up because MESSAGE
     given value
         dl_fail(where, dl_shown(MESSAGE));
 
+Ends the app here, with CODE for whoever started it: 0 when all went well, else what went wrong, from 1 to 255. What it said is said.
+Example: end the app with code 0
+-------------------------------------------------------------------------------------------------------------------------------------
+machine end the app with code CODE
+        Never goes on.
+    given int
+        if (CODE < 0 || CODE > 255) dl_error(where, "an app ends with a code from 0 to 255");
+        fflush(stdout);
+        exit((int)CODE);
+
 Asks about the sentence before this one, STEP, with all that is under it: what is under the
 question is done when STEP could not be. What it did before it went wrong stays done.
 Example: Notes is the text of file "notes.txt". It did not work? Notes is "none, because " the reason.

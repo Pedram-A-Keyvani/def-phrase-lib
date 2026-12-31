@@ -1,0 +1,230 @@
+`def-phrase check PROGRAM`: what could be cleaner in the words a program defines itself, not in those of its packages. A word is
+either vocabulary, said again and again, or a step of the job, said once to name what happens; each is short.
+================================================================================================================================
+
+The program that is looked at, as the compiler tells it: see `A command` in def-phrase's KERNEL.md.
+---------------------------------------------------------------------------------------------------
+A program has start and files.
+A source has path, name, vocabulary, block and calls.
+A word has phrases, headers, line, places, uses, origin, comment and block.
+A sentence has line, text and block.
+A call has line, text, phrases and given.
+
+A sentence, and the file it is in. One with no text stands between two blocks.
+------------------------------------------------------------------------------
+A place has file, line and text.
+
+What was found: a line of a file, and what would be cleaner there.
+------------------------------------------------------------------
+A finding has file, line and advice.
+Shared findings is [].
+
+Says all that could be cleaner in PROGRAM, a line each, and how many there are. The app ends with 1 when there is one.
+----------------------------------------------------------------------------------------------------------------------
+def say what is unclean in PROGRAM
+    For each source in the files of PROGRAM: look at source.
+    The start of PROGRAM is not empty? Look at the story of PROGRAM.
+    Look at repeats in PROGRAM.
+    Say the findings in order.
+    Total is the count of findings.
+    Say "1 finding" if total = 1 otherwise "{total} findings".
+    End the app with code 1 when total > 0.
+
+Says what was found, that of a file together, from its top.
+-----------------------------------------------------------
+def say the findings in order
+    Ordered is findings sorted by line.
+    For each finding in ordered sorted by file:
+        File is the file of finding. Line is the line of finding. Advice is the advice of finding.
+        Say "{file}:{line}: {advice}".
+
+Keeps that ADVICE is for the line LINE of FILE.
+-----------------------------------------------
+def advise ADVICE at LINE of FILE
+    Add a finding with file FILE and line LINE and advice ADVICE to findings.
+
+The words that SOURCE defines, but those that a line of it made: nobody says these by hand.
+-------------------------------------------------------------------------------------------
+def the own words of SOURCE
+    Own is an empty list.
+    For each word in the vocabulary of SOURCE:
+        Add word to own when not the origin of word = "made by a line".
+    Own.
+
+How the words of SOURCE are said and used, and what is said in it.
+------------------------------------------------------------------
+def look at SOURCE
+    File is the name of SOURCE.
+    For each word in the own words of SOURCE:
+        Look at the phrases of word in file.
+        Look at the comment of word in file.
+        Look at the use of word in file.
+        Look at the calls of word in file.
+    Look at the calls of SOURCE in file.
+
+A phrase of more than 6 words is hard to say.
+---------------------------------------------
+def look at the phrases of WORD in FILE
+    Phrases is the phrases of WORD.
+    Headers is the headers of WORD.
+    For each n in numbers from 1 to the count of phrases:
+        Phrase1 is item n of phrases.
+        Header is item n of headers.
+        Size is the count of the words of phrase1.
+        Advise "`{phrase1}` has {size} words: a shorter phrase is easier to say" at header of FILE
+        when size > 6.
+
+A word with nothing over it is hard to know. One inside another is a step of that one's story.
+----------------------------------------------------------------------------------------------
+def look at the comment of WORD in FILE
+    Said is the first item of the phrases of WORD.
+    Line is the line of WORD.
+    Both the origin of WORD = "written" and the comment of WORD is empty?
+        Advise "`{said}` has no comment over it: one sentence that says what it gives or does, and an `Example:` with its value"
+        at line of FILE.
+
+A word that nothing says is not needed, and one said once that takes more than 2 things carries the state of the job around.
+----------------------------------------------------------------------------------------------------------------------------
+def look at the use of WORD in FILE
+    Said is the first item of the phrases of WORD.
+    Line is the line of WORD.
+    Uses is the uses of WORD.
+    Takes is the count of the places of WORD.
+    Advise "`{said}` is not used" at line of FILE when uses = 0.
+    Both uses = 1 and takes > 2?
+        Advise "`{said}` is used once and takes {takes} things: give it one table of them, or let it do less"
+        at line of FILE.
+
+A place that is called as its value takes it from its name: `with bet` says `with bet bet`.
+-------------------------------------------------------------------------------------------
+def look at the calls of TELLER in FILE
+    For each call1 in the calls of TELLER:
+        Line is the line of call1.
+        Given is the given of call1.
+        For each place in the names of given:
+            Value is given at place.
+            Advise "`{value} {value}`: say it once, `{value}`, and it is the value of that name"
+            at line of FILE
+            when call1 says value twice for place.
+
+Whether CALL says VALUE for its place PLACE and before it, where its phrase has the name of that place.
+-------------------------------------------------------------------------------------------------------
+def CALL says VALUE twice for PLACE
+    Said is the text of CALL.
+    " {said} " does not contain " {VALUE} {VALUE} "? Finish with false.
+    For each phrase1 in the phrases of CALL:
+        Finish with true when both VALUE in upper case = PLACE and " {phrase1} "
+        contains " {VALUE} {PLACE} ".
+    False.
+
+An app is its story, the file it starts in, and its chapters, each a folder of its own: the story has no words of its own, and
+no file lies beside it.
+------------------------------------------------------------------------------------------------------------------------------
+def look at the story of PROGRAM
+    Start is the start of PROGRAM.
+    Name is the last item of start split exactly by "/".
+    Folder is start without name at the end.
+    For each source in the files of PROGRAM:
+        Path is the path of source.
+        File is the name of source.
+        Path = start?
+            For each word in the own words of source: ask why word is told in file.
+        Both not path = start and path starts with folder?
+            Rest is the part of path from size + 1 to the length of path,
+            where size is the length of folder.
+            Look at the folder of rest in file.
+
+A word in the story, unless it is a step of another.
+----------------------------------------------------
+def ask why WORD is told in FILE
+    Said is the first item of the phrases of WORD.
+    Line is the line of WORD.
+    The origin of WORD = "written"?
+        Advise "`{said}` is told in the story: its place is a chapter, a folder for its subject, `SUBJECT/SUBJECT.def`, and `SUBJECT` under `resources` here"
+        at line of FILE.
+
+A file, PATH from the story.
+----------------------------
+def look at the folder of PATH in FILE
+    Chapter is PATH without ".def" at the end.
+    PATH does not contain "/"?
+        Advise "`{chapter}` lies beside the story: a chapter has a folder of its own, `{chapter}/{chapter}.def`, with all it needs, and `{chapter}` still brings it"
+        at 1 of FILE.
+
+Sentences that come again, in the same order, are a word not written yet. Where two of them start is kept by their text, so only
+places that start alike are compared.
+--------------------------------------------------------------------------------------------------------------------------------
+def look at repeats in PROGRAM
+    Places is the sentences of PROGRAM.
+    Last is the count of places.
+    Starts is a new table.
+    For each here in numbers from 2 to last:
+        First is the text of item here - 1 of places.
+        Next is the text of item here of places.
+        Both first is not empty and next is not empty?
+            Start is [first, next] joined with a line break.
+            Before is starts at start if starts has start otherwise [].
+            For each there in before: compare there with here - 1 in places.
+            Add here - 1 to before.
+            Put before in starts at start.
+
+The sentences from THERE on come again from HERE on, unless the ones before them do too.
+----------------------------------------------------------------------------------------
+def compare THERE with HERE in PLACES
+    Over is the text of item THERE - 1 of PLACES if THERE > 1 otherwise "".
+    Finish when both over is not empty and over = the text of item HERE - 1 of PLACES.
+    Count is how long PLACES repeat THERE at HERE.
+    Finish when count < 2.
+    First is item THERE of PLACES. Said is the text of first. Line is the line of first.
+    File is the file of first.
+    Again is item HERE of PLACES. Number is the line of again. Source is the file of again.
+    Name is the last item of source split exactly by "/".
+    Advise "these {count} lines come again at {name}:{number} (`{said}` ...): a word could say them once"
+    at line of file.
+
+How many sentences are the same from THERE on and from HERE on, which is later.
+-------------------------------------------------------------------------------
+def how long PLACES repeat THERE at HERE
+    Count is 0.
+    Repeat while both HERE + count is at most the count of PLACES and THERE + count < HERE:
+        Text is the text of item THERE + count of PLACES.
+        Finish with count when either text is empty or not text = the text of item HERE + count
+        of PLACES.
+        Count goes up by 1.
+    Count.
+
+The sentences of all the words of PROGRAM, then those of its files, one block after another.
+--------------------------------------------------------------------------------------------
+def the sentences of PROGRAM
+    Places is an empty list.
+    For each source in the files of PROGRAM:
+        For each word in the own words of source: keep the block of word of source in places.
+    For each source in the files of PROGRAM: keep the block of source of source in places.
+    Places.
+
+Adds the sentences of TELLER, a word, a file or a sentence of SOURCE, to PLACES: those under one of them first, as a block of their own.
+----------------------------------------------------------------------------------------------------------------------------------------
+def keep the block of TELLER of SOURCE in PLACES
+    Block is the block of TELLER.
+    For each sentence1 in block:
+        Keep the block of sentence1 of SOURCE in PLACES when the block of sentence1 is not empty.
+    For each sentence1 in block:
+        Add a place with file the name of SOURCE and line the line of sentence1 and text the text of
+        sentence1 to PLACES.
+    Add a place with file "" and line 0 and text "" to PLACES.
+
+resources
+    grammar
+    comparison
+    console
+    errors
+    forms
+    joined
+    kernel
+    kinds
+    lists
+    logic
+    math
+    tables
+    text
+    things

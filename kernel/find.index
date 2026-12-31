@@ -9,6 +9,9 @@ description VALUE as a record has it: \\, \t and \n are a backslash, a tab and a
 phrase the language as it is
 description `self` as the compiler has it.
 
+phrase the program as it is
+description The program a command was asked about, for one that is told in def-phrase: see `A command` in KERNEL.md.
+
 phrase VALUE for a record
 description VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 

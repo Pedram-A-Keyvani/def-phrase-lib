@@ -53,6 +53,10 @@ def the record AT of RECORDS
     written from a record when kind = "s";
     otherwise a new table at an empty text.
 
+The place of the first record that is not read yet: what is inside a record is read with it, so each is read once.
+------------------------------------------------------------------------------------------------------------------
+Shared reached is 0.
+
 INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS.
 At place 0 there is none: those at depth 0 go in.
 ---------------------------------------------------------------------------------------
@@ -60,14 +64,14 @@ def INSIDE filled from record AT of RECORDS
         Only in this chapter.
     All is INSIDE.
     Depth is the depth of record AT of RECORDS.
-    Next is AT + 1.
-    Repeat while the depth of record next of RECORDS > depth:
-        The depth of record next of RECORDS = depth + 1?
-            All is a list?
-                Add the record next of RECORDS to all.
-            All is a table?
-                Put the record next of RECORDS in all at the name of record next of RECORDS.
-        Next is next + 1.
+    Reached is AT + 1.
+    Repeat while the depth of record reached of RECORDS > depth:
+        Here is reached.
+        Reached is here + 1.
+        All is a list?
+            Add the record here of RECORDS to all.
+        All is a table?
+            Put the record here of RECORDS in all at the name of record here of RECORDS.
     All.
 
 How deep the record at place AT of RECORDS is: -1 where there is none, as at place 0 and past
@@ -95,6 +99,14 @@ def the language as it is
         The count of fields = 4?
             Add fields to found.
     A new table filled from record 0 of found.
+
+The program a command was asked about, for one that is told in def-phrase: see `A command` in KERNEL.md.
+--------------------------------------------------------------------------------------------------------
+def the program as it is
+    Program is the language as it is.
+    Give up because "only a command of def-phrase has a program to look at"
+    when not program has "files".
+    Program.
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 ----------------------------------------------------------------------------------
@@ -178,6 +190,7 @@ resources
     grammar
     forms
     comparison
+    errors
     tables
     formats
     joined

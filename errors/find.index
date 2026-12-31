@@ -4,6 +4,10 @@ phrase give up because MESSAGE
 description Stops here because of MESSAGE, a value like any other: "port " port " is taken". The word does not go on, nor the words that asked for it, until a sentence asks whether `it did not work?`; when none does, the program stops and says MESSAGE.
 example give up because "no " 1 + 1 → error: no 2
 
+phrase end the app with code CODE
+description Ends the app here, with CODE for whoever started it: 0 when all went well, else what went wrong, from 1 to 255. What it said is said.
+example end the app with code 0
+
 phrase it did not work?
 defined STEP it did not work
 description Asks about the sentence before this one, STEP, with all that is under it: what is under the question is done when STEP could not be. What it did before it went wrong stays done.

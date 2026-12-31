@@ -11,7 +11,6 @@ c for hooks
     #include "find.c"
     #include "show.c"
     #include "describe.c"
-    #include "check.c"
     #include "parts.c"
 
 A word whose body is sentences of def-phrase. A file that uses this one is told in sentences; the files beside it are read before
@@ -31,11 +30,12 @@ language def
         self->read = read_body(self->program, self->word, self->lines, self->scope);
     hook done
         parts_checked(&self->body->lines);
+    hook command check from commands/check
+        Say what is unclean in the program as it is.
     hook command
         if (!strcmp(self->args[0], "help")) help_commands();
-        else if ((!strcmp(self->args[0], "read") || !strcmp(self->args[0], "check")) && self->args[1]) fail(NULL, "there is no file or folder called %s here", self->args[1]);
+        else if (!strcmp(self->args[0], "read") && self->args[1]) fail(NULL, "there is no file or folder called %s here", self->args[1]);
         else if (!strcmp(self->args[0], "read")) show_reading(self->program);
-        else if (!strcmp(self->args[0], "check")) self->status = check_program(self->program);
         else if (!strcmp(self->args[0], "index") && self->args[1] && !strcmp(self->args[1], "--write")) write_indexes(self->program);
         else if (!strcmp(self->args[0], "index") && self->args[1] && !strcmp(self->args[1], "--kernel")) kernel_page();
         else if (!strcmp(self->args[0], "index")) index_words(self->program, self->args[1] && !strcmp(self->args[1], "--models"));
