@@ -24,7 +24,7 @@ A sentence ends with its sign, not with its line:
 
 - **A sign counts** when a blank or the end of the line comes after it, outside a text and outside brackets: not in `2.5`, `"a. b"` or `(ask: 1)`.
 - **Lines are free.** Sentences may share a line, and one may go on in the next line, as far in as it started.
-- **A capital** may start a sentence: `Say` is `say`, `Total` is `total`, and `N` is `n` where the word has no place N. A phrase that is written with one, as `Proofs:`, keeps it.
+- **A capital** may start a sentence or a word: `Def area of SIZE` is `def area of SIZE`, `Say` is `say`, `Total` is `total`, and `N` is `n` where the word has no place N. A phrase that is written with one, as `Proofs:`, keeps it.
   A lone `A` is the place A where the word has one, and else the word `a`.
 - **Under** is further in: the indentation starts with that of the line above and goes on. Sentences under the same one are indented alike;
   tabs in one line and spaces in the next is an error.

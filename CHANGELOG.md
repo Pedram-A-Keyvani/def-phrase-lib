@@ -13,6 +13,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - **Brackets are for formulas only**, with a sign in them or beside them: `2 * (a + b)`. Anywhere else they are an error, which shows the sentence without
   them. To change a program: leave them out, close a part with a comma, or name it after `where`.
 - A phrase in the middle ends at the nearest name when the sentence reads in no other way: `the hand of player is bust`.
+- **`Def` may have a capital**, as a sentence may, and so may the other languages and `Resources`.
+- **A word that can only call itself is an error while compiling**, with def-phrase v0.65.0: it was found only when it ran.
 - `def-phrase read` tells the words of `each ... in ... that`, and it and `check` say when a file is not there.
 
 ## 2026-12-30: every chapter has a new version, as it needs def-phrase v0.64.0: grammar and comparison v0.9.0, lists, math, text and kinds v0.8.0, things v0.7.0, console v0.5.0

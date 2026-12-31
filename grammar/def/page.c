@@ -453,6 +453,18 @@ static bool page_starts_word(const Page *page, size_t l) {
     }
     return false;
 }
+/* `Def A does B` is `def A does B`: the start of a word may have a capital, as a sentence may */
+static void page_small(Page page, const List *lines) {
+    page.lines = lines;
+    for (size_t l = lines->length; l-- > 0;) { /* the last first, as words in a row share the lines under the last */
+        Line *line = lines->at[l];
+        if (!page_starts(&page, line->text)) continue;
+        const char *written = line->text;
+        char *small = form("%s", written);
+        *small += 'a' - 'A', line->text = small;
+        if (!page_starts_word(&page, l)) line->text = written;
+    }
+}
 /* a word written where a sentence is, HERE if one may be; NULL when there is none */
 static Line *page_nested(const Page *page, bool here) {
     const Line *line = page->lines->at[page->l];
@@ -508,6 +520,7 @@ static Line *page_header(Page page, const Line *line, bool body_said) {
     made->below = page_sentences(page, &about), made->about = made->below.length;
     Page in = page;
     in.nests = true;
+    if (body_said) page_small(in, &body);
     List rest = body_said ? page_sentences(in, &body) : body, words = {0};
     if (body_said) { /* the words in it are no part of what it says */
         List said = {0};
@@ -568,6 +581,7 @@ static void page_of(Program *program, List *lines) {
     push(&titles, (void *)title_of(program));
     Page page = {.program = program, .capitals = &capitals, .titles = &titles, .own = &own};
     page.namer = page_namer(program, &page.name);
+    page_small(page, lines);
     for (size_t i = 0; i <= lines->length; i++) {
         Line *line = i < lines->length ? lines->at[i] : NULL;
         PageKind kind = line ? page_kind(program, &own, line->text) : PAGE_RAW;
