@@ -165,7 +165,7 @@ static const char *formulate(void *given) {
         Scope places = {0};
         for (int m = 0; m < word->takes; m++) name_it(&places, word->names[m], NULL);
         places.parameters = word->takes;
-        body->sees_all = true;
+        changes(&body->sees_all, sizeof body->sees_all), body->sees_all = true;
         Statement statement = {0};
         read_whole(all, &places, body, &statement);
         if (!statement.node) continue;

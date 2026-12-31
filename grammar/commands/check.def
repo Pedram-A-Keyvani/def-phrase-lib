@@ -19,15 +19,15 @@ What was found: a line of a file, and what would be cleaner there.
 A finding has file, line and advice.
 Shared findings is [].
 
-The words that are said in the program, by their numbers.
----------------------------------------------------------
-Shared glossary is a new table.
+The phrases of each word that is said in the program, by its number.
+--------------------------------------------------------------------
+Shared known is a new table.
 
 Says all that could be cleaner in PROGRAM, a line each, and how many there are. The app ends with 1 when there is one.
 ----------------------------------------------------------------------------------------------------------------------
 def say what is unclean in PROGRAM
-    Glossary is the glossary of PROGRAM.
-    For each source in the files of PROGRAM: look at source.
+    Learn the phrases in the glossary of PROGRAM.
+    For each source in the files of PROGRAM: look at source with the glossary of PROGRAM.
     The start of PROGRAM is not empty? Look at the story of PROGRAM.
     Look at repeats in PROGRAM.
     Say the findings in order.
@@ -48,27 +48,33 @@ Keeps that ADVICE is for the line LINE of FILE.
 def advise ADVICE at LINE of FILE
     Add a finding with file FILE and line LINE and advice ADVICE to findings.
 
-The words that SOURCE defines, but those that a line of it made: nobody says these by hand.
--------------------------------------------------------------------------------------------
-def the own words of SOURCE
-    Own is an empty list.
-    For each number in the vocabulary of SOURCE:
-        Word is glossary at number.
-        Add word to own when not the origin of word = "made by a line".
-    Own.
+Keeps the phrases of each word of GLOSSARY.
+-------------------------------------------
+def learn the phrases in GLOSSARY
+    For each number in the names of GLOSSARY: learn GLOSSARY at number as number.
 
-How the words of SOURCE are said and used, and what is said in it.
-------------------------------------------------------------------
-def look at SOURCE
+def learn WORD as NUMBER
+    Put the phrases of WORD in known at NUMBER.
+
+How the words that SOURCE defines are said and used, and what is said in it. What it has is passed on as it is: a name for a word
+would copy all that is under it.
+---------------------------------------------------------------------------------------------------------------------------------
+def look at SOURCE with GLOSSARY
     File is the name of SOURCE.
-    For each word in the own words of SOURCE:
-        Look at the phrases of word in file.
-        Look at the comment of word in file.
-        Look at the use of word in file.
-        Sentences is the sentences of word.
-        Look at what sentences say in file.
-    Sentences is the sentences of SOURCE.
-    Look at what sentences say in file.
+    For each number in the vocabulary of SOURCE: look over GLOSSARY at number in file.
+    Look at what is said under SOURCE in file.
+
+A word that a line made is left out: nobody says it by hand.
+------------------------------------------------------------
+def look over WORD in FILE
+    Finish when WORD is made by a line.
+    Look at the phrases of WORD in FILE.
+    Look at the comment of WORD in FILE.
+    Look at the use of WORD in FILE.
+    Look at what is said under WORD in FILE.
+
+def WORD is made by a line
+    The origin of WORD = "made by a line".
 
 A phrase of more than 6 words is hard to say.
 ---------------------------------------------
@@ -103,44 +109,57 @@ def look at the use of WORD in FILE
         Advise "`{said}` is used once and takes {takes} things: give it one table of them, or let it do less"
         at line of FILE.
 
-What is given in the places of what SENTENCES say, and of those under them. One of a package is not looked at, but what is in it.
----------------------------------------------------------------------------------------------------------------------------------
-def look at what SENTENCES say in FILE
-    For each sentence1 in SENTENCES:
-        Says is the says of sentence1.
-        Place is the line of sentence1.
-        Place is 0 when sentence1 has "path".
-        Look at saying says at line place of FILE.
-        Under is the sentences of sentence1.
-        Look at what under say in FILE.
+What is given in the places of what is said under TELLER: a word, a file or a sentence. A sentence of a package is not looked at, but
+what is in it. The parts are passed on as they are: a name for one would copy all that is under it.
+-------------------------------------------------------------------------------------------------------------------------------------
+def look at what is said under TELLER in FILE
+    For each sentence1 in the sentences of TELLER: search sentence1 in FILE.
+
+What is in SENTENCE, and under it.
+----------------------------------
+def search SENTENCE in FILE
+    Place is 0 if SENTENCE has "path" otherwise the line of SENTENCE.
+    Look at saying the says of SENTENCE at line place of FILE.
+    Look at what is said under SENTENCE in FILE.
 
 What is in the places of SAYING, a phrase with what it is given, or a value as it is written.
 ---------------------------------------------------------------------------------------------
 def look at saying SAYING at line LINE of FILE
     SAYING is a table?
-        Before is "".
-        Given is the given of SAYING.
-        For each piece in the written of SAYING:
-            If given has piece:
-                Value is given at piece.
-                Advise "`{value} {value}`: say it once, `{value}`, and it is the value of that name"
-                at LINE of FILE
-                when both LINE > 0 and value is said twice for piece of SAYING after before.
-                Look at saying value at line LINE of FILE.
-            Otherwise:
-                Before is piece.
-        Under is the under of SAYING.
-        For each name in the names of under:
-            Sentences is under at name.
-            Look at what sentences say in FILE.
+        Look at the given of SAYING as written in SAYING at line LINE of FILE.
+        Look at what is under the under of SAYING in FILE.
+
+What is GIVEN in the places of SAYING, with the word of its phrase before each.
+-------------------------------------------------------------------------------
+def look at GIVEN as written in SAYING at line LINE of FILE
+    Before is "".
+    For each piece in the written of SAYING:
+        If GIVEN has piece:
+            Weigh GIVEN at piece for piece of SAYING after before at line LINE of FILE.
+        Otherwise:
+            Before is piece.
+
+Whether VALUE, which is given for PLACE of SAYING, could be said once, and what is in it.
+-----------------------------------------------------------------------------------------
+def weigh VALUE for PLACE of SAYING after BEFORE at line LINE of FILE
+    Advise "`{VALUE} {VALUE}`: say it once, `{VALUE}`, and it is the value of that name"
+    at LINE of FILE
+    when both LINE > 0 and VALUE is said twice for PLACE of SAYING after BEFORE.
+    Look at saying VALUE at line LINE of FILE.
+
+The lines that a saying keeps, by the name of the place that has them.
+----------------------------------------------------------------------
+def look at what is under KEPT in FILE
+    For each name in the names of KEPT:
+        For each sentence1 in KEPT at name: search sentence1 in FILE.
 
 Whether VALUE is the name of its place PLACE of SAYING, and is said BEFORE it too, where the phrase has that name.
 ------------------------------------------------------------------------------------------------------------------
 def VALUE is said twice for PLACE of SAYING after BEFORE
-    Finish with false when either VALUE is a table or not VALUE in upper case = PLACE.
+    Finish with false when VALUE is a table.
     " {BEFORE}" does not end with " {VALUE} "? Finish with false.
-    Word is glossary at the word of SAYING.
-    For each phrase1 in the phrases of word:
+    Finish with false when not VALUE in upper case = PLACE.
+    For each phrase1 in known at the word of SAYING:
         Finish with true when " {phrase1} " contains " {VALUE} {PLACE} ".
     False.
 
@@ -155,11 +174,17 @@ def look at the story of PROGRAM
         Path is the path of source.
         File is the name of source.
         Path = start?
-            For each word in the own words of source: ask why word is told in file.
+            Ask why words of source are told in the glossary of PROGRAM.
         Both not path = start and path starts with folder?
             Rest is the part of path from size + 1 to the length of path,
             where size is the length of folder.
             Look at the folder of rest in file.
+
+The words of the story SOURCE, which are in GLOSSARY.
+-----------------------------------------------------
+def ask why words of SOURCE are told in GLOSSARY
+    File is the name of SOURCE.
+    For each number in the vocabulary of SOURCE: ask why GLOSSARY at number is told in file.
 
 A word in the story, unless it is a step of another.
 ----------------------------------------------------
@@ -225,17 +250,25 @@ The sentences of all the words of PROGRAM, then those of its files, one block af
 def every sentence of PROGRAM
     Places is an empty list.
     For each source in the files of PROGRAM:
-        For each word in the own words of source: keep the block of word of source in places.
+        Keep what the words of source say in the glossary of PROGRAM in places.
     For each source in the files of PROGRAM: keep the block of source of source in places.
     Places.
+
+Adds the sentences of the words that SOURCE defines, which are in GLOSSARY.
+---------------------------------------------------------------------------
+def keep what the words of SOURCE say in GLOSSARY in PLACES
+    For each number in the vocabulary of SOURCE:
+        Keep what GLOSSARY at number says of SOURCE in PLACES.
+
+def keep what WORD says of SOURCE in PLACES
+    Keep the block of WORD of SOURCE in PLACES when not WORD is made by a line.
 
 Adds the sentences of TELLER, a word, a file or a sentence of SOURCE, to PLACES: those under one of them first, as a block of their own.
 ----------------------------------------------------------------------------------------------------------------------------------------
 def keep the block of TELLER of SOURCE in PLACES
-    Block is the block of TELLER.
-    For each sentence1 in block:
+    For each sentence1 in the block of TELLER:
         Keep the block of sentence1 of SOURCE in PLACES when the block of sentence1 is not empty.
-    For each sentence1 in block:
+    For each sentence1 in the block of TELLER:
         Add a place with file the name of SOURCE and line the line of sentence1 and text the text of
         sentence1 to PLACES.
     Add a place with file "" and line 0 and text "" to PLACES.

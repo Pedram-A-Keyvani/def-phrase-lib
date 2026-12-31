@@ -461,6 +461,7 @@ static void page_small(Page page, const List *lines) {
         if (!page_starts(&page, line->text)) continue;
         const char *written = line->text;
         char *small = form("%s", written);
+        changes(&line->text, sizeof line->text);
         *small += 'a' - 'A', line->text = small;
         if (!page_starts_word(&page, l)) line->text = written;
     }

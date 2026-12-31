@@ -455,6 +455,17 @@ machine keep bytes FROM to TO of TEXT in LIST
     Proofs:
     LIST is a list when it ends.
 
+TEXT with each of its bytes from FIRST to LAST written as the one AMOUNT after it.
+----------------------------------------------------------------------------------
+machine TEXT with bytes FIRST to LAST moved by AMOUNT
+        Only in this chapter.
+    given value, int, int, int, gives text
+        dl_text text = dl_shown(TEXT), moved = dl_text_new(text->at, text->length);
+        dl_drop(dl_of_text(text));
+        for (char *at = (char *)moved->at, *end = at + moved->length; at < end; at++)
+            if ((unsigned char)*at >= FIRST && (unsigned char)*at <= LAST) *at = (char)(*at + AMOUNT);
+        return moved;
+
 the rest is def-phrase
 ----------------------
 
@@ -716,10 +727,7 @@ Example: "hi" in upper case
          → "HI"
 ---------------------------------------------------
 def TEXT in upper case
-    Done is an empty text.
-    For each letter in the letters of TEXT:
-        Add the capital of letter to the end of done.
-    Done.
+    TEXT with bytes 97 to 122 moved by -32.
     Proofs:
     The result is a text.
 
@@ -739,10 +747,7 @@ Example: "HI" in lower case
          → "hi"
 -------------------------------------------------
 def TEXT in lower case
-    Done is an empty text.
-    For each letter in the letters of TEXT:
-        Add the small letter of letter to the end of done.
-    Done.
+    TEXT with bytes 65 to 90 moved by 32.
     Proofs:
     The result is a text.
 

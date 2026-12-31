@@ -18,6 +18,11 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - What the compiler tells a library is as it was written: spaces at the ends of a text were lost. It is read six times as fast.
 - Compiling is faster: `black-jack` in 30 ms instead of 40, `website` in 49 instead of 114. A sentence such as `words is the words of TEXT` had the whole
   library read each time, to see what else might say it.
+- **`find` and `plan` take two thirds of the time they took**, and `problems` five sixths. Trying whether a sentence reads
+  copied all that the compiler knew; now only what the try changes is kept, and put back.
+- `describe` reads the one word it is asked about, so it takes 15 ms in any program, and works while another sentence is wrong.
+- `in upper case` and `in lower case` are one step for the whole text, not one for each letter.
+- A list or a table that is made and then named is not copied: it is taken as it is.
 - A word for each pair, with two `for each`, is one phrase in the index, not hundreds.
 - The error for a bracket inside the bracket of a formula says a name for it: it repeated the sentence.
 
