@@ -389,7 +389,7 @@ static int loose;
  * `the hand of player is bust` is `(the hand of player) is bust`. So what read before reads as it did */
 static bool ends_near;
 static bool given_fits(Kinds given, Kinds wanted, const Alt *alt) {
-    if (loose == 1 || (loose == 2 && alt->step) || (given & wanted)) return true;
+    if (loose == 1 || (loose == 2 && alt->step) || (listed(given) & wanted) || (given & wanted)) return true;
     return (given & BOOL) && plain_truth(alt) && (wanted & ~BOOL & ANY);
 }
 /* whether a version of WORD takes a step at place N: `given nothing` there */
@@ -945,6 +945,30 @@ static bool reads_each(const Word *word) {
     const Tokens *p = word->patterns.length ? word->patterns.at[0] : NULL;
     return p && p->length > 3 && is(p->at[1], "of") && is(p->at[2], "each") && word->does == CCODE;
 }
+/* What a line asks of every word there is, kept for each: the letters its phrases have, `asks_before` and `repeats_before`. */
+typedef struct { size_t phrases, versions; unsigned long long *own; bool asks, repeats; } Met;
+static struct { const Program *of; List words; /* of Met */ } met;
+/* a bit for a word as written: a text without the bit has not the word */
+static unsigned long long bit_of(const char *text) {
+    unsigned hash = 0;
+    for (; *text; text++) hash = hash * 31 + (unsigned char)*text;
+    return 1ull << ((hash ^ hash >> 6 ^ hash >> 12) & 63);
+}
+static const Met *met_word(const Program *program, size_t number) {
+    if (met.of != program) met.of = program, met.words = (List){0};
+    while (met.words.length <= number) push(&met.words, take(sizeof(Met)));
+    Met *known = met.words.at[number];
+    const Word *word = program->words.at[number];
+    if (known->own && known->phrases == word->patterns.length && known->versions == word->versions.length) return known;
+    known->phrases = word->patterns.length, known->versions = word->versions.length;
+    known->asks = asks_before(word), known->repeats = repeats_before(word);
+    known->own = take(known->phrases * sizeof *known->own);
+    for (size_t k = 0; k < known->phrases; k++) {
+        const Tokens *pattern = word->patterns.at[k];
+        for (int p = 0, n; p < pattern->length; p++) if (!is_slot(pattern->at[p].text, &n)) known->own[k] |= bit_of(pattern->at[p].text);
+    }
+    return known;
+}
 /* a phrase of WORD as a line says it: `it did not work?`, without the place that is the line before */
 static const char *said_phrase(const Word *word, size_t k) {
     const char *phrase = phrase_text(word, k);
@@ -1068,11 +1092,17 @@ static void look(Reading *r) {
     r->withins = withins(r), r->sayable = (List){0}, r->looked = true;
     int missed = r->withins.length > 0; /* a word inside a question is said for one of the question's own */
     const List *words = &r->program->words;
+    unsigned long long said = 0;
+    for (int t = 0; t < r->tokens.length; t++) said |= bit_of(r->tokens.at[t].text);
     for (size_t i = 0; i < words->length; i++) {
         Word *word = words->at[i];
+        const Met *known = met_word(r->program, i);
         bool may = false;
-        for (size_t k = 0; k < word->patterns.length && !may; k++) may = has_words(r, word->patterns.at[k], missed);
-        if (!may || !sees(r->line, word) || asks_before(word) || repeats_before(word) || said_before(r, i) || reads_each(word)) continue;
+        for (size_t k = 0; k < known->phrases && !may; k++) {
+            unsigned long long lacks = known->own[k] & ~said;
+            if (!lacks || (missed && !(lacks & (lacks - 1)))) may = has_words(r, word->patterns.at[k], missed); /* a bit it lacks is a word or more */
+        }
+        if (!may || !sees(r->line, word) || known->asks || known->repeats || said_before(r, i) || reads_each(word)) continue;
         const char *clash;
         Sayable *sayable = take(sizeof *sayable);
         *sayable = (Sayable){word, i, as_seen(r->line->source, word, &clash).naming};
@@ -2125,7 +2155,7 @@ static Word *about_before(const Program *program, const Line *line, const Tokens
     int length = tokens->length - (tokens->length && is(tokens->at[tokens->length - 1], "?")), n;
     for (size_t w = 0; w < program->words.length; w++) {
         Word *word = program->words.at[w];
-        if (!asks_before(word)) continue;
+        if (!met_word(program, w)->asks) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Tokens *pattern = word->patterns.at[k];
             if (pattern->length != length + 1 || length < 1 || !is_slot(pattern->at[0].text, &n)) continue;
@@ -2142,7 +2172,7 @@ static Word *about_before(const Program *program, const Line *line, const Tokens
 static Word *again_before(const Program *program, const Line *line, const Tokens *tokens, int *at) {
     for (size_t w = 0; w < program->words.length; w++) {
         Word *word = program->words.at[w];
-        if (!repeats_before(word) || !sees(line, word)) continue;
+        if (!met_word(program, w)->repeats || !sees(line, word)) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Tokens *pattern = word->patterns.at[k];
             int fixed = pattern->length - 3; /* the step, the question and the lines are the rest */
@@ -2235,6 +2265,7 @@ static Node *body_read(Program *program, const Word *word) {
 static List names_known; /* of Source: those whose names with signs in them are known, see own_names */
 /* What reading lines changes outside the compiler's memory, put back after something is tried */
 static void reading_remembers(void) {
+    remember(&met, sizeof met);
     remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&ends_near, sizeof ends_near), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
     remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&bodies, sizeof bodies), remember(&limited, sizeof limited), remember(&limits_off, sizeof limits_off), remember(&choosing, sizeof choosing);
@@ -3004,6 +3035,9 @@ static const Word *maker_of(const Program *program, const char *place, Text *par
 }
 /* LINE, in the body of a word: each part it takes of a place named after a word that makes it */
 static void check_parts(const Program *program, const Line *line, const Tokens *tokens) {
+    bool takes_one = false;
+    for (int t = 0; t + 3 < tokens->length && !takes_one; t++) takes_one = tokens->at[t + 2].kind == STRING && is(tokens->at[t + 1], "[");
+    if (!takes_one) return;
     for (size_t w = 0; w < program->words.length; w++) {
         const Word *word = program->words.at[w];
         if (word->does != TREE || !word->line || !holds(&word->line->below, line)) continue;
