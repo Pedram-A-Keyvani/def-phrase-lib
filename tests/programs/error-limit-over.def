@@ -1,6 +1,8 @@
 an error: limit over
 ====================
 
+say 2 pounds 300.
+
 def AMOUNT pounds REST
         REST is 0 when left out.
         REST is less than 100.
@@ -9,8 +11,6 @@ def AMOUNT pounds REST
 def AMOUNT pence
         AMOUNT is less than 100.
     AMOUNT.
-
-say 2 pounds 300.
 
 resources
     lib/grammar

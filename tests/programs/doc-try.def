@@ -1,14 +1,14 @@
 KERNEL.md: TRY, a word that goes on after an error
 ==================================================
 
+say 1 / 0.
+it broke?
+    say "carried on, though " 2 + 2.
+
 machine STEP it broke
         STEP is worked out later.
     given nothing, gives bool
         GIVE(!TRY(STEP));
-
-say 1 / 0.
-it broke?
-    say "carried on, though " 2 + 2.
 
 resources
     lib/grammar

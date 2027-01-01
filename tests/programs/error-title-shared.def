@@ -1,9 +1,9 @@
+say twice 2.
+
 def twice NUMBER
 def double NUMBER
         NUMBER is 1 when left out.
     NUMBER * 2.
-
-say twice 2.
 
 resources
     lib/grammar

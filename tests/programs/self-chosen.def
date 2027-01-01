@@ -3,11 +3,11 @@ Setting it in this file chooses.
 
 self["rate"] is 7.
 
+say current rate.
+
 def current NAME
         NAME is taken as written.
     self[NAME].
-
-say current rate.
 
 resources
     views/rate5

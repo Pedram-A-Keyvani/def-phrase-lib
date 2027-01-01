@@ -1,6 +1,12 @@
 KERNEL.md: `[REST is 0 when left out]`, a place a line may leave out
 ===================================================================
 
+say 2 pounds.
+say 2 pounds rest, where rest is 3 pence.
+
+say hello "Ada".
+say hello.
+
 def AMOUNT pounds REST
         REST is 0 when left out.
     AMOUNT × 100 + REST.
@@ -8,15 +14,9 @@ def AMOUNT pounds REST
 def AMOUNT pence
     AMOUNT.
 
-say 2 pounds.
-say 2 pounds rest, where rest is 3 pence.
-
 def hello NAME
         NAME is "NAME!" when left out.
     "NAME: " NAME.
-
-say hello "Ada".
-say hello.
 
 resources
     lib/grammar

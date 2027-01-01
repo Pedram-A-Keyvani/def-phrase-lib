@@ -1,11 +1,11 @@
 an error: limit no number
 =========================
 
+say 2 pounds 3.
+
 def AMOUNT pounds REST
         REST is less than many.
     AMOUNT * 100 + REST.
-
-say 2 pounds 3.
 
 resources
     lib/grammar

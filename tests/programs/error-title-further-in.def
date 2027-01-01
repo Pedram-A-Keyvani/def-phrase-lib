@@ -1,9 +1,9 @@
+say twice 2.
+
 def twice NUMBER
     NUMBER * 2.
     Proofs:
         NUMBER is less than 9.
-
-say twice 2.
 
 resources
     lib/grammar

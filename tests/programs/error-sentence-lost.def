@@ -1,11 +1,11 @@
 a value that a later one takes the place of
 ===========================================
 
+Say size of 1.
+
 def size of N
     "small" when N < 3.
     "big".
-
-Say size of 1.
 
 resources
     lib/grammar

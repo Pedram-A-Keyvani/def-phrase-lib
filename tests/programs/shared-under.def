@@ -1,0 +1,16 @@
+A chapter on its own: what is for the whole file may stand among its words.
+===========================================================================
+
+def twice N
+    N * 2.
+
+Shared visits is 1.
+Limit is always 5.
+
+def count N
+    Visits goes up by N.
+
+resources
+    lib/grammar
+    lib/math
+    lib/forms

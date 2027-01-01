@@ -3,12 +3,6 @@ Lists in order: numbers by size, texts by the alphabet, things by a part, and wh
 
 A horse has name and odds.
 
-What a list that cannot be put in order says.
----------------------------------------------
-def why not ITEMS
-    Say ITEMS sorted. It did not work?
-        Say the reason.
-
 Horses is [a horse with name "Bolt" and odds 7, a horse with name "Ash" and odds 2,
 a horse with name "Cy" and odds 7].
 For each horse in horses sorted by odds: say the name of horse.
@@ -35,6 +29,12 @@ Say ["a", "b"] in the order of "ba". It did not work?
     Say the reason.
 Say 5 in the order of [1]. It did not work?
     Say the reason.
+
+What a list that cannot be put in order says.
+---------------------------------------------
+def why not ITEMS
+    Say ITEMS sorted. It did not work?
+        Say the reason.
 
 resources
     lib/grammar

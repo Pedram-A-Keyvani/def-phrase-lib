@@ -1,6 +1,19 @@
 Loops that count: inside each other, left early, from what is known only when it runs, and as lists.
 ====================================================================================================
 
+Say over ten from 1 to 9. Say over ten from 1 to 3. Say steps of 4.
+Ends is ["2", 4, 1.0].
+For each low in ends:
+    For each high in ends:
+        Say numbers from low to high.
+        For each n in numbers from low to high: say n.
+All is numbers from 3 to 1. Add 7 to all. Say all.
+Say the count of numbers from 1 to 5. Say [numbers from 1 to 2, numbers from 2 to 1].
+For each n in numbers from 1 to 3:
+    N is n * 2. Say n.
+Say numbers from 1 to "x". It did not work?
+    Say the reason.
+
 The first number from FIRST to LAST whose double is over 10.
 ------------------------------------------------------------
 def over ten from FIRST to LAST
@@ -17,19 +30,6 @@ def steps of N
     For each k in numbers from N to 1:
         Sum is sum + k + steps of (k - N).
     Sum.
-
-Say over ten from 1 to 9. Say over ten from 1 to 3. Say steps of 4.
-Ends is ["2", 4, 1.0].
-For each low in ends:
-    For each high in ends:
-        Say numbers from low to high.
-        For each n in numbers from low to high: say n.
-All is numbers from 3 to 1. Add 7 to all. Say all.
-Say the count of numbers from 1 to 5. Say [numbers from 1 to 2, numbers from 2 to 1].
-For each n in numbers from 1 to 3:
-    N is n * 2. Say n.
-Say numbers from 1 to "x". It did not work?
-    Say the reason.
 
 resources
     lib/grammar

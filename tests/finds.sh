@@ -115,7 +115,7 @@ check models-app "Each pays 13.75" sh -c 'printf "50\n4\n" | "$0" run dinner' "$
 check models-app-check "0 findings" "$compiler" check dinner
 check models-app-proofs "all proven" "$compiler" proofs dinner
 # a word told in the story of an app, with nothing said of it
-printf 'def twice AMOUNT\n    AMOUNT * 2.\n\nsay twice 2.\n\nresources\n    lib/grammar\n    lib/console\n    lib/math\n' > dinner/dinner.def
+printf 'say twice 2.\n\ndef twice AMOUNT\n    AMOUNT * 2.\n\nresources\n    lib/grammar\n    lib/console\n    lib/math\n' > dinner/dinner.def
 check check-story "told in the story" "$compiler" check dinner
 check check-comment "has no comment over it" "$compiler" check dinner
 check proofs-none "no word here says what it proves" "$compiler" proofs dinner
@@ -130,18 +130,20 @@ check plan-reads "has only a comment under it" sh -c '{ printf "resources\n    l
 check plan-json "ok" sh -c '"$0" plan --json "set total to 0. say the total" finder | python3 -c "import json, sys; d = json.load(sys.stdin); print(\"ok\" if [l[\"line\"] for s in d[\"steps\"] for l in s[\"lines\"]] == [\"Total is 0.\", \"Say total.\"] else d)"' "$compiler"
 check plan-reads "reads" sh -c '{ printf "resources\n    lib/grammar\n    lib/console\n"; "$0" plan "ask for the height and the weight. the bmi is the weight divided by the height squared. say the bmi rounded to 1 place. if the bmi is more than 25, say too heavy. otherwise say fine" finder; } > finder/planned.def && "$0" problems finder/planned.def && echo reads' "$compiler"
 # a request said as one says it: its clauses are steps, the values it gives are asked for, a remark
-# stays a comment, and a step no phrase says gets a new word, its places the names so far, written over
+# stays a comment, and a step no phrase says gets a new word, its places the names so far, written under
 # the program with what is left to describe as its body
 check plan-request "Ask for height.
 Ask for weight." "$compiler" plan "i give two inputs, one is the height and the other one is the weight, and i want you to calculate the BMI and the numbers are in SI" finder
-check plan-new-word "def BMI of HEIGHT and WEIGHT
+check plan-new-word "Ask for height.
+Ask for weight.
+Bmi is BMI of height and weight.
+Say \"The BMI is: \" bmi.
+
+def BMI of HEIGHT and WEIGHT
         BMI is a word.
     describe how you want to calculate BMI
     --------------------------------------
-
-Ask for height.
-Ask for weight.
-Bmi is BMI of height and weight." "$compiler" plan "i give two inputs, one is the height and the other one is the weight, and i want you to calculate the BMI" finder
+" "$compiler" plan "i give two inputs, one is the height and the other one is the weight, and i want you to calculate the BMI" finder
 # a value worked out that no step after uses is said: calculating it is asking to see it
 check plan-says-result "Bmi is BMI of height and weight.
 Say \"The BMI is: \" bmi." "$compiler" plan "i give two inputs, one is the height and the other one is the weight, and i want you to calculate the BMI. the numbers are in SI" finder
@@ -159,14 +161,14 @@ printf 'def the bmi of HEIGHT and WEIGHT\n    the weight divided by the height s
 check plan-planned-def "WEIGHT / HEIGHT squared" "$compiler" plan "def the bmi of HEIGHT and WEIGHT
     the weight divided by the height squared" finder/planned.def
 # a program is built when all of it is proven, and runs as it is: what is not shown is asked, and how many are left is said
-printf 'def half of N by M\n    N / M.\n\nsay half of 4 by 2.\n\nresources\n    lib/grammar\n    lib/console\n    lib/math\n' > finder/open.def
-check build-open "line 1: half of N by M
-    line 2: \`N / M\` needs \`not (M = 0)\`, and nothing before it shows that
+printf 'say half of 4 by 2.\n\ndef half of N by M\n    N / M.\n\nresources\n    lib/grammar\n    lib/console\n    lib/math\n' > finder/open.def
+check build-open "line 3: half of N by M
+    line 4: \`N / M\` needs \`not (M = 0)\`, and nothing before it shows that
 not proven: 1
 a program is built when all of it is proven; \`def-phrase run finder/open.def\` runs it as it is" "$compiler" build finder/open.def finder/open
 check run-open "not proven: 1, as \`def-phrase proofs finder/open.def\` shows
 2" "$compiler" run finder/open.def
-sed 's|^def half.*|&\n        M > 0|' finder/open.def | sed 's|    lib/math|&\n    lib/comparison|' > finder/shut.def
+sed 's|^def half.*|&\n        M > 0.|' finder/open.def | sed 's|    lib/math|&\n    lib/comparison|' > finder/shut.def
 check build-shut "2" sh -c '"$0" build finder/shut.def finder/shut && finder/shut' "$compiler"
 # `def-phrase describe LINE`: a draft of the comment over a def, a line for each of its lines; a sign is
 # said as its comment says it, the lines under one indented under it, and the last says what it gives
@@ -194,11 +196,11 @@ check describe-alone "12 divided by N" "$compiler" describe 1 finder/wrong.def
 check describe-none "no word is defined at line 2 of" "$compiler" describe 2 finder/described.def
 check describe-c "is not written in def-phrase: say what it does yourself" "$compiler" describe "$(grep -n '^machine A / B' "$book/math/math.def" | cut -d: -f1)" "$book/math/math.def"
 # a def that gives one of a few values says them, in the order its place reaches them, with an example
-printf 'def verdict for BMI\n    finish with "underweight" when BMI < 18.5.\n    finish with "overweight" when 25 <= BMI.\n    "healthy".\n\nsay verdict for 22.\n\nresources\n    lib/grammar\n    lib/forms\n    lib/console\n    lib/comparison\n' > finder/verdict.def
+printf 'say verdict for 22.\n\ndef verdict for BMI\n    finish with "underweight" when BMI < 18.5.\n    finish with "overweight" when 25 <= BMI.\n    "healthy".\n\nresources\n    lib/grammar\n    lib/forms\n    lib/console\n    lib/comparison\n' > finder/verdict.def
 check describe-gives '"underweight", "healthy" or "overweight" for a BMI.
 Example: verdict for 22
          → "healthy"
----------------------------------------------------' "$compiler" describe 1 finder/verdict.def
+---------------------------------------------------' "$compiler" describe 3 finder/verdict.def
 check describe-gives-runs "healthy" "$compiler" run finder/verdict.def
 check help-describe "describe [--json] LINE [PROGRAM]" "$compiler" help finder
 check no-command "there is no command \`def-phrase hello\`: the language def, which reads this program, has none" "$compiler" hello finder

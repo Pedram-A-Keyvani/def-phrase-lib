@@ -13,6 +13,9 @@ shared c
         return all;
     }
 
+Say how many come in each byte of "abc".
+Say each byte of "abc".
+
 machine each byte of TEXT
     given text kept, gives stream
         return dl_stream_new(TEXT, dl_byte_next, dl_byte_rest, NULL);
@@ -22,9 +25,6 @@ machine how many come in STREAM
         int64_t n = 0;
         for (dl_value one; STREAM.as.stream->next(STREAM.as.stream, &one); n++) dl_drop(one);
         return n;
-
-Say how many come in each byte of "abc".
-Say each byte of "abc".
 
 resources
     lib/grammar

@@ -1,0 +1,14 @@
+A program starts at the top of its file: a sentence under a word is an error that says where it goes.
+=====================================================================================================
+
+Say half of 4.
+
+def half of N
+    N / 2.
+
+Say half of 8.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

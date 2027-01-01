@@ -1,6 +1,9 @@
 an error: limit two ways
 ========================
 
+x is 7.
+say 2 pounds x pence.
+
 def AMOUNT pounds REST
         REST is 0 when left out.
         REST is less than 100.
@@ -9,9 +12,6 @@ def AMOUNT pounds REST
 def AMOUNT pence
         AMOUNT is less than 100.
     AMOUNT.
-
-x is 7.
-say 2 pounds x pence.
 
 resources
     lib/grammar

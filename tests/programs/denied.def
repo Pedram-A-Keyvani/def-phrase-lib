@@ -1,25 +1,6 @@
 A question is denied in its own words: `is not`, `are not`, `does not`.
 =======================================================================
 
-def NAME is known
-    ["add", "greet"] contains NAME.
-
-def HAND beats OTHER
-    HAND > OTHER.
-
-def the values A and B are alike
-    A = B.
-
-def HAND matches OTHER
-    HAND = OTHER.
-
-def HAND carries LOAD
-    HAND > LOAD.
-
-def the state of NAME
-    "unknown" when NAME is not known;
-    otherwise "known".
-
 Say the state of "add".
 Say the state of "fly".
 n is 5.
@@ -42,6 +23,25 @@ Done is not text is a number.
 Say done.
 n is not known?
     Say "n is not known".
+
+def NAME is known
+    ["add", "greet"] contains NAME.
+
+def HAND beats OTHER
+    HAND > OTHER.
+
+def the values A and B are alike
+    A = B.
+
+def HAND matches OTHER
+    HAND = OTHER.
+
+def HAND carries LOAD
+    HAND > LOAD.
+
+def the state of NAME
+    "unknown" when NAME is not known;
+    otherwise "known".
 
 resources
     lib/grammar

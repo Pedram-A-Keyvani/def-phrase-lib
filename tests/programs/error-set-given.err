@@ -1,2 +1,2 @@
-error-set-given.def, line 5: a word cannot set what it was given: A0. To set the name it is given, write `A0 is changed` over the body, further in than it
+error-set-given.def, line 7: a word cannot set what it was given: A0. To set the name it is given, write `A0 is changed` over the body, further in than it
     A0 is 2

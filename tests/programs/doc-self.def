@@ -8,16 +8,16 @@ language def alike
         WORD["reads"] is "def".
         WORD["has its name"] is self["last word"]["has its name"].
 
+x is 0.
+x becomes its name.
+x shouted.
+say x.
+
 def NAME becomes its name
         NAME is set.
     NAME.
 def alike NAME shouted
     NAME "!".
-
-x is 0.
-x becomes its name.
-x shouted.
-say x.
 
 resources
     lib/grammar

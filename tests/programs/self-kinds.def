@@ -11,14 +11,6 @@ self["r"]["unit"] is "km".
 self["r"]["digits"] is "007".
 self["r"]["none"] is "".
 
-def rate NAME
-        NAME is taken as written.
-    self["r"][NAME].
-
-def AMOUNT times rate NAME
-        NAME is taken as written.
-    AMOUNT * self["r"][NAME].
-
 say 3 times rate many.
 say 3 times rate less.
 say 8 times rate part.
@@ -27,6 +19,14 @@ say rate yes.
 say rate unit.
 say rate digits.
 say rate none.
+
+def rate NAME
+        NAME is taken as written.
+    self["r"][NAME].
+
+def AMOUNT times rate NAME
+        NAME is taken as written.
+    AMOUNT * self["r"][NAME].
 
 resources
     lib/grammar

@@ -1,12 +1,6 @@
 Asking whether there are none: 0, or nothing in a text, a list or a table
 =========================================================================
 
-A word that gives up when there is no one shows what `÷` needs.
----------------------------------------------------------------
-def the share of SLICES for PEOPLE
-    No PEOPLE? Give up because "nobody came".
-    SLICES ÷ PEOPLE.
-
 Say no 0. Say no 0.0. Say no 2. Say no "". Say no "a". Say no "0".
 
 Cards is an empty list. No cards? Say "no cards".
@@ -24,6 +18,12 @@ No value = no value? Say "both nothing".
 No value = []? Say "wrong".
 Ages = [7]? Say "wrong".
 Ages = ages? Say "the same ages".
+
+A word that gives up when there is no one shows what `÷` needs.
+---------------------------------------------------------------
+def the share of SLICES for PEOPLE
+    No PEOPLE? Give up because "nobody came".
+    SLICES ÷ PEOPLE.
 
 resources
     lib/grammar

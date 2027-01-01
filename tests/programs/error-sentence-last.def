@@ -1,11 +1,11 @@
 `otherwise` before another rule
 ===============================
 
+Say size of 1.
+
 def size of N
     Say "small" when N < 3; otherwise say "big"; say "huge" when N > 9.
     N.
-
-Say size of 1.
 
 resources
     lib/grammar

@@ -3,6 +3,16 @@ What a loop asked is known after it, until something changes it; and a thing's p
 
 a way has name and words.
 
+ask for people.
+until it is at least 1:
+    say "Somebody has to come.".
+say 100 ÷ people.
+say the name of the first of [a way with name "a" and words "A", a way with name "b" and words "B"] without ["a"].
+say a part of 100 from 0.
+say a piece of 100 from 0.
+say a lost part of 100 from 0.
+say a part of 100 or none from 0.
+
 True if WAY is not one of the names in DENIED.
 ----------------------------------------------
 def WAY is allowed by DENIED
@@ -52,16 +62,6 @@ def a part of 100 or none from N
     it did not work?
         say 100 ÷ (N + 1).
     100.
-
-ask for people.
-until it is at least 1:
-    say "Somebody has to come.".
-say 100 ÷ people.
-say the name of the first of [a way with name "a" and words "A", a way with name "b" and words "B"] without ["a"].
-say a part of 100 from 0.
-say a piece of 100 from 0.
-say a lost part of 100 from 0.
-say a part of 100 or none from 0.
 
 resources
     lib/grammar

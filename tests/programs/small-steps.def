@@ -1,6 +1,10 @@
 counts that go up or down by one: C's + and - with no check
 ===========================================================
 
+say letters in "wéwé€".
+say down from 3.
+say down from -5.
+
 def letters in TEXT
     count is 0.
     place is 1.
@@ -18,10 +22,6 @@ def down from START
         n is n - 1.
         steps is 1 + steps.
     steps.
-
-say letters in "wéwé€".
-say down from 3.
-say down from -5.
 
 resources
     lib/grammar

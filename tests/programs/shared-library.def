@@ -6,10 +6,10 @@ say visits.
 visits is 5.
 say visit.
 
+say doubled 4.
+
 def doubled VISITS
     VISITS * 2.
-
-say doubled 4.
 
 resources
     views/counter

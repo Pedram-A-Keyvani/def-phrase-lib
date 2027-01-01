@@ -1,8 +1,8 @@
+say power 2.
+
 def power NUMBER
         ⁿ is N.
     NUMBER.
-
-say power 2.
 
 resources
     lib/grammar

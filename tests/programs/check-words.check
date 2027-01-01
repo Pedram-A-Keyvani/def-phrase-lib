@@ -1,6 +1,6 @@
-check-words.def:11: `thrice AMOUNT` is not used
-check-words.def:16: `the doubled total of FIRST and SECOND and THIRD` has 9 words: a shorter phrase is easier to say
-check-words.def:16: `the doubled total of FIRST and SECOND and THIRD` is used once and takes 3 things: give it one table of them, or let it do less
-check-words.def:17: these 2 lines come again at check-words.def:24 (`sum is FIRST + SECOND` ...): a word could say them once
-check-words.def:35: `plain AMOUNT` has no comment over it: one sentence that says what it gives or does, and an `Example:` with its value
+check-words.def:17: `thrice AMOUNT` is not used
+check-words.def:22: `the doubled total of FIRST and SECOND and THIRD` has 9 words: a shorter phrase is easier to say
+check-words.def:22: `the doubled total of FIRST and SECOND and THIRD` is used once and takes 3 things: give it one table of them, or let it do less
+check-words.def:23: these 2 lines come again at check-words.def:30 (`sum is FIRST + SECOND` ...): a word could say them once
+check-words.def:41: `plain AMOUNT` has no comment over it: one sentence that says what it gives or does, and an `Example:` with its value
 5 findings

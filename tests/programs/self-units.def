@@ -5,10 +5,6 @@ self["units"] is a new table.
 self["units"]["km"] is 1000.
 self["units"]["mile"] is 1.609 * self["units"]["km"].
 
-def A0 A1 in meters
-        A1 is taken as written.
-    A0 * self["units"][A1].
-
 say 5 km in meters.
 say 2 mile in meters.
 
@@ -18,6 +14,10 @@ prices is a new table.
 prices["tea"] is 3.
 prices["tea"] is prices["tea"] + 1.
 say prices["tea"].
+
+def A0 A1 in meters
+        A1 is taken as written.
+    A0 * self["units"][A1].
 
 resources
     lib/grammar

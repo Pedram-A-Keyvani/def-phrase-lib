@@ -18,14 +18,14 @@ Repeat until count = 0:
     Count goes down by 1.
 Say "gone at " count.
 
+Say the first power of 3 over 20.
+
 def the first power of N over LIMIT
     Power is 1.
     Power is power * N.
     Until it > LIMIT:
         Say power " is not enough".
     Power.
-
-Say the first power of 3 over 20.
 
 resources
     lib/grammar

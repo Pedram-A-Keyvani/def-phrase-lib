@@ -1,12 +1,12 @@
 A def that finishes surely when its question is answered as it is made
 =====================================================================
 
+say whole 2.
+say whole "2.5".
+
 def whole N
     finish with N when N is a whole number.
     N as a number.
-
-say whole 2.
-say whole "2.5".
 
 resources
     lib/grammar

@@ -1,13 +1,6 @@
 A name that a phrase reads too, `x²` where `x` is a name: `from` and `prefer` say which is meant
 ================================================================================================
 
-def bump ITEM
-        ITEM is changed.
-    ITEM is ITEM + 1.
-
-def gap from A to B
-    B - A.
-
 x is 10.
 x² is 3.
 say (x + (x² from lib/formulas)).
@@ -28,6 +21,13 @@ say √x².
 say gap from x² to each y in [1, 2].
 prefer name-or-phrase.
 say gap from x² to each y in [1, 2].
+
+def bump ITEM
+        ITEM is changed.
+    ITEM is ITEM + 1.
+
+def gap from A to B
+    B - A.
 
 resources
     lib/grammar

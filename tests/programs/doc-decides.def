@@ -1,17 +1,17 @@
 KERNEL.md: `QUESTION decides`, a word that writes one way when its question is known
 ======================================================================================
 
+check 2 > 1:
+    say "bigger".
+else:
+    say "not bigger".
+
 machine check QUESTION THEN else ELSE
         THEN is under it.
         ELSE is under it.
         QUESTION decides.
     given bool
         if (QUESTION) THEN else ELSE
-
-check 2 > 1:
-    say "bigger".
-else:
-    say "not bigger".
 
 resources
     lib/grammar

@@ -2,6 +2,41 @@ A list or table a name keeps is its own. Where a name is read for the last time,
 value takes it without a copy; everywhere else it is copied, as before.
 ===============================================================================================
 
+say rows of 3.
+
+say changed after.
+
+say grows.
+
+say asked.
+
+say items of [[1], [2]].
+
+inner is [1].
+say wrapped inner.
+add 2 to inner.
+say inner.
+
+say handed.
+
+say branches true.
+say branches false.
+
+say written.
+
+say read later.
+
+say given back.
+
+the program's own names
+-----------------------
+top is [7].
+tops is [].
+add top to tops.
+say tops.
+
+say nested.
+
 row is set again before each read: each add takes it
 ----------------------------------------------------
 def rows of COUNT
@@ -11,8 +46,6 @@ def rows of COUNT
         put n in row at "n".
         add row to rows.
     rows.
-
-say rows of 3.
 
 row is read after the add: the add keeps a copy
 -----------------------------------------------
@@ -25,8 +58,6 @@ def changed after
     say row.
     rows.
 
-say changed after.
-
 read again in the next turn, with nothing setting it first: copied each time
 ----------------------------------------------------------------------------
 def grows
@@ -36,8 +67,6 @@ def grows
         add row to rows.
         add 1 to row.
     rows.
-
-say grows.
 
 asked before each turn: never taken
 -----------------------------------
@@ -49,8 +78,6 @@ def asked
         add row to rows.
     rows.
 
-say asked.
-
 the item of `for each` is read by `for each` after its lines
 ------------------------------------------------------------
 def items of LIST
@@ -59,19 +86,12 @@ def items of LIST
         add item to all.
     all.
 
-say items of [[1], [2]].
-
 a word's places are its caller's
 --------------------------------
 def wrapped VALUE
     all is [].
     add VALUE to all.
     all.
-
-inner is [1].
-say wrapped inner.
-add 2 to inner.
-say inner.
 
 one name to another: the last read hands it over, an earlier one copies
 -----------------------------------------------------------------------
@@ -84,8 +104,6 @@ def handed
     say first.
     say second.
     third.
-
-say handed.
 
 read in one branch, and after the if
 ------------------------------------
@@ -100,9 +118,6 @@ def branches QUESTION
     say row.
     rows.
 
-say branches true.
-say branches false.
-
 in a list written as items, and as what a word gives
 ----------------------------------------------------
 def written
@@ -112,8 +127,6 @@ def written
     say row.
     other is [3].
     [all, other].
-
-say written.
 
 a later line in the loop reads it, after the add: copied
 --------------------------------------------------------
@@ -126,23 +139,12 @@ def read later
         say row.
     rows.
 
-say read later.
-
 what a word gives is the name's last read
 -----------------------------------------
 def given back
     row is [1].
     finish with row when the count of row > 0.
     [].
-
-say given back.
-
-the program's own names
------------------------
-top is [7].
-tops is [].
-add top to tops.
-say tops.
 
 nested turns: the outer turn reads it before the inner one sets it, so it is copied
 -----------------------------------------------------------------------------------
@@ -155,8 +157,6 @@ def nested
             row is [1].
             add row to rows.
     rows.
-
-say nested.
 
 resources
     lib/grammar

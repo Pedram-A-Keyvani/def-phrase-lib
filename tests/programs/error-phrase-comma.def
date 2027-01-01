@@ -1,10 +1,10 @@
 a comma in a phrase
 ===================
 
+say the pair 1, 2.
+
 def the pair A, B
     A.
-
-say the pair 1, 2.
 
 resources
     lib/grammar

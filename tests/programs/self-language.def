@@ -1,19 +1,24 @@
 `self` changes the language while compiling: its words, its entries and counts of its own
 =========================================================================================
 
-def A0 plus A1
-    "(" A0 " plus " A1 ")".
-
-def A0 minus A1
-    "(" A0 " minus " A1 ")".
-
-say 1 plus 2 minus 3.
-
 a flag of the program's own: the first place has its name
 ---------------------------------------------------------
 statement naming
     hook define WORD
         WORD["has its name"] is "A0".
+
+say 1 plus 2 minus 3.
+
+x is 1.
+x shouted.
+say x.
+say 100 uses so far.
+
+def A0 plus A1
+    "(" A0 " plus " A1 ")".
+
+def A0 minus A1
+    "(" A0 " minus " A1 ")".
 
 the entries are too: another name for a flag
 --------------------------------------------
@@ -38,11 +43,6 @@ counted def second thing:
 def A0 A1 so far
         A1 is taken as written.
     self["counted"] + A0.
-
-x is 1.
-x shouted.
-say x.
-say 100 uses so far.
 
 resources
     lib/grammar

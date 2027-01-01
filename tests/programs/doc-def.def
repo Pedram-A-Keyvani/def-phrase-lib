@@ -1,10 +1,10 @@
 KERNEL.md: a word in the language `def`
 =======================================
 
+say double 21.
+
 def double NUMBER
     NUMBER * 2.
-
-say double 21.
 
 resources
     lib/grammar

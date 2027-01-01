@@ -1,6 +1,14 @@
 words written inside others: each is seen by its own word, and has the places of that one
 =========================================================================================
 
+Greet "Ann" for 21. Part "Bob". Greet 7 for 1.
+Walk 3.
+Say the size of 5. Say the size of 50.
+Pay 3. Pay 4 "tip".
+Say even 7. Say even 8.
+Say two of 1.
+Show 3. Print "x".
+
 def greet NAME for AGE
     template the card
         Dear NAME, you are AGE.
@@ -62,14 +70,6 @@ def the root of N
     def N is above it
         N > 3.
     N / 2.
-
-Greet "Ann" for 21. Part "Bob". Greet 7 for 1.
-Walk 3.
-Say the size of 5. Say the size of 50.
-Pay 3. Pay 4 "tip".
-Say even 7. Say even 8.
-Say two of 1.
-Show 3. Print "x".
 
 resources
     lib/grammar

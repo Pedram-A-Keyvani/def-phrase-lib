@@ -1,12 +1,12 @@
 an error: left out in c
 =======================
 
+say 1 joined to 2.
+
 machine A joined to B
         B is 0 when left out.
     given int, int gives int
         return A + B;
-
-say 1 joined to 2.
 
 resources
     lib/grammar

@@ -1,7 +1,9 @@
 a def line with nothing under it
 ================================
-def twice X
+
 say twice 2.
+
+def twice X
 
 resources
     lib/grammar

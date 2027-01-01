@@ -1,22 +1,6 @@
 Formulas as in mathematics: a power by a name, roots, absolute value, rounding, sums and what is in a list
 ==========================================================================================================
 
-What AMOUNT grows to in N years at RATE a year: `ⁿ` in a def is its place N.
-Example: 100 after 2 years at 0.1, rounded
-         → 121
-----------------------------------------------------------------------------
-def AMOUNT after N years at RATE
-    AMOUNT × (1 + RATE)ⁿ.
-
-A sign of this file's own, and a place of its own.
---------------------------------------------------
-def NUMBERᵏ
-        ᵏ is K.
-    NUMBER to the power of K.
-
-def SOME∩
-    The count of SOME.
-
 n is 3.
 k is 10.
 x is 2.
@@ -48,6 +32,22 @@ Say [4, 5]∩.
 Say 100 after 2 years at 0.1, rounded.
 Say 3 " × " 4 " = " 3 × 4.
 Say "half: " 7 ÷ 2.
+
+What AMOUNT grows to in N years at RATE a year: `ⁿ` in a def is its place N.
+Example: 100 after 2 years at 0.1, rounded
+         → 121
+----------------------------------------------------------------------------
+def AMOUNT after N years at RATE
+    AMOUNT × (1 + RATE)ⁿ.
+
+A sign of this file's own, and a place of its own.
+--------------------------------------------------
+def NUMBERᵏ
+        ᵏ is K.
+    NUMBER to the power of K.
+
+def SOME∩
+    The count of SOME.
 
 resources
     lib/grammar

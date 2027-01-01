@@ -1,13 +1,14 @@
 What stops while compiling in the file it runs for is told at its own line there.
 =================================================================================
 
+say "never said".
+
 def the first of ITEMS
     the count of ITEMS = 0?
         give up because "there is no first of nothing".
     item 1 of ITEMS.
 
 self["first"] is the first of an empty list.
-say "never said".
 
 resources
     lib/grammar

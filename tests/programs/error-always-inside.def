@@ -1,11 +1,11 @@
 A name that is always one value is not set in a word.
 =====================================================
 
+say twice and one more 4.
+
 def twice and one more N
     double is always N * 2.
     double + 1.
-
-say twice and one more 4.
 
 resources
     lib/grammar

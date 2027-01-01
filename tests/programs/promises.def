@@ -2,27 +2,6 @@ What a def needs is shown where the def is used. Where it is not, it is asked wh
 over a limit stops the program at the line that used the def, and `it did not work?` catches it.
 ================================================================================================
 
-def AMOUNT pounds REST
-        REST is less than 100.
-    AMOUNT * 100 + REST.
-
-def items START up to END
-        START is at most END.
-    END - START + 1.
-
-def purse with COINS
-        COINS < 100.
-    5 pounds COINS.
-
-def LEVEL is refilled by AMOUNT
-        LEVEL is changed.
-        LEVEL is at most 10.
-    LEVEL is LEVEL + AMOUNT.
-
-def safely N
-    "too many" when N is at least 100;
-    otherwise 3 pounds N.
-
 x is 300.
 say 2 pounds x.
 it did not work?
@@ -49,6 +28,27 @@ it did not work?
     say the reason.
 say items 1 up to 3.
 say items 5 up to x.
+
+def AMOUNT pounds REST
+        REST is less than 100.
+    AMOUNT * 100 + REST.
+
+def items START up to END
+        START is at most END.
+    END - START + 1.
+
+def purse with COINS
+        COINS < 100.
+    5 pounds COINS.
+
+def LEVEL is refilled by AMOUNT
+        LEVEL is changed.
+        LEVEL is at most 10.
+    LEVEL is LEVEL + AMOUNT.
+
+def safely N
+    "too many" when N is at least 100;
+    otherwise 3 pounds N.
 
 resources
     lib/grammar

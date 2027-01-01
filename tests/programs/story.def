@@ -1,6 +1,18 @@
 `it did not work?`: what the line before gives, sets and finishes, and why it did not work
 ==========================================================================================
 
+Notes is the text of file "none.txt".
+It did not work?
+    Say "I have no notes yet, because " the reason.
+    Notes is "".
+Say "notes: " notes.
+Say price of 3.
+Say price of 0.
+Say first big of [4, 9, 1].
+Say first big of [4, 2, 9].
+Say first big of [4, 5].
+Say "end".
+
 def share of TOTAL for PEOPLE
     Give up because "there is nobody to share " TOTAL " with" when PEOPLE = 0.
     TOTAL / PEOPLE.
@@ -17,18 +29,6 @@ def first big of LIST
     It did not work?
         Finish with "no, " the reason.
     "nothing big".
-
-Notes is the text of file "none.txt".
-It did not work?
-    Say "I have no notes yet, because " the reason.
-    Notes is "".
-Say "notes: " notes.
-Say price of 3.
-Say price of 0.
-Say first big of [4, 9, 1].
-Say first big of [4, 2, 9].
-Say first big of [4, 5].
-Say "end".
 
 resources
     lib/grammar

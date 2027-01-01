@@ -1,11 +1,11 @@
 an error: left out no place
 ===========================
 
+say 2 pounds 3.
+
 def AMOUNT pounds REST
         PENCE is 0 when left out.
     AMOUNT × 100 + REST.
-
-say 2 pounds 3.
 
 resources
     lib/grammar

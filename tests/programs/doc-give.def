@@ -1,6 +1,8 @@
 KERNEL.md: GIVE, a word whose C gives one of its later places, worked out only then
 ===================================================================================
 
+say loud "a" or else loud "b" by 2 < 1.
+
 machine YES or else NO by QUESTION
         YES is worked out later.
         NO is worked out later.
@@ -11,8 +13,6 @@ machine YES or else NO by QUESTION
 def loud TEXT
     say "working out " TEXT.
     TEXT.
-
-say loud "a" or else loud "b" by 2 < 1.
 
 resources
     lib/grammar

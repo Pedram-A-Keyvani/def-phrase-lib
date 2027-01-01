@@ -1,6 +1,9 @@
 What a library adds on its own (grows/grows.def): the compiler knows none of it
 ===============================================================================
 
+Say double 4.
+Say the year of double.
+
 def the year of NAME
         NAME is taken as written.
     self["years"][NAME].
@@ -13,9 +16,6 @@ def double NUMBER
 
 self["years"] is a new table.
 self["years"]["double"] is self["words"]["double NUMBER"]["since"].
-
-Say double 4.
-Say the year of double.
 
 resources
     grows

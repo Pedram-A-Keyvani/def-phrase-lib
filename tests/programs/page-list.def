@@ -7,12 +7,12 @@ language list
             Add "add {line} to all" to WORD["lines"].
         Add "all" to WORD["lines"].
 
+Say small primes.
+
 list small primes
     2
     3
     5
-
-Say small primes.
 
 resources
     lib/grammar

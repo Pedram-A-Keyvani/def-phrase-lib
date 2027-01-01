@@ -3,6 +3,49 @@
 
 shared seen is [].
 
+say try all in [1, 2, 3, 4, 5].
+say seen.
+say kinder note 3.
+say kinder note 9.
+say careful 4.
+say careful 0.
+it did not work?
+    say "told: " the reason.
+names is ["a", "b", "c"].
+names is grow names by "d".
+it did not work?
+    say the reason.
+    names is names.
+say names.
+missed is 0.
+repeat 3000 times:
+    n is deep 20.
+    it did not work?
+        missed is missed + 1.
+say missed.
+repeat 5 times:
+    seen is [].
+    x is note 7.
+it did not work?
+    say "the loop: " the reason.
+say seen.
+say quiet 1.
+say quiet 5.
+say early 1.
+say early 2.
+for each l in the lines of file "gone":
+    say l.
+it did not work?
+    say "no lines".
+it did not work?
+    say "never".
+forever 1.
+it did not work?
+    say the reason.
+say "[1, 2" read as json.
+it did not work?
+    say the reason.
+
 def note X
     add X to seen.
     give up because "no " X when X > 2.
@@ -56,51 +99,8 @@ def early N
     it did not work?
         say "never".
     "late".
-
-say try all in [1, 2, 3, 4, 5].
-say seen.
-say kinder note 3.
-say kinder note 9.
-say careful 4.
-say careful 0.
-it did not work?
-    say "told: " the reason.
-names is ["a", "b", "c"].
-names is grow names by "d".
-it did not work?
-    say the reason.
-    names is names.
-say names.
-missed is 0.
-repeat 3000 times:
-    n is deep 20.
-    it did not work?
-        missed is missed + 1.
-say missed.
-repeat 5 times:
-    seen is [].
-    x is note 7.
-it did not work?
-    say "the loop: " the reason.
-say seen.
-say quiet 1.
-say quiet 5.
-say early 1.
-say early 2.
-for each l in the lines of file "gone":
-    say l.
-it did not work?
-    say "no lines".
-it did not work?
-    say "never".
 def forever N
     0 when N < 0; otherwise forever (N + 1) + 1.
-forever 1.
-it did not work?
-    say the reason.
-say "[1, 2" read as json.
-it did not work?
-    say the reason.
 
 resources
     lib/grammar

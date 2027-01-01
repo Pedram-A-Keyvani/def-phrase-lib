@@ -6,6 +6,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 - **`no THINGS`**, in `lists`: a question that holds for 0, and for an empty text, list or table. `No people? Give up because "nobody came".`
 - **What gives up asks first**, here and in every page: `QUESTION? Give up because MESSAGE.` It reads in the order it happens.
+- **A program starts at the top of its file, and its words come under it.** A sentence of the program below a word is an error that says where it goes.
+  `plan` writes them in that order. `Shared NAME is VALUE` and `NAME is always VALUE` are for the whole file, so they may stand among its words.
 - Comparing a list or a table with what is not like it is known at once: a hundred times as fast.
 - **`csv` is a new chapter**: `TEXT read as csv` is a table for each row, `TEXT split as csv` a list for each, and `ROWS as csv` the text again. It is
   told in def-phrase alone, and reads 300,000 rows in a third of a second.

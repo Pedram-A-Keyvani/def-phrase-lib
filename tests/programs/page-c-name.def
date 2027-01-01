@@ -1,3 +1,5 @@
+Say four times 5.
+
 machine twice NUMBER
         c calls it twice.
     given int, gives int
@@ -6,8 +8,6 @@ machine twice NUMBER
 machine four times NUMBER
     given int, gives int
         return twice(twice(NUMBER, where), where);
-
-Say four times 5.
 
 resources
     lib/grammar

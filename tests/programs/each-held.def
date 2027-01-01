@@ -2,6 +2,14 @@ a loop holds what it goes through: a rule inside it ends the word and lets go of
 setting the name the items came from does not take them away
 ========================================================================================
 
+say first over 2 in [1, 2, 3, 4].
+say first over 9 in [1, 2, 3].
+say first over 2 in numbers from 1 to 5.
+say emptied [1, 2, 3].
+say doubled [1, 2, 3].
+say letters until "c" in "abcd".
+say letters until "z" in "ab".
+
 def first over A0 in A1
     for each x in A1:
         finish with x when x > A0.
@@ -24,14 +32,6 @@ def letters until A0 in A1
     for each l in A1:
         finish with l when l = A0.
     "none".
-
-say first over 2 in [1, 2, 3, 4].
-say first over 9 in [1, 2, 3].
-say first over 2 in numbers from 1 to 5.
-say emptied [1, 2, 3].
-say doubled [1, 2, 3].
-say letters until "c" in "abcd".
-say letters until "z" in "ab".
 
 resources
     lib/grammar

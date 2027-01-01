@@ -1,6 +1,9 @@
 the words of a text, and how long they are
 ==========================================
 
+Give data.
+Measure data.
+
 def measure A0
     Letters is 0.
     Found is the words of A0.
@@ -8,9 +11,6 @@ def measure A0
         Letters is letters + the length of word.
     Say the count of found.
     Say letters.
-
-Give data.
-Measure data.
 
 resources
     lib/grammar

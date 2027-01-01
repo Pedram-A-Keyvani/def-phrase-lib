@@ -1,4 +1,4 @@
-error-shared-inside.def, line 5: `shared` makes a name for the whole file, so it goes under no other; here, leave out `shared`: `double is N * 2`
+error-shared-inside.def, line 7: `shared` makes a name for the whole file, so it goes under no other; here, leave out `shared`: `double is N * 2`
     shared double is N * 2
     ^^^^^^
     did you mean:

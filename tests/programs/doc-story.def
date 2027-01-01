@@ -1,16 +1,16 @@
 Sharing a pizza, told as it happens.
 ====================================
 
+For each guests in [4, 3, 0]:
+    Slices is the share of 8 for guests. It did not work?
+        Say "I ate alone, because " the reason. Slices is 8.
+    Say "Slices for each: " slices.
+
 The whole slices each of PEOPLE gets of SLICES.
 -----------------------------------------------
 def the share of SLICES for PEOPLE
     No PEOPLE? Give up because "nobody came".
     ⌊SLICES ÷ PEOPLE⌋.
-
-For each guests in [4, 3, 0]:
-    Slices is the share of 8 for guests. It did not work?
-        Say "I ate alone, because " the reason. Slices is 8.
-    Say "Slices for each: " slices.
 
 resources
     lib/grammar

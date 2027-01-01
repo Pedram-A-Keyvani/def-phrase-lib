@@ -1,11 +1,11 @@
 What `words` lists: the words a file sees, not those a library borrowed.
 ========================================================================
 
+say area of 3.
+
 def LOUD shouted
 def LOUD yelled
     LOUD.
-
-say area of 3.
 
 resources
     reach/shapes

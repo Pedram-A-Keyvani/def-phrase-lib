@@ -1,2 +1,2 @@
-error-always-word.def, line 8: `limit` is set once and for all, at line 4 of error-always-word.def: give this value another name
+error-always-word.def, line 11: `limit` is set once and for all, at line 4 of error-always-word.def: give this value another name
     limit is limit + STEP

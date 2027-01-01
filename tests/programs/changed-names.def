@@ -1,33 +1,6 @@
 places of a def that are the names given there
 ==============================================
 
-def ITEM exceeds STEP
-        ITEM is changed.
-    ITEM is ITEM + STEP.
-
-def write N into OUT
-        OUT is changed.
-    add N to the end of OUT.
-    N > 0?
-        write (N - 1) into OUT.
-
-def twice ITEM
-        ITEM is changed.
-    ITEM exceeds ITEM.
-
-def grow OUT with PIECE
-        OUT is changed.
-    add PIECE to the end of OUT.
-
-def reset OUT
-        OUT is changed.
-    OUT is [1, 2].
-
-def bump N
-        N is changed.
-    N exceeds 1.
-    N.
-
 x is 5.
 x exceeds 3.
 say x.
@@ -54,6 +27,33 @@ say r.
 n is 3.
 say bump n.
 say n.
+
+def ITEM exceeds STEP
+        ITEM is changed.
+    ITEM is ITEM + STEP.
+
+def write N into OUT
+        OUT is changed.
+    add N to the end of OUT.
+    N > 0?
+        write (N - 1) into OUT.
+
+def twice ITEM
+        ITEM is changed.
+    ITEM exceeds ITEM.
+
+def grow OUT with PIECE
+        OUT is changed.
+    add PIECE to the end of OUT.
+
+def reset OUT
+        OUT is changed.
+    OUT is [1, 2].
+
+def bump N
+        N is changed.
+    N exceeds 1.
+    N.
 
 resources
     lib/grammar

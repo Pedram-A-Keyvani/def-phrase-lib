@@ -1,31 +1,31 @@
-line 6: percent of PART in WHOLE
-    line 12: `the result is at least 0` is proven
-    line 13: `the result is at most 100` is proven
+line 15: percent of PART in WHOLE
+    line 21: `the result is at least 0` is proven
+    line 22: `the result is at most 100` is proven
     with `A = B`, `A is less than B`, `A is at least B`, `A is at most B`
-line 17: fib N
-    line 22: `the result is at least 0` is proven
+line 26: fib N
+    line 31: `the result is at least 0` is proven
     with `A is less than B`, `A is at least B`
-line 26: total up through N
-    line 33: `total is at least 0` is proven
-    line 34: `the result is at least 0` is proven
+line 35: total up through N
+    line 42: `total is at least 0` is proven
+    line 43: `the result is at least 0` is proven
     with `A is at least B`
-line 38: the larger of A and B
-    line 42: `the result is at least A` is proven
-    line 43: `the result is at least B` is proven
+line 47: the larger of A and B
+    line 51: `the result is at least A` is proven
+    line 52: `the result is at least B` is proven
     with `A is at least B`, `A is more than B`
-line 45: the largest of A and B and C
-    line 48: `the result is at least C` is proven
-    line 49: `the result is at least A when the larger of A and B is at least A` is proven
+line 54: the largest of A and B and C
+    line 57: `the result is at least C` is proven
+    line 58: `the result is at least A when the larger of A and B is at least A` is proven
     with `the larger of A and B`, `A is at least B`
-line 53: A less B
-    line 56: `the result is at least 0` is not proven: it can give `A - B`, and nothing proven shows `(A - B) is at least 0`
-    line 57: `the result is at least 0 when A is at least B` is proven
+line 62: A less B
+    line 65: `the result is at least 0` is not proven: it can give `A - B`, and nothing proven shows `(A - B) is at least 0`
+    line 66: `the result is at least 0 when A is at least B` is proven
     with `A is at least B`
-line 64: the top of A and B
-    line 68: `B does not top the result` is not proven: it uses `A tops B`, which is not proven
-    line 69: `the result is at least B` is not proven: it can give `A`, and nothing proven shows `A is at least B`
-line 73: N is odd
-    line 76: `N is odd when not N is even` is not proven: it uses `N is even`, which is not proven
-line 78: N is even
-    line 81: `N is even when not N is odd` is not proven: it uses `N is odd`, which is not proven
+line 73: the top of A and B
+    line 77: `B does not top the result` is not proven: it uses `A tops B`, which is not proven
+    line 78: `the result is at least B` is not proven: it can give `A`, and nothing proven shows `A is at least B`
+line 82: N is odd
+    line 85: `N is odd when not N is even` is not proven: it uses `N is even`, which is not proven
+line 87: N is even
+    line 90: `N is even when not N is odd` is not proven: it uses `N is odd`, which is not proven
 not proven: 5

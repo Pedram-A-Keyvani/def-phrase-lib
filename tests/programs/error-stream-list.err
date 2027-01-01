@@ -1,2 +1,2 @@
-error-stream-list.def, line 10: `how many come in STREAM` does not take a list
+error-stream-list.def, line 4: `how many come in STREAM` does not take a list
     say how many come in ["a", "b"]

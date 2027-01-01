@@ -1,10 +1,10 @@
 the sign of a number, chosen by `if ... otherwise`
 ==================================================
 
+Say sign of -4.
+
 def sign of A0
     "less" if A0 < 0 otherwise "more" if A0 > 0 otherwise "none".
-
-Say sign of -4.
 
 resources
     lib/grammar

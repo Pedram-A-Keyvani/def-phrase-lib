@@ -13,14 +13,14 @@ language native
             push(&version->among, (void *)to);
         }
 
+Say triple 14.
+Say triple 0.5.
+
 native triple NUMBER
     int -> int
         return NUMBER * 3;
     float -> float
         return NUMBER * 3;
-
-Say triple 14.
-Say triple 0.5.
 
 resources
     lib/grammar

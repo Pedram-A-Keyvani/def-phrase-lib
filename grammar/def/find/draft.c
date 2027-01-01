@@ -67,13 +67,17 @@ static void draft_missing(Text *out, const Planned *step, const char *from) {
 }
 static const char *draft_of(const Program *program, const List *steps, const List *uses, const char *from) {
     Text out = {0};
-    each(const Planned, step, steps) if (step->define) draft_word(&out, program, step);
     for (size_t i = 0; i < steps->length; i++) {
         const Planned *step = steps->at[i];
         const int in = 4 * step->depth;
         if (step->define) add(&out, "%*s%s\n", in, "", as_sentence(step->line_for, false));
         else if (!step->found) draft_missing(&out, step, from);
         else for (size_t l = 0; l < step->lines.length; l++) add(&out, "%*s%s\n", in, "", told(steps, i, l));
+    }
+    each(const Planned, step, steps) { /* the story is first, and its words come under it */
+        if (!step->define) continue;
+        if (out.length && !text_ends(&out, "\n\n")) add(&out, "\n");
+        draft_word(&out, program, step);
     }
     if (text_ends(&out, "\n\n")) out.at[--out.length] = 0;
     if (uses->length) add(&out, "%sresources\n", out.length ? "\n" : "");

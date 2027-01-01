@@ -1,6 +1,23 @@
 How sentences are written: they end with a sign, not with their line, so a few of them make a paragraph.
 ========================================================================================================
 
+Say group of 12. Say group of 15. Say group of 40.
+Say tell 3. Say tell 7. Say tell 12. Say tell -1.
+Say the share of 12 for 0.
+Welcome "Ada". Welcome "Bob". Welcome "".
+
+Total is 0. For each n in numbers from 1 to 4: total goes up by n.
+Say "The total is " total ": 2.5 and more. Is it so? Yes; it is.".
+Total > 5? Total < 20? Say "in between".
+If total = 10: say "ten". Otherwise: say "not ten".
+For each n in [1, 2]:
+    n = 2? Say "two".
+    Say n plus one.
+
+Items is [1, 2,
+3]. Say the count
+of items.
+
 def group of AGE
     "child" when AGE < 13; "teenager" when AGE < 20;
     otherwise "adult".
@@ -31,23 +48,6 @@ def welcome NAME
 
 def the share of SUM for PEOPLE
     SUM / PEOPLE. It did not work? 0.
-
-Say group of 12. Say group of 15. Say group of 40.
-Say tell 3. Say tell 7. Say tell 12. Say tell -1.
-Say the share of 12 for 0.
-Welcome "Ada". Welcome "Bob". Welcome "".
-
-Total is 0. For each n in numbers from 1 to 4: total goes up by n.
-Say "The total is " total ": 2.5 and more. Is it so? Yes; it is.".
-Total > 5? Total < 20? Say "in between".
-If total = 10: say "ten". Otherwise: say "not ten".
-For each n in [1, 2]:
-    n = 2? Say "two".
-    Say n plus one.
-
-Items is [1, 2,
-3]. Say the count
-of items.
 
 resources
     lib/grammar

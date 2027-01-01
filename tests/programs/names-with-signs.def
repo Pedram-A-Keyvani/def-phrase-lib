@@ -1,21 +1,9 @@
 A name is any name, whatever signs a phrase has: `φβ` where `β` is a sign, `x²`, and `√` alone
 ===============================================================================================
 
-def NUMBERβ
-    NUMBER * 2.
-
-def ITEM within TABLE
-        ITEM is taken as written.
-    TABLE[ITEM].
-
 A name for the whole file.
 --------------------------
 γβ is always 7.
-
-def twice X
-        X is a word.
-    φβ is 21.
-    φβ * 2.
 
 φβ is 2.
 say φβ.
@@ -47,6 +35,18 @@ for each ζβ in [1, 2]:
 αβ is [4, 5].
 say the first item of αβ.
 say each ηβ in αβ that is more than 4.
+
+def NUMBERβ
+    NUMBER * 2.
+
+def ITEM within TABLE
+        ITEM is taken as written.
+    TABLE[ITEM].
+
+def twice X
+        X is a word.
+    φβ is 21.
+    φβ * 2.
 
 resources
     lib/grammar

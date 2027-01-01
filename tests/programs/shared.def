@@ -5,11 +5,6 @@ shared total is 0.
 shared names is [].
 shared units is a new table.
 
-def count one called NAME
-    total is total + 1.
-    add NAME to names.
-    units[NAME] is total.
-
 count one called "a".
 count one called "b".
 say total.
@@ -18,6 +13,11 @@ say units["b"].
 total is 10.
 count one called "c".
 say total.
+
+def count one called NAME
+    total is total + 1.
+    add NAME to names.
+    units[NAME] is total.
 
 resources
     lib/grammar

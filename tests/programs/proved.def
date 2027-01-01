@@ -1,10 +1,6 @@
 What a def needs is not asked while running where it is shown.
 ==============================================================
 
-def AMOUNT pounds REST
-        REST is less than 100.
-    AMOUNT * 100 + REST.
-
 a number written
 ----------------
 say 2 pounds 3.
@@ -26,6 +22,17 @@ x < 300?
         say 1 pounds x.
 say 3 pounds x if x < 100 otherwise 0.
 
+say purse with 7.
+say small x.
+say small 7.
+
+say loudly "hey".
+say loudly "hey you".
+
+def AMOUNT pounds REST
+        REST is less than 100.
+    AMOUNT * 100 + REST.
+
 what another def needs, and a rule above the line
 -------------------------------------------------
 def purse with COINS
@@ -36,10 +43,6 @@ def small N
     "too many" when N is at least 100;
     otherwise 3 pounds N.
 
-say purse with 7.
-say small x.
-say small 7.
-
 the same question, about texts
 ------------------------------
 def shout WORD
@@ -49,9 +52,6 @@ def shout WORD
 def loudly WORD
     "one word" when WORD contains " ";
     otherwise shout WORD.
-
-say loudly "hey".
-say loudly "hey you".
 
 resources
     lib/grammar

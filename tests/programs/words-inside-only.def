@@ -1,11 +1,11 @@
 a body of words alone says nothing
 ==================================
 
+One 1.
+
 def one N
     def inner
         N + 1.
-
-One 1.
 
 resources
     lib/grammar

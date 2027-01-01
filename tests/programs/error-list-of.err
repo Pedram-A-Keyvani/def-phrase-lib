@@ -1,2 +1,2 @@
-error-list-of.def, line 2: a list is of int, float, text or bool
+error-list-of.def, line 4: a list is of int, float, text or bool
     given list of table, gives value

@@ -7,11 +7,11 @@ statement COUNT cups of WHAT
         LINE["is not mine"] is not fits.
         Fits? Add "say COUNT * 240" to LINE["instead"].
 
-def my cups of WHAT
-    Say WHAT " in my cups".
-
 2 cups of flour.
 My cups of "tea".
+
+def my cups of WHAT
+    Say WHAT " in my cups".
 
 resources
     lib/grammar

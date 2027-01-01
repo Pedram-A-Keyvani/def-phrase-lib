@@ -1,6 +1,12 @@
 What `def-phrase check` finds in a program's own words; the library's are not looked at.
 ========================================================================================
 
+say plain 2.
+say twice 2.
+say twice 3.
+say the doubled total of 1 and 2 and 3.
+say 1 and 2 doubled.
+
 vocabulary: short, and said more than once
 ------------------------------------------
 def twice AMOUNT
@@ -34,12 +40,6 @@ self["half"] is the halves of 10.
 
 def plain AMOUNT
     AMOUNT + 1.
-
-say plain 2.
-say twice 2.
-say twice 3.
-say the doubled total of 1 and 2 and 3.
-say 1 and 2 doubled.
 
 resources
     lib/grammar

@@ -1,10 +1,10 @@
+Invite "Ada" to "the party".
+
 def invite NAME to EVENT
     template the letter
         Dear NAME,
           come to EVENT!
     Say the letter.
-
-Invite "Ada" to "the party".
 
 resources
     lib/grammar

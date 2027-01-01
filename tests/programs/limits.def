@@ -1,15 +1,6 @@
 limits: a place that is less than a number says how a line is read
 ==================================================================
 
-def AMOUNT pounds REST
-        REST is 0 when left out.
-        REST is less than 100.
-    AMOUNT * 100 + REST.
-
-def AMOUNT pence
-        AMOUNT is less than 100.
-    AMOUNT.
-
 say 2 pounds.
 say 2 pounds 3 pence.
 say 2 pounds 50.
@@ -18,6 +9,15 @@ one known only when the program runs is read with brackets
 ----------------------------------------------------------
 x is 7.
 say 2 pounds rest, where rest is x pence.
+
+def AMOUNT pounds REST
+        REST is 0 when left out.
+        REST is less than 100.
+    AMOUNT * 100 + REST.
+
+def AMOUNT pence
+        AMOUNT is less than 100.
+    AMOUNT.
 
 resources
     lib/grammar

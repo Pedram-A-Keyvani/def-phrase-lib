@@ -1,6 +1,8 @@
 a place given on to a def that changes it
 =========================================
 
+say bump 3.
+
 def ITEM exceeds STEP
         ITEM is changed.
     ITEM is ITEM + STEP.
@@ -8,8 +10,6 @@ def ITEM exceeds STEP
 def bump N
     N exceeds 1.
     N.
-
-say bump 3.
 
 resources
     lib/grammar

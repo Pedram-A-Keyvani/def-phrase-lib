@@ -1,6 +1,9 @@
 counting words in a table
 =========================
 
+Give data.
+Tally data.
+
 def seen A0 in A1
     Old is A1 at A0.
     New is old + 1 if A1 has A0 otherwise 1.
@@ -13,9 +16,6 @@ def tally A0
     Say the count of the names of counts.
     Say counts at "w7".
     Say counts at "w500".
-
-Give data.
-Tally data.
 
 resources
     lib/grammar

@@ -3,11 +3,11 @@ statement twice WORDS
         Add "WORDS" to LINE["instead"].
         Add "WORDS" to LINE["instead"].
 
-def greet NAME
-    Twice say "hello " NAME.
-
 Twice say 5.
 Greet "Ada".
+
+def greet NAME
+    Twice say "hello " NAME.
 
 resources
     lib/grammar

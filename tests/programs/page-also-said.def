@@ -5,12 +5,12 @@ statement also said OTHER
         For each line in WORD["text"] split exactly by a line break:
             Add "    {line}" to WORD["instead"].
 
+Say double 4.
+Say 5 doubled.
+
 def double NUMBER
         Also said NUMBER doubled.
     NUMBER * 2.
-
-Say double 4.
-Say 5 doubled.
 
 resources
     lib/grammar

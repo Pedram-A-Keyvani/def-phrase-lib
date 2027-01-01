@@ -1,6 +1,10 @@
 Lines that do not hold, and what the checker says of each.
 ==========================================================
 
+say sly 3.
+say kept 3.
+say early 10.
+
 def sly A
     5.
     0 - A.
@@ -66,10 +70,6 @@ def fine A by B
     otherwise 1.
     Proofs:
     the result > 0.
-
-say sly 3.
-say kept 3.
-say early 10.
 
 resources
     lib/grammar

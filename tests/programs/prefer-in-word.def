@@ -1,6 +1,9 @@
 A choice inside a word: it is read with the word's lines.
 =========================================================
 
+sums.
+say (2 + 5 from prefer-in-word).
+
 def LEFT + RIGHT
     LEFT "" RIGHT.
 
@@ -8,9 +11,6 @@ def sums
     say "x".
     prefer lib/math.
     say 2 + 5.
-
-sums.
-say (2 + 5 from prefer-in-word).
 
 resources
     lib/grammar

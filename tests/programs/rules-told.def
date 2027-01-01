@@ -1,6 +1,18 @@
 A rule is said as a fact, and `;` is between rules: the first that holds is the last word.
 ==========================================================================================
 
+For each n in [3, 13, 40]:
+    Say age group of n.
+    Say grade of n.
+    Tell n.
+Tell 2.
+Tell 200.
+Say first long word of ["a", "abc", "abcd", "abcde"].
+Say first long word of ["a"].
+Say 9 lowered.
+Say 4 lowered.
+"a value on a line of the program is said" when 1 < 2.
+
 def age group of AGE
     "child" when AGE < 13;
     "teenager" when AGE < 20;
@@ -24,18 +36,6 @@ def N lowered
     Count is N.
     Count goes down by 2 when count > 5.
     Count.
-
-For each n in [3, 13, 40]:
-    Say age group of n.
-    Say grade of n.
-    Tell n.
-Tell 2.
-Tell 200.
-Say first long word of ["a", "abc", "abcd", "abcde"].
-Say first long word of ["a"].
-Say 9 lowered.
-Say 4 lowered.
-"a value on a line of the program is said" when 1 < 2.
 
 resources
     lib/grammar

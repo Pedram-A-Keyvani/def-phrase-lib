@@ -1,11 +1,11 @@
 a name read before it is set
 ============================
 
+f 1.
+
 def f A0
     say x.
     x is A0.
-
-f 1.
 
 resources
     lib/grammar

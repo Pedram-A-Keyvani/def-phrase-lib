@@ -1,10 +1,10 @@
 a word that calls itself without end, as its way out never comes
 ================================================================
 
+f 1.
+
 def f A0
     f (A0 + 1) when A0 > 0.
-
-f 1.
 
 resources
     lib/grammar

@@ -1,6 +1,13 @@
 a place other than the first has its name
 =========================================
 
+put twice 21 into answer.
+say answer.
+keep "kept" in note.
+say note.
+keep answer + 1 in answer.
+say answer.
+
 the variable named in NAME gets VALUE doubled
 ---------------------------------------------
 def put twice VALUE into NAME
@@ -13,13 +20,6 @@ machine keep VALUE in NAME
         NAME is set.
     given value, value
         SET(NAME, VALUE);
-
-put twice 21 into answer.
-say answer.
-keep "kept" in note.
-say note.
-keep answer + 1 in answer.
-say answer.
 
 resources
     lib/grammar

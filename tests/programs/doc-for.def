@@ -1,12 +1,12 @@
 KERNEL.md: `[for each NAME in [...]]`, one word for each item
 ========================================================
 
+say 5 km in meters.
+say 250 cm in meters.
+
 def AMOUNT UNIT in meters
         for each UNIT SIZE in [km 1000, cm 0.01].
     AMOUNT * SIZE.
-
-say 5 km in meters.
-say 250 cm in meters.
 
 resources
     lib/grammar

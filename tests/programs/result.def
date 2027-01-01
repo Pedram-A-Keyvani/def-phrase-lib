@@ -1,6 +1,15 @@
 What a def says of itself under `Proofs:` is proven once, for every value it can be given.
 =========================================================================================
 
+a call with what the def needs, and one without
+-----------------------------------------------
+say total up through 4.
+say fib 10.
+n is 0 - 3.
+say fib n.
+it did not work?
+    say the reason.
+
 each rule gives a number that is
 --------------------------------
 def percent of PART in WHOLE
@@ -79,15 +88,6 @@ def N is even
     N = 0 when N < 1; otherwise not N is odd.
     Proofs:
     N is even when not N is odd.
-
-a call with what the def needs, and one without
------------------------------------------------
-say total up through 4.
-say fib 10.
-n is 0 - 3.
-say fib n.
-it did not work?
-    say the reason.
 
 resources
     lib/grammar

@@ -1,11 +1,11 @@
 the lines under one line indented with tabs and with spaces
 =======================================================
 
+greet "a".
+
 def greet NAME
     say "hi " NAME.
 	say NAME.
-
-greet "a".
 
 resources
     lib/grammar

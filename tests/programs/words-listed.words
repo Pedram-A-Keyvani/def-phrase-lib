@@ -9,5 +9,5 @@ the environment NAME or else ELSE            console.def:70
 wait until enter is pressed COUNT times      console.def:78
 wait COUNT times                             console.def:79
 wait COUNT                                   console.def:80
-LOUD shouted                                 words-listed.def:4
-LOUD yelled                                  words-listed.def:5
+LOUD shouted                                 words-listed.def:6
+LOUD yelled                                  words-listed.def:7

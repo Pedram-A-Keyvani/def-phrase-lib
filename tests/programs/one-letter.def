@@ -1,15 +1,15 @@
 A name of one letter, with the capital that starts a sentence: the same name.
 =============================================================================
 
-N times two, where N is a place: its capital stays.
----------------------------------------------------
-def double N
-    N * 2.
-
 N is 2. N is n * 2. Say n.
 For each x in [1, 2]:
     X is x + 1. Say x.
 Say double n.
+
+N times two, where N is a place: its capital stays.
+---------------------------------------------------
+def double N
+    N * 2.
 
 resources
     lib/grammar

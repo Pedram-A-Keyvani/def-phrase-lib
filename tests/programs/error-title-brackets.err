@@ -1,2 +1,2 @@
-error-title-brackets.def, line 1: what is said of a word goes right under it, further in than its body: `def bump NUMBER`, and `NUMBER is changed` on the next line
+error-title-brackets.def, line 3: what is said of a word goes right under it, further in than its body: `def bump NUMBER`, and `NUMBER is changed` on the next line
     def[NUMBER is changed] bump NUMBER

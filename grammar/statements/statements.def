@@ -57,6 +57,9 @@ statement shared NAME
         Line *first = take(sizeof *first);
         *first = *self->line;
         first->text = self->line->text + start;
+        FactKept *kept = take(sizeof *kept);
+        *kept = (FactKept){"for the whole file", "1", self->line}; /* so it may stand anywhere in it */
+        push(&first->facts, kept);
         push(&program->main, first);
 
 How it is written wrong: in a word, or under another sentence, it would be set each time those are done.
@@ -94,6 +97,9 @@ statement always
         Line *first = take(sizeof *first);
         *first = *self->line;
         first->text = form("%s is %s", name, separator + strlen(" is always "));
+        FactKept *kept = take(sizeof *kept);
+        *kept = (FactKept){"for the whole file", "1", self->line}; /* so it may stand anywhere in it */
+        push(&first->facts, kept);
         Global *global = take(sizeof *global);
         *global = (Global){name, self->line->source, 0, program->globals.length, false, self->line};
         push(&program->globals, global);

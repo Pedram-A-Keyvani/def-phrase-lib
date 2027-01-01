@@ -1,16 +1,16 @@
 KERNEL.md: `QUESTION is worked out later`, a place worked out each time the C asks
 ======================================================================
 
+x is 1.
+as long as x < 100:
+    x is x * 3.
+say x.
+
 machine as long as QUESTION BODY
         BODY is under it.
         QUESTION is worked out later.
     given bool
         while (QUESTION) BODY
-
-x is 1.
-as long as x < 100:
-    x is x * 3.
-say x.
 
 resources
     lib/grammar

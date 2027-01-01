@@ -2,14 +2,6 @@ A table of up to four names holds them in itself; with a fifth it finds them by 
 Every size answers the same.
 ===========================================================================================
 
-def filled COUNT
-    table is a new table.
-    for each n in numbers from 1 to COUNT:
-        put n in table at "k" n.
-    for each n in numbers from 1 to COUNT:
-        put n * 10 in table at "k" n when n < 3.
-    table.
-
 for each size in [0, 1, 3, 4, 5, 6, 40]:
     table is filled size.
     found is [].
@@ -25,6 +17,14 @@ for each size in [0, 1, 3, 4, 5, 6, 40]:
     say (table as json) = written, where written is filled size, as json.
     say table at "k1".
 say filled 5, as json.
+
+def filled COUNT
+    table is a new table.
+    for each n in numbers from 1 to COUNT:
+        put n in table at "k" n.
+    for each n in numbers from 1 to COUNT:
+        put n * 10 in table at "k" n when n < 3.
+    table.
 
 resources
     lib/grammar

@@ -1,11 +1,11 @@
 `otherwise` comes after rules.
 ==============================
 
+say size of 1.
+
 def size of N
     say N.
     otherwise "many".
-
-say size of 1.
 
 resources
     lib/grammar

@@ -1,0 +1,2 @@
+error-story-under.def, line 9: a program starts at the top of its file, and its words come under it: move this above `def half of N`, line 6
+    say half of 8

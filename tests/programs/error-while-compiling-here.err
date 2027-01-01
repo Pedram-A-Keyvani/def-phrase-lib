@@ -1,2 +1,2 @@
-error-while-compiling-here.def, line 9: there is no first of nothing (error-while-compiling-here.def:6, run while compiling)
+error-while-compiling-here.def, line 11: there is no first of nothing (error-while-compiling-here.def:8, run while compiling)
     self["first"] is the first of an empty list

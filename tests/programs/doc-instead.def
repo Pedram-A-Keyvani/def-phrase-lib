@@ -6,15 +6,15 @@ statement twice WORDS
         Add "WORDS" to LINE["instead"].
         Add "WORDS" to LINE["instead"].
 
-Greets NAME, in a word too.
----------------------------
-def greet NAME
-    Twice say "hello " NAME.
-
 Twice say 5.
 Greet "Ada".
 1 < 2?
     Twice say "yes".
+
+Greets NAME, in a word too.
+---------------------------
+def greet NAME
+    Twice say "hello " NAME.
 
 resources
     lib/grammar

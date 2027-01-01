@@ -1,13 +1,13 @@
 A C word whose places are no C names: the C has them rewritten, X₂ as X_U2082
 =============================================================================
 
+say sum of 3 and 4 twice.
+
 The sum of X₁ and X₂ and Δβ times two.
 ---
 machine sum of X₁ and X₂ twice
     given int, int, gives int
         return (X₁ + X₂) * 2; /* "X₁" stays in a comment text */
-
-say sum of 3 and 4 twice.
 
 resources
     lib/grammar

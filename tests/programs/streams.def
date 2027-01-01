@@ -26,13 +26,6 @@ Setting the word changes nothing outside the loop, as there is no list.
 for each word in the pieces of "m n":
     word is word "!".
     say word.
-
-A loop may end the word it is in before the stream does.
---------------------------------------------------------
-def stop word of TEXT
-    for each word in the pieces of TEXT:
-        finish with word when word = "stop".
-    "none".
 say stop word of "go on stop here".
 say stop word of "go".
 
@@ -60,6 +53,13 @@ shared c
         for (dl_value piece; dl_piece_next(s, &piece);) dl_list_add(all, piece);
         return all;
     }
+
+A loop may end the word it is in before the stream does.
+--------------------------------------------------------
+def stop word of TEXT
+    for each word in the pieces of TEXT:
+        finish with word when word = "stop".
+    "none".
 
 machine the pieces of TEXT
     given value, gives stream

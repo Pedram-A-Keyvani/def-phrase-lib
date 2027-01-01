@@ -1,12 +1,12 @@
 KERNEL.md: a word in the language `template`, whose body is text
 ================================================================
 
+say welcome for "Ada" at 12.
+
 template welcome for NAME at NUMBER
     Dear NAME,
         your seat is "NUMBER".
     See you soon.
-
-say welcome for "Ada" at 12.
 
 resources
     lib/grammar

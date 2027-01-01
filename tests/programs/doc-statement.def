@@ -8,11 +8,11 @@ statement helpers
 helpers:
     static long cube(long n) { return n * n * n; }.
 
+say cube of 3.
+
 machine cube of NUMBER
     given int gives int
         return cube(NUMBER);
-
-say cube of 3.
 
 resources
     lib/grammar

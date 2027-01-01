@@ -1,6 +1,13 @@
 the questions are answered while compiling when the kinds are known
 ===================================================================
 
+say double 4.
+say double "ab".
+say describe 1.5.
+say describe [1].
+say pick 3 from 4.
+say pick "x" from 4.
+
 def double A0
     A0 * 2 if A0 is a number otherwise "twice " A0.
 
@@ -9,13 +16,6 @@ def describe A0
 
 def pick A0 from A1
     A0 if not A0 is a text otherwise A1.
-
-say double 4.
-say double "ab".
-say describe 1.5.
-say describe [1].
-say pick 3 from 4.
-say pick "x" from 4.
 
 resources
     lib/grammar

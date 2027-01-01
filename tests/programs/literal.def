@@ -1,6 +1,11 @@
 `[... is a word]`: words in capitals that are part of the phrase
 ==============================================================
 
+say "hi" as paragraph HTML.
+say JSON from URL "x".
+say ID > of 5.
+say ID < of 5.
+
 def VALUE as paragraph HTML
         HTML is a word.
     "<p>" VALUE "</p>".
@@ -14,11 +19,6 @@ def ID SIGN of NUMBER
         ID is a word.
         for each SIGN in [>, <].
     NUMBER SIGN 1.
-
-say "hi" as paragraph HTML.
-say JSON from URL "x".
-say ID > of 5.
-say ID < of 5.
 
 resources
     lib/grammar

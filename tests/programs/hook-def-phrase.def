@@ -18,6 +18,12 @@ statement shouted
     hook define WORD
         add "NAMES" to WORD["literal"].
 
+x is 0.
+x named.
+x shouted.
+say x.
+say 4 LOUDLY.
+
 describe naming NAME named
     NAME.
 
@@ -28,12 +34,6 @@ describe alongside NAME shouted
 describe NUMBER LOUDLY
         shouted LOUDLY.
     NUMBER * 10.
-
-x is 0.
-x named.
-x shouted.
-say x.
-say 4 LOUDLY.
 
 resources
     lib/grammar

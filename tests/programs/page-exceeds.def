@@ -1,10 +1,10 @@
-def ITEM exceeds STEP
-        ITEM is changed.
-    ITEM is ITEM + STEP.
-
 x is 5.
 x exceeds 3.
 Say x.
+
+def ITEM exceeds STEP
+        ITEM is changed.
+    ITEM is ITEM + STEP.
 
 resources
     lib/grammar

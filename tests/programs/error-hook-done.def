@@ -7,11 +7,11 @@ language rule of thumb
     hook done
         if (self->body->lines.length != 1) fail(self->line, "a rule of thumb is one line");
 
+say double 21.
+
 rule of thumb double NUMBER
     twice is NUMBER * 2.
     twice.
-
-say double 21.
 
 resources
     lib/grammar

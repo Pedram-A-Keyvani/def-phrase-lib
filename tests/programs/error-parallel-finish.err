@@ -1,2 +1,2 @@
-error-parallel-finish.def, line 3: a part in parallel cannot finish the word it is in: its lines run in a process of their own
+error-parallel-finish.def, line 5: a part in parallel cannot finish the word it is in: its lines run in a process of their own
     finish with n when n > 2

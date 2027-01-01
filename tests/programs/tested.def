@@ -1,9 +1,6 @@
 Tests: those that hold, those that fail, and the end of them.
 =============================================================
 
-def double N
-    N * 2.
-
 Double 2 should be 4.
 1 + double 2 should be 5.
 ["a", 1] should be ["a", 1].
@@ -14,6 +11,9 @@ Say "fine" should not work.
 (1 / 0) should not work.
 Double 3 should not work.
 End the tests.
+
+def double N
+    N * 2.
 
 resources
     lib/grammar

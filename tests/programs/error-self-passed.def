@@ -1,12 +1,12 @@
 trip passes on its mile, not the km it borrowed.
 ================================================
 
+say mile long.
+say km long.
+
 def UNIT long
         UNIT is taken as written.
     self["units"][UNIT].
-
-say mile long.
-say km long.
 
 resources
     views/trip

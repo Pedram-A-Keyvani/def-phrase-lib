@@ -58,6 +58,8 @@ dinner/
         bill.def       the words of a bill
 ```
 
+A file on its own may have words too: what happens comes first, at the top, and the words under it.
+
 The story, `dinner.def`:
 
 ```
@@ -141,7 +143,7 @@ How the sentences are written:
 - `NAME is VALUE` (resource `lib/forms`) names a value, and names it again later. A name is its
   exact non-whitespace spelling and may include punctuation, as in `a+b`, `a/b`, or `a!~;b`.
   `a+b` is one name, never addition; write `a + b` for addition.
-- The program runs from the top. A sentence says one thing.
+- The program starts at the top of its file, and its words come under it. A sentence says one thing.
 
 ## Values and their kinds
 
@@ -344,17 +346,17 @@ words are over its lines. In an app they go in a chapter, as in **A program**.
 Request: i give my height and my weight, and i want to know my BMI
 
 ```def
+Ask for height.
+Ask for weight.
+Bmi is body mass index of weight and height.
+Say "Your BMI is: " bmi.
+
 The body mass index of a person of WEIGHT kilograms and HEIGHT meters.
 Example: body mass index of 70 and 1.75
          → 22.857142857142858
 ----------------------------------------------------------------------
 def body mass index of WEIGHT and HEIGHT
     WEIGHT / HEIGHT squared.
-
-Ask for height.
-Ask for weight.
-Bmi is body mass index of weight and height.
-Say "Your BMI is: " bmi.
 
 resources
     lib/grammar
@@ -390,17 +392,17 @@ Request: i have a basket with tea for 3 and jam for 5, tell me what is over 4 an
 ```def
 An item has name and price.
 
+Basket is [an item with name "tea" and price 3, an item with name "jam" and price 5].
+For each item in basket that is over 4:
+    Say "{the name of item} costs {the price of item}".
+Say "Together: " the sum of the price of each item in basket.
+
 True if ITEM costs more than PRICE.
 Example: an item with name "jam" and price 5, is over 4
          → True
 --------------------------------------------------------
 def ITEM is over PRICE
     The price of ITEM > PRICE.
-
-Basket is [an item with name "tea" and price 3, an item with name "jam" and price 5].
-For each item in basket that is over 4:
-    Say "{the name of item} costs {the price of item}".
-Say "Together: " the sum of the price of each item in basket.
 
 resources
     lib/grammar
@@ -415,6 +417,11 @@ resources
 Request: ask me for my age and tell me if i am a child, a teenager or an adult
 
 ```def
+Ask for age.
+Until it is between 0 and 130:
+    Say "An age is a number from 0 to 130.".
+Say "You are: " age group of age.
+
 What a person of AGE is called.
 Example: age group of 15
          → "teenager"
@@ -423,11 +430,6 @@ def age group of AGE
     "child" when AGE < 13;
     "teenager" when AGE < 20;
     otherwise "adult".
-
-Ask for age.
-Until it is between 0 and 130:
-    Say "An age is a number from 0 to 130.".
-Say "You are: " age group of age.
 
 resources
     lib/grammar

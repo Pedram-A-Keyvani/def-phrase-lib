@@ -4,14 +4,14 @@ A phrase that starts with a word ends at the nearest name, where the sentence re
 A player has name and hand.
 Ada is a player with name "Ada" and hand [10, 9, 5].
 
+The hand of ada is bust? Say "{the name of ada} is out".
+Say "in" when not the hand of ada is bust; otherwise say "out".
+Say "long" when the count of the hand of ada is at least 3.
+
 Whether HAND is over 21.
 ------------------------
 def HAND is bust
     (the sum of HAND) > 21.
-
-The hand of ada is bust? Say "{the name of ada} is out".
-Say "in" when not the hand of ada is bust; otherwise say "out".
-Say "long" when the count of the hand of ada is at least 3.
 
 resources
     lib/grammar

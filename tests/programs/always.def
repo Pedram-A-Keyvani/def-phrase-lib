@@ -6,12 +6,6 @@ half-in is always buy-in / 2.
 greeting is always "hello".
 open is always true.
 
-def after paying FEE
-    buy-in - FEE.
-
-def doubled FEE
-    FEE * 2.
-
 chips is buy-in.
 chips is chips + half-in.
 say chips.
@@ -23,6 +17,12 @@ limit is always 3.
 repeat while chips > 148:
     chips is chips - 1.
 say chips.
+
+def after paying FEE
+    buy-in - FEE.
+
+def doubled FEE
+    FEE * 2.
 
 resources
     lib/grammar

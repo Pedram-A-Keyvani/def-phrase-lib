@@ -1,9 +1,9 @@
-def NUMBERβ
-    NUMBER * 2.
-
 φβ is 2.
 say φβ.
 φ is 4.
+
+def NUMBERβ
+    NUMBER * 2.
 
 resources
     lib/grammar

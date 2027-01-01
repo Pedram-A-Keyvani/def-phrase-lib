@@ -1,9 +1,9 @@
-def gap from A to B
-    B - A.
-
 x is 10.
 x² is 3.
 say gap from x² to each y in [1, 2].
+
+def gap from A to B
+    B - A.
 
 resources
     lib/grammar

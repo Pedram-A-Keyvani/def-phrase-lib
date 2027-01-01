@@ -1,9 +1,6 @@
 Two words written alike: `prefer`, `from NAME:` and `(... from NAME)` say which one a line takes.
 =================================================================================================
 
-def LEFT + RIGHT
-    LEFT "" RIGHT.
-
 say (2 + 5 from lib/math).
 say (2 + 5 from prefer).
 prefer lib/math.
@@ -18,6 +15,9 @@ from choose-from/calm:
         say "e" shouted.
 say ("f" shouted from choose-from/calm) " and " loud, where loud is "g" shouted.
 say ((2 + 5 from lib/math) + 1 from prefer).
+
+def LEFT + RIGHT
+    LEFT "" RIGHT.
 
 resources
     choose-from/loud

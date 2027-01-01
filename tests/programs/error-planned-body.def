@@ -1,13 +1,13 @@
 a def line with only a comment under it, its body still to write
 ===============================================================
 
+say half 4.
+
 def twice X
     X and X again
     -------------
 def half X
     X / 2.
-
-say half 4.
 
 resources
     lib/grammar

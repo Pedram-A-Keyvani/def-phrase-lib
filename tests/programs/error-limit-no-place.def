@@ -1,11 +1,11 @@
 an error: limit no place
 ========================
 
+say 2 pounds 3.
+
 def AMOUNT pounds REST
         PENCE is less than 100.
     AMOUNT * 100 + REST.
-
-say 2 pounds 3.
 
 resources
     lib/grammar

@@ -1,5 +1,9 @@
 Words that say themselves and end: by a rule, by an empty list, by giving up. The start of a word may have a capital.
 =================================================================================================================
+
+Say factorial 5. Say small 3. Say weight of [[], [[]]]. Say twice 4.
+Climb from 1. It did not work? Say the reason.
+
 Def small N
 Def factorial N
     N * factorial (N - 1) when N > 1; otherwise 1.
@@ -15,9 +19,6 @@ Def twice N
     Def half
         N.
     Half + half.
-
-Say factorial 5. Say small 3. Say weight of [[], [[]]]. Say twice 4.
-Climb from 1. It did not work? Say the reason.
 
 resources
     lib/grammar

@@ -1,6 +1,10 @@
 A template keeps its text as it is written: blank lines, quotes, signs and what C would read another way.
 =========================================================================================================
 
+Say the 4 th letter to "Ada".
+Say the 2.5 th letter to [1, "b"].
+Say nothing to fill in.
+
 template the NUMBER th letter to NAME
     Letter NUMBER \n "??/" 100% {NAME}
       further in, é
@@ -9,10 +13,6 @@ template the NUMBER th letter to NAME
 
 template nothing to fill in
     Only text.
-
-Say the 4 th letter to "Ada".
-Say the 2.5 th letter to [1, "b"].
-Say nothing to fill in.
 
 resources
     lib/grammar

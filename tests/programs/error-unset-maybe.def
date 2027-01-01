@@ -1,3 +1,5 @@
+try 0.
+
 def try N
     N > 5 ?
         x is 1.
@@ -5,8 +7,6 @@ def try N
         y is i.
     say y.
     say x.
-
-try 0.
 
 resources
     lib/grammar

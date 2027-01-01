@@ -1,12 +1,12 @@
 an error: a line under Proofs: that gives a name a value
 ========================================================
 
+say 2 pounds 3.
+
 def AMOUNT pounds REST
     AMOUNT * 100 + REST.
     Proofs:
     REST is 100.
-
-say 2 pounds 3.
 
 resources
     lib/grammar

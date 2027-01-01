@@ -1,8 +1,8 @@
+say twice 2.
+
 def twice NUMBER
     NUMBER * 2.
     Proofs:
-
-say twice 2.
 
 resources
     lib/grammar

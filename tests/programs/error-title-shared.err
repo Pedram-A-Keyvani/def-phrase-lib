@@ -1,2 +1,2 @@
-error-title-shared.def, line 1: the word NUMBER may be left out of needs its body right under it
+error-title-shared.def, line 3: the word NUMBER may be left out of needs its body right under it
     def twice NUMBER

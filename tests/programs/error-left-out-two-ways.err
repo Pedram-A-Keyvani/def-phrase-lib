@@ -1,2 +1,2 @@
-error-left-out-two-ways.def, line 11: this sentence reads two ways: say (2 pounds (3 pence)), and say ((2 pounds 3) pence). Say a part of it by a name, `..., where part is ...`, or close one with a comma
+error-left-out-two-ways.def, line 4: this sentence reads two ways: say (2 pounds (3 pence)), and say ((2 pounds 3) pence). Say a part of it by a name, `..., where part is ...`, or close one with a comma
     say 2 pounds 3 pence

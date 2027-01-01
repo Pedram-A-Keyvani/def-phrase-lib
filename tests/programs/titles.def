@@ -1,6 +1,14 @@
 The parts of a def: what is said of it, further in than its body, and its proofs
 ================================================================================
 
+say 2 pounds.
+say 2 pounds 3.
+x is 5.
+bump x.
+x goes on.
+say twice x.
+say half 6.
+
 a def with all of them
 ----------------------
 def AMOUNT pounds REST
@@ -46,14 +54,6 @@ def NUMBER is even
 def half NUMBER
         NUMBER is even.
     NUMBER / 2.
-
-say 2 pounds.
-say 2 pounds 3.
-x is 5.
-bump x.
-x goes on.
-say twice x.
-say half 6.
 
 resources
     lib/grammar

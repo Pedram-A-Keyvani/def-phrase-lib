@@ -1,6 +1,8 @@
 HTML, CSS and JavaScript are kept as they are written, and the places are filled in.
 ====================================================================================
 
+Say the page about "Ada" with the style in "red" and the greeting script.
+
 html the page about NAME with STYLE and SCRIPT
     <style>STYLE</style>
     <h1 class="big">NAME</h1>
@@ -19,8 +21,6 @@ javascript the greeting script
     // a comment of the script stays
     const said = `Hello ${name}`;
     if (a < b && c) { alert('hi'); }
-
-Say the page about "Ada" with the style in "red" and the greeting script.
 
 resources
     lib/grammar

@@ -1,6 +1,26 @@
 `finish with` and `when`: what ends a word, and what is worked out only when it does
 ====================================================================================
 
+Say size of 0.
+Say size of 1.
+Say size of 3.
+Say size of 7.
+Say pick 3.
+Say pick 30.
+Say first above 7 in [3, 5, 8, 9, 10].
+Say first above 7 in [3, 5].
+Say clamped 500.
+Say clamped -4.
+Say clamped 42.
+t is a new table.
+Put "x" in t at "error".
+Say has error t.
+Say has error a new table.
+Checked "hello".
+Say checked "hi".
+Say counted ["a", "b", "c"].
+Say counted ["a"].
+
 finish with: the first that runs gives the word's value, and the word ends there
 --------------------------------------------------------------------------------
 def size of N
@@ -55,26 +75,6 @@ def counted WORDS
     Put 1 in seen at "x".
     Finish with the count of WORDS when the count of WORDS > 2.
     0.
-
-Say size of 0.
-Say size of 1.
-Say size of 3.
-Say size of 7.
-Say pick 3.
-Say pick 30.
-Say first above 7 in [3, 5, 8, 9, 10].
-Say first above 7 in [3, 5].
-Say clamped 500.
-Say clamped -4.
-Say clamped 42.
-t is a new table.
-Put "x" in t at "error".
-Say has error t.
-Say has error a new table.
-Checked "hello".
-Say checked "hi".
-Say counted ["a", "b", "c"].
-Say counted ["a"].
 
 resources
     lib/grammar

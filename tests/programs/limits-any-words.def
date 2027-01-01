@@ -1,6 +1,24 @@
 A limit in any words: the line is read as any other, and asked of the number.
 =============================================================================
 
+a title of this file's own
+--------------------------
+statement Always:
+    hook line LINE
+        LINE["title of"] is "proofs".
+
+the grouping that keeps within each limit
+-----------------------------------------
+say 2 pounds 1 dozen 3.
+say 2 pounds 1 score 1 dozen 3.
+say 1 score 2 weeks 3.
+
+say one half of 5.
+debt is the length of "" - 4.
+say one half of debt.
+it did not work?
+    say the reason.
+
 def COUNT is a part of a hundred
     COUNT < 100.
 
@@ -23,29 +41,11 @@ def COUNT weeks REST
         REST * 2 is less than 14.
     COUNT * 7 + REST.
 
-the grouping that keeps within each limit
------------------------------------------
-say 2 pounds 1 dozen 3.
-say 2 pounds 1 score 1 dozen 3.
-say 1 score 2 weeks 3.
-
-a title of this file's own
---------------------------
-statement Always:
-    hook line LINE
-        LINE["title of"] is "proofs".
-
 def one half of AMOUNT
         AMOUNT is at least 0.
     AMOUNT / 2.
     Always:
     the result is at least 0.
-
-say one half of 5.
-debt is the length of "" - 4.
-say one half of debt.
-it did not work?
-    say the reason.
 
 resources
     lib/grammar

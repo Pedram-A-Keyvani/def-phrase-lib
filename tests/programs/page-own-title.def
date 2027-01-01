@@ -2,13 +2,13 @@ statement Always:
     hook line LINE
         LINE["title of"] is "proofs".
 
+Say half 6.
+
 def half AMOUNT
         AMOUNT is at least 0.
     AMOUNT / 2.
     Always:
     The result is at least 0.
-
-Say half 6.
 
 resources
     lib/grammar

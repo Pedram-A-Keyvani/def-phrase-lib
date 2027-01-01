@@ -1,6 +1,13 @@
 `repeat COUNT times` and `repeat while`
 =======================================
 
+Counting 3.
+Counting 2.
+Repeat 2 times:
+    Say "hi".
+Repeat 0 times:
+    Say "never".
+
 def counting A0
     n is 0.
     Total is 0.
@@ -18,13 +25,6 @@ def counting A0
         Total is total + 1.
     Say n.
     Say total.
-
-Counting 3.
-Counting 2.
-Repeat 2 times:
-    Say "hi".
-Repeat 0 times:
-    Say "never".
 
 resources
     lib/grammar

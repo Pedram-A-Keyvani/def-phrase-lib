@@ -3,12 +3,12 @@ A parameter hides a shared name, and `shared is 3` sets a name.
 
 shared n is 7.
 
-def twice N
-    N * 2.
-
 shared is 3.
 say twice shared.
 say n.
+
+def twice N
+    N * 2.
 
 resources
     lib/grammar

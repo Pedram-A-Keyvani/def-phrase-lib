@@ -37,6 +37,8 @@ Take the first that is enough:
 3. **Write it**, with its comment, an example, its needs and its proofs:
 
    ```
+   Say the gap between 3 and 10.
+
    How far apart A and B are.
    Example: the gap between 3 and 10
             → 7
@@ -46,8 +48,6 @@ Take the first that is enough:
        otherwise A - B.
        Proofs:
        The result is at least 0.
-
-   Say the gap between 3 and 10.
    ```
 
 4. **Prove it.** `def-phrase proofs FILE`. A line that is not shown is taken out, or its reason is found. Nearly every shared word has one:
@@ -79,11 +79,11 @@ statement twice STEP
         Add "STEP" to LINE["instead"].
         Add "STEP" to LINE["instead"].
 
+Twice say 4 doubled.
+
 def double NUMBER
         Also said NUMBER doubled.
     NUMBER * 2.
-
-Twice say 4 doubled.
 
 resources
     lib/grammar

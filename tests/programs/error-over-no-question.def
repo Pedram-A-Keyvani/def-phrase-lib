@@ -1,8 +1,8 @@
+say twice 4.
+
 def twice N
         N * 2.
     N.
-
-say twice 4.
 
 resources
     lib/grammar

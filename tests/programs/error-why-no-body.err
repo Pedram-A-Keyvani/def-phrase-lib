@@ -1,2 +1,2 @@
-error-why-no-body.def, line 3: `def twice X` has no lines under it: its body is indented below it (words in a row share the body of the last)
+error-why-no-body.def, line 6: `def twice X` has no lines under it: its body is indented below it (words in a row share the body of the last)
     def twice X

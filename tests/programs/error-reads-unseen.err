@@ -1,2 +1,2 @@
-error-reads-unseen.def, line 8: this file does not see the language `def` that reads the body: it needs the resource `lib/grammar`
+error-reads-unseen.def, line 10: this file does not see the language `def` that reads the body: it needs the resource `lib/grammar`
     recipe double NUMBER

@@ -1,6 +1,9 @@
 building a list, and its count, sum and largest
 ===============================================
 
+Give size.
+Build list to size.
+
 def build list to A0
     Items is [].
     For each n in numbers from 1 to A0:
@@ -8,9 +11,6 @@ def build list to A0
     Say the count of items.
     Say the sum of items.
     Say the largest of items.
-
-Give size.
-Build list to size.
 
 resources
     lib/grammar

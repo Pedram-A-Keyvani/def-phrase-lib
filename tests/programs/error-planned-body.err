@@ -1,2 +1,2 @@
-error-planned-body.def, line 4: `def twice X` has only a comment under it: its lines are still to write, under the comment that says what they do
+error-planned-body.def, line 6: `def twice X` has only a comment under it: its lines are still to write, under the comment that says what they do
     def twice X

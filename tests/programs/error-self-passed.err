@@ -1,2 +1,2 @@
-error-self-passed.def, line 9: there is nothing at self["units"]["km"]
+error-self-passed.def, line 5: there is nothing at self["units"]["km"]
     say km long

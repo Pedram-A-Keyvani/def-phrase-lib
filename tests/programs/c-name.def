@@ -1,3 +1,6 @@
+say four times 5.
+say a quarter of 10.
+
 machine twice NUMBER
         c calls it twice.
     given int, gives int
@@ -17,9 +20,6 @@ machine four times NUMBER
 machine a quarter of NUMBER
     given int, gives value
         return halved(halved(dl_int(NUMBER), where), where);
-
-say four times 5.
-say a quarter of 10.
 
 resources
     lib/grammar

@@ -1,6 +1,10 @@
 questions: the lines under the first that is true run
 =====================================================
 
+say verdict for 12.
+say verdict for 22.
+say verdict for 30.
+
 def verdict for A0
     is A0 < 18.5?
         finish with "underweight".
@@ -8,10 +12,6 @@ def verdict for A0
         finish with "healthy".
     is A0 >= 25?
         "overweight".
-
-say verdict for 12.
-say verdict for 22.
-say verdict for 30.
 
 resources
     lib/grammar

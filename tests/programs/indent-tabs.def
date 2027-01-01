@@ -2,15 +2,15 @@ Lines may be indented with tabs, or a tab and then spaces: a line is under the o
 when its indentation starts with that line's and goes on.
 ========================================================================================
 
+greet "a".
+greet "x".
+
 def greet NAME
  say "hi " NAME.
  NAME = "x"?
    say "an x".
    say "again".
  say "done".
-
-greet "a".
-greet "x".
 
 resources
     lib/grammar

@@ -1,12 +1,6 @@
 a text that grows where it is, while no other name, list, table or part has it
 ==============================================================================
 
-def grow OUT
-    mine is OUT.
-    add "!" to the end of mine.
-    add "?" to the end of mine.
-    mine.
-
 out is "a".
 same is out.
 add "b" to the end of out.
@@ -38,6 +32,12 @@ copy bytes 2 to 3 of "wxyz" to the end of out.
 copy bytes 0 to 9 of "!" to the end of out.
 copy bytes 3 to 2 of "never" to the end of out.
 say out.
+
+def grow OUT
+    mine is OUT.
+    add "!" to the end of mine.
+    add "?" to the end of mine.
+    mine.
 
 resources
     lib/grammar

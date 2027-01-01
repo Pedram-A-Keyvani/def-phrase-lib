@@ -264,14 +264,14 @@ compiler knows:
 For example, units that are looked up while compiling, so that the app only multiplies by 1000:
 
 ```
+Say 5 km in meters.
+
 self["units"] is a new table.
 self["units"]["km"] is 1000.
 
 def AMOUNT UNIT in meters
         UNIT is taken as written.
     AMOUNT * self["units"][UNIT].
-
-Say 5 km in meters.
 ```
 
 - **The name is the file's own:** `lib/kernel` alone calls it `kernel`, and files that use this one do not get it.
