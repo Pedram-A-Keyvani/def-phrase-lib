@@ -28,6 +28,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 - A list or a table that is made and then named is not copied: it is taken as it is.
 - A word for each pair, with two `for each`, is one phrase in the index, not hundreds.
 - The error for a bracket inside the bracket of a formula says a name for it: it repeated the sentence.
+- **Proofs take a fraction of the time**, so a program compiles in up to a third less. One that was wrong is gone: what a question said of one value,
+  when it may be answered another way each time, could be taken to be said of another.
 
 ## 2026-12-31: every chapter has a new version, as it needs def-phrase v0.65.0: grammar and comparison v0.10.0, lists, math, text and kinds v0.9.0, things v0.8.0, forms v0.7.0
 

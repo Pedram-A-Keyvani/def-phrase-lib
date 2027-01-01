@@ -1,0 +1,8 @@
+line 8: NUMBER is lucky
+    line 11: `NUMBER > 5 when NUMBER is lucky` is proven
+line 15: WANTED checked with OTHER
+    line 18: `the result > 5` is not proven: it can give `WANTED`, and nothing proven shows `WANTED > 5`
+line 22: NUMBER checked alone
+    line 25: `the result > 5` is proven
+    with `NUMBER is lucky`
+not proven: 1

@@ -1,0 +1,33 @@
+A question that may be answered another way each time still says something of the value it was asked of, and of no other
+========================================================================================================================
+
+Say 1 checked with 7. Say 7 checked alone.
+
+Lucky, now and then.
+--------------------
+def NUMBER is lucky
+    both NUMBER > 5 and a random number between 2 and 2 > 1.
+    Proofs:
+    NUMBER > 5 when NUMBER is lucky.
+
+WANTED when OTHER is lucky: that says nothing of WANTED.
+--------------------------------------------------------
+def WANTED checked with OTHER
+    WANTED when OTHER is lucky; otherwise 9.
+    Proofs:
+    The result > 5.
+
+NUMBER when it is lucky itself.
+-------------------------------
+def NUMBER checked alone
+    NUMBER when NUMBER is lucky; otherwise 9.
+    Proofs:
+    The result > 5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/logic
+    lib/random
+    lib/comparison
+    lib/forms
