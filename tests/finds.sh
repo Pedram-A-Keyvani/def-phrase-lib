@@ -4,7 +4,7 @@ TESTS=$(cd "$(dirname "$0")/../../def-phrase/tests" && pwd) BOOK=$(cd "$(dirname
 . "$TESTS/setup.sh"
 programs=$book/tests/programs
 
-"$compiler" new finder >/dev/null 2>&1
+"$compiler" new finder from "$LIB" >/dev/null 2>&1
 # a chapter the app does not list is found too, and named as the app would name it
 check find-unlisted "resource lib/random" "$compiler" find "a random number between 1 and 6" finder
 { printf 'start finder.def\n\n'; from_lib $chapters; } | grep -v starter > finder/package.txt
@@ -120,7 +120,7 @@ check check-story "told in the story" "$compiler" check dinner
 check check-comment "has no comment over it" "$compiler" check dinner
 check proofs-none "no word here says what it proves" "$compiler" proofs dinner
 check index-kinds "  given value, value, gives bool" "$compiler" index --models finder
-check new-next "def-phrase help" "$compiler" new helped
+check new-next "def-phrase help" "$compiler" new helped from "$LIB"
 check plan-hint "\`def-phrase plan \"...\"\` writes it as phrases" sh -c 'printf "x is 3 4 5 6.\n\nresources\n    lib/grammar\n    lib/console\n    lib/forms\n" > finder/hint.def; "$0" run finder/hint.def' "$compiler"
 check plan-quiet "no comment" sh -c '"$0" plan "set total to 0. say the total" finder | grep -q "---" && echo commented || echo "no comment"' "$compiler"
 check plan-none "def keep NUMBERS that are odd
@@ -222,6 +222,6 @@ check own-check "0 findings" "$compiler" check own
 check app-below "top" "$compiler" run "$programs/app"
 check app-read "from the top" "$compiler" read "$programs/app/parts/part.def"
 # what a new app starts with
-check new-app "Hello world!" sh -c '"$0" new app >/dev/null 2>&1 && "$0" run app' "$compiler"
+check new-app "Hello world!" sh -c '"$0" new app from "$1" >/dev/null 2>&1 && "$0" run app' "$compiler" "$LIB"
 echo "$total answers, $failed failed"
 [ $failed = 0 ]

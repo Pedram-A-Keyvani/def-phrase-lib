@@ -1,3 +1,3 @@
 // The top of the book: each folder here is a chapter, with versions of its own, as `random/v0.1.0`.
 // What they use of other books would be listed here; they use none.
-needs def-phrase v0.65.0
+needs def-phrase v0.66.0

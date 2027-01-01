@@ -2,7 +2,7 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
-## Next
+## 2027-01-01: every chapter has a new version, as it needs def-phrase v0.66.0: grammar and comparison v0.11.0, lists, math, text and kinds v0.10.0, things v0.9.0, forms v0.8.0; csv, units and money are new, v0.1.0
 
 - **`no THINGS`**, in `lists`: a question that holds for 0, and for an empty text, list or table. `No people? Give up because "nobody came".`
 - **What gives up asks first**, here and in every page: `QUESTION? Give up because MESSAGE.` It reads in the order it happens.
