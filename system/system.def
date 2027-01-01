@@ -1,7 +1,7 @@
-What only the operating system can do: files, folders, the network, the clock and chance. Each word here asks it for one thing,
+What only the operating system can do: files, folders, other programs, the network, the clock and chance. Each word here asks it for one thing,
 and says why when it will not. The chapters about these are written with them, and need no C. What differs between systems is here.
 A path is a text, with `/` between its parts on every system, from the folder the program runs in unless it starts with `/`.
-===================================================================================================================================
+===============================================================================================================================================
 
 shared c
     #include <errno.h>
@@ -14,6 +14,9 @@ shared c
     #define WIN32_LEAN_AND_MEAN
     #include <winsock2.h>
     #include <direct.h>
+    #include <fcntl.h>
+    #include <io.h>
+    #include <process.h>
     #undef near /* Windows' own headers take these words, from the days of 16 bits */
     #undef far
     #undef small
@@ -25,14 +28,17 @@ shared c
     }
     #define dl_make_folder(path) _mkdir(path)
     #define fseeko _fseeki64
+    #define ftello _ftelli64
     #define SO_REUSEADDR_ALONE SO_EXCLUSIVEADDRUSE /* there, SO_REUSEADDR lets two programs have one port */
     #define SHUT_WR SD_SEND
     #else
     #include <netinet/in.h>
     #include <signal.h>
+    #include <spawn.h>
     #include <sys/random.h>
     #include <sys/socket.h>
     #include <sys/time.h>
+    #include <sys/wait.h>
     #define dl_make_folder(path) mkdir(path, 0777)
     #define SO_REUSEADDR_ALONE SO_REUSEADDR /* a port just left can be had again at once */
     #define closesocket close
@@ -235,6 +241,115 @@ machine the names the system finds in PATH
             if (strcmp(entry->d_name, ".") && strcmp(entry->d_name, "..")) dl_list_add(names, dl_of_text(dl_text_new(entry->d_name, strlen(entry->d_name))));
         closedir(folder), free(path);
         return names;
+
+other programs
+--------------
+
+What PROGRAM says when it is run with ARGUMENTS, a text each, and INPUT is typed in. No command line reads them, so nothing in them
+is more than a text. It is looked for where the system looks for programs. When it ends with another code than 0, that is an
+error, with what the program said of it.
+Example: what the system hears from "sort" run with ["-r"] and given names joined with a line break
+-----------------------------------------------------------------------------------------------------------------------------------
+machine what the system hears from PROGRAM run with ARGUMENTS and given INPUT
+        Can differ each time.
+    given text, list, text, gives text
+        char **words = dl_allocate(NULL, ARGUMENTS->length + 2, sizeof *words);
+        words[0] = dl_c_text(PROGRAM->at, PROGRAM->length);
+        for (size_t i = 0; i < ARGUMENTS->length; i++) words[i + 1] = dl_path_of(dl_list_at(ARGUMENTS, i));
+        words[ARGUMENTS->length + 1] = NULL;
+        FILE *files[] = {dl_nameless(), dl_nameless(), dl_nameless()}; /* what it is given, what it says, and what it says of errors */
+        int code = -1, why = errno;
+        if (files[0] && files[1] && files[2]) {
+            fwrite(INPUT->at, 1, INPUT->length, files[0]);
+            rewind(files[0]);
+            code = dl_run_program(words, files), why = errno;
+        }
+        dl_text said = code < 0 ? NULL : dl_all_of(files[code ? 2 : 1]);
+        for (int i = 0; i < 3; i++) if (files[i]) fclose(files[i]);
+        for (size_t i = 1; words[i]; i++) free(words[i]);
+        char *program = words[0];
+        free(words);
+        if (!code) {
+            free(program);
+            return said;
+        }
+        char reason[512];
+        int length = said ? (int)(said->length < 400 ? said->length : 400) : 0;
+        while (length && strchr("\r\n", said->at[length - 1])) length--;
+        if (length) snprintf(reason, sizeof reason, "%.*s", length, said->at);
+        else if (said) snprintf(reason, sizeof reason, "it ended with %d", code);
+        else snprintf(reason, sizeof reason, "%s", why == ENOENT ? "there is no such program" : strerror(why));
+        if (said) dl_drop(dl_of_text(said));
+        dl_refused("run", program, reason, where);
+
+shared c
+    /* an open file that is gone when it is closed; NULL when there cannot be one */
+    static FILE *dl_nameless(void) {
+    #ifdef _WIN32
+        char *name = _tempnam(NULL, "dl"); /* its own `tmpfile` wants to write where only an administrator may */
+        FILE *file = name ? fopen(name, "w+bTD") : NULL;
+        free(name);
+        return file;
+    #else
+        return tmpfile();
+    #endif
+    }
+    static dl_text dl_all_of(FILE *file) {
+        fseeko(file, 0, SEEK_END);
+        size_t length = (size_t)ftello(file);
+        char *data = dl_allocate(NULL, length + 1, 1);
+        rewind(file);
+        dl_text text = dl_text_new(data, fread(data, 1, length, file));
+        free(data);
+        return text;
+    }
+    #ifdef _WIN32
+    /* A program is given one text there, and takes it apart itself: an argument is in quotes, and \ is written twice before a quote */
+    static char *dl_in_quotes(const char *argument) {
+        char *out = dl_allocate(NULL, 2 * strlen(argument) + 3, 1), *to = out;
+        *to++ = '"';
+        for (const char *c = argument;; c++) {
+            size_t slashes = strspn(c, "\\"), written = (c += slashes, !*c || *c == '"') ? 2 * slashes : slashes;
+            memset(to, '\\', written), to += written;
+            if (!*c) break;
+            if (*c == '"') *to++ = '\\';
+            *to++ = *c;
+        }
+        *to++ = '"', *to = 0;
+        return out;
+    }
+    #endif
+    /* Runs the program WORDS[0], what it is given and says in FILES, and waits for it: the code it ends with, or -1 when it cannot run, with errno */
+    static int dl_run_program(char **words, FILE **files) {
+        fflush(stdout);
+    #ifdef _WIN32
+        char file[MAX_PATH];
+        if (!SearchPathA(getenv("PATH"), words[0], ".exe", sizeof file, file, NULL)) return errno = ENOENT, -1; /* not the folder it is in */
+        size_t count = 0;
+        while (words[count]) count++;
+        char **quoted = dl_allocate(NULL, count + 1, sizeof *quoted);
+        for (size_t i = 0; i < count; i++) quoted[i] = dl_in_quotes(words[i]);
+        quoted[count] = NULL;
+        int before[3];
+        for (int i = 0; i < 3; i++) before[i] = _dup(i), _dup2(_fileno(files[i]), i);
+        int code = (int)_spawnv(_P_WAIT, file, (const char *const *)quoted), why = errno;
+        for (int i = 0; i < 3; i++) _dup2(before[i], i), _close(before[i]);
+        for (size_t i = 0; i < count; i++) free(quoted[i]);
+        free(quoted);
+        return errno = why, code;
+    #else
+        extern char **environ;
+        posix_spawn_file_actions_t ends;
+        posix_spawn_file_actions_init(&ends);
+        for (int i = 0; i < 3; i++) posix_spawn_file_actions_adddup2(&ends, fileno(files[i]), i);
+        pid_t program;
+        int why = posix_spawnp(&program, words[0], &ends, NULL, words, environ), status;
+        posix_spawn_file_actions_destroy(&ends);
+        if (why) return errno = why, -1;
+        while (waitpid(program, &status, 0) < 0) if (errno != EINTR) return -1;
+        return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+    #endif
+    }
 
 the network
 -----------

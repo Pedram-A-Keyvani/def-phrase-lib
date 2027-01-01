@@ -20,7 +20,7 @@ jobs:
         include:
           - { tests: programs, share: 1/2 }
           - { tests: programs, share: 2/2 }
-          - { tests: finds examples trusted pages, share: 1/1 }
+          - { tests: finds examples trusted pages fetch, share: 1/1 }
     name: ${{ matrix.tests }} ${{ matrix.share }}
     runs-on: windows-latest
     timeout-minutes: 60

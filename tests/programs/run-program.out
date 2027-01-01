@@ -1,0 +1,5 @@
+["apple", "pear"]
+cannot run no-such-program: there is no such program
+sort said why
+cannot fetch file:///etc/passwd: an address starts with https:// or http://
+cannot fetch --output: an address starts with https:// or http://

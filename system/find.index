@@ -49,6 +49,10 @@ phrase the names the system finds in PATH
 description The names of what is in the folder at PATH, in no order.
 example the names the system finds in "notes"
 
+phrase what the system hears from PROGRAM run with ARGUMENTS and given INPUT
+description What PROGRAM says when it is run with ARGUMENTS, a text each, and INPUT is typed in. No command line reads them, so nothing in them is more than a text. It is looked for where the system looks for programs. When it ends with another code than 0, that is an error, with what the program said of it.
+example what the system hears from "sort" run with ["-r"] and given names joined with a line break
+
 phrase the port the system opens at PORT
 description The port PORT of this computer, open for programs on it alone: a number that the words below know it by.
 example door is the port the system opens at 8000

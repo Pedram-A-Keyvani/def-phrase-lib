@@ -8,6 +8,7 @@ lib from github.com/Pedram-A-Keyvani/def-phrase-lib
     csv           v0.1.0
     dates         v0.1.0
     errors        v0.1.0
+    fetch         v0.1.0
     files         v0.1.0
     formats       v0.1.0
     forms         v0.1.0

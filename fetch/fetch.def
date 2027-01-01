@@ -1,0 +1,65 @@
+Pages and data from the web. The program `curl` of the system fetches them, so what is secret stays so (`https`) as the system keeps it up
+to date. Windows, a Mac and most Linux systems have it. What cannot be fetched is an error that names the address and says why.
+==========================================================================================================================================
+
+The page at ADDRESS, as its server sends it: HTML, JSON, a picture, any bytes. When it has moved, it is fetched from where it is now.
+Example: the page at "https://example.com"
+-------------------------------------------------------------------------------------------------------------------------------------
+def the page at ADDRESS
+    What ADDRESS sends when told [] and given "".
+    Proofs:
+    The result is a text.
+
+What the server at ADDRESS answers when MESSAGE is sent to it, of the type TYPE.
+Example: the answer of "https://example.com/orders" to order as json typed "application/json"
+---------------------------------------------------------------------------------------------
+def the answer of ADDRESS to MESSAGE typed TYPE
+        TYPE does not contain a line break.
+    What ADDRESS sends when told ["--data-binary", "@-", "--header", "Content-Type: {TYPE}"]
+    and given MESSAGE as a text.
+    Proofs:
+    The result is a text.
+
+What curl gets from ADDRESS with OPTIONS, when INPUT is what it sends. It waits 20 seconds for a server to be there, and 30 for
+more to come. It does not read the settings of whoever runs it, and from `https` it goes to no address that is not.
+-------------------------------------------------------------------------------------------------------------------------------
+def what ADDRESS sends when told OPTIONS and given INPUT
+        Only in this chapter.
+    Safe is whether ADDRESS in lower case starts with "https://".
+    Plain is whether ADDRESS in lower case starts with "http://".
+    Not either safe or plain?
+        Give up because "cannot fetch " ADDRESS ": an address starts with https:// or http://".
+
+    Onward is "=https" if safe otherwise "=http,https".
+    Told is ["--disable", "--silent", "--show-error", "--fail", "--location", "--globoff",
+    "--compressed",
+    "--proto", "=http,https", "--proto-redir", onward, "--connect-timeout", "20", "--speed-limit",
+    "1", "--speed-time", "30",
+    "--url", ADDRESS].
+    For each option in OPTIONS: add option to told.
+
+    Page is what the system hears from "curl" run with told and given INPUT.
+    It did not work? Give up because "cannot fetch " ADDRESS ": " why it failed in the reason.
+    Page as a text.
+
+What REASON says after the number that curl gives each error, `cannot run curl: curl: (6) `, or all of it when there is none.
+Example: why it failed in "cannot run curl: curl: (6) Could not resolve host: a.b"
+         → "Could not resolve host: a.b"
+-----------------------------------------------------------------------------------------------------------------------------
+def why it failed in REASON
+        Only in this chapter.
+    Mark is the place of ") " in REASON.
+    The part of REASON from (mark + 2) to the length of REASON if mark > 0 otherwise REASON.
+
+resources
+    grammar
+    errors
+    system
+    forms
+    comparison
+    logic
+    joined
+    math
+    kinds
+    text
+    lists

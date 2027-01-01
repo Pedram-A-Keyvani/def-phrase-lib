@@ -1,0 +1,21 @@
+Another program is run, and what cannot be fetched is said, without the web.
+============================================================================
+
+Sorted is what the system hears from "sort" run with [] and given "pear{a line break}apple".
+Say the words of sorted.
+
+Say what the system hears from "no-such-program" run with ["a b"] and given "". It did not work? Say the reason.
+Say what the system hears from "sort" run with ["no/such file"] and given "". It did not work? Say "sort said why".
+
+Say the page at "file:///etc/passwd". It did not work? Say the reason.
+Say the answer of "--output" to 1 typed "text/plain". It did not work? Say the reason.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/fetch
+    lib/forms
+    lib/joined
+    lib/system
+    lib/text

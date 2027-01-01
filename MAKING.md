@@ -226,7 +226,7 @@ sh tests/all.sh
 sh tests/all.sh programs examples
 ```
 
-`finds` is what `find`, `plan` and the like answer, `trusted` asks each proof of a word in C of odd values, `pages` runs the examples of
+`fetch` asks a server it starts here, `finds` is what `find`, `plan` and the like answer, `trusted` asks each proof of a word in C of odd values, `pages` runs the examples of
 this page and of [MACHINE.md](grammar/machine/MACHINE.md), and `memory` is every program again, stopped where it reads or writes outside its
 memory. The workflows **Mac** and **Windows**, under Actions, run them there.
 
