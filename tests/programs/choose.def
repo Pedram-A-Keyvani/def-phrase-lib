@@ -1,0 +1,15 @@
+a value chosen by `if ... otherwise`, twice in one line
+=======================================================
+
+def sign of A0
+    "less" if A0 < 0 otherwise "more" if A0 > 0 otherwise "none".
+
+say sign of -4.
+say sign of 4.
+say sign of 0.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

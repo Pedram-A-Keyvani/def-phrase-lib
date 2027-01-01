@@ -1,0 +1,12 @@
+a library that takes the shared name and changes it
+===================================================
+
+def this_is_shared
+    a_var is a_var + 4.
+    a_var.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/math
+    a_var from a

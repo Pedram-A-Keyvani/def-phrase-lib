@@ -1,0 +1,14 @@
+a body in C has only the places of its own phrase
+=================================================
+
+def one N
+    machine plus M
+        given int, gives int
+            return M + N;
+    Say plus 2.
+
+One 1.
+
+resources
+    lib/grammar
+    lib/console

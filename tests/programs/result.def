@@ -1,0 +1,99 @@
+What a def says of itself under `Proofs:` is proven once, for every value it can be given.
+=========================================================================================
+
+each rule gives a number that is
+--------------------------------
+def percent of PART in WHOLE
+    0 when WHOLE is at most 0;
+    100 when PART is at least WHOLE;
+    0 when PART is less than 0;
+    otherwise the remainder of PART divided by 100.
+    Proofs:
+    the result is at least 0.
+    the result is at most 100.
+
+a call of itself gives what its lines say
+-----------------------------------------
+def fib N
+        N is at least 0.
+    N when N is less than 2;
+    otherwise (fib (N - 1)) + (fib (N - 2)).
+    Proofs:
+    the result is at least 0.
+
+what always holds around a loop
+-------------------------------
+def total up through N
+        N is at least 1.
+    total is 0.
+    for each number in numbers from 1 to N:
+        total is total + number.
+    total.
+    Proofs:
+    total is at least 0.
+    the result is at least 0.
+
+from one phrase to another
+--------------------------
+def the larger of A and B
+    A when A is at least B;
+    otherwise B.
+    Proofs:
+    the result is at least A.
+    the result is at least B.
+
+def the largest of A and B and C
+    the larger of the larger of A and B and C.
+    Proofs:
+    the result is at least C.
+    the result is at least A when the larger of A and B is at least A.
+
+not so for some numbers
+-----------------------
+def A less B
+    A - B.
+    Proofs:
+    the result is at least 0.
+    the result is at least 0 when A is at least B.
+
+a proof uses proven phrases alone
+---------------------------------
+def A tops B
+    A is more than B.
+
+def the top of A and B
+    A when A tops B;
+    otherwise B.
+    Proofs:
+    B does not top the result.
+    the result is at least B.
+
+each would prove only the other
+-------------------------------
+def N is odd
+    N = 1 when N < 2; otherwise not N is even.
+    Proofs:
+    N is odd when not N is even.
+
+def N is even
+    N = 0 when N < 1; otherwise not N is odd.
+    Proofs:
+    N is even when not N is odd.
+
+a call with what the def needs, and one without
+-----------------------------------------------
+say total up through 4.
+say fib 10.
+n is 0 - 3.
+say fib n.
+it did not work?
+    say the reason.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/logic
+    lib/errors

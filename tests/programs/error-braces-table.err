@@ -1,0 +1,3 @@
+error-braces-table.def, line 4: no value here is written `{x: ...}`: say once what has parts, as in `a size has width and height` (the resource `lib/things`), and one is made with them, `a size with width 3 and height 2`. A table takes a value at a time, `put 1 in point at "x"` (the resource `lib/tables`)
+    say {x: 1, y: 2}
+         ^

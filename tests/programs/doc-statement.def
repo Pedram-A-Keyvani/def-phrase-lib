@@ -1,0 +1,19 @@
+KERNEL.md: a statement of the program's own, for C that words share
+===================================================================
+
+statement helpers
+    hook line LINE
+        LINE["shared c"] is true.
+
+helpers:
+    static long cube(long n) { return n * n * n; }.
+
+machine cube of NUMBER
+    given int gives int
+        return cube(NUMBER);
+
+say cube of 3.
+
+resources
+    lib/grammar
+    lib/console

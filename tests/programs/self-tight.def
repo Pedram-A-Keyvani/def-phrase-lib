@@ -1,0 +1,15 @@
+A change to a borrowed word reaches the files that use the one that made it.
+============================================================================
+
+x is 1.
+x named.
+say x.
+say usual.
+
+resources
+    lib/grammar
+    views/word
+    views/tight
+    views/usual
+    lib/forms
+    lib/console

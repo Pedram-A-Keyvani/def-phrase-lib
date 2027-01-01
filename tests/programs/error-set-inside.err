@@ -1,0 +1,2 @@
+error-set-inside.def, line 5: a name cannot be set in the middle of a sentence
+    say x if x otherwise x is 2

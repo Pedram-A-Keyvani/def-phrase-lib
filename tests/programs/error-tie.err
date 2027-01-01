@@ -1,0 +1,14 @@
+error-tie.def, line 4: `VALUE shouted` is two words here
+    say 1 shouted
+Two words are written `VALUE shouted`, and this line could mean either:
+  ties/one's, at ./ties/one.def:4:
+      def VALUE shouted
+          VALUE
+  ties/two's, at ./ties/two.def:4:
+      def VALUE shouted
+          VALUE
+To fix it, choose one:
+  - for this part of the line: (1 shouted from ties/two)
+  - for the lines under it: from ties/two
+  - for the lines after it: prefer ties/two
+  (or the same with ties/one)

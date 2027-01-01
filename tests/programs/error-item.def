@@ -1,0 +1,9 @@
+an item past the end of a list
+==============================
+
+say item 3 of [1, 2].
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists

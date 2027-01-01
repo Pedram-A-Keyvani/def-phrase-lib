@@ -1,0 +1,25 @@
+A name read and then set again and again, between other names, as the table grows.
+==================================================================================
+
+counts is a new table.
+for each word in the words of "a b a a c b d e f g h i j k l m n o p q r s a b c":
+    old is counts at word.
+    put (old + 1 if counts has word otherwise 1) in counts at word.
+say counts at "a".
+say counts at "b".
+say counts at "s".
+say counts has "zz".
+put 100 in counts at "a".
+other is counts.
+put 5 in other at "a".
+say counts at "a".
+say other at "a".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/tables
+    lib/math
+    lib/text
+    lib/joined

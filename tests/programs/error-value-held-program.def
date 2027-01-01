@@ -1,0 +1,11 @@
+A value under a loop of the program, which says only its own
+============================================================
+
+For each n in [1, 2]: n > 1? n.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/lists
+    lib/comparison

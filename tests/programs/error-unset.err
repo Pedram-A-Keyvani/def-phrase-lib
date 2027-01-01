@@ -1,0 +1,2 @@
+error-unset.def, line 5: x is not set yet
+    say x

@@ -1,0 +1,2 @@
+error-rule-last.def, line 7: this is never reached: the sentence before it, `otherwise "many".`, ends the word
+    "none" when N = 0.

@@ -1,0 +1,14 @@
+statement keep NAMES
+    hook define WORD
+        Add "NAMES" to WORD["literal"].
+
+def AMOUNT KM in meters
+        Keep KM.
+    AMOUNT * 1000.
+
+Say 5 KM in meters.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

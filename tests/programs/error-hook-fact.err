@@ -1,0 +1,2 @@
+error-hook-fact.def, line 7: nothing reads the fact `color`: a word has none, and the file that sets it says it nowhere else, in its C or in `self`
+    WORD["color"] is "red"

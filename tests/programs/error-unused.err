@@ -1,0 +1,2 @@
+error-unused.def, line 4: cannot read this sentence without the resource `lib/math`
+    say 1 + 1

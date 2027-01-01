@@ -1,0 +1,12 @@
+def AMOUNT pounds REST
+        REST is 0 when left out.
+        REST is less than 100.
+    AMOUNT * 100 + REST.
+
+Say 2 pounds.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison

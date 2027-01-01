@@ -1,0 +1,13 @@
+an error: a body that is only a comment, under what is said of the word
+======================================================================
+
+def AMOUNT pounds REST
+        REST is 0 when left out.
+    describe what it is in pence
+    ----------------------------
+
+say 2 pounds.
+
+resources
+    lib/grammar
+    lib/console

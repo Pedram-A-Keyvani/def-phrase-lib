@@ -1,0 +1,20 @@
+Lines may be indented with tabs, or a tab and then spaces: a line is under the one above
+when its indentation starts with that line's and goes on.
+========================================================================================
+
+def greet NAME
+ say "hi " NAME.
+ NAME = "x"?
+   say "an x".
+   say "again".
+ say "done".
+
+greet "a".
+greet "x".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/joined

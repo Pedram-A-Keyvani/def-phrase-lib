@@ -1,0 +1,39 @@
+A table of up to four names holds them in itself; with a fifth it finds them by their hash.
+Every size answers the same.
+===========================================================================================
+
+def filled COUNT
+    table is a new table.
+    for each n in numbers from 1 to COUNT:
+        put n in table at "k" n.
+    for each n in numbers from 1 to COUNT:
+        put n * 10 in table at "k" n when n < 3.
+    table.
+
+for each size in [0, 1, 3, 4, 5, 6, 40]:
+    table is filled size.
+    found is [].
+    for each n in numbers from 1 to (size + 1):
+        add table at "k" n to found.
+    say size.
+    say found.
+    say table has "k1".
+    say table has "k" (size + 1).
+    say the count of the names of table.
+    copy is table.
+    put "new" in copy at "k1".
+    say (table as json) = written, where written is filled size, as json.
+    say table at "k1".
+say filled 5, as json.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/lists
+    lib/tables
+    lib/comparison
+    lib/formats
+    lib/joined

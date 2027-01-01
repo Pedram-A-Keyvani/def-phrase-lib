@@ -1,0 +1,2 @@
+error-body-to-write.def, line 4: the body of `def AMOUNT pounds REST` is only a comment: its lines are still to write, under the comment that says what they do
+    def AMOUNT pounds REST

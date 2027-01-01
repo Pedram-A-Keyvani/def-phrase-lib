@@ -1,0 +1,2 @@
+error-answers-not-bool.def, line 12: what the word answers is a yes or a no, a `bool`, and its C at line 9 gives int
+    answers int

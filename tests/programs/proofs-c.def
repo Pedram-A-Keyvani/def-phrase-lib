@@ -1,0 +1,43 @@
+What the lines of a word in C are, taken as true, and what follows from the kinds a word answers to, which no line has to say
+=============================================================================================================================
+
+Say twice 4. Say a number like 4. Say a number like "x".
+
+NUMBER two times.
+-----------------
+machine twice NUMBER
+    given int, gives int
+        return NUMBER * 2;
+    Proofs:
+    The result >= NUMBER when NUMBER >= 0.
+
+VALUE when it is a number, else 0.
+----------------------------------
+def a number like VALUE
+    VALUE when VALUE is a number;
+    otherwise 0.
+    Proofs:
+    The result is a number.
+    The result is not a text.
+    The result is not nothing.
+    The result is a whole number.
+    The result = 0 when VALUE is a text.
+    The result = 0 when VALUE is not a whole number.
+
+VALUE is a whole number, more or less.
+--------------------------------------
+def VALUE is whole
+    VALUE is a whole number.
+    Proofs:
+    VALUE is a number when the result.
+    The result when VALUE is a number.
+    not the result, when VALUE is not a number.
+    VALUE is a text when not the result.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/kinds
+    lib/comparison
+    lib/logic

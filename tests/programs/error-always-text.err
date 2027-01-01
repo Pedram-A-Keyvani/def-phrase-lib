@@ -1,0 +1,2 @@
+error-always-text.def, line 5: `name` is set once and for all, at line 4 of error-always-text.def: give this value another name
+    add "a" to the end of name

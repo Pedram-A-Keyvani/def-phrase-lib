@@ -1,0 +1,9 @@
+a part of the app, in a folder under it: it reaches the word at the app's top
+=============================================================================
+
+def from a part
+    from the top.
+
+resources
+    lib/grammar
+    shared-top

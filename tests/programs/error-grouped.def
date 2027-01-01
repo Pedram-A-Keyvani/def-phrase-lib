@@ -1,0 +1,10 @@
+A word given what it does not take: the error shows how the line was grouped.
+=============================================================================
+
+say the count of 2 + 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/math

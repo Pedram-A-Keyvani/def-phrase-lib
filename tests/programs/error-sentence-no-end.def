@@ -1,0 +1,13 @@
+the last sentence of a group with no dot
+========================================
+
+Say 1.
+Say 2
+
+Say 3.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

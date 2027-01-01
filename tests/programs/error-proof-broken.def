@@ -1,0 +1,16 @@
+an error: a need not met while the program runs
+=================================================
+
+def AMOUNT pounds REST
+        REST is less than 100.
+    AMOUNT * 100 + REST.
+
+x is 300.
+say 2 pounds x.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison

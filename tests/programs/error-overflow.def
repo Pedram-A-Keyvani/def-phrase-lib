@@ -1,0 +1,9 @@
+a sum too big for 64 bits
+=========================
+
+say 9223372036854775807 + 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

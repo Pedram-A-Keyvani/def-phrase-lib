@@ -1,0 +1,3 @@
+error-place-part.def, line 19: POINT1 is a point, made by `point at X and Y`: it has "x", "y", not "z"
+    √((POINT2["x"] - POINT1["x"])² + (POINT2["y"] - POINT1["z"])²)
+                                                           ^^^

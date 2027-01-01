@@ -1,0 +1,41 @@
+Loops that count: inside each other, left early, from what is known only when it runs, and as lists.
+====================================================================================================
+
+The first number from FIRST to LAST whose double is over 10.
+------------------------------------------------------------
+def over ten from FIRST to LAST
+    For each n in numbers from FIRST to LAST:
+        For each m in numbers from n to n:
+            Finish with m when m * 2 > 10.
+    0.
+
+Counts down from N, and calls itself.
+-------------------------------------
+def steps of N
+    Finish with 0 when N < 1.
+    Sum is 0.
+    For each k in numbers from N to 1:
+        Sum is sum + k + steps of (k - N).
+    Sum.
+
+Say over ten from 1 to 9. Say over ten from 1 to 3. Say steps of 4.
+Ends is ["2", 4, 1.0].
+For each low in ends:
+    For each high in ends:
+        Say numbers from low to high.
+        For each n in numbers from low to high: say n.
+All is numbers from 3 to 1. Add 7 to all. Say all.
+Say the count of numbers from 1 to 5. Say [numbers from 1 to 2, numbers from 2 to 1].
+For each n in numbers from 1 to 3:
+    N is n * 2. Say n.
+Say numbers from 1 to "x". It did not work?
+    Say the reason.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/lists
+    lib/math
+    lib/errors

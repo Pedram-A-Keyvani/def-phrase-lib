@@ -1,0 +1,19 @@
+the lines indented under a loop, minus signs, brackets, letters past ASCII and the words of a text
+==================================================================================================
+
+total is 0.
+for each n in numbers from 1 to 4:
+    total is total + n.
+    say total.
+say 10 - -3.
+say (1 + 2) * 3.
+say the length of "héllo".
+for each w in the words of "  one two   three ":
+    say w.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text

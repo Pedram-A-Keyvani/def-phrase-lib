@@ -1,0 +1,4 @@
+line 38: one half of AMOUNT
+    line 42: `the result is at least 0` is proven
+    with `A = B`, `A is at least B`
+all proven

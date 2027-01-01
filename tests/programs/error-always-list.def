@@ -1,0 +1,15 @@
+A list is not always one value: what is in it can change.
+=========================================================
+
+primes is always [2, 3, 5].
+say primes.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

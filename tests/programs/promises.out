@@ -1,0 +1,13 @@
+`AMOUNT pounds REST` needs `REST is less than 100`, and here REST is 300
+`items START up to END` needs `START is at most END`, and here START is 300 and END is 3
+`purse with COINS` needs `COINS < 100`, and here COINS is 300
+too many
+307
+201
+202
+203
+400
+9
+`LEVEL is refilled by AMOUNT` needs `LEVEL is at most 10`, and here LEVEL is 14
+3
+296

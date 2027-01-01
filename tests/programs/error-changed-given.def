@@ -1,0 +1,21 @@
+a place given on to a def that changes it
+=========================================
+
+def ITEM exceeds STEP
+        ITEM is changed.
+    ITEM is ITEM + STEP.
+
+def bump N
+    N exceeds 1.
+    N.
+
+say bump 3.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/text
+    lib/lists
+    lib/forms
+    lib/comparison

@@ -1,0 +1,2 @@
+error-statement-both.def, line 4: a statement says something of its line, with `hook line`, or of a word, with `hook define`, not both
+    statement loud NAME

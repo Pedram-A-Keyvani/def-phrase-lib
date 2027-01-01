@@ -1,0 +1,2 @@
+error-each-many.def, line 4: `each` may stop here or reach further out: `the count of the letters of each word in [ "ab" , "c" ]` may be one value with a list in it, or a list of one for each. Say what is said of each by a name, `the count of cheap, where cheap is each ... in ...`, or write `for each` with a line under it
+    say the count of the letters of each word in ["ab", "c"]

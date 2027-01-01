@@ -1,0 +1,17 @@
+Two used files set one value differently.
+=========================================
+
+def current NAME
+        NAME is taken as written.
+    self[NAME].
+
+say current rate.
+
+resources
+    views/rate5
+    views/rate9
+    lib/kernel as self
+    lib/console
+    lib/forms
+    lib/tables
+    lib/grammar

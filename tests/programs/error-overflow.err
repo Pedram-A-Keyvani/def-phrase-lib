@@ -1,0 +1,2 @@
+error-overflow.def, line 4: the result does not fit in 64 bits
+    say 9223372036854775807 + 1

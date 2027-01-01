@@ -1,0 +1,20 @@
+a library that names the kernel `language`, not `self`
+======================================================
+
+language["units"] is a new table.
+language["units"]["km"] is 1000.
+
+def AMOUNT UNIT in meters
+        UNIT is taken as written.
+    AMOUNT * language["units"][UNIT].
+
+def alongside DEFINITION
+        DEFINITION is taken as written.
+    DEFINITION["has its name"] is language["last word"]["has its name"].
+
+resources
+    lib/grammar
+    lib/kernel as language
+    lib/forms
+    lib/tables
+    lib/math

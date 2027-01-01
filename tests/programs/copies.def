@@ -1,0 +1,30 @@
+A name has a list of its own: what is made for it is taken as it is, and what another name has is copied, with all that is in it.
+===============================================================================================================================
+
+A thing has kids and size.
+
+A list of things, with a list in each.
+--------------------------------------
+def fresh SIZE
+    [a thing with kids [1, 2] and size SIZE, a thing with kids [] and size "x", [3, numbers from 1 to 3]].
+
+Inner is [1, 2].
+Outer is [inner, inner].
+Add 3 to inner.
+Say outer. Say inner.
+List is fresh 4.
+Other is list.
+Add 9 to other.
+First is the first item of other.
+Kids1 is the kids of first.
+Add 7 to kids1.
+Say list. Say other. Say kids1. Say first.
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/things
+    lib/tables
+    lib/math
+    lib/forms

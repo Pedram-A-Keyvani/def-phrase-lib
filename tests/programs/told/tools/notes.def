@@ -1,0 +1,24 @@
+What `def-phrase notes` says of a program: its words, how often each is said, and what is written over it.
+==========================================================================================================
+
+The words of PROGRAM, a line each.
+----------------------------------
+def the notes on PROGRAM
+    Notes is an empty list.
+    Glossary is PROGRAM at "glossary".
+    For each file in PROGRAM at "files":
+        For each number in file at "vocabulary":
+            Word is glossary at number.
+            Phrases is word at "phrases". Said is item 1 of phrases. Uses is word at "uses". Comment is word at "comment".
+            Add "{said}, said {uses} time: {comment}" to notes.
+    Notes joined with a line break.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/joined
+    lib/kernel
+    lib/lists
+    lib/tables
+    lib/text

@@ -1,0 +1,11 @@
+a word spelled wrong: it says the word meant
+============================================
+
+nums is [1, 2, 3].
+say summ of nums.
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/forms

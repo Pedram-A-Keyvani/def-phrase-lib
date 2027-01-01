@@ -1,0 +1,11 @@
+def power NUMBER
+        ⁿ is N.
+    NUMBER.
+
+say power 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/forms

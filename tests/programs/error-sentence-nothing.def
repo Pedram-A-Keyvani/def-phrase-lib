@@ -1,0 +1,10 @@
+a `;` with nothing after it
+===========================
+
+Say 1 when 2 > 1;
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

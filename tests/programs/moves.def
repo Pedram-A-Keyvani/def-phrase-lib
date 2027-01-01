@@ -1,0 +1,170 @@
+A list or table a name keeps is its own. Where a name is read for the last time, what keeps the
+value takes it without a copy; everywhere else it is copied, as before.
+===============================================================================================
+
+row is set again before each read: each add takes it
+----------------------------------------------------
+def rows of COUNT
+    rows is [].
+    for each n in numbers from 1 to COUNT:
+        row is a new table.
+        put n in row at "n".
+        add row to rows.
+    rows.
+
+say rows of 3.
+
+row is read after the add: the add keeps a copy
+-----------------------------------------------
+def changed after
+    rows is [].
+    row is a new table.
+    put 1 in row at "n".
+    add row to rows.
+    put 2 in row at "n".
+    say row.
+    rows.
+
+say changed after.
+
+read again in the next turn, with nothing setting it first: copied each time
+----------------------------------------------------------------------------
+def grows
+    rows is [].
+    row is [0].
+    repeat 3 times:
+        add row to rows.
+        add 1 to row.
+    rows.
+
+say grows.
+
+asked before each turn: never taken
+-----------------------------------
+def asked
+    rows is [].
+    row is [].
+    repeat while the count of row < 3:
+        add 1 to row.
+        add row to rows.
+    rows.
+
+say asked.
+
+the item of `for each` is read by `for each` after its lines
+------------------------------------------------------------
+def items of LIST
+    all is [].
+    for each item in LIST:
+        add item to all.
+    all.
+
+say items of [[1], [2]].
+
+a word's places are its caller's
+--------------------------------
+def wrapped VALUE
+    all is [].
+    add VALUE to all.
+    all.
+
+inner is [1].
+say wrapped inner.
+add 2 to inner.
+say inner.
+
+one name to another: the last read hands it over, an earlier one copies
+-----------------------------------------------------------------------
+def handed
+    first is [1].
+    second is first.
+    add 2 to second.
+    third is second.
+    add 3 to third.
+    say first.
+    say second.
+    third.
+
+say handed.
+
+read in one branch, and after the if
+------------------------------------
+def branches QUESTION
+    rows is [].
+    row is [1].
+    if QUESTION:
+        add row to rows.
+    otherwise:
+        add 0 to rows.
+    add 5 to row.
+    say row.
+    rows.
+
+say branches true.
+say branches false.
+
+in a list written as items, and as what a word gives
+----------------------------------------------------
+def written
+    row is [1].
+    all is [row, row].
+    add 2 to row.
+    say row.
+    other is [3].
+    [all, other].
+
+say written.
+
+a later line in the loop reads it, after the add: copied
+--------------------------------------------------------
+def read later
+    rows is [].
+    for each n in numbers from 1 to 2:
+        row is [n].
+        add row to rows.
+        add 9 to row.
+        say row.
+    rows.
+
+say read later.
+
+what a word gives is the name's last read
+-----------------------------------------
+def given back
+    row is [1].
+    finish with row when the count of row > 0.
+    [].
+
+say given back.
+
+the program's own names
+-----------------------
+top is [7].
+tops is [].
+add top to tops.
+say tops.
+
+nested turns: the outer turn reads it before the inner one sets it, so it is copied
+-----------------------------------------------------------------------------------
+def nested
+    rows is [].
+    row is [0].
+    repeat 2 times:
+        say row.
+        repeat 2 times:
+            row is [1].
+            add row to rows.
+    rows.
+
+say nested.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/lists
+    lib/tables
+    lib/comparison
+    lib/logic

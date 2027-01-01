@@ -1,0 +1,15 @@
+The library keeps its own values in its own lines.
+==================================================
+
+self["units"]["km"] is 999.
+
+say 1 km in meters.
+say a kilometer.
+
+resources
+    lib/grammar
+    views/lengths
+    lib/kernel as self
+    lib/console
+    lib/forms
+    lib/tables

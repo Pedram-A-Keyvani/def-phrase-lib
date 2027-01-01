@@ -1,0 +1,31 @@
+a phrase with indented places in its middle: each is the lines below one of its lines
+==================================================================================
+
+def sized N
+    if N > 2:
+        say "big".
+        say N.
+    otherwise:
+        say "small".
+
+sized 5.
+sized 1.
+x is 3.
+if x = 3:
+    say "three".
+otherwise:
+    say "not three".
+if 1 = 2:
+    say "never".
+otherwise:
+    if x > 1:
+        say "nested".
+    otherwise:
+        say "never either".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math

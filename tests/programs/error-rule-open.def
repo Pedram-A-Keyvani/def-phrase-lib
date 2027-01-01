@@ -1,0 +1,14 @@
+A rule before `otherwise` ends with `;`.
+========================================
+
+def size of N
+    "one" when N = 1.
+    otherwise "many".
+
+say size of 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

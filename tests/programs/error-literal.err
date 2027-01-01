@@ -1,0 +1,2 @@
+error-literal.def, line 4: HTML is an argument, but the body never uses it. If it is part of the phrase, write `HTML is a word` right under it, further in than the body
+    def VALUE as HTML

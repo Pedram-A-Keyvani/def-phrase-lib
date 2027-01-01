@@ -1,0 +1,11 @@
+Another file takes it by name.
+=============================
+
+say cap.
+say cap.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    cap from views/cap

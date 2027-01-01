@@ -1,0 +1,9 @@
+One name taken from two files.
+==============================
+
+say visits.
+
+resources
+    visits from views/counter
+    visits from views/other
+    lib/console

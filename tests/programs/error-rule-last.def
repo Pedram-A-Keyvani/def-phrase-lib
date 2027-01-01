@@ -1,0 +1,15 @@
+`otherwise` is the last rule.
+=============================
+
+def size of N
+    "one" when N = 1;
+    otherwise "many";
+    "none" when N = 0.
+
+say size of 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

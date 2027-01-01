@@ -1,0 +1,14 @@
+A word in C that takes a stream alone, given a list.
+====================================================
+
+machine how many come in STREAM
+    given stream, gives int
+        int64_t n = 0;
+        for (dl_value one; STREAM.as.stream->next(STREAM.as.stream, &one); n++) dl_drop(one);
+        return n;
+
+Say how many come in ["a", "b"].
+
+resources
+    lib/grammar
+    lib/console

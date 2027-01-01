@@ -1,0 +1,11 @@
+a bracket that is no formula, in one that is beside a sign: the error says a name for it
+========================================================================================
+t is "abc".
+Say 1 + (byte (bytes in t) of t).
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/math
+    lib/text

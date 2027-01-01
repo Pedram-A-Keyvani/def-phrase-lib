@@ -1,0 +1,2 @@
+error-two-meanings.def, line 8: `TEXT is a word` says two things here: it is a flag, and it asks `TEXT is a word` of error-two-meanings.def, line 4. Word that phrase another way
+    TEXT is a word

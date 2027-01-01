@@ -1,0 +1,9 @@
+What a file took is not passed on.
+==================================
+
+say a_var.
+
+resources
+    lib/grammar
+    taking/c
+    lib/console

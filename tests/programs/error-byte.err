@@ -1,0 +1,2 @@
+error-byte.def, line 4: there is no byte 3: the text has 2
+    say byte 3 of "ab"

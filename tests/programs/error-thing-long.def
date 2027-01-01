@@ -1,0 +1,17 @@
+A message ends where its text does, also where longer texts were in memory before.
+=================================================================================
+
+a size has width.
+a horse has name.
+for each n in numbers from 1 to 200:
+    long is "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC" n.
+    longer is long "" long.
+say the name of a size with width 12345.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/things
+    lib/joined
+    lib/math

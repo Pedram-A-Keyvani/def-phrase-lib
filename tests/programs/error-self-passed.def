@@ -1,0 +1,18 @@
+trip passes on its mile, not the km it borrowed.
+================================================
+
+def UNIT long
+        UNIT is taken as written.
+    self["units"][UNIT].
+
+say mile long.
+say km long.
+
+resources
+    views/trip
+    lib/kernel as self
+    lib/console
+    lib/forms
+    lib/tables
+    lib/grammar
+    lib/math

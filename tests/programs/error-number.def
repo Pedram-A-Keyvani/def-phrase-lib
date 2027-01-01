@@ -1,0 +1,9 @@
+a text that is no number, in arithmetic
+=======================================
+
+say "a" + 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

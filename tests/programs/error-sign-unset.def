@@ -1,0 +1,8 @@
+say 2ⁿ.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/forms
+    lib/formulas

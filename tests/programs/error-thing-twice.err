@@ -1,0 +1,2 @@
+error-thing-twice.def, line 4: `width` is said twice (things.def:17, run while compiling)
+    a size has width and width

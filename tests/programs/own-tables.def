@@ -1,0 +1,24 @@
+tables: putting, reading and going through their names
+======================================================
+
+t is a new table.
+put 1 in t at "a".
+put 2 in t at "b".
+put 3 in t at "a".
+say t at "a".
+say t has "b".
+say t has "c".
+say the count of the names of t.
+for each key in t:
+    say key " = " t at key.
+copy is t.
+put 9 in copy at "b".
+say t at "b".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/joined
+    lib/tables
+    lib/lists

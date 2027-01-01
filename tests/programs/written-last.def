@@ -1,0 +1,20 @@
+A body written while compiling knows every word of its file, those below it too, and which words the file sees.
+================================================================================================================
+
+horse flash
+    "Flash".
+
+stable the horses here
+    here:
+
+horse comet
+    "Comet".
+
+say the horses here.
+say the horse behind.
+
+resources
+    lib/grammar
+    lib/console
+    listing/horses
+    listing/front

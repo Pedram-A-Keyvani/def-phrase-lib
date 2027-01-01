@@ -1,0 +1,11 @@
+a library that adds the mile to self["units"]
+=============================================
+
+self["units"]["mile"] is 1609.
+
+resources
+    lib/grammar
+    lengths
+    lib/kernel as self
+    lib/forms
+    lib/tables

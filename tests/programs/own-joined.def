@@ -1,0 +1,15 @@
+text and values next to each other join into one text
+=====================================================
+
+n is 4.
+say "n is " n.
+say n " times 7 = " n * 7.
+say "a" 1 + 1.
+say 2.5 " and " 3.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/joined
+    lib/math

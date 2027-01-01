@@ -1,0 +1,10 @@
+a library with the word `NAME named`
+====================================
+
+what a name is called: as a step, the name gets it
+--------------------------------------------------
+def NAME named
+    NAME.
+
+resources
+    lib/grammar

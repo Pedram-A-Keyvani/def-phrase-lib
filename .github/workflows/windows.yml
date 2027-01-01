@@ -1,0 +1,80 @@
+# The library and the compiler, built and tested on Windows: Actions > Windows > Run workflow.
+# Started by hand, on main or another branch; it changes nothing and a release does not wait for it.
+name: Windows
+on:
+  push:
+    branches: [claude/nifty-fermi-fm11j6]
+  workflow_dispatch:
+    inputs:
+      compiler:
+        description: The branch of def-phrase to test with
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # each on a computer of its own
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tests: programs, share: 1/2 }
+          - { tests: programs, share: 2/2 }
+          - { tests: finds examples trusted pages, share: 1/1 }
+    name: ${{ matrix.tests }} ${{ matrix.share }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      MSYSTEM: UCRT64 # which of MSYS2's C compilers
+      CHERE_INVOKING: 1 # its shell stays in the folder of the step
+      MSYS2_PATH_TYPE: inherit # and finds the git that is there
+      PYTHONUTF8: 1
+    defaults:
+      run:
+        shell: C:\msys64\usr\bin\bash.exe -leo pipefail {0}
+    steps:
+      # the tests compare what is said letter for letter
+      - name: Files as they are, with no line end changed
+        shell: cmd
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with:
+          path: def-phrase-lib
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/def-phrase
+          ref: ${{ inputs.compiler || github.ref_name }}
+          path: def-phrase
+          persist-credentials: false
+      # MSYS2 is on GitHub's Windows already
+      - name: The C compiler
+        run: |
+          pacman -Sy --noconfirm --needed make diffutils mingw-w64-ucrt-x86_64-gcc ${{ contains(matrix.tests, 'examples') && 'mingw-w64-ucrt-x86_64-python' || '' }}
+          uname -a; which gcc git make; gcc --version
+      # a checkout writes files in any order, and an index older than a .def file is refused
+      - run: touch def-phrase-lib/*/find.index
+      - name: Build
+        id: build
+        run: make -C def-phrase
+      # each of these runs even when one before it failed, so that one run tells everything
+      - name: One program
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: def-phrase-lib/tests/programs
+        run: ../../../def-phrase/def-phrase run always.def
+      - name: The same, from Windows' own command line
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: def-phrase-lib/tests/programs
+        shell: cmd
+        run: |
+          set PATH=C:\msys64\ucrt64\bin;%PATH%
+          ..\..\..\def-phrase\def-phrase run .\always.def
+          ..\..\..\def-phrase\def-phrase build always.def %TEMP%\always
+          %TEMP%\always
+      - name: The tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          SHARE: ${{ matrix.share }}
+        run: sh def-phrase-lib/tests/all.sh ${{ matrix.tests }}

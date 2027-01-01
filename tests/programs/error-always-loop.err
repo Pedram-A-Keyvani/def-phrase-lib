@@ -1,0 +1,2 @@
+error-always-loop.def, line 5: `limit` is set once and for all, at line 4 of error-always-loop.def: give this value another name
+    for each limit in [1, 2]

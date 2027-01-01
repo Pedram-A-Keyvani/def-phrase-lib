@@ -1,0 +1,11 @@
+A name a file does not take is its own, though a file it uses shares one.
+=========================================================================
+
+visits is 3.
+say visits.
+
+resources
+    lib/grammar
+    views/counter
+    lib/console
+    lib/forms

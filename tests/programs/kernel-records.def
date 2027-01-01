@@ -1,0 +1,24 @@
+A text keeps its backslashes, tabs and line breaks on the way to a record and back.
+===================================================================================
+
+slash is the letter with code 92.
+tab is the letter with code 9.
+line is the letter with code 10.
+texts is ["plain", slash, slash "t", ["a", tab, "b"] joined with "", ["a", line, "b"] joined with "", [slash, slash, "n", tab] joined with "", ""].
+for each text in texts:
+    record is text for a record.
+    say either record contains tab or record contains line.
+    say (record from a record) = text.
+say (written from a record) = ([tab, slash, "n", "x"] joined with ""),
+where written is [slash, "t", slash, slash, "n", slash, "x"] joined with "".
+
+resources
+    lib/grammar
+    lib/kernel
+    lib/console
+    lib/comparison
+    lib/forms
+    lib/joined
+    lib/lists
+    lib/logic
+    lib/text

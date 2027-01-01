@@ -1,0 +1,3 @@
+error-rule-alone.def, line 6: `otherwise` is the last of some rules, with a `;` before it, as in `"child" when age < 13; otherwise "adult"`
+    otherwise "many"
+    ^^^^^^^^^

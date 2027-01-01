@@ -1,0 +1,13 @@
+def NUMBERβ
+    NUMBER * 2.
+
+φβ is 2.
+say φβ.
+φ is 4.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/formulas
+    lib/forms

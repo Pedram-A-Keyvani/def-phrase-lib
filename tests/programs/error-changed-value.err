@@ -1,0 +1,2 @@
+error-changed-value.def, line 8: `ITEM exceeds STEP` changes ITEM: give it a name, not a value
+    (1 + 2) exceeds 3

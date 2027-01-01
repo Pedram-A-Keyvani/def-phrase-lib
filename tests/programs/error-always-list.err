@@ -1,0 +1,2 @@
+error-always-list.def, line 4: `primes` is set once and for all, so it is a number, a text or a truth, and this can be a list or a table: what is in one can change
+    primes is always [2, 3, 5]

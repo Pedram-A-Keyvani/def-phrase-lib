@@ -1,0 +1,8 @@
+`self` in a file with no resource `kernel as NAME`
+=============================================
+
+self["units"] is a new table.
+
+resources
+    lib/grammar
+    lib/console

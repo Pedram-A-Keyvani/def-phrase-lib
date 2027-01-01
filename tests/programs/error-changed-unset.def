@@ -1,0 +1,18 @@
+a place that is changed, which no line sets
+===========================================
+
+def ITEM exceeds STEP
+        ITEM is changed.
+    say ITEM + STEP.
+
+x is 1.
+x exceeds 3.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/text
+    lib/lists
+    lib/forms
+    lib/comparison

@@ -1,0 +1,16 @@
+ADD(PLACE): a list made one value at a time, each worked out again.
+===================================================================
+
+machine COUNT tries at MADE
+        MADE is worked out later.
+    given int, value, gives list
+        for (int64_t n = 0; n < COUNT; n++) ADD(MADE);
+
+tries is 3 tries at (6 * 7).
+say tries.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

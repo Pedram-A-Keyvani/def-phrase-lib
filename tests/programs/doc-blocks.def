@@ -1,0 +1,14 @@
+KERNEL.md: `BODY is under it`, a word that takes the lines under it
+===============================================================
+
+machine do COUNT times BODY
+        BODY is under it.
+    given int
+        for (int64_t again = 0; again < COUNT; again++) BODY
+
+do 2 times:
+    say "hi".
+
+resources
+    lib/grammar
+    lib/console

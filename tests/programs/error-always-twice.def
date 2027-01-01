@@ -1,0 +1,15 @@
+It is said once.
+================
+
+limit is always 17.
+limit is always 18.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

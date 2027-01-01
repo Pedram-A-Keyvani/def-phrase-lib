@@ -1,0 +1,34 @@
+Words of a language of its own, and a word that lists those its file sees.
+==========================================================================
+
+A word that is one line of def-phrase, a horse.
+-----------------------------------------------
+language horse
+    hook define WORD
+        WORD["reads"] is "def".
+
+A word that gives the phrases of the horses its file sees, after what its body says.
+------------------------------------------------------------------------------------
+language stable
+    hook define WORD
+        WORD["reads"] is "def".
+    hook body WORD
+        quote is a quotation mark.
+        said is WORD["text"].
+        for each phrase in the names of self["words"]:
+            both self["words"][phrase]["language"] = "horse" and self["words"][phrase]["is seen"]?
+                said is [said, " ", phrase] put together.
+        give up because "a stable needs a horse" when said = WORD["text"].
+        add [quote, said, quote] put together to WORD["lines"].
+
+resources
+    lib/grammar
+    lib/kernel as self
+    lib/forms
+    lib/comparison
+    lib/errors
+    lib/joined
+    lib/lists
+    lib/logic
+    lib/tables
+    lib/text

@@ -1,0 +1,8 @@
+a library that uses the file that takes its shared name, before it shares the name
+==================================================================================
+
+shared count is 1.
+
+resources
+    lib/grammar
+    taker

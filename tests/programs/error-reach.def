@@ -1,0 +1,10 @@
+What a library borrows is not passed on to the file that uses it.
+=================================================================
+
+say area of 3.
+say 2 * 3.
+
+resources
+    lib/grammar
+    reach/shapes
+    lib/console

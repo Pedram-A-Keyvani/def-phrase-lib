@@ -1,0 +1,18 @@
+an error: a line over the body that is a flag, and a question too
+=================================================================
+
+def TEXT is a word
+    TEXT does not contain " ".
+
+def shout TEXT
+        TEXT is a word.
+    TEXT "!".
+
+say shout "hi".
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/logic
+    lib/joined

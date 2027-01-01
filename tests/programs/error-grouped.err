@@ -1,0 +1,3 @@
+error-grouped.def, line 4: `the count of ITEMS` does not take a whole number
+    say the count of 2 + 1
+    read as: say ((the count of 2) + 1)

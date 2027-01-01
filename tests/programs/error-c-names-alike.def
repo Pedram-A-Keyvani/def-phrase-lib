@@ -1,0 +1,9 @@
+machine add X₂ to X_U2082
+    given int, int, gives int
+        return X₂ + X_U2082;
+
+say add 1 to 5.
+
+resources
+    lib/grammar
+    lib/console

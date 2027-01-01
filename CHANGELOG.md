@@ -10,6 +10,8 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   an error while compiling, and the app only multiplies or divides.
 - **`money` is a new chapter**: an amount is a whole number of cents, so nothing is ever a cent off. `12.50 euros`, `price as euros`, and shares that add
   up to the whole again: `bill shared among 3`, `bill shared by [50, 30, 20]`. A part of a cent is an error until it is said how it is rounded.
+- [MACHINE.md](grammar/machine/MACHINE.md) is a page on words in C, which was part of the compiler's.
+- The tests of the language are here, with the language: `sh tests/all.sh`.
 - `NUMBER rounded half up`, in `math`, as bills are rounded; `rounded` takes the even one of the two.
 - **`def-phrase check` and `describe` are told in def-phrase**, in `grammar/commands/`. Their C is gone.
 - `def-phrase describe` says the sentence that `it did not work?` or `until it` is about, which it left out.

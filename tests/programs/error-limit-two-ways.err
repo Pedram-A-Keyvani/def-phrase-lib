@@ -1,0 +1,2 @@
+error-limit-two-ways.def, line 14: this sentence reads two ways: say (2 pounds (x pence)), and say ((2 pounds x) pence). Say a part of it by a name, `..., where part is ...`, or close one with a comma
+    say 2 pounds x pence

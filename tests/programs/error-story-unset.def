@@ -1,0 +1,17 @@
+a name that the line before was to set is not set, which no question hides
+==========================================================================
+
+x is 5 / 0.
+it did not work?
+    say the reason.
+say x.
+it did not work?
+    say "hidden".
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/forms
+    lib/math
+    lib/joined

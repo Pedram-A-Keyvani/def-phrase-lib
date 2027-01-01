@@ -1,0 +1,12 @@
+a name spelled wrong
+====================
+total is 1.
+say totl + 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

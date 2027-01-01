@@ -1,0 +1,14 @@
+an error: a statement about its line and about a word
+=====================================================
+
+statement loud NAME
+    hook line LINE
+        LINE["shared c"] is true.
+    hook define WORD
+        WORD["own"] is true.
+
+say 1.
+
+resources
+    lib/grammar
+    lib/console

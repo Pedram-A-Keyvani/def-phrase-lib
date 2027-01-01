@@ -1,0 +1,2 @@
+error-why-repeat.def, line 3: `repeat COUNT times` does what is under it: end it with a `:`, and say what after that
+    repeat 3 times

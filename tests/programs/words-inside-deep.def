@@ -1,0 +1,17 @@
+a word starts at the margin or right in a body, not under a question
+====================================================================
+
+def one N
+    N > 0?
+        def inner
+            N + 1.
+        Say inner.
+
+One 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison
+    lib/forms

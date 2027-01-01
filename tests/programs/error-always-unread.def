@@ -1,0 +1,14 @@
+In a word it is said before a name in its value that is not set.
+================================================================
+
+def twice and one more N
+    double is always unknown + N.
+    double + 1.
+
+say twice and one more 4.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

@@ -1,0 +1,17 @@
+C written where it is used cannot return.
+=========================================
+
+One of two questions, the second only when it is needed.
+--------------------------------------------------------
+machine QUESTION or else maybe OTHER
+        QUESTION is worked out later.
+        OTHER is worked out later.
+    given bool, bool, gives bool
+        return QUESTION || OTHER;
+
+Say 1 = 2 or else maybe 2 = 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/comparison

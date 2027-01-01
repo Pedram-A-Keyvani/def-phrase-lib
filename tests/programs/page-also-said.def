@@ -1,0 +1,24 @@
+statement also said OTHER
+    hook define WORD
+        Add "def {phrase}" to WORD["instead"], where phrase is WORD["phrase"].
+        Add "def OTHER" to WORD["instead"].
+        For each line in WORD["text"] split exactly by a line break:
+            Add "    {line}" to WORD["instead"].
+
+def double NUMBER
+        Also said NUMBER doubled.
+    NUMBER * 2.
+
+Say double 4.
+Say 5 doubled.
+
+resources
+    lib/grammar
+    lib/kernel
+    lib/console
+    lib/lists
+    lib/joined
+    lib/forms
+    lib/tables
+    lib/text
+    lib/math

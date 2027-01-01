@@ -1,0 +1,28 @@
+KERNEL.md: a flag written in def-phrase, that makes other words of the one it is in
+===================================================================================
+
+statement also said OTHER
+    hook define WORD
+        Add "def " WORD["phrase"] to WORD["instead"].
+        Add "def OTHER" to WORD["instead"].
+        For each line in WORD["text"] split exactly by a line break:
+            Add "    " line to WORD["instead"].
+
+def double NUMBER
+        Also said NUMBER doubled.
+    Twice is NUMBER * 2.
+    Twice.
+
+Say double 4.
+Say 5 doubled.
+
+resources
+    lib/grammar
+    lib/kernel
+    lib/console
+    lib/lists
+    lib/joined
+    lib/forms
+    lib/tables
+    lib/text
+    lib/math

@@ -1,0 +1,18 @@
+A mistake whose `write` has no place is an example: it is said when no other is.
+================================================================================
+
+mistake double AMOUNT
+    write say 4 + 4
+    because nothing here doubles
+
+mistake double AMOUNT
+    write say AMOUNT + AMOUNT
+    because add it to itself
+
+double unknown.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

@@ -1,0 +1,9 @@
+a language in a library: `recipe`
+=================================
+
+language recipe
+    hook define WORD
+        WORD["reads"] is "def".
+
+resources
+    lib/console

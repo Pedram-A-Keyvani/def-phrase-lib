@@ -1,0 +1,3 @@
+error-thing-part.def, line 5: depth is not set before this, and no word here has it: set it before (`depth is ...`)
+    say the depth of a size with width 1 and height 2
+            ^^^^^

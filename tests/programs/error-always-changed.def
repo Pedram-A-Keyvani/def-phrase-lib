@@ -1,0 +1,21 @@
+Nor by a word that changes the name it is given.
+================================================
+
+limit is always 17.
+
+def COUNT exceeds STEP
+        COUNT is changed.
+    COUNT is COUNT + STEP.
+
+limit exceeds 1.
+say limit.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

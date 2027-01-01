@@ -1,0 +1,12 @@
+KERNEL.md: a word in the language `machine`, whose body is C
+============================================================
+
+machine square NUMBER
+    given int gives int
+        return NUMBER * NUMBER;
+
+say square 7.
+
+resources
+    lib/grammar
+    lib/console

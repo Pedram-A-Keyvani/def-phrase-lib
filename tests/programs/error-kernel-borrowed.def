@@ -1,0 +1,11 @@
+A used library does not hand on its name for the kernel.
+========================================================
+
+language["units"]["mile"] is 1609.
+
+resources
+    lib/grammar
+    views/named
+    lib/console
+    lib/forms
+    lib/tables

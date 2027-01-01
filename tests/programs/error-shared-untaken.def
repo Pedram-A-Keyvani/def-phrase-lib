@@ -1,0 +1,9 @@
+Using a file does not take its shared names.
+============================================
+
+say visits.
+
+resources
+    lib/grammar
+    views/counter
+    lib/console

@@ -1,0 +1,18 @@
+What a word answers is a promise of its C
+=========================================
+
+Say (4 is small).
+
+Whether it is small.
+--------------------
+machine VALUE is small
+    answers int
+    given value, gives bool
+        return VALUE.tag == DL_INT;
+
+resources
+    lib/grammar
+    lib/console
+    lib/kinds
+    lib/forms
+    lib/logic

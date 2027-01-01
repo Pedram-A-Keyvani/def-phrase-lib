@@ -1,0 +1,31 @@
+A sentence that writes lines leaves the body of a language with a text of its own, and C, as they are.
+======================================================================================================
+
+What stays as it is written.
+----------------------------
+javascript the script
+    // a note of the script's own
+    const halves = 4 / 2; /* another */
+
+statement tell NUMBER again
+    hook line LINE
+        Add "say NUMBER" to LINE["instead"].
+        Add "say NUMBER" to LINE["instead"].
+
+Twice NUMBER, in C with a note.
+-------------------------------
+machine twice NUMBER
+    given int, gives int
+        // C's own note
+        return NUMBER * 2;
+
+Tell 7 again.
+Say twice 4.
+Say the script.
+
+resources
+    lib/kernel as self
+    lib/grammar
+    lib/console
+    lib/joined
+    lib/lists

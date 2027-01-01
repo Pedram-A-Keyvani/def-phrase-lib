@@ -1,0 +1,2 @@
+error-indent-mixed.def, line 6: this line is indented with tabs, and line 5 with spaces: indent the lines under one line alike
+    say NAME.

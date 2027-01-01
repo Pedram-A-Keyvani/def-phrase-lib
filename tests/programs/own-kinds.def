@@ -1,0 +1,30 @@
+a word given values of several kinds, each with C of its own
+============================================================
+
+def kind of A0
+    "small" if A0 < 10 otherwise "big".
+
+def twice A0
+    A0 + A0.
+
+def maybe A0
+    A0 > 0?
+        A0 * 2.
+
+give x.
+say kind of x.
+say twice x.
+say twice 2.5.
+say maybe x.
+y is 1.
+y is y / 2.
+say y + 1.
+z is 5 if x > 3 otherwise "none".
+say z.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math

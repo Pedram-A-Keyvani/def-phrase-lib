@@ -1,0 +1,17 @@
+the resource `kernel` alone calls it kernel.
+===================================
+
+kernel["rate"] is 5.
+
+def current NAME
+        NAME is taken as written.
+    kernel[NAME].
+
+say current rate.
+
+resources
+    lib/kernel
+    lib/console
+    lib/forms
+    lib/tables
+    lib/grammar

@@ -1,0 +1,24 @@
+statement COUNT cups of WHAT
+    hook line LINE
+        Fits is whether the number "COUNT" holds is not nothing.
+        LINE["is not mine"] is not fits.
+        Fits? Add "say COUNT * 240" to LINE["instead"].
+
+def my cups of WHAT
+    Say WHAT " in my cups".
+
+2 cups of flour.
+My cups of "tea".
+
+resources
+    lib/grammar
+    lib/kernel
+    lib/console
+    lib/forms
+    lib/joined
+    lib/kinds
+    lib/lists
+    lib/logic
+    lib/math
+    lib/numbers
+    lib/tables

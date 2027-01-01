@@ -1,0 +1,20 @@
+A word answers one thing
+========================
+
+Say (4 is small).
+
+Whether it is small.
+--------------------
+machine VALUE is small
+    given value, gives bool
+        return VALUE.tag == DL_INT;
+    Proofs:
+    Answers int.
+    Answers text.
+
+resources
+    lib/grammar
+    lib/console
+    lib/kinds
+    lib/forms
+    lib/logic

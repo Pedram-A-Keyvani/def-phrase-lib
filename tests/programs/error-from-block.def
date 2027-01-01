@@ -1,0 +1,10 @@
+`from lib/math:` with no lines under it
+=======================================
+
+from lib/math.
+say 2 + 5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

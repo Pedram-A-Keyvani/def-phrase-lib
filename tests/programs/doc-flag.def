@@ -1,0 +1,17 @@
+KERNEL.md: a flag of the program's own
+======================================
+
+statement keep NAMES
+    hook define WORD
+        add "NAMES" to WORD["literal"].
+
+def AMOUNT KM in meters
+        keep KM.
+    AMOUNT * 1000.
+
+say 5 KM in meters.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

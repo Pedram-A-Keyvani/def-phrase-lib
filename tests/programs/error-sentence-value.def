@@ -1,0 +1,18 @@
+a rule in the middle of a word with a word that gives a value
+=============================================================
+
+def twice N
+    N + N.
+
+def tell N
+    Twice N when N = 1; otherwise say "b".
+    Say 9.
+
+Tell 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math

@@ -1,0 +1,20 @@
+Without the resource `kernel`, a library word still works, and the names are free.
+=========================================================================
+
+self is 1.
+kernel is a new table.
+kernel["a"] is 2.
+
+alongside def ONE and TWO:
+    ONE " " TWO.
+
+say 3 km in meters.
+say self and kernel["a"].
+
+resources
+    views/named
+    lib/console
+    lib/forms
+    lib/tables
+    lib/grammar
+    lib/joined

@@ -1,0 +1,9 @@
+def[NUMBER is changed] bump NUMBER
+    NUMBER is NUMBER + 1.
+
+say twice 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

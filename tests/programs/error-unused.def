@@ -1,0 +1,8 @@
+A line wants a word that no file here has used.
+===============================================
+
+say 1 + 1.
+
+resources
+    lib/grammar
+    lib/console

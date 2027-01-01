@@ -1,0 +1,11 @@
+`fail with`, as other languages say it
+======================================
+
+fail with "no " 1 + 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/math
+    lib/joined

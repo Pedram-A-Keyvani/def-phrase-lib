@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tests: [programs, library packages finds examples trusted, memory, alone]
+        tests: [programs, finds examples trusted pages, memory finds, alone]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -54,12 +54,10 @@ jobs:
           persist-credentials: false
       # a checkout gives every file the time it was made; the find index must not look older than the words
       - run: touch def-phrase-lib/*/find.index
-      - run: make -C def-phrase
+      # with the memory checkers, the compiler itself says when it changes what a try cannot put back
+      - run: make -C def-phrase ${{ startsWith(matrix.tests, 'memory') && 'CFLAGS="-std=gnu17 -O2 -Wall -Wextra -Werror -DEACH_CHANGE"' || '' }}
       - if: ${{ matrix.tests != 'alone' }}
-        run: sh def-phrase/tests/all.sh ${{ matrix.tests }}
-      - name: The compiler as it is given, and the pages
-        if: ${{ !cancelled() && contains(matrix.tests, 'library') }}
-        run: make -C def-phrase check-given
+        run: sh def-phrase-lib/tests/all.sh ${{ matrix.tests }}
       # as someone gets it: its newest version alone, with the versions that one uses, which are not all of now
       - name: Each chapter works by itself, with the versions it would get
         if: ${{ matrix.tests == 'alone' }}

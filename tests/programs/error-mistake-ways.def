@@ -1,0 +1,13 @@
+a mistake may be written in several ways, each on a line `words`
+================================================================
+mistake another word for say
+    words shout WORDS
+    words whisper WORDS
+    write say WORDS
+    because there is one word for it
+
+Shout 1.
+
+resources
+    lib/grammar
+    lib/console

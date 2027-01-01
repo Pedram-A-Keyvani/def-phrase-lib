@@ -1,0 +1,2 @@
+error-use-itself.def, line 9: a file does not use itself: error-use-itself is this file
+    error-use-itself

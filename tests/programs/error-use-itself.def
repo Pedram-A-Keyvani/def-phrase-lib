@@ -1,0 +1,9 @@
+a file that uses itself
+=======================
+
+say 1.
+
+resources
+    lib/grammar
+    lib/console
+    error-use-itself

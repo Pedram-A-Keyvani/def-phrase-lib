@@ -1,0 +1,10 @@
+a line that may mean a word of another library: it says which resource
+===================================================================
+
+names is ["ann", "bo"].
+say the names joined with a comma.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms

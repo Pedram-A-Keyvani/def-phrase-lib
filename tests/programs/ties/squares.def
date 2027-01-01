@@ -1,0 +1,9 @@
+a file with a phrase that is a sign beside a value
+==================================================
+
+def NUMBER²
+    NUMBER * NUMBER.
+
+resources
+    lib/grammar
+    lib/math

@@ -1,0 +1,9 @@
+two files that use each other: one takes a name the other shares only below its use of it
+=========================================================================================
+
+say 1.
+
+resources
+    lib/grammar
+    lib/console
+    views/sharer

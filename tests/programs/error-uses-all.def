@@ -1,0 +1,12 @@
+a file that needs three resources: it says all of them
+========================================================
+
+books is [].
+add "Dune" to books.
+say (the count of books) > 0.
+say "Dune" with "D" replaced by "d".
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms

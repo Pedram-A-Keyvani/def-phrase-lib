@@ -1,0 +1,14 @@
+error-name-or-phrase-each.def, line 6: `x²` has two meanings here
+    say gap from x² to each y in [1, 2]
+`x²` is a name here, and `NUMBER²` reads it too, so this line could mean either:
+  your name, set at error-name-or-phrase-each.def:5:
+      x² is 3
+  ties/squares's, at ./ties/squares.def:4:
+      def NUMBER²
+          NUMBER * NUMBER
+To fix it, choose one:
+  - call the name something else (line 5)
+  - for this part of the line: (x² from ties/squares)
+  - for the lines under it: from ties/squares
+  - for the lines after it: prefer ties/squares
+  (to take yours: the same with error-name-or-phrase-each)

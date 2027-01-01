@@ -1,0 +1,2 @@
+./views/taker.def, line 11: sharer and this file use each other (its line 8, `taker`), so neither can take a name the other shares: share `count` in a file of its own, which both use
+    count from sharer

@@ -1,0 +1,16 @@
+A name that is always one value is not set again.
+=================================================
+
+limit is always 17.
+say limit.
+limit is 18.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

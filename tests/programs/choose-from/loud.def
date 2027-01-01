@@ -1,0 +1,9 @@
+one of two files with a word written alike: `VALUE shouted` with an exclamation mark
+====================================================================================
+
+def VALUE shouted
+    VALUE "!".
+
+resources
+    lib/grammar
+    lib/joined

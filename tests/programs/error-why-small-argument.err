@@ -1,0 +1,3 @@
+error-why-small-argument.def, line 4: x is a word of the phrase `twice x`, not its argument: an argument is written in capitals, in the def's line and in its body (`X` for x)
+    x * 2
+    ^

@@ -1,0 +1,14 @@
+a value that a later one takes the place of
+===========================================
+
+def size of N
+    "small" when N < 3.
+    "big".
+
+Say size of 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

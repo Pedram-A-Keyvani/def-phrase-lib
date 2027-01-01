@@ -1,0 +1,13 @@
+`when` inside brackets
+======================
+
+def f N
+    say (1 when N = 1).
+    2.
+say f 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

@@ -1,0 +1,62 @@
+# The library and the compiler, built and tested on a Mac: Actions > Mac > Run workflow.
+# Started by hand, on main or another branch; it changes nothing and a release does not wait for it.
+name: Mac
+on:
+  push:
+    branches: [claude/nifty-fermi-fm11j6]
+  workflow_dispatch:
+    inputs:
+      compiler:
+        description: The branch of def-phrase to test with
+        default: main
+      mac:
+        description: Which Mac; GitHub has times when one kind is not free
+        type: choice
+        options: [macos-15-intel, macos-latest]
+        default: macos-15-intel
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # each on a computer of its own
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tests: programs, share: 1/2 }
+          - { tests: programs, share: 2/2 }
+          - { tests: finds examples trusted pages, share: 1/1 }
+    name: ${{ matrix.tests }} ${{ matrix.share }}
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: def-phrase-lib
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/def-phrase
+          ref: ${{ inputs.compiler || github.ref_name }}
+          path: def-phrase
+          persist-credentials: false
+      # a checkout writes files in any order, and an index older than a .def file is refused
+      - run: touch def-phrase-lib/*/find.index
+      - name: The Mac and its C compiler
+        run: sw_vers; uname -m; cc --version
+      # a warning only this C compiler gives is shown, and does not stop the rest; every error is, not the first alone
+      - name: Build
+        id: build
+        run: make -C def-phrase CFLAGS="-std=gnu17 -O2 -Wall -Wextra -ferror-limit=0"
+      # each of these runs even when one before it failed, so that one run tells everything
+      - name: One program
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: def-phrase-lib/tests/programs
+        run: ../../../def-phrase/def-phrase run always.def
+      - name: The tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          SHARE: ${{ matrix.share }}
+        run: sh def-phrase-lib/tests/all.sh ${{ matrix.tests }}

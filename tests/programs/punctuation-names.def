@@ -1,0 +1,18 @@
+Punctuation in variable names is not an operator
+=================================================
+
+a+b is 11.
+a/b is 22.
+a!~;b is 33.
+a is 7.
+b is 4.
+say a+b.
+say a/b.
+say a!~;b.
+say a + b.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

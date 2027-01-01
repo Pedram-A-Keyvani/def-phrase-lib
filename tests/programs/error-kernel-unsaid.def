@@ -1,0 +1,11 @@
+a kernel file that does not say how `self` is filled
+====================================================
+
+self["units"] is a new table.
+
+resources
+    lib/grammar
+    lib/tables
+    lib/console
+    lib/math
+    unsaid/kernel as self

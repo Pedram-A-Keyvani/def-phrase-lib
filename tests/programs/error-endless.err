@@ -1,0 +1,2 @@
+error-endless.def, line 5: the word calls itself without end
+    f (A0 + 1) when A0 > 0

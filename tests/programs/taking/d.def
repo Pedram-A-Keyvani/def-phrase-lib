@@ -1,0 +1,12 @@
+a library that reads a shared name it does not take
+===================================================
+
+def both_vars
+    a_var is a_shared + 5.
+    a_var.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/math
+    a_var as a_shared from a

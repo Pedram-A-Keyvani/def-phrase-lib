@@ -1,0 +1,10 @@
+a library that sets a name of its own, called as the shared one is
+==================================================================
+
+def this_is_local
+    a_var is 1.
+    a_var.
+
+resources
+    lib/grammar
+    lib/forms

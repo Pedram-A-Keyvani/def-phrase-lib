@@ -1,0 +1,9 @@
+a mistake says what is meant and why
+====================================
+
+mistake double
+    words double AMOUNT
+    write say AMOUNT
+
+resources
+    lib/console

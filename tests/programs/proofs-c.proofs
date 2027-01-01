@@ -1,0 +1,17 @@
+line 8: twice NUMBER
+    line 12: `the result >= NUMBER when NUMBER >= 0` is taken as true
+line 16: a number like VALUE
+    line 20: `the result is a number` is proven
+    line 21: `the result is not a text` is proven
+    line 22: `the result is not nothing` is proven
+    line 23: `the result is a whole number` is not proven: it can give `VALUE`, and nothing proven shows `VALUE is a whole number`
+    line 24: `the result = 0 when VALUE is a text` is proven
+    line 25: `the result = 0 when VALUE is not a whole number` is not proven: it can give `VALUE`, and nothing proven shows `VALUE = 0`
+    with `A = B`
+line 29: VALUE is whole
+    line 32: `VALUE is a number when the result` is proven
+    line 33: `the result when VALUE is a number` is not proven: it can give `VALUE is a whole number`, and nothing proven shows `VALUE is a whole number`
+    line 34: `not the result, when VALUE is not a number` is proven
+    line 35: `VALUE is a text when not the result` is not proven: it can give `VALUE is a whole number`, and nothing proven shows `VALUE is a text`
+taken as true: 1, of words in C, which the compiler does not read
+not proven: 4

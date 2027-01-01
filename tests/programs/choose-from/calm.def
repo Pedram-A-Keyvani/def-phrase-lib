@@ -1,0 +1,9 @@
+one of two files with a word written alike: `VALUE shouted` with a full stop
+============================================================================
+
+def VALUE shouted
+    VALUE ".".
+
+resources
+    lib/grammar
+    lib/joined

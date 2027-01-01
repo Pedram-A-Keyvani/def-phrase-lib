@@ -1,0 +1,14 @@
+an error: limit no place
+========================
+
+def AMOUNT pounds REST
+        PENCE is less than 100.
+    AMOUNT * 100 + REST.
+
+say 2 pounds 3.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison

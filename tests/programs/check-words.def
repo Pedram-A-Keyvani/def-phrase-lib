@@ -1,0 +1,50 @@
+What `def-phrase check` finds in a program's own words; the library's are not looked at.
+========================================================================================
+
+vocabulary: short, and said more than once
+------------------------------------------
+def twice AMOUNT
+    AMOUNT * 2.
+
+never said
+----------
+def thrice AMOUNT
+    AMOUNT * 3.
+
+said once, carrying three things, in a long phrase
+--------------------------------------------------
+def the doubled total of FIRST and SECOND and THIRD
+    sum is FIRST + SECOND.
+    sum is twice sum.
+    sum + THIRD.
+
+the same two lines as above: a word not written yet
+---------------------------------------------------
+def FIRST and SECOND doubled
+    sum is FIRST + SECOND.
+    sum is twice sum.
+    sum.
+
+said only by a line run while compiling: used all the same
+----------------------------------------------------------
+def the halves of AMOUNT
+    AMOUNT / 2.
+
+self["half"] is the halves of 10.
+
+def plain AMOUNT
+    AMOUNT + 1.
+
+say plain 2.
+say twice 2.
+say twice 3.
+say the doubled total of 1 and 2 and 3.
+say 1 and 2 doubled.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/tables
+    lib/kernel as self

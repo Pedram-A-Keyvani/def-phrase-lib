@@ -1,0 +1,27 @@
+A comment is plain lines with --- under them, or === under what the file is. Three marks are
+enough.
+===
+
+Two times N.
+Example: twice 3
+         → 6
+---
+def twice N
+    N * 2.
+
+say twice 3.
+
+the lines just over the dashes, back to an empty line, are the comment
+-------------------------------------------------------------------------
+say twice 4.
+for each n in [1, 2]:
+
+    in indented lines too, as long as an empty line or a line less indented is over it
+    ----------------------------------------------------------------------------------
+    say n.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/forms

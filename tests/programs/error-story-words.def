@@ -1,0 +1,13 @@
+the question said in other words
+================================
+
+say 5 / 0.
+it didn't work?
+    say 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/math
+    lib/joined

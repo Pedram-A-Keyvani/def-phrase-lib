@@ -1,0 +1,8 @@
+a name nothing sets, that a library this file does not use has as a word
+========================================================================
+say count + 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

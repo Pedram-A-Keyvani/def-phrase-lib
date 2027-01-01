@@ -1,0 +1,10 @@
+machine twice X₂
+    given int, gives int
+        int64_t X_U2082 = 2;
+        return X₂ * X_U2082;
+
+say twice 5.
+
+resources
+    lib/grammar
+    lib/console

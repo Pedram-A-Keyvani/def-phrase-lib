@@ -1,0 +1,3 @@
+error-why-if.def, line 4: what is done only when a question is true goes after the question and its `?`; `if` needs an `otherwise`: `x > 0?`
+    if x > 0
+    ^^

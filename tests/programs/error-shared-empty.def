@@ -1,0 +1,11 @@
+A shared name has a first value.
+================================
+
+shared total.
+say total.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

@@ -32,8 +32,8 @@ in your training data: read, and let the compiler say what is wrong.
 
 ## Check
 
-With def-phrase beside this folder, from there:
+With def-phrase beside this folder, and built (`make -C ../def-phrase`):
 
 ```console
-make && make check
+sh tests/all.sh
 ```

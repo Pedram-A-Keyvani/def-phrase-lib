@@ -1,0 +1,9 @@
+The command `def-phrase notes`, told in the words of another file.
+==================================================================
+
+language teller
+    hook command notes from tools/notes
+        Say the notes on the program as it is.
+
+resources
+    lib/grammar

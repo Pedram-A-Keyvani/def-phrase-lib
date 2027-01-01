@@ -1,0 +1,9 @@
+the first of an empty list
+==========================
+
+say the first item of [].
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists

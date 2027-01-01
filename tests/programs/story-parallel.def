@@ -1,0 +1,35 @@
+`it did not work?` after a part in parallel that gave up, and in one
+====================================================================
+
+def report N
+    give up because "no " N when N > 2.
+    N.
+
+def reports of LIST
+    for each item in LIST in parallel:
+        say report item.
+    "done".
+
+say reports of [1, 2, 3, 4].
+it did not work?
+    say "stopped: " the reason.
+for each n in [1, 2, 3] in parallel:
+    say 10 / (n - 2).
+    it did not work?
+        say "none for " n.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/math
+    lib/files
+    lib/errors
+    lib/joined
+    lib/numbers
+    lib/lists
+    lib/comparison
+    lib/formats
+    lib/text
+    lib/tables
+    lib/parallel

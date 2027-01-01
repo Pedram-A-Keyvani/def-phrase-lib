@@ -1,0 +1,19 @@
+Changing it in this file chooses.
+=================================
+
+self["words"]["NAME named"]["has its name"] is "NAME".
+
+x is 1.
+x named.
+say x.
+
+resources
+    lib/grammar
+    views/word
+    views/tight
+    views/tighter
+    lib/kernel as self
+    lib/forms
+    lib/tables
+    lib/logic
+    lib/console

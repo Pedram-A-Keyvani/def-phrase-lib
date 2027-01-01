@@ -1,0 +1,26 @@
+What a library adds on its own (grows/grows.def): the compiler knows none of it
+===============================================================================
+
+def the year of NAME
+        NAME is taken as written.
+    self["years"][NAME].
+
+def double NUMBER
+        since 2026.
+    NUMBER * 2.
+    Notes:
+    It is the same as adding it to itself.
+
+self["years"] is a new table.
+self["years"]["double"] is self["words"]["double NUMBER"]["since"].
+
+Say double 4.
+Say the year of double.
+
+resources
+    grows
+    lib/grammar
+    lib/kernel as self
+    lib/console
+    lib/math
+    lib/tables

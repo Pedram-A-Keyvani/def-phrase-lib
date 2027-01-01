@@ -1,0 +1,10 @@
+def twice NUMBER
+    Phrase:
+    NUMBER is changed.
+
+say twice 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

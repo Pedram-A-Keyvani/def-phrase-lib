@@ -1,0 +1,2 @@
+error-sentence-lost.def, line 5: this value may be lost, as the sentence at line 6 says another: put `;` between the two when only one of them holds, or end the word with this one
+    "small" when N < 3

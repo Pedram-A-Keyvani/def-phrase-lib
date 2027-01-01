@@ -1,0 +1,10 @@
+Rules in the lines of a program are steps.
+==========================================
+
+"one" when 1 = 1; otherwise "two".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

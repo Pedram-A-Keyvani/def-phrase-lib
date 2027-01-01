@@ -1,0 +1,17 @@
+A yes-or-no question reads the whole sum or phrase before it.
+=============================================================
+
+x is 5.
+say x + 1 is a number.
+say x * 2 is a whole number.
+say x + 1 is a text.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/joined
+    lib/math
+    lib/comparison
+    lib/text
+    lib/kinds

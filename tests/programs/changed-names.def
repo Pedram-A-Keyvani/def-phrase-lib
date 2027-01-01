@@ -1,0 +1,65 @@
+places of a def that are the names given there
+==============================================
+
+def ITEM exceeds STEP
+        ITEM is changed.
+    ITEM is ITEM + STEP.
+
+def write N into OUT
+        OUT is changed.
+    add N to the end of OUT.
+    N > 0?
+        write (N - 1) into OUT.
+
+def twice ITEM
+        ITEM is changed.
+    ITEM exceeds ITEM.
+
+def grow OUT with PIECE
+        OUT is changed.
+    add PIECE to the end of OUT.
+
+def reset OUT
+        OUT is changed.
+    OUT is [1, 2].
+
+def bump N
+        N is changed.
+    N exceeds 1.
+    N.
+
+x is 5.
+x exceeds 3.
+say x.
+x exceeds 0.5.
+say x.
+t is "go:".
+write 3 into t.
+say t.
+y is 4.
+twice y.
+say y.
+z is "a".
+kept is z.
+grow z with "b".
+grow z with z.
+items is [z].
+grow z with "!".
+say z.
+say kept.
+say items.
+r is "text".
+reset r.
+say r.
+n is 3.
+say bump n.
+say n.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/text
+    lib/lists
+    lib/forms
+    lib/comparison

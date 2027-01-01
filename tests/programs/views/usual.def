@@ -1,0 +1,9 @@
+a library with an ordinary word
+===============================
+
+def usual
+    1 + 2 * 3.
+
+resources
+    lib/grammar
+    lib/math

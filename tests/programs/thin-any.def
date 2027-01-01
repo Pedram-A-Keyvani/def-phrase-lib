@@ -1,0 +1,22 @@
+A def-phrase word that calls no other is one function for any kinds it is given.
+================================================================================
+
+def THING described
+    shown is "a number: " THING.
+    THING is a text ?
+        shown is "a text: " THING.
+    shown.
+
+for each item in [1, "two", 3.5, [4]]:
+    say item described.
+for each item in [2, "5", 7]:
+    say item is between 1 and 6.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/joined
+    lib/comparison
+    lib/math
+    lib/kinds

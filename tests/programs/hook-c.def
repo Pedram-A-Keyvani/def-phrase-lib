@@ -1,0 +1,18 @@
+a statement whose hook in C writes a line in its place, with C that the file's hooks share
+==========================================================================================
+
+C that the hooks of this file share
+-----------------------------------
+c for hooks
+    static const char *loudly(const char *text) { return form("say %s", text); }
+
+statement shout
+    words shout WORDS
+    hook line
+        push(&self->replace, line_of(self->line, loudly(self->args[0])));
+
+shout 7.
+
+resources
+    lib/grammar
+    lib/console

@@ -1,0 +1,9 @@
+the app: a file below its top sees the word there
+=================================================
+
+say from a part.
+
+resources
+    lib/grammar
+    parts/part
+    lib/console

@@ -1,0 +1,14 @@
+What a machine's C does with a place is checked when the word is read, used or not
+==================================================================================
+
+machine STEP after ITEM
+        STEP is worked out later.
+    given nothing, value, gives bool
+        STEP
+        GIVE(TRY(ITEM));
+
+say "never".
+
+resources
+    lib/grammar
+    lib/console

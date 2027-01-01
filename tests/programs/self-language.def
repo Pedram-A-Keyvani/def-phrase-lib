@@ -1,0 +1,55 @@
+`self` changes the language while compiling: its words, its entries and counts of its own
+=========================================================================================
+
+def A0 plus A1
+    "(" A0 " plus " A1 ")".
+
+def A0 minus A1
+    "(" A0 " minus " A1 ")".
+
+say 1 plus 2 minus 3.
+
+a flag of the program's own: the first place has its name
+---------------------------------------------------------
+statement naming
+    hook define WORD
+        WORD["has its name"] is "A0".
+
+the entries are too: another name for a flag
+--------------------------------------------
+self["flags"]["next to"] is self["flags"]["naming"].
+
+def A0 shouted
+        next to.
+    A0 "!".
+
+a modifier in def-phrase that keeps its own count in self, from one use to the next
+-----------------------------------------------------------------------------------
+self["counted"] is 0.
+def counted A0
+        A0 is taken as written.
+    self["counted"] is self["counted"] + 1.
+
+counted def first thing:
+    1.
+counted def second thing:
+    2.
+
+def A0 A1 so far
+        A1 is taken as written.
+    self["counted"] + A0.
+
+x is 1.
+x shouted.
+say x.
+say 100 uses so far.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/joined
+    lib/tables
+    lib/math
+    lib/formats
+    lib/kernel as self

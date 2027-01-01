@@ -1,0 +1,3 @@
+error-why-closing.def, line 3: a `)` with no `(` before it
+    say 1 + 2)
+             ^

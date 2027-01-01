@@ -1,0 +1,2 @@
+error-hook-statement.def, line 6: a hook that does more than set facts runs while compiling: its file needs the resource `kernel`
+    hook line LINE

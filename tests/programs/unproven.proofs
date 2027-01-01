@@ -1,0 +1,22 @@
+line 4: sly A
+    line 10: `the result is at least 5` is not proven: what the def gives cannot be followed: say it in a line of its own at the end
+line 12: kept A
+    line 16: `the result is at least 5` is proven
+line 18: wins A
+    line 21: `the result` is not proven: it can give `A > 5`, and nothing proven shows `A > 5`
+line 23: loses A
+    line 26: `not loses A` is not proven: nothing proven shows it; what whoever uses the def has to show goes over the body, further in than it
+line 28: tried A
+    line 35: `the result is at least 0` is not proven: it can give `total`, and nothing proven shows `total is at least 0`
+line 37: early A
+    line 41: `the result is at least 2` is proven
+    line 42: `the result is at least 3` is not proven: it can give `2`, and nothing proven shows `2 is at least 3`
+line 46: two N
+    line 49: `the result is at least 3` is proven
+line 51: nothing A
+    line 54: `the result is at least 3` is not proven: the def can end and give nothing
+line 58: bad A by B
+    line 62: `the result > 0` is not proven: it can give `A`, and nothing proven shows `A > 0`
+line 64: fine A by B
+    line 68: `the result > 0` is proven
+not proven: 7

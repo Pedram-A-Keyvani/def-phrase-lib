@@ -1,0 +1,16 @@
+Nor by a word that adds to the text it is given.
+================================================
+
+name is always "Ann".
+add "a" to the end of name.
+say name.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

@@ -1,0 +1,13 @@
+a question written with `if`
+============================
+x is 1.
+if x > 0:
+    say "more".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

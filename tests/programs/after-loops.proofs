@@ -1,0 +1,9 @@
+line 8: WAY is allowed by DENIED
+    line 11: `DENIED does not contain the name of WAY when the result` is proven
+line 15: the first of WAYS without DENIED
+    line 20: `the result is allowed by DENIED` is proven
+line 40: a lost part of 100 from N
+    line 45: `100 ÷ ((n - 4) + 1)` needs `not (((n - 4) + 1) = 0)`, and nothing before it shows that
+line 49: a part of 100 or none from N
+    line 53: `100 ÷ (N + 1)` needs `not ((N + 1) = 0)`, and nothing before it shows that
+not proven: 2

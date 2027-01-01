@@ -1,0 +1,10 @@
+a library that sets self["rate"] to 5
+=====================================
+
+self["rate"] is 5.
+
+resources
+    lib/grammar
+    lib/kernel as self
+    lib/forms
+    lib/tables

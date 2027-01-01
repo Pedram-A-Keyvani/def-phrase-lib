@@ -1,0 +1,2 @@
+error-each-reach.def, line 4: `each` may stop here or reach further out: `"all: " the length of each word in [ "a" ]` may be one value with a list in it, or a list of one for each. Say what is said of each by a name, `the count of cheap, where cheap is each ... in ...`, or write `for each` with a line under it
+    say "all: " the length of each word in ["a"]

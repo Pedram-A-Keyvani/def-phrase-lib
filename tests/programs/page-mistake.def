@@ -1,0 +1,9 @@
+mistake echo WORDS
+    write say WORDS
+    because def-phrase shows a value with `say`
+
+Echo 5.
+
+resources
+    lib/grammar
+    lib/console

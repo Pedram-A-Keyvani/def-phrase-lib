@@ -1,0 +1,11 @@
+In brackets, `:` is a word of a phrase like any other
+========================================
+
+def ask: QUESTION
+    QUESTION.
+
+say (ask: 1).
+
+resources
+    lib/grammar
+    lib/console

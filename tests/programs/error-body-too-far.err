@@ -1,0 +1,2 @@
+error-body-too-far.def, line 2: N is an argument that only this line uses, and it is further in than the body, so it is no line of it: write it as far in as the rest
+    double is N * 2

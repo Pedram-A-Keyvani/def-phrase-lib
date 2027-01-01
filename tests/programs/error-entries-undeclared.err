@@ -1,0 +1,2 @@
+error-entries-undeclared.def, line 4: cannot read this sentence without the resource `lib/grammar`, whose language `def` reads a program's lines; the file also needs the resource `lib/math`
+    def double A0

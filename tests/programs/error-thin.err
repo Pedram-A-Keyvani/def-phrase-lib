@@ -1,0 +1,2 @@
+error-thin.def, line 5: expected a number, got "x"
+    say item is between 1 and 6

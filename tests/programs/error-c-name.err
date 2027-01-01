@@ -1,0 +1,2 @@
+error-c-name.def, line 1: a word with a C name is a C function: no indented, later or naming places, and no END
+    machine STEP twice

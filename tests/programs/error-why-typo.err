@@ -1,0 +1,5 @@
+error-why-typo.def, line 3: no word here has `lenght`: did you mean `the length of TEXT`?
+    say lenght of "abc"
+        ^^^^^^
+    did you mean:
+      say the length of "abc"

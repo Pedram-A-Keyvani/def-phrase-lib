@@ -1,0 +1,33 @@
+counts that go up or down by one: C's + and - with no check
+===========================================================
+
+def letters in TEXT
+    count is 0.
+    place is 1.
+    last is bytes in TEXT.
+    repeat while place <= last:
+        b is byte place of TEXT.
+        count is count + 1 if either b < 128 or b >= 192 otherwise count.
+        place is place + 1.
+    count.
+
+def down from START
+    n is 10.
+    steps is 0.
+    repeat while n > START:
+        n is n - 1.
+        steps is 1 + steps.
+    steps.
+
+say letters in "wéwé€".
+say down from 3.
+say down from -5.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/logic
+    lib/math
+    lib/text

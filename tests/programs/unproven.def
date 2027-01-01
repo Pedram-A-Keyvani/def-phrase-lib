@@ -1,0 +1,81 @@
+Lines that do not hold, and what the checker says of each.
+==========================================================
+
+def sly A
+    5.
+    0 - A.
+    it did not work?
+        say "no".
+    Proofs:
+    the result is at least 5.
+
+def kept A
+    5.
+    say A.
+    Proofs:
+    the result is at least 5.
+
+def wins A
+    A > 5.
+    Proofs:
+    the result.
+
+def loses A
+    A > 5.
+    Proofs:
+    not loses A.
+
+def tried A
+    total is 1.
+    total is 0 - A.
+    it did not work?
+        say "no".
+    total.
+    Proofs:
+    the result is at least 0.
+
+def early A
+    2 when A > 9;
+    otherwise 3.
+    Proofs:
+    the result is at least 2.
+    the result is at least 3.
+
+this one never ends, so nothing it gives breaks its line
+--------------------------------------------------------
+def two N
+    3 when N < 0; otherwise two (N + 1).
+    Proofs:
+    the result is at least 3.
+
+def nothing A
+    say A.
+    Proofs:
+    the result is at least 3.
+
+one of two is so of the values it names, not of every value
+-----------------------------------------------------------
+def bad A by B
+    A when either A > 0 or B > 0;
+    otherwise 1.
+    Proofs:
+    the result > 0.
+
+def fine A by B
+    A when both (either A > 0 or B > 0) and not (B > 0);
+    otherwise 1.
+    Proofs:
+    the result > 0.
+
+say sly 3.
+say kept 3.
+say early 10.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/logic
+    lib/errors

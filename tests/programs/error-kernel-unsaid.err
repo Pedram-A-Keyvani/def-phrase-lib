@@ -1,0 +1,2 @@
+error-kernel-unsaid.def, line 4: error-kernel-unsaid.def runs lines while compiling, but the kernel file it uses does not say what runs after them: a statement there sets `LINE["runs last"]`
+    self["units"] is a new table

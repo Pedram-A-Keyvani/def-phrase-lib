@@ -1,0 +1,50 @@
+What is known of a value's kind, of a value that can differ each time, and of what a word leaves behind
+=======================================================================================================
+
+Say a greeting. Say a throw. Say hidden.
+Names is ["Bo"].
+Add two to names. Say the count of names.
+
+A text that is written.
+Example: a greeting
+         → "hi"
+-----------------------
+def a greeting
+    "hi".
+    Proofs:
+    The result is a text.
+    The result is not a list.
+
+A number that differs each time, and is never below 1.
+Example: a throw
+------------------------------------------------------
+def a throw
+    Thrown is a random number between 1 and 1.
+    Thrown.
+    Proofs:
+    The result >= 1.
+
+A line that is not so.
+----------------------
+def hidden
+    [4].
+    Proofs:
+    The result is a text.
+
+Two more names in LIST.
+-----------------------
+def add two to LIST
+    Add "Al" to LIST. Add "Cy" to LIST.
+    Proofs:
+    The count of LIST > 0 when it ends.
+    The count of LIST > 5 when it ends.
+
+resources
+    lib/grammar
+    lib/console
+    lib/kinds
+    lib/lists
+    lib/logic
+    lib/random
+    lib/comparison
+    lib/forms

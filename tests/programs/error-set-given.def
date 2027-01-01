@@ -1,0 +1,11 @@
+a word that sets what it was given
+==================================
+
+def f A0
+    A0 is 2.
+
+f 1.
+
+resources
+    lib/grammar
+    lib/forms

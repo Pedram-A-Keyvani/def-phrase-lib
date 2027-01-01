@@ -1,0 +1,16 @@
+KERNEL.md: a def whose place is changed
+=======================================
+
+def ITEM exceeds STEP
+        ITEM is changed.
+    ITEM is ITEM + STEP.
+
+x is 5.
+x exceeds 3.
+say x.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

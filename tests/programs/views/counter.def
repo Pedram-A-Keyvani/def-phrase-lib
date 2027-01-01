@@ -1,0 +1,13 @@
+a library with a shared count of visits
+=======================================
+
+shared visits is 100.
+
+def visit
+    visits is visits + 1.
+    visits.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/math

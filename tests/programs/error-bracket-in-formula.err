@@ -1,0 +1,3 @@
+error-bracket-in-formula.def, line 4: brackets are for formulas, as `2 * (a + b)`. Say this as `say 1 + (byte part of t), where part is bytes in t`
+    say 1 + (byte (bytes in t) of t)
+                  ^^^^^^^^^^^^

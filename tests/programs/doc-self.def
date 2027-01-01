@@ -1,0 +1,28 @@
+KERNEL.md: a hook that reads `self` while compiling
+===================================================
+
+a def that names a value if the word before it does
+---------------------------------------------------
+language def alike
+    hook define WORD
+        WORD["reads"] is "def".
+        WORD["has its name"] is self["last word"]["has its name"].
+
+def NAME becomes its name
+        NAME is set.
+    NAME.
+def alike NAME shouted
+    NAME "!".
+
+x is 0.
+x becomes its name.
+x shouted.
+say x.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/tables
+    lib/joined
+    lib/kernel as self

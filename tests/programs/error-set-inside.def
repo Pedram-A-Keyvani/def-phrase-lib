@@ -1,0 +1,10 @@
+a name set in the middle of a line
+==================================
+
+x is 1.
+say x if x otherwise x is 2.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console

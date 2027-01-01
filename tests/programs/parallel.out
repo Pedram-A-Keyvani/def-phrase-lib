@@ -1,0 +1,15 @@
+item 1
+item 2
+item 3
+item 4
+item 5
+item 6
+item 7
+item 8
+item 9
+item 10
+[1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+[[1, "x	y", {}], ["a", "x	y", {}], [2.5, "x	y", {}], [True, "x	y", {}]]
+36
+
+

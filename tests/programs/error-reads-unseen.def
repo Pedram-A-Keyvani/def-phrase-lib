@@ -1,0 +1,15 @@
+A language names the language that reads its bodies: its file must see it.
+==========================================================================
+
+language recipe
+    hook define WORD
+        WORD["reads"] is "def".
+
+recipe double NUMBER
+    NUMBER * 2.
+
+say double 21.
+
+resources
+    lib/console
+    lib/math

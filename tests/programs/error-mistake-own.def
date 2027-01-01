@@ -1,0 +1,17 @@
+a program declares how its own word is written wrong, and the compiler says it
+==============================================================================
+
+def twice AMOUNT
+    AMOUNT * 2.
+
+mistake double
+    words double AMOUNT
+    write say twice AMOUNT
+    because this program doubles with `twice`
+
+double 4.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

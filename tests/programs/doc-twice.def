@@ -1,0 +1,14 @@
+KERNEL.md: a statement whose hook writes lines in its place
+===========================================================
+
+statement twice
+    words twice WORDS
+    hook line
+        push(&self->replace, line_of(self->line, self->args[0]));
+        push(&self->replace, line_of(self->line, self->args[0]));
+
+twice say 5.
+
+resources
+    lib/grammar
+    lib/console

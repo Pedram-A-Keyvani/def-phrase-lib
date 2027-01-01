@@ -1,0 +1,79 @@
+`pieces of` gives a stream: `for each` takes the words as they are made, with no list between.
+Anywhere else the stream is a list of them all.
+=============================================================================================
+
+for each word in the pieces of "a b  c a":
+    say word.
+for each word in the pieces of "":
+    say "never".
+for each word in the pieces of 3.5:
+    say word.
+
+Kept, put, given or shown, it is a list.
+----------------------------------------
+found is the pieces of "x y x".
+say found.
+say the count of the pieces of "one two three".
+say [the pieces of "p q", 1].
+table is a new table.
+put the pieces of "k l" in table at "w".
+say table.
+say all is a list, where all is the pieces of "p q".
+say the pieces of "say back\slash", as json.
+
+Setting the word changes nothing outside the loop, as there is no list.
+-----------------------------------------------------------------------
+for each word in the pieces of "m n":
+    word is word "!".
+    say word.
+
+A loop may end the word it is in before the stream does.
+--------------------------------------------------------
+def stop word of TEXT
+    for each word in the pieces of TEXT:
+        finish with word when word = "stop".
+    "none".
+say stop word of "go on stop here".
+say stop word of "go".
+
+Loops inside loops.
+-------------------
+for each outer in the pieces of "1 2":
+    for each inner in the pieces of "a b":
+        say outer "" inner.
+
+What is between the spaces of a text, one after another.
+--------------------------------------------------------
+shared c
+    static bool dl_piece_next(dl_stream s, dl_value *item) {
+        const char *at = s->whole->at, *end = at + s->whole->length, *from = at + s->at;
+        while (from < end && *from == ' ') from++;
+        if (from == end) return false;
+        const char *to = memchr(from, ' ', (size_t)(end - from));
+        if (!to) to = end;
+        *item = dl_of_text(dl_text_part(s->whole, (size_t)(from - at), (size_t)(to - from)));
+        s->at = (size_t)(to - at);
+        return true;
+    }
+    static dl_list dl_piece_rest(dl_stream s) {
+        dl_list all = dl_list_new();
+        for (dl_value piece; dl_piece_next(s, &piece);) dl_list_add(all, piece);
+        return all;
+    }
+
+machine the pieces of TEXT
+    given value, gives stream
+        return dl_stream_new(dl_shown(TEXT), dl_piece_next, dl_piece_rest, NULL);
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/text
+    lib/lists
+    lib/tables
+    lib/kinds
+    lib/comparison
+    lib/logic
+    lib/formats
+    lib/joined

@@ -1,0 +1,25 @@
+Sharing a pizza, told as it happens.
+====================================
+
+The slices each of PEOPLE gets of SLICES.
+-----------------------------------------
+def share of SLICES for PEOPLE
+    give up because "nobody came" when PEOPLE = 0.
+    SLICES / PEOPLE.
+
+for each guests in [4, 0]:
+    slices is share of 8 for guests.
+    it did not work?
+        say "I ate alone, because " the reason.
+        slices is 8.
+    say "Slices for each: " slices.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/errors
+    lib/lists
+    lib/joined
+    lib/comparison
+    lib/math

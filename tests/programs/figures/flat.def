@@ -1,0 +1,8 @@
+a file of the folder figures/: a square
+=======================================
+
+def a square
+    "a square".
+
+resources
+    lib/grammar

@@ -1,0 +1,12 @@
+KERNEL.md: a word in the language `def`
+=======================================
+
+def double NUMBER
+    NUMBER * 2.
+
+say double 21.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

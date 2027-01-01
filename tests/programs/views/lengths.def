@@ -1,0 +1,19 @@
+a library of units in self, and a word that uses them while compiling
+=====================================================================
+
+self["units"] is a new table.
+self["units"]["km"] is 1000.
+
+def AMOUNT UNIT in meters
+        UNIT is taken as written.
+    AMOUNT * self["units"][UNIT].
+
+def a kilometer
+    1 km in meters.
+
+resources
+    lib/grammar
+    lib/kernel as self
+    lib/forms
+    lib/tables
+    lib/math

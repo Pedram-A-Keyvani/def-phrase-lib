@@ -1,0 +1,11 @@
+machine STEP twice
+        c calls it not_a_function.
+        STEP is worked out later.
+    given nothing
+        STEP; STEP;
+
+say "hi" twice.
+
+resources
+    lib/grammar
+    lib/console

@@ -1,0 +1,16 @@
+Nor by a loop.
+==============
+
+limit is always 17.
+for each limit in [1, 2]:
+    say limit.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

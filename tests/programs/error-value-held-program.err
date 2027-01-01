@@ -1,0 +1,2 @@
+error-value-held-program.def, line 4: nothing takes this value: what is under `for each n in [1, 2]` is done, and gives nothing. Say each value with its question, `;` between them, or do something with it
+    n

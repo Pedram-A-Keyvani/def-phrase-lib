@@ -1,0 +1,10 @@
+A command needs the file whose words it is told in
+==================================================
+
+language teller
+    hook command notes
+        Say 1.
+
+resources
+    lib/grammar
+    lib/console

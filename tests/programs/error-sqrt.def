@@ -1,0 +1,9 @@
+A square root written as another language writes it: what to write instead
+=========================================================================
+
+say sqrt(3 squared + 4 squared).
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

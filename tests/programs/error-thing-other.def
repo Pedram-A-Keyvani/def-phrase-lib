@@ -1,0 +1,12 @@
+Another thing has no such part.
+===============================
+
+a size has width.
+a horse has name.
+say the name of a size with width 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/things

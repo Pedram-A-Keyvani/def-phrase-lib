@@ -1,0 +1,13 @@
+a question with `if` and `is` for `=`
+=====================================
+x is 1.
+if x is 1:
+    say "one".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

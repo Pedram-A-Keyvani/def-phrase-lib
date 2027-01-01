@@ -1,0 +1,16 @@
+A file adds to a library it uses, and replaces what it set, for its own lines.
+==============================================================================
+
+self["units"]["mile"] is 1609.
+self["units"]["km"] is 999.
+
+say 1 mile in meters.
+say 1 km in meters.
+
+resources
+    lib/grammar
+    views/lengths
+    lib/kernel as self
+    lib/console
+    lib/forms
+    lib/tables

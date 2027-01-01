@@ -1,0 +1,3 @@
+error-called.def, line 4: no word here is written `area(...)`: a word is a phrase of the listed words, with its values in its places and no brackets around them
+    say area(16)
+        ^^^^

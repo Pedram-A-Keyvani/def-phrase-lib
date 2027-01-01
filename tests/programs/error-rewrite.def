@@ -1,0 +1,11 @@
+a line that may mean a word written another way: it says how
+============================================================
+
+prices is [3, 4, 5].
+say the largest prices.
+
+resources
+    lib/grammar
+    lib/console
+    lib/lists
+    lib/forms

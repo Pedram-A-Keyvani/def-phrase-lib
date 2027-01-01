@@ -1,0 +1,3 @@
+page-mistake.def, line 5: def-phrase shows a value with `say`: `say 5`
+    echo 5
+    ^^^^

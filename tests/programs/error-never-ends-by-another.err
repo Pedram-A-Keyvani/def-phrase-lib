@@ -1,0 +1,2 @@
+error-never-ends-by-another.def, line 4: `ping N` never ends: every way through it says `pong N`, which says `ping N` again. Give one of them a way that does not
+    pong N

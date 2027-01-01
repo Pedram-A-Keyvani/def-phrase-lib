@@ -1,0 +1,37 @@
+A name that a phrase reads too, `x²` where `x` is a name: `from` and `prefer` say which is meant
+================================================================================================
+
+def bump ITEM
+        ITEM is changed.
+    ITEM is ITEM + 1.
+
+def gap from A to B
+    B - A.
+
+x is 10.
+x² is 3.
+say (x + (x² from lib/formulas)).
+say (x + (x² from name-or-phrase)).
+from lib/formulas:
+    say x² + x².
+from name-or-phrase:
+    say x² + x².
+
+Only a name can be changed, so this is the name.
+------------------------------------------------
+bump x².
+prefer name-or-phrase.
+say x².
+prefer lib/formulas.
+say x².
+say √x².
+say gap from x² to each y in [1, 2].
+prefer name-or-phrase.
+say gap from x² to each y in [1, 2].
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/formulas
+    lib/forms

@@ -1,0 +1,27 @@
+language native
+    hook define WORD
+        WORD["reads"] is "native".
+        WORD["in c"] is true.
+    hook read
+        for (size_t i = 0; i < self->lines->length; i++) {
+            Line *line = self->lines->at[i];
+            Tokens said = tokens_of(line, line->text);
+            const char *from = kind_named(said.at[0].text), *to = kind_named(said.at[said.length - 1].text);
+            if (!from || !to) fail(line, "a line of `native` is `KIND -> KIND`, with its C under it");
+            Version *version = version_added(self->word, line);
+            version->given[0] = from, version->gives = to;
+            push(&version->among, (void *)to);
+        }
+
+native triple NUMBER
+    int -> int
+        return NUMBER * 3;
+    float -> float
+        return NUMBER * 3;
+
+Say triple 14.
+Say triple 0.5.
+
+resources
+    lib/grammar
+    lib/console

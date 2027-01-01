@@ -1,0 +1,11 @@
+line 12: a greeting
+    line 15: `the result is a text` is proven
+    line 16: `the result is not a list` is proven
+line 21: a throw
+    line 25: `the result >= 1` is proven
+line 29: hidden
+    line 32: `the result is a text` is not proven: it can give `[...]`, and nothing proven shows `[...] is a text`
+line 36: add two to LIST
+    line 39: `the count of LIST > 0 when it ends` is proven
+    line 40: `the count of LIST > 5 when it ends` is not proven: nothing proven shows `(the count of LIST) > 5` where the def ends
+not proven: 2

@@ -1,0 +1,2 @@
+error-hook-kernel.def, line 5: a hook that does more than set facts runs while compiling: its file needs the resource `kernel`
+    hook define WORD

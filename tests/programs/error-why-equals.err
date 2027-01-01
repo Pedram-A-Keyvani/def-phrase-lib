@@ -1,0 +1,3 @@
+error-why-equals.def, line 3: `=` asks whether two values are the same; a name is set with `is`: `x is 1`
+    x = 1
+      ^

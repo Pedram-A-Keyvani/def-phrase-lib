@@ -1,0 +1,40 @@
+A library that adds to the language on its own, with nothing of the compiler changed: a flag with a fact of its own, a title,
+a command that reads both, and a library of C.
+=============================================================================================================================
+
+`since YEAR`: the year the word is from.
+----------------------------------------
+statement since YEAR
+    hook define WORD
+        WORD["since"] is "YEAR".
+
+`Notes:`, after the body: what there is to know of the word.
+------------------------------------------------------------
+statement Notes:
+    hook line LINE
+        LINE["title of"] is "notes".
+
+The command `def-phrase notes`: each word that says something of itself, and since when.
+----------------------------------------------------------------------------------------
+language remark
+    hook command
+        if (strcmp(self->args[0], "notes")) { self->declined = true; return; }
+        for (size_t w = 0; w < self->program->words.length; w++) {
+            const Word *word = self->program->words.at[w];
+            const List *notes = titled(word, "notes");
+            const char *since = fact_in(&word->facts, "since");
+            if (!notes) continue;
+            printf("%s, since %s\n", phrase_text(word, 0), since ? since : "always");
+            for (size_t i = 0; i < notes->length; i++) printf("    %s\n", ((const Line *)notes->at[i])->text);
+        }
+
+`c needs NAME`: the app is linked with that library of C.
+---------------------------------------------------------
+statement c needs NAME
+    hook line LINE
+        LINE["links with"] is "NAME".
+
+c needs m.
+
+resources
+    lib/grammar

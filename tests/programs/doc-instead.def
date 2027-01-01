@@ -1,0 +1,24 @@
+KERNEL.md: a statement written in def-phrase, whose hook writes the lines read in its place
+===========================================================================================
+
+statement twice WORDS
+    hook line LINE
+        Add "WORDS" to LINE["instead"].
+        Add "WORDS" to LINE["instead"].
+
+Greets NAME, in a word too.
+---------------------------
+def greet NAME
+    Twice say "hello " NAME.
+
+Twice say 5.
+Greet "Ada".
+1 < 2?
+    Twice say "yes".
+
+resources
+    lib/grammar
+    lib/console
+    lib/joined
+    lib/comparison
+    lib/forms

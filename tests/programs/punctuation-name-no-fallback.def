@@ -1,0 +1,12 @@
+An unknown unspaced spelling is not split into arithmetic
+=========================================================
+
+a is 7.
+b is 4.
+say a+b.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

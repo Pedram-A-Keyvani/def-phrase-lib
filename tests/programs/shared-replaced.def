@@ -1,0 +1,24 @@
+A word the line calls replaces a shared value the line has already read.
+========================================================================
+
+shared items is ["x", "y"].
+shared word is "old " 1.
+
+def start over
+    items is ["z"].
+    word is "new " 2.
+    "done".
+
+say word " / " start over " / " word.
+say items joined with start over.
+for each item in items:
+    say item " " start over.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/lists
+    lib/joined
+    lib/tables

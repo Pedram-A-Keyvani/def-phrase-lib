@@ -1,0 +1,13 @@
+a place that neither the body nor a word in it uses
+===================================================
+
+def one N
+    def inner
+        3.
+    Say inner.
+
+One 1.
+
+resources
+    lib/grammar
+    lib/console

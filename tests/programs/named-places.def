@@ -1,0 +1,29 @@
+A place named after the word that makes its value: POINT1 and POINT2 are what `point at X and Y` gives
+=====================================================================================================
+
+A point X across and Y up.
+Example: point at 3 and 4
+         → {"x": 3, "y": 4}
+---
+def point at X and Y
+    point is a new table.
+    point["x"] is X.
+    point["y"] is Y.
+    point.
+
+The distance from POINT1 to POINT2.
+Example: distance from (point at 0 and 0) to (point at 3 and 4)
+         → 5
+---
+def distance from POINT1 to POINT2
+    √((POINT2["x"] - POINT1["x"])² + (POINT2["y"] - POINT1["y"])²).
+
+say distance from point at 0 and 0 to point at 3 and 4.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/formulas
+    lib/forms
+    lib/tables

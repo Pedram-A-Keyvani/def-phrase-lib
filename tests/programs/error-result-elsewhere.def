@@ -1,0 +1,13 @@
+an error: the result outside of Proofs:
+=======================================
+
+def twice N
+    N * 2.
+
+say twice 3.
+say the result.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

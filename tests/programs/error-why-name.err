@@ -1,0 +1,3 @@
+error-why-name.def, line 4: totl is not set here: did you mean total?
+    say totl + 1
+        ^^^^

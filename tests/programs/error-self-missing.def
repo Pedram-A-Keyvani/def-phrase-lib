@@ -1,0 +1,16 @@
+a name that `self` does not have
+================================
+
+self["units"] is a new table.
+def A0 A1 in meters
+        A1 is taken as written.
+    A0 * self["units"][A1].
+say 5 yard in meters.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/tables
+    lib/formats
+    lib/kernel as self

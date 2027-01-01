@@ -1,0 +1,2 @@
+error-later-return.def, line 10: a word with a place that is worked out later, or is under it, is written where it is used: give its value with `GIVE(...)`, as `return` would end the word around it
+    return QUESTION || OTHER;

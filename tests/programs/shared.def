@@ -1,0 +1,29 @@
+Words and the program read and set one shared name.
+===================================================
+
+shared total is 0.
+shared names is [].
+shared units is a new table.
+
+def count one called NAME
+    total is total + 1.
+    add NAME to names.
+    units[NAME] is total.
+
+count one called "a".
+count one called "b".
+say total.
+say names joined with " ".
+say units["b"].
+total is 10.
+count one called "c".
+say total.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/lists
+    lib/joined
+    lib/tables

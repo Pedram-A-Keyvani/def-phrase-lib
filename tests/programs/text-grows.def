@@ -1,0 +1,49 @@
+a text that grows where it is, while no other name, list, table or part has it
+==============================================================================
+
+def grow OUT
+    mine is OUT.
+    add "!" to the end of mine.
+    add "?" to the end of mine.
+    mine.
+
+out is "a".
+same is out.
+add "b" to the end of out.
+add 3 to the end of out.
+say out.
+say same.
+kept is [out].
+add "c" to the end of out.
+say out.
+say kept.
+say grow out.
+say out.
+t is a new table.
+put 1 in t at out.
+add "d" to the end of out.
+say t.
+say out.
+long is "".
+for each n in numbers from 1 to 100:
+    add n to the end of long.
+say the length of long.
+add long to the end of long.
+say the length of long.
+p is the part of out from 2 to 3.
+add "e" to the end of out.
+say p.
+say out.
+copy bytes 2 to 3 of "wxyz" to the end of out.
+copy bytes 0 to 9 of "!" to the end of out.
+copy bytes 3 to 2 of "never" to the end of out.
+say out.
+
+resources
+    lib/grammar
+    lib/console
+    lib/text
+    lib/lists
+    lib/forms
+    lib/tables
+    lib/math

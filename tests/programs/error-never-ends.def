@@ -1,0 +1,10 @@
+A word that can only call itself never ends.
+============================================
+Def A does B
+    A does B.
+
+Say 1 does 2.
+
+Resources
+    lib/grammar
+    lib/console

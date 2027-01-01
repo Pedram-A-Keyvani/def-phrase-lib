@@ -1,0 +1,2 @@
+error-self-two-line.def, line 4: rate5.def and rate9.def set self["rate"] differently: set it in this file to choose
+    self["x"] is self["rate"]

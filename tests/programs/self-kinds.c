@@ -1,0 +1,5 @@
+INT64_C(1000)
+INT64_C(-5)
+dl_float(((double)0.25))
+dl_fixed("km", 2)
+dl_fixed("007", 3)

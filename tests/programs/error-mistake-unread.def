@@ -1,0 +1,13 @@
+a mistake whose meaning does not read either is not said: the line gets what the compiler finds
+===============================================================================================
+
+mistake double
+    words double AMOUNT
+    write say AMOUNT tripled
+    because nothing here triples
+
+double 4.
+
+resources
+    lib/grammar
+    lib/console

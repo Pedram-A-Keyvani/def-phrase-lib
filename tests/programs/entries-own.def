@@ -1,0 +1,38 @@
+a program declares its own words for the pieces of a definition
+===============================================================
+
+language describe
+    hook define
+        self->word->does = TREE;
+        self->word->reads = BODY_WORDS;
+statement alongside
+    hook define
+        if (self->before) self->word->naming = self->before->naming;
+statement foreach
+    words foreach NAME of VALUES
+    hook define
+        char *values = copy(self->args[1], strlen(self->args[1]));
+        for (char *value = strtok(values, " "); value; value = strtok(NULL, " ")) {
+            push(&self->replace, hook_substitute(self->line, 0, self->args[0], value));
+        }
+
+describe A0 plus A1
+    A0 + A1.
+describe A0 minus A1
+        alongside.
+    A0 - A1.
+
+describe pick V A0
+        foreach V of first last.
+    the V item of A0.
+
+say 5 plus 3.
+say 5 minus 3.
+say pick first numbers from 4 to 9.
+say pick last numbers from 4 to 9.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/lists

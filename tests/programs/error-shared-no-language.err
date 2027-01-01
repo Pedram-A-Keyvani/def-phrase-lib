@@ -1,0 +1,2 @@
+error-shared-no-language.def, line 1: cannot read this sentence without the resource `lib/grammar`, whose language `def` reads a program's lines
+    Say 1.

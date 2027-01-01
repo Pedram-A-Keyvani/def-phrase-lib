@@ -1,0 +1,26 @@
+A kernel file with words of its own: the compiler knows none of them.
+=====================================================================
+
+def everything known so far
+    the language as it is.
+
+def hand back STATE
+    tell the compiler STATE.
+
+statement at the start TABLE
+    hook line LINE
+        LINE["runs first"] is "TABLE".
+statement at the end TABLE
+    hook line LINE
+        LINE["runs last"] is "TABLE".
+
+at the start KNOWN:
+    KNOWN is everything known so far.
+
+at the end KNOWN:
+    hand back KNOWN.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/kernel

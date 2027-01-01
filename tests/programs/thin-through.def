@@ -1,0 +1,14 @@
+def size of TEXT
+    the length of TEXT.
+
+def shown size of VALUE
+    "size " size of "" VALUE.
+
+say shown size of 12345.
+say shown size of "hello".
+
+resources
+    lib/grammar
+    lib/console
+    lib/text
+    lib/joined

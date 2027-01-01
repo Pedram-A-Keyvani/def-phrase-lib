@@ -1,0 +1,12 @@
+a name set with `=`
+===================
+x = 1.
+say x.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

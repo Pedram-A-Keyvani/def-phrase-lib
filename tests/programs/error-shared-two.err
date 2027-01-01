@@ -1,0 +1,2 @@
+error-shared-two.def, line 8: `visits` is taken already: write `visits as OTHER from views/other`
+    visits from views/other

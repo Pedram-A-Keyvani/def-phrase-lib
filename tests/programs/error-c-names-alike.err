@@ -1,0 +1,2 @@
+error-c-names-alike.def, line 1: X₂ and X_U2082 are both `X_U2082` in C: call one of them something else
+    machine add X₂ to X_U2082

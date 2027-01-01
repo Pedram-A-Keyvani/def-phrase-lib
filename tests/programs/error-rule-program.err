@@ -1,0 +1,2 @@
+error-rule-program.def, line 4: cannot read this rule: no word fits it, or its value goes nowhere. Rules give a value only as the last sentence of a word; elsewhere each does something, as `say "one" when N = 1`
+    "one" when 1 = 1;

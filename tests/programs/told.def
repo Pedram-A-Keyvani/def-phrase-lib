@@ -1,0 +1,15 @@
+A command told in def-phrase (told/told.def): the file it is told in is read only when somebody asks for it
+===========================================================================================================
+
+Twice AMOUNT.
+-------------
+def twice AMOUNT
+    AMOUNT * 2.
+
+Say twice 4.
+
+resources
+    told
+    lib/grammar
+    lib/console
+    lib/math

@@ -1,0 +1,33 @@
+lists: a list a name keeps is its own, and what is added to a copy is not in the first
+======================================================================================
+
+items is [3, 9, 2].
+add 10 to items.
+say the count of items.
+say the sum of items.
+say the largest of items.
+other is items.
+add 1 to other.
+say the count of items.
+say the count of other.
+for each x in items:
+    say x.
+for each x in items:
+    x is x * 2.
+say the sum of items.
+for each n in numbers from 3 to 1:
+    say n.
+nested is [].
+add items to nested.
+add 5 to items.
+say the count of items.
+for each inner in nested:
+    say the count of inner.
+say the count of numbers from 1 to 5.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/lists

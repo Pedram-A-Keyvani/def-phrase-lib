@@ -1,0 +1,3 @@
+error-mistake-own.def, line 12: this program doubles with `twice`: `say twice 4`
+    double 4
+    ^^^^^^

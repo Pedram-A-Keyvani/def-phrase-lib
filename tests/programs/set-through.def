@@ -1,0 +1,46 @@
+A word for a part of a table: it gives the part, and a line sets the part through it.
+=====================================================================================
+
+The part of TABLE named ITEM, the word written there: `x of point`.
+------------------------------------------------------------------
+def ITEM of TABLE
+        ITEM is taken as written.
+    TABLE[ITEM].
+
+The part of TABLE named KEY, a value.
+-------------------------------------
+def part KEY of TABLE
+    TABLE[KEY].
+
+A point at X and Y, its parts set through the word.
+---------------------------------------------------
+def point at X and Y
+    point is a new table.
+    x of point is X.
+    y of point is Y.
+    point.
+
+POINT moved by D, a place of the word set through it.
+-----------------------------------------------------
+def moved POINT by D
+    x of POINT is x of POINT + D.
+    POINT.
+
+p is point at 3 and 4.
+say x of p.
+part "y" of p is 9.
+y of p is y of p + 1.
+say p.
+say moved p by 1.
+item_a of p is a new table.
+x of item_a of p is 1.
+y of item_a of p is x of item_a of p + 1.
+say item_a of p.
+say y of item_a of p.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/math
+    lib/tables

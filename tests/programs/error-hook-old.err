@@ -1,0 +1,2 @@
+error-hook-old.def, line 6: a hook line is `hook define`, `hook body`, `hook line`, `hook read`, `hook lines`, `hook done` or `hook command` with its C below, or `hook define NAME`, `hook body NAME` or `hook line NAME` with def-phrase below
+    hook line in c

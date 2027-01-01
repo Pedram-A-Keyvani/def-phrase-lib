@@ -1,0 +1,12 @@
+a hook line written the old way
+===============================
+
+statement shout
+    words shout WORDS
+    hook line in c
+        printf("x");
+
+shout hi.
+
+resources
+    lib/grammar

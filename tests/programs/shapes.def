@@ -1,0 +1,48 @@
+lists of values of several kinds, and lists in lists
+====================================================
+
+m is [1, 2, 3].
+add "four" to m.
+add 5.5 to m.
+say m.
+say the count of m.
+for each x in m:
+    say x.
+n is [1, 2].
+for each x in n:
+    x is "was " x.
+say n.
+e is [].
+for each x in e:
+    say x.
+say e.
+w is the words of "b a c".
+for each x in w:
+    x is 7.
+say w.
+say the sum of w.
+say the largest of [2, 9.5, "11"].
+say [1, [2, "a"], []] = [1, [2, "a"], []].
+l is [].
+for each i in numbers from 1 to 20:
+    add i to l.
+add "z" to l.
+say l.
+copy is l.
+add 1 to copy.
+say the count of l.
+say the count of copy.
+q is [[1]].
+for each inner in q:
+    add 2 to inner.
+say q.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/joined
+    lib/comparison
+    lib/math
+    lib/text
+    lib/lists

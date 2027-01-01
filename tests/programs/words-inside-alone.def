@@ -1,0 +1,14 @@
+a word inside another is not said outside it
+============================================
+
+def one N
+    def inner
+        N + 1.
+    Say inner.
+
+One 1. Say inner.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

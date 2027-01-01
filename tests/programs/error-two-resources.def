@@ -1,0 +1,8 @@
+A line that needs two resources names both.
+===========================================
+
+result is a new table.
+
+resources
+    lib/grammar
+    lib/console

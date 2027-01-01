@@ -1,0 +1,2 @@
+error-always-taken.def, line 5: `cap` is set once and for all, at line 4 of cap.def: give this value another name
+    cap is 2

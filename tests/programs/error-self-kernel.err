@@ -1,0 +1,2 @@
+error-self-kernel.def, line 4: to reach the kernel, write `kernel as NAME` under `resources`
+    self["units"] is a new table

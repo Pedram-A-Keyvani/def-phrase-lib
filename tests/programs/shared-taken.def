@@ -1,0 +1,17 @@
+A shared name is taken by asking for it; without that a name is local.
+======================================================================
+
+say this_is_local.
+say a_var.
+say this_is_shared.
+say this_is_shared.
+say both_vars.
+say a_var.
+
+resources
+    lib/grammar
+    taking/b
+    taking/c
+    taking/d
+    a_var from taking/a
+    lib/console

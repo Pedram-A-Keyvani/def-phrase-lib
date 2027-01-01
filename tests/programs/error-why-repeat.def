@@ -1,0 +1,11 @@
+a loop without lines under it
+=============================
+repeat 3 times.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

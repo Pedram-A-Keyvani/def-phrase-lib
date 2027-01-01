@@ -1,0 +1,24 @@
+A line that gives a value, and may go wrong, in the program itself
+==================================================================
+
+def twice N
+    N * 2.
+
+twice 4.
+it did not work?
+    say "not here".
+twice "word".
+it did not work?
+    say the reason.
+3 > 2?
+    twice 5.
+    it did not work?
+        say "not here".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/errors

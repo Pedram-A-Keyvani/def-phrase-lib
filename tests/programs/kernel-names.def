@@ -1,0 +1,15 @@
+Each file names the kernel as it likes; a library keeps working under its own name.
+===================================================================================
+
+kernel["units"]["mile"] is 1609.
+
+say 1 mile in meters.
+say 1 km in meters.
+
+resources
+    lib/grammar
+    views/named
+    lib/kernel
+    lib/console
+    lib/forms
+    lib/tables

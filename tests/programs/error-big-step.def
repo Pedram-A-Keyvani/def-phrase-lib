@@ -1,0 +1,13 @@
+a count that starts too big: the check stays
+============================================
+
+n is 9223372036854775806.
+n is n + 1.
+n is n + 1.
+say n.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

@@ -1,0 +1,2 @@
+error-loop.def, line 5: cannot go through a number
+    for each n in x

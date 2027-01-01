@@ -1,0 +1,60 @@
+How sentences are written: they end with a sign, not with their line, so a few of them make a paragraph.
+========================================================================================================
+
+def group of AGE
+    "child" when AGE < 13; "teenager" when AGE < 20;
+    otherwise "adult".
+
+A lone `A` is the place, where a word has one.
+-----------------------------------------------
+def A plus one
+    A + 1.
+
+The rules in the middle of a word are steps, and the word goes on.
+------------------------------------------------------------------
+def tell CHIPS
+    Finish with 0 when CHIPS < 0.
+    Say "low" when CHIPS < 5; say "fair" when CHIPS < 10; otherwise say "high".
+    Say "odd" when CHIPS = 7.
+    CHIPS plus one.
+
+Rules can do words of our own, in the middle of a word too.
+-----------------------------------------------------------
+def greet NAME
+    Say "Hello, " NAME "!".
+
+def welcome NAME
+    If NAME is empty: say "Who is there?".
+    Otherwise: greet "you, first" when NAME = "Ada"; otherwise greet NAME.
+    Greet "again" when NAME = "Ada"; say "Bye." when NAME = "Bob".
+    Say "-".
+
+def the share of SUM for PEOPLE
+    SUM / PEOPLE. It did not work? 0.
+
+Say group of 12. Say group of 15. Say group of 40.
+Say tell 3. Say tell 7. Say tell 12. Say tell -1.
+Say the share of 12 for 0.
+Welcome "Ada". Welcome "Bob". Welcome "".
+
+Total is 0. For each n in numbers from 1 to 4: total goes up by n.
+Say "The total is " total ": 2.5 and more. Is it so? Yes; it is.".
+Total > 5? Total < 20? Say "in between".
+If total = 10: say "ten". Otherwise: say "not ten".
+For each n in [1, 2]:
+    n = 2? Say "two".
+    Say n plus one.
+
+Items is [1, 2,
+3]. Say the count
+of items.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/joined
+    lib/errors

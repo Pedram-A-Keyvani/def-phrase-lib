@@ -1,0 +1,17 @@
+Another word can say how it is said inside a question, with the flag `[SAID → OTHER]`.
+=======================================================================================
+
+machine surely QUESTION
+        is → is surely.
+        VERBs → surely VERBs.
+    given value, gives text
+        return dl_text_new(dl_truth(QUESTION) ? "surely" : "no", dl_truth(QUESTION) ? 6 : 2);
+
+say 3 is surely more than 2.
+say "abc" surely starts with "b".
+
+resources
+    lib/grammar
+    lib/console
+    lib/comparison
+    lib/text

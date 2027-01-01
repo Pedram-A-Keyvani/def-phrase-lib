@@ -1,0 +1,2 @@
+error-reach.def, line 5: cannot read this sentence without the resource `lib/math`
+    say 2 * 3

@@ -1,0 +1,26 @@
+A question asked of a shared name says nothing after a word that sets it.
+=========================================================================
+
+shared level is 5.
+
+def f N
+        N is less than 100.
+    N + 0.
+
+def grow
+    level is 500.
+
+level < 100?
+    say f level.
+    grow.
+    say f level.
+    it did not work?
+        say the reason.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/errors

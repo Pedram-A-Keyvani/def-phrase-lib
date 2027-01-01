@@ -1,0 +1,59 @@
+A name is any name, whatever signs a phrase has: `φβ` where `β` is a sign, `x²`, and `√` alone
+===============================================================================================
+
+def NUMBERβ
+    NUMBER * 2.
+
+def ITEM within TABLE
+        ITEM is taken as written.
+    TABLE[ITEM].
+
+A name for the whole file.
+--------------------------
+γβ is always 7.
+
+def twice X
+        X is a word.
+    φβ is 21.
+    φβ * 2.
+
+φβ is 2.
+say φβ.
+say φβ + 1.
+φβ is φβ * 10.
+say φβ.
+x is 5.
+say xβ.
+say x².
+√ is 3.
+say √.
+say √ + √.
+say √(√ + 1).
+say √x².
+² is 6.
+say ².
+say x².
+say (x + 1)².
+say φβ².
+z² is 1.
+say z².
+say γβ.
+say twice X.
+point is a new table.
+point["δβ"] is 8.
+say δβ within point.
+for each ζβ in [1, 2]:
+    say ζβ.
+αβ is [4, 5].
+say the first item of αβ.
+say each ηβ in αβ that is more than 4.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison
+    lib/tables
+    lib/lists
+    lib/formulas
+    lib/forms

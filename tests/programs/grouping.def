@@ -1,0 +1,15 @@
+how a line groups: questions joined by `both`, and brackets
+===========================================================
+
+x is 5.
+y is 2.
+say both x > 3 and y < 5.
+say 2 + 3 * (x - 1).
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/logic
+    lib/comparison

@@ -1,0 +1,10 @@
+a shared name that holds a text
+===============================
+
+shared greeting is "hi, there".
+say greeting.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console

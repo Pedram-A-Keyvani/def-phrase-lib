@@ -1,0 +1,2 @@
+error-indent.def, line 4: `say 1` takes nothing under it: end it with a `.`, or put a loop or a question (`...?`) over what comes after
+    say 1

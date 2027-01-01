@@ -1,0 +1,2 @@
+words-inside-only.def, line 4: `def one N` has only words in its body, and no sentence that says what it does
+    def one N

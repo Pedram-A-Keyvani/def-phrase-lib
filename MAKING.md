@@ -150,7 +150,7 @@ Output: `8`, then `8`
   kinds.
 - **A place is not called as a macro of C is**: `NULL`, `EOF`.
 
-[KERNEL.md](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/KERNEL.md#the-c-of-a-word-that-holds-lines) says how C holds lines, and
+[MACHINE.md](grammar/machine/MACHINE.md) has an example of each kind, of a loop, a choice and a list, and
 [dl.h](https://github.com/Pedram-A-Keyvani/def-phrase/blob/main/runtime/dl.h) what a value is.
 
 ## Speed
@@ -216,18 +216,19 @@ What was measured, in instructions for each one of C, on the
 | `NAME.def` with `NAME.err` | the same | the error, letter for letter |
 | `NAME.c` | the same | lines the C must contain, or not: `not dl_list_new` |
 
-Keep [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase) beside this folder. The tests of the library alone, from here:
+Keep [def-phrase](https://github.com/Pedram-A-Keyvani/def-phrase) beside this folder, and built. Every test, or only some:
 
 ```console
-sh ../def-phrase/tests/run.sh tests/programs
-python3 ../def-phrase/tests/examples.py
+sh tests/all.sh
 ```
-
-Everything, before a version:
 
 ```console
-make -C ../def-phrase check
+sh tests/all.sh programs examples
 ```
+
+`finds` is what `find`, `plan` and the like answer, `trusted` asks each proof of a word in C of odd values, `pages` runs the examples of
+this page and of [MACHINE.md](grammar/machine/MACHINE.md), and `memory` is every program again, stopped where it reads or writes outside its
+memory. The workflows **Mac** and **Windows**, under Actions, run them there.
 
 ## A version
 

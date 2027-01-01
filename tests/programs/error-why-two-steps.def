@@ -1,0 +1,11 @@
+two steps on one line
+=====================
+x is 1 y is 2.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

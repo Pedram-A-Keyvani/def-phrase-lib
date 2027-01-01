@@ -1,0 +1,12 @@
+`it did not work?` with no lines under it
+=========================================
+
+say 5 / 0.
+it did not work?
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/math
+    lib/joined

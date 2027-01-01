@@ -1,0 +1,21 @@
+line 8: popped from LIST
+    line 14: `the result is one of LIST` is not proven: it speaks both of what the def gives and of a name in it
+line 18: one gone from LIST
+    line 23: `the count of LIST > 0 when it ends` is not proven: nothing proven shows `(the count of LIST) > 0` where the def ends
+line 27: same throws
+    line 32: `the result` is not proven: it can give `a value = a value`, and nothing proven shows `a value = a value`
+line 36: was a list
+    line 41: `the result is a list` is not proven: it can give `"a"`, and nothing proven shows `"a" is a list`
+line 45: maybe a list of GO
+    line 50: `the result is a list` is not proven: it can give `2`, and nothing proven shows `2 is a list`
+line 54: emptied LIST
+    line 58: `the count of LIST > 0 when it ends` is not proven: nothing proven shows `(the count of LIST) > 0` where the def ends
+line 62: looped
+    line 67: `the result is a list` is not proven: it can give `one`, and nothing proven shows `one is a list`
+line 71: added to LIST unless GO
+    line 75: `the count of LIST > 0 when it ends` is not proven: nothing proven shows `(the count of LIST) > 0` where the def ends
+line 79: swapped
+    line 85: `the result is a list` is not proven: it can give `5`, and nothing proven shows `5 is a list`
+line 89: still there in LIST
+    line 95: `the result` is not proven: it can give `one is one of LIST`, and nothing proven shows `one is one of LIST`
+not proven: 10

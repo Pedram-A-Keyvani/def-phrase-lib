@@ -1,0 +1,11 @@
+def twice NUMBER
+    NUMBER * 2.
+    Notes:
+    NUMBER is less than 9.
+
+say twice 2.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

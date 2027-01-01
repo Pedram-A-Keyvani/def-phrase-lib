@@ -1,0 +1,32 @@
+numbers is [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].
+for each n in numbers in parallel:
+    say "item " n.
+    n is n * n.
+say numbers.
+
+things is [1, "a", 2.5, true].
+for each t in things in parallel:
+    t is [t, "x	y", a new table].
+say things.
+
+find n in numbers in parallel that is more than 30.
+say n.
+find m in numbers in parallel that is more than 1000.
+say m.
+empty is [].
+for each e in empty in parallel:
+    say e.
+find e in empty in parallel that is more than 1.
+say e.
+
+resources
+    lib/grammar
+    lib/console
+    lib/parallel
+    lib/math
+    lib/lists
+    lib/forms
+    lib/joined
+    lib/comparison
+    lib/tables
+    lib/logic

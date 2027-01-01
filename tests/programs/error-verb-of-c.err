@@ -1,0 +1,2 @@
+error-verb-of-c.def, line 6: TRY takes a later place: TRY(ITEM)
+    given nothing, value, gives bool

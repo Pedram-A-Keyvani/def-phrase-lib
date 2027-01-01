@@ -1,0 +1,16 @@
+A value among the lines that a word holds: nothing takes it
+===========================================================
+
+def size of N
+    If N > 9:
+        "big".
+    otherwise:
+        "small".
+
+Say size of 12.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

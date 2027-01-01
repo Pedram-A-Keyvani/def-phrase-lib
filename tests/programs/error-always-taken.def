@@ -1,0 +1,11 @@
+A name taken from another file is not set again either.
+=======================================================
+
+say cap.
+cap is 2.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    cap from views/cap

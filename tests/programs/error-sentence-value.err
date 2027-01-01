@@ -1,0 +1,2 @@
+error-sentence-value.def, line 8: `twice N` gives a value here, and nothing takes it: only something that is done goes there
+    twice N when N = 1;

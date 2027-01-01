@@ -1,0 +1,4 @@
+error-rewrite.def, line 5: cannot read this sentence: no word fits it, or it uses a name that is never set
+    say the largest prices
+    did you mean:
+      say the largest of prices

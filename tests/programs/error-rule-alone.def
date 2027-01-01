@@ -1,0 +1,14 @@
+`otherwise` comes after rules.
+==============================
+
+def size of N
+    say N.
+    otherwise "many".
+
+say size of 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

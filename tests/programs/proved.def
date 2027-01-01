@@ -1,0 +1,63 @@
+What a def needs is not asked while running where it is shown.
+==============================================================
+
+def AMOUNT pounds REST
+        REST is less than 100.
+    AMOUNT * 100 + REST.
+
+a number written
+----------------
+say 2 pounds 3.
+
+the numbers a loop goes through
+-------------------------------
+for each change in numbers from 1 to 3:
+    say 2 pounds change.
+
+a remainder
+-----------
+x is 250.
+say 1 pounds the remainder of x divided by 100.
+
+the program's own question
+--------------------------
+x < 300?
+    x is not at least 100?
+        say 1 pounds x.
+say 3 pounds x if x < 100 otherwise 0.
+
+what another def needs, and a rule above the line
+-------------------------------------------------
+def purse with COINS
+        COINS is less than 100.
+    5 pounds COINS.
+
+def small N
+    "too many" when N is at least 100;
+    otherwise 3 pounds N.
+
+say purse with 7.
+say small x.
+say small 7.
+
+the same question, about texts
+------------------------------
+def shout WORD
+        WORD does not contain " ".
+    WORD with "e" replaced by "E".
+
+def loudly WORD
+    "one word" when WORD contains " ";
+    otherwise shout WORD.
+
+say loudly "hey".
+say loudly "hey you".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/logic
+    lib/text

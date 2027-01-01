@@ -1,0 +1,58 @@
+A limit in any words: the line is read as any other, and asked of the number.
+=============================================================================
+
+def COUNT is a part of a hundred
+    COUNT < 100.
+
+def AMOUNT pounds REST
+        REST is a part of a hundred.
+    AMOUNT * 100 + REST.
+
+def COUNT dozen REST
+        COUNT is a part of a hundred.
+        REST is at most 11.
+    COUNT * 12 + REST.
+
+def COUNT score REST
+        COUNT < 10.
+        not REST is at least 20.
+    COUNT * 20 + REST.
+
+def COUNT weeks REST
+        COUNT is at most 10.
+        REST * 2 is less than 14.
+    COUNT * 7 + REST.
+
+the grouping that keeps within each limit
+-----------------------------------------
+say 2 pounds 1 dozen 3.
+say 2 pounds 1 score 1 dozen 3.
+say 1 score 2 weeks 3.
+
+a title of this file's own
+--------------------------
+statement Always:
+    hook line LINE
+        LINE["title of"] is "proofs".
+
+def one half of AMOUNT
+        AMOUNT is at least 0.
+    AMOUNT / 2.
+    Always:
+    the result is at least 0.
+
+say one half of 5.
+debt is the length of "" - 4.
+say one half of debt.
+it did not work?
+    say the reason.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/comparison
+    lib/logic
+    lib/text
+    lib/errors

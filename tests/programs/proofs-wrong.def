@@ -1,0 +1,105 @@
+What does not hold is not said to be proven: values that change, differ each time, or are set again
+==================================================================================================
+
+Say 1.
+
+taken out
+---------
+def popped from LIST
+        The count of LIST > 0.
+    One is a random item of LIST.
+    Remove the last item of LIST.
+    One.
+    Proofs:
+    The result is one of LIST.
+
+wrong 1: no longer in it
+------------------------
+def one gone from LIST
+        The count of LIST > 0.
+    One is popped from LIST.
+    Say one.
+    Proofs:
+    The count of LIST > 0 when it ends.
+
+wrong 2: two throws are not the same
+------------------------------------
+def same throws
+    One is a random number up to 9.
+    Two is a random number up to 9.
+    One = two.
+    Proofs:
+    The result.
+
+wrong 3: a name that was a list
+-------------------------------
+def was a list
+    One is [1].
+    One is "a".
+    One.
+    Proofs:
+    The result is a list.
+
+wrong 4: set on one way only
+----------------------------
+def maybe a list of GO
+    One is [1].
+    GO = 1? One is 2.
+    One.
+    Proofs:
+    The result is a list.
+
+wrong 5: emptied after
+----------------------
+def emptied LIST
+    Add 1 to LIST.
+    Remove the last item of LIST.
+    Proofs:
+    The count of LIST > 0 when it ends.
+
+wrong 6: in a loop
+------------------
+def looped
+    One is [1].
+    Repeat 2 times: one is "b".
+    One.
+    Proofs:
+    The result is a list.
+
+wrong 7: ends early
+-------------------
+def added to LIST unless GO
+    GO = 1? Finish.
+    Add 1 to LIST.
+    Proofs:
+    The count of LIST > 0 when it ends.
+
+wrong 8: set again
+------------------
+def swapped
+    One is [1].
+    Two is one.
+    Two is 5.
+    Two.
+    Proofs:
+    The result is a list.
+
+wrong 9: taken from it, and it is gone
+--------------------------------------
+def still there in LIST
+        The count of LIST > 0.
+    One is a random item of LIST.
+    Remove one from LIST.
+    One is one of LIST.
+    Proofs:
+    The result.
+
+resources
+    lib/grammar
+    lib/console
+    lib/things
+    lib/kinds
+    lib/lists
+    lib/random
+    lib/comparison
+    lib/forms

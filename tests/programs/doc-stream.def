@@ -1,0 +1,31 @@
+KERNEL.md: a stream, texts made one at a time
+=============================================
+
+shared c
+    static bool dl_byte_next(dl_stream s, dl_value *item) {
+        if (s->at == s->whole->length) return false;
+        *item = dl_of_text(dl_text_part(s->whole, s->at++, 1));
+        return true;
+    }
+    static dl_list dl_byte_rest(dl_stream s) {
+        dl_list all = dl_list_new();
+        for (dl_value byte; dl_byte_next(s, &byte);) dl_list_add(all, byte);
+        return all;
+    }
+
+machine each byte of TEXT
+    given text kept, gives stream
+        return dl_stream_new(TEXT, dl_byte_next, dl_byte_rest, NULL);
+
+machine how many come in STREAM
+    given stream, gives int
+        int64_t n = 0;
+        for (dl_value one; STREAM.as.stream->next(STREAM.as.stream, &one); n++) dl_drop(one);
+        return n;
+
+Say how many come in each byte of "abc".
+Say each byte of "abc".
+
+resources
+    lib/grammar
+    lib/console

@@ -1,0 +1,16 @@
+Two words that only say each other, by rules too, never end.
+============================================================
+def ping N
+    pong N.
+
+def pong N
+    ping (N + 1) when N > 3; otherwise ping (N + 2).
+
+Say ping 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/forms
+    lib/math
+    lib/comparison

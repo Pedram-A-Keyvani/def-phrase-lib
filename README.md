@@ -77,6 +77,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 |---|---|
 | [READING.md](READING.md) | the exact rules a sentence is read by |
 | [MAKING.md](MAKING.md) | adding a word or a new behavior, here or in a library of your own |
+| [MACHINE.md](grammar/machine/MACHINE.md) | writing a word in C: kinds, lists, loops and choices |
 | [INDEX.md](grammar/def/INDEX.md) | `find.index`, which `find` ranks phrases with |
 | [CHANGELOG.md](CHANGELOG.md) | what changed |
 

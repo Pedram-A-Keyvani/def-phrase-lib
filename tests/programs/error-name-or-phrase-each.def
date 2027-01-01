@@ -1,0 +1,14 @@
+def gap from A to B
+    B - A.
+
+x is 10.
+x² is 3.
+say gap from x² to each y in [1, 2].
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/lists
+    ties/squares
+    lib/forms

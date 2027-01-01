@@ -1,0 +1,11 @@
+a sentence that holds others, without its `:`
+=============================================
+
+For each n in [1, 2]
+    say n.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

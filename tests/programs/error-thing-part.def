@@ -1,0 +1,11 @@
+A thing has the parts it was given, and no other.
+=================================================
+
+a size has width and height.
+say the depth of a size with width 1 and height 2.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/things

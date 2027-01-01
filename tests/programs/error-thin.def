@@ -1,0 +1,11 @@
+a word given a value it does not take, found while the program runs
+===================================================================
+
+for each item in [2, "x"]:
+    say item is between 1 and 6.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

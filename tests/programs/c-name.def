@@ -1,0 +1,26 @@
+machine twice NUMBER
+        c calls it twice.
+    given int, gives int
+        return NUMBER * 2;
+
+machine NUMBER halved
+        c calls it halved.
+    given int, gives float
+        return NUMBER / 2.0;
+    given float, gives float
+        return NUMBER / 2;
+
+machine four times NUMBER
+    given int, gives int
+        return twice(twice(NUMBER, where), where);
+
+machine a quarter of NUMBER
+    given int, gives value
+        return halved(halved(dl_int(NUMBER), where), where);
+
+say four times 5.
+say a quarter of 10.
+
+resources
+    lib/grammar
+    lib/console

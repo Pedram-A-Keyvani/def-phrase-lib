@@ -1,0 +1,18 @@
+An entry is declared as it is written: its names in capitals take the words in their places.
+============================================================================================
+
+statement twice NAME
+    hook define
+        Line *one = hook_substitute(self->line, 0, self->args[0], "2");
+        push(&self->replace, one);
+
+def N times A0
+        twice N.
+    N * A0.
+
+say 2 times 5.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

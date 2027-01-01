@@ -1,0 +1,16 @@
+Not before its line either.
+===========================
+
+limit is 18.
+limit is always 17.
+say limit.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

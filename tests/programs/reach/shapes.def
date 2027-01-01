@@ -1,0 +1,9 @@
+a file of the folder reach/, which the program cannot reach
+===========================================================
+
+def area of SIDE
+    SIDE * SIDE.
+
+resources
+    lib/grammar
+    lib/math

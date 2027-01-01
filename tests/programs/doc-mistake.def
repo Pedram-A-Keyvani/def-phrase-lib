@@ -1,0 +1,12 @@
+KERNEL.md: a mistake, a line often written wrong, and what to write
+===================================================================
+
+mistake echo WORDS
+    write say WORDS
+    because def-phrase shows a value with `say`
+
+echo 5.
+
+resources
+    lib/grammar
+    lib/console

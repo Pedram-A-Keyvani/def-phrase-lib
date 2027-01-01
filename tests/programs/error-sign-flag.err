@@ -1,0 +1,2 @@
+error-sign-flag.def, line 1: `ⁿ is N` calls a sign of the phrase by a name in capitals, as `ⁿ is N` does for `NUMBERⁿ`: here no such sign stands right beside a place, or the name is not in capitals
+    def power NUMBER

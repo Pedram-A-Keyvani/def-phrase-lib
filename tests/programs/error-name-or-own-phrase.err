@@ -1,0 +1,11 @@
+error-name-or-own-phrase.def, line 5: `φβ` has two meanings here
+    say φβ
+`φβ` is a name here, and `NUMBERβ` reads it too, so this line could mean either:
+  your name, set at error-name-or-own-phrase.def:4:
+      φβ is 2
+  yours, at error-name-or-own-phrase.def:1:
+      def NUMBERβ
+          NUMBER * 2
+To fix it, choose one:
+  - call the name something else (line 4)
+  - or give the def another sign (line 1)

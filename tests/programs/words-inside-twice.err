@@ -1,0 +1,12 @@
+words-inside-twice.def, line 10: `the end` is two words here
+    say the end
+Two words are written `the end`, and this line could mean either:
+  yours, at words-inside-twice.def:4:
+      def the end
+          1
+  yours, at words-inside-twice.def:8:
+      def the end
+          N
+To fix it, choose one:
+  - remove one of them (line 4 or line 8)
+  - or give one a phrase of its own, and write that phrase where you mean it

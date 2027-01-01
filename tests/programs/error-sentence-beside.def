@@ -1,0 +1,11 @@
+more under a sentence that has one beside it
+============================================
+
+2 > 1? Say "yes".
+    Say "more".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

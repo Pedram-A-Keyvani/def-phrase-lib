@@ -1,0 +1,9 @@
+a comment written with //
+=========================
+
+// says one
+say 1.
+
+resources
+    lib/grammar
+    lib/console

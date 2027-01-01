@@ -1,0 +1,21 @@
+KERNEL.md: GIVE, a word whose C gives one of its later places, worked out only then
+===================================================================================
+
+machine YES or else NO by QUESTION
+        YES is worked out later.
+        NO is worked out later.
+        QUESTION decides.
+    given value, value, bool gives YES or NO
+        if (QUESTION) GIVE(YES); else GIVE(NO);
+
+def loud TEXT
+    say "working out " TEXT.
+    TEXT.
+
+say loud "a" or else loud "b" by 2 < 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/comparison
+    lib/joined

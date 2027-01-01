@@ -1,0 +1,3 @@
+error-suggest.def, line 5: no word here has `summ`: did you mean `the sum of NUMBERS`?
+    say summ of nums
+        ^^^^

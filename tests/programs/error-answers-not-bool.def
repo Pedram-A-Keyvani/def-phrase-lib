@@ -1,0 +1,19 @@
+A word that answers a question gives a yes or a no
+==================================================
+
+Say (4 is small).
+
+Whether it is small.
+--------------------
+machine VALUE is small
+    given value, gives int
+        return VALUE.tag == DL_INT;
+    Proofs:
+    Answers int.
+
+resources
+    lib/grammar
+    lib/console
+    lib/kinds
+    lib/forms
+    lib/logic

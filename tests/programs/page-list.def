@@ -1,0 +1,25 @@
+language list
+    hook define WORD
+        WORD["reads"] is "def".
+    hook body WORD
+        Add "all is an empty list" to WORD["lines"].
+        For each line in WORD["text"] split exactly by a line break:
+            Add "add {line} to all" to WORD["lines"].
+        Add "all" to WORD["lines"].
+
+list small primes
+    2
+    3
+    5
+
+Say small primes.
+
+resources
+    lib/grammar
+    lib/kernel
+    lib/console
+    lib/lists
+    lib/joined
+    lib/forms
+    lib/text
+    lib/tables

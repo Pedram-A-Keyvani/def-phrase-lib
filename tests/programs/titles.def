@@ -1,0 +1,63 @@
+The parts of a def: what is said of it, further in than its body, and its proofs
+================================================================================
+
+a def with all of them
+----------------------
+def AMOUNT pounds REST
+        REST is 0 when left out.
+        REST is less than 100.
+        AMOUNT is at least 0.
+        REST is at least 0.
+    AMOUNT * 100 + REST.
+    Proofs:
+    the result is at least 0.
+
+two phrases share a body, and what is said of them
+--------------------------------------------------
+def bump NUMBER
+def NUMBER goes on
+        NUMBER is changed.
+    the first line of the body has a comment
+    ----------------------------------------
+    NUMBER is NUMBER + 1.
+
+a comment may be over any part
+------------------------------
+def twice NUMBER
+
+        a number, not a text
+        --------------------
+        NUMBER is at least 0.
+
+    what it gives
+    -------------
+    NUMBER * 2.
+
+    never less than nothing
+    -----------------------
+    Proofs:
+    the result is at least 0.
+
+a question of a def, not the flag `SIGN is NAME`
+-------------------------------------------------
+def NUMBER is even
+    (the remainder of NUMBER divided by 2) = 0.
+
+def half NUMBER
+        NUMBER is even.
+    NUMBER / 2.
+
+say 2 pounds.
+say 2 pounds 3.
+x is 5.
+bump x.
+x goes on.
+say twice x.
+say half 6.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/comparison
+    lib/forms

@@ -1,0 +1,11 @@
+`each` that could stop here or go on is not guessed at.
+=======================================================
+
+say "all: " the length of each word in ["a"].
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/text
+    lib/joined

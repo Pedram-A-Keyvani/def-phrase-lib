@@ -1,0 +1,5 @@
+error-rewrite-use.def, line 5: joined is not set before this, and no word this file uses has it: set it before (`joined is ...`), or for `ITEMS joined with BETWEEN`, the resource `lib/lists`
+    say the names joined with a comma
+                  ^^^^^^
+    did you mean:
+      say names joined with ", "    with the resource lib/lists

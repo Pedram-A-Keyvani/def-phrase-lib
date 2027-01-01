@@ -1,0 +1,13 @@
+a statement whose hook runs while compiling
+===========================================
+
+statement shout
+    words shout WORDS
+    hook line
+        printf("%s\n", self->args[0]); fflush(stdout);
+shout hello.
+say 1.
+
+resources
+    lib/grammar
+    lib/console

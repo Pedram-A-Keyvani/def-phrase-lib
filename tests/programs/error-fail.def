@@ -1,0 +1,10 @@
+`give up because` stops the program with its message
+==============================================
+
+give up because "no " 1 + 1.
+
+resources
+    lib/grammar
+    lib/errors
+    lib/joined
+    lib/math

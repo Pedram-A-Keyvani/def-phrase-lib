@@ -1,0 +1,11 @@
+a word missing what follows it
+==============================
+say 1 +.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math
+    lib/text
+    lib/comparison

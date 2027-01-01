@@ -1,0 +1,15 @@
+statement twice WORDS
+    hook line LINE
+        Add "WORDS" to LINE["instead"].
+        Add "WORDS" to LINE["instead"].
+
+def greet NAME
+    Twice say "hello " NAME.
+
+Twice say 5.
+Greet "Ada".
+
+resources
+    lib/grammar
+    lib/console
+    lib/joined

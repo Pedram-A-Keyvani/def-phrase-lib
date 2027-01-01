@@ -1,0 +1,29 @@
+Two words written alike: `prefer`, `from NAME:` and `(... from NAME)` say which one a line takes.
+=================================================================================================
+
+def LEFT + RIGHT
+    LEFT "" RIGHT.
+
+say (2 + 5 from lib/math).
+say (2 + 5 from prefer).
+prefer lib/math.
+say 2 + 5.
+prefer choose-from/calm.
+say "b" shouted.
+prefer choose-from/loud.
+say "c" shouted.
+from choose-from/calm:
+    say "d" shouted.
+    repeat 1 times:
+        say "e" shouted.
+say ("f" shouted from choose-from/calm) " and " loud, where loud is "g" shouted.
+say ((2 + 5 from lib/math) + 1 from prefer).
+
+resources
+    choose-from/loud
+    choose-from/calm
+    lib/grammar
+    lib/console
+    lib/math
+    lib/joined
+    lib/forms

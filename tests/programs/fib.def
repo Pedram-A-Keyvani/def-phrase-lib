@@ -1,0 +1,17 @@
+the Fibonacci number of the size given: a word that calls itself twice
+======================================================================
+
+def fibonacci A0
+    lower is A0 - 1.
+    lowest is A0 - 2.
+    A0 if A0 < 2 otherwise fibonacci lower + fibonacci lowest.
+
+give size.
+say fibonacci size.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math

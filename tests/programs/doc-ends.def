@@ -1,0 +1,23 @@
+KERNEL.md: `ends the word`, a word whose C ends the word it is in
+==========================================================
+
+machine stop with VALUE
+        VALUE is worked out later.
+        ends the word.
+    given value
+        END(VALUE);
+
+def size of N
+    stop with "none" when N = 0.
+    stop with "one" when N = 1.
+    "many".
+
+say size of 0.
+say size of 1.
+say size of 7.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison

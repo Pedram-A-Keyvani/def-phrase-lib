@@ -1,0 +1,2 @@
+error-uses-all.def, line 5: cannot read this sentence without the resource `lib/lists`; the file also needs the resource `lib/comparison` and the resource `lib/text`
+    add "Dune" to books

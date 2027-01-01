@@ -1,0 +1,11 @@
+a word given a kind of value it does not take
+=============================================
+
+say the words of 3.
+say the count of 3.
+
+resources
+    lib/grammar
+    lib/console
+    lib/text
+    lib/lists

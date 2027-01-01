@@ -1,0 +1,29 @@
+A program's own words group by their shape: a phrase that starts with a word takes all that
+follows it, one with places at both ends reads from the left, and signs join whole phrases.
+===========================================================================================
+
+def A0 plus A1
+    A0 + A1.
+def A0 minus A1
+    A0 - A1.
+def twice VALUE
+    VALUE * 2.
+def BASE to the TIMES
+    result is 1.
+    repeat TIMES times:
+        result is result * BASE.
+    result.
+
+say 10 minus 2 plus 3.
+say twice 1 plus 2.
+say two plus 2, where two is twice 1.
+say 2 * 3 to the 2.
+say 2 to the 3, plus 1.
+level is 5.
+say level + 1.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

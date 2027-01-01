@@ -1,0 +1,29 @@
+Words that say themselves and end: by a rule, by an empty list, by giving up. The start of a word may have a capital.
+=================================================================================================================
+Def small N
+Def factorial N
+    N * factorial (N - 1) when N > 1; otherwise 1.
+
+Def weight of ITEM
+    1 + the sum of weight of each part in ITEM.
+
+Def climb from N
+    Give up because "too high" when N > 5.
+    Climb from (N + 1).
+
+Def twice N
+    Def half
+        N.
+    Half + half.
+
+Say factorial 5. Say small 3. Say weight of [[], [[]]]. Say twice 4.
+Climb from 1. It did not work? Say the reason.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/forms
+    lib/math
+    lib/comparison
+    lib/lists

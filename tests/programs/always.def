@@ -1,0 +1,36 @@
+A name that is always one value: read in the program, in its words and in the values after it.
+==============================================================================================
+
+buy-in is always 100.
+half-in is always buy-in / 2.
+greeting is always "hello".
+open is always true.
+
+def after paying FEE
+    buy-in - FEE.
+
+def doubled FEE
+    FEE * 2.
+
+chips is buy-in.
+chips is chips + half-in.
+say chips.
+say after paying 30.
+say doubled half-in.
+say greeting " " buy-in.
+say "open" when open.
+limit is always 3.
+repeat while chips > 148:
+    chips is chips - 1.
+say chips.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/logic
+    lib/math
+    lib/lists
+    lib/text
+    lib/joined

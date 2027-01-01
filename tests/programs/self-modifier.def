@@ -1,0 +1,31 @@
+a modifier written in def-phrase
+================================
+
+a modifier written in def-phrase: it changes what is being made, while compiling
+--------------------------------------------------------------------------------
+def alongside A0
+        A0 is taken as written.
+    A0["has its name"] is self["last word"]["has its name"].
+
+def NAME named
+        NAME is set.
+    NAME.
+
+names what it gives, as the word before it does; without alongside the last line is not a step
+----------------------------------------------------------------------------------------------
+alongside def NAME shouted:
+    NAME "!".
+
+x is 0.
+x named.
+say x.
+x shouted.
+say x.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/tables
+    lib/joined
+    lib/kernel as self

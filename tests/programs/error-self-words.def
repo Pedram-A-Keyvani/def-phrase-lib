@@ -1,0 +1,13 @@
+Two used files change one word differently.
+===========================================
+
+x is 1.
+x named.
+
+resources
+    lib/grammar
+    views/word
+    views/tight
+    views/tighter
+    lib/forms
+    lib/console

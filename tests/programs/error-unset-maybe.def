@@ -1,0 +1,16 @@
+def try N
+    N > 5 ?
+        x is 1.
+    for each i in numbers from 1 to N:
+        y is i.
+    say y.
+    say x.
+
+try 0.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math

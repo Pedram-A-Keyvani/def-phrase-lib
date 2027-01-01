@@ -1,0 +1,2 @@
+error-sign-resource.def, line 2: cannot read this sentence without the resource `lib/formulas`
+    say x²

@@ -1,0 +1,20 @@
+a language's own check, once its body is read
+=============================================
+
+language rule of thumb
+    hook define WORD
+        WORD["reads"] is "def".
+    hook done
+        if (self->body->lines.length != 1) fail(self->line, "a rule of thumb is one line");
+
+rule of thumb double NUMBER
+    twice is NUMBER * 2.
+    twice.
+
+say double 21.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math
+    lib/forms

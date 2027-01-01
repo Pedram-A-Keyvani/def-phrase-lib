@@ -1,0 +1,2 @@
+error-two-resources.def, line 4: cannot read this sentence without the resource `lib/forms` and the resource `lib/tables`
+    result is a new table

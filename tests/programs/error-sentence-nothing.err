@@ -1,0 +1,2 @@
+error-sentence-nothing.def, line 4: after a `;` comes another rule, or `otherwise`
+    Say 1 when 2 > 1;

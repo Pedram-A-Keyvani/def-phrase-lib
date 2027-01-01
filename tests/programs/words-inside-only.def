@@ -1,0 +1,13 @@
+a body of words alone says nothing
+==================================
+
+def one N
+    def inner
+        N + 1.
+
+One 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/math

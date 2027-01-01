@@ -1,0 +1,2 @@
+error-self-two.def, line 8: rate5.def and rate9.def set self["rate"] differently: set it in this file to choose
+    say current rate

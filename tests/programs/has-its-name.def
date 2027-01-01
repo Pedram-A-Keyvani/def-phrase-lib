@@ -1,0 +1,28 @@
+a place other than the first has its name
+=========================================
+
+the variable named in NAME gets VALUE doubled
+---------------------------------------------
+def put twice VALUE into NAME
+        NAME is set.
+    VALUE * 2.
+
+the variable named in NAME gets VALUE, set by the C itself
+----------------------------------------------------------
+machine keep VALUE in NAME
+        NAME is set.
+    given value, value
+        SET(NAME, VALUE);
+
+put twice 21 into answer.
+say answer.
+keep "kept" in note.
+say note.
+keep answer + 1 in answer.
+say answer.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/math

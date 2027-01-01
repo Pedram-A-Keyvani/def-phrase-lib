@@ -1,0 +1,20 @@
+What a word says of itself is not the opposite of what it answers
+=================================================================
+
+Say 4 is small.
+
+Whether it is small.
+--------------------
+machine VALUE is small
+    given value, gives bool
+        return VALUE.tag == DL_INT;
+    Proofs:
+    Answers int.
+    VALUE is a text when VALUE is small.
+
+resources
+    lib/grammar
+    lib/console
+    lib/kinds
+    lib/forms
+    lib/logic
