@@ -2,7 +2,7 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
-## Next
+## 2027-01-01, later: fetch is new, v0.1.0; things v0.10.0, system v0.5.0, web v0.6.0, grammar v0.12.0
 
 - **A thing may have its parts under it**, in `things`, a sentence for each, and a thing in a thing in the same way:
 
