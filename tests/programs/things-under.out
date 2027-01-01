@@ -1,0 +1,4 @@
+{"odds": 3, "name": "Bo. The first", "colors": ["brown", "white"], "owner": {"name": "Ann"}}
+Ann
+[2, 4, 6]
+this has no odds: {"name": "Max"}

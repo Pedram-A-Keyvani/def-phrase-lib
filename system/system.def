@@ -136,6 +136,30 @@ shared c
         free(path);
     }
 
+The path of a new file that holds TEXT, where the system keeps what is there for a while, and that only who runs the program may read.
+Remove it when it was used.
+Example: the path of a private file the system makes for "milk"
+--------------------------------------------------------------------------------------------------------------------------------------
+machine the path of a private file the system makes for TEXT
+        Can differ each time.
+    given text, gives text
+        #ifdef _WIN32
+        char *path = _tempnam(NULL, "dl"); /* in the folder of who is logged in */
+        int made = path ? _open(path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE) : -1;
+        #else
+        const char *folder = getenv("TMPDIR"), *in = folder && *folder ? folder : "/tmp";
+        char *path = dl_allocate(NULL, strlen(in) + 16, 1);
+        sprintf(path, "%s/def-XXXXXX", in);
+        int made = mkstemp(path);
+        #endif
+        FILE *file = made < 0 ? NULL : fdopen(made, "wb");
+        bool failed = !file || fwrite(TEXT->at, 1, TEXT->length, file) != TEXT->length;
+        failed |= file && fclose(file) != 0;
+        if (failed) dl_refused("write the file", path ? path : dl_c_text("", 0), strerror(errno), where);
+        dl_text text = dl_text_new(path, strlen(path));
+        free(path);
+        return text;
+
 How many bytes the file at PATH holds.
 Example: the size the system has for "notes.txt"
 ------------------------------------------------

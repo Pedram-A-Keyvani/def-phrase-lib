@@ -8,7 +8,7 @@ Say what the system hears from "no-such-program" run with ["a b"] and given "". 
 Say what the system hears from "sort" run with ["no/such file"] and given "". It did not work? Say "sort said why".
 
 Say the page at "file:///etc/passwd". It did not work? Say the reason.
-Say the answer of "--output" to 1 typed "text/plain". It did not work? Say the reason.
+Say the page at "--output". It did not work? Say the reason.
 
 resources
     lib/grammar

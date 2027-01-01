@@ -1,11 +1,28 @@
 def-phrase index v1
 
+phrase a request with address ADDRESS and method METHOD and headers HEADERS and message MESSAGE
+description What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST" when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+
+phrase a new request
+description What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST" when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+
+phrase the address of REQUEST
+description What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST" when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+
+phrase the method of REQUEST
+description What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST" when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+
+phrase the headers of REQUEST
+description What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST" when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+
+phrase the message of REQUEST
+description What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST" when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+
 phrase the page at ADDRESS
 description The page at ADDRESS, as its server sends it: HTML, JSON, a picture, any bytes. When it has moved, it is fetched from where it is now.
-example the page at "https://example.com"
+example the page at "https://pypi.org/pypi/requests/json"
 alias data download fetch get web website url internet
 
-phrase the answer of ADDRESS to MESSAGE typed TYPE
-description What the server at ADDRESS answers when MESSAGE is sent to it, of the type TYPE.
-example the answer of "https://example.com/orders" to order as json typed "application/json"
-alias post send api server
+phrase the answer to REQUEST
+description What the server answers to REQUEST, as it sends it. An answer that says it went wrong, as 404 does, is an error. When what is asked for has moved, all that REQUEST says is said there too, but for passwords and keys in `Authorization` and `Cookie`.
+example the answer to request

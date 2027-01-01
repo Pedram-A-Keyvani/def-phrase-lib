@@ -205,8 +205,9 @@ Each says one thing, of what is nearest before it:
 
 ### Things
 
-`A size has width and height.` writes three words: `a size with width WIDTH and height HEIGHT`, `the width of SIZE` and
-`the height of SIZE`. A part can be set (`the width of size is 3`) and changed (`the width of size goes up by 1`). A thing is a table,
+`A size has width and height.` writes four words: `a size with width WIDTH and height HEIGHT`, `a new size`, `the width of SIZE`
+and `the height of SIZE`. `Floor is a size with:` stands for `floor is a new size`, and each sentence under it, `Width is 3.`, for
+`the width of floor is 3`. A part can be set (`the width of size is 3`) and changed (`the width of size goes up by 1`). A thing is a table,
 so the words of `lib/tables` read it too.
 
 A value that has the name of its part is said once: `Player is a player with hand two cards from deck and bet and chips.` takes your

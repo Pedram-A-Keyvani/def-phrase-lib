@@ -1,0 +1,42 @@
+A thing with its parts under it: in any order, one left out, and a thing in a thing.
+====================================================================================
+
+A horse has name, odds, colors and owner.
+An owner has name.
+
+Odds is 2.
+Bo is a horse with:
+    Odds is odds + 1. Name is "Bo. The first".
+
+    A remark between its parts.
+    ---------------------------
+    Colors is ["brown",
+    "white"].
+    Owner is an owner with:
+        Name is "Ann".
+
+Say bo.
+Say the name of the owner of bo.
+Say the odds of each horse in stable of 3.
+
+Max is a horse with: name is "Max".
+Say the odds of max. It did not work? Say the reason.
+
+def stable of SIZE
+    Horses is [].
+    For each place in numbers from 1 to SIZE:
+        One is a horse with:
+            Name is "horse {place}".
+            Odds is place * 2.
+        Add one to horses.
+    Horses.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/forms
+    lib/joined
+    lib/lists
+    lib/math
+    lib/things

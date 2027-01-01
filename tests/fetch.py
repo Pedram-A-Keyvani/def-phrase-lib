@@ -32,7 +32,9 @@ class Server(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         sent = self.rfile.read(int(self.headers['Content-Length']))
-        self.answer(200, f"{self.headers['Content-Type']}, {len(sent)}: ".encode() + sent[:20])
+        self.answer(200, f"{self.command} {self.headers['Content-Type']}, {self.headers['X-Key']}, {len(sent)}: ".encode() + sent[:20])
+
+    do_PUT = do_POST
 
     def log_message(self, *_):
         pass
@@ -48,24 +50,34 @@ Say the page at "AT/moved".
 Say bytes in film, where film is the page at "AT/bytes".
 Say the page at "AT/none". It did not work? Say the reason.
 Say the page at "AT/to-a-file". It did not work? Say "stays on the web".
-Say the answer of "AT/orders" to order typed "application/json", where order is ["tea", 2] as json.
-Say the answer of "AT/orders" to all typed "text/plain", where all is the text of file "bytes".
-Say the answer of "AT/orders" to "@bytes" typed "@bytes".
+
+Order is a request with:
+    Address is "AT/orders".
+    Headers is ["Content-Type: application/json", "X-Key: a secret"].
+    Message is ["tea", 2] as json.
+Say the answer to order.
+
+Order is a request with: address is "AT/orders".
+The message of order is the text of file "bytes". Say the answer to order.
+The message of order is "@bytes". The method of order is "PUT". Say the answer to order.
+The headers of order is ["X-Key: a secret{a line break}X-Other: 1"]. Say the answer to order. It did not work? Say the reason.
+
 Odd is the text of file "odd", read as json.
 Write what the system hears from "PYTHON" run with odd and given "typed é" to file "heard".
 
 resources
 '''.replace('AT', at).replace('PYTHON', sys.executable.replace('\\', '/')) + ''.join(
-    f'    lib/{name}\n' for name in 'grammar console errors fetch files formats forms joined lists system tables text'.split())
+    f'    lib/{name}\n' for name in 'grammar console errors fetch files formats forms joined lists system tables text things'.split())
 EXPECTED = f'''/page
 {{"asked": "/page?[1]={{2}}"}}
 {{"asked": "/page?[1]={{2}}"}}
 {len(BYTES)}
 cannot fetch {at}/none: The requested URL returned error: 404
 stays on the web
-application/json, 10: ["tea", 2]
-text/plain, 60000: xxxxxxxxxxxxxxxxxxxx
-@bytes, 6: @bytes
+POST application/json, a secret, 10: ["tea", 2]
+POST application/x-www-form-urlencoded, None, 60000: xxxxxxxxxxxxxxxxxxxx
+PUT application/x-www-form-urlencoded, None, 6: @bytes
+a header is one line, `NAME: VALUE`
 '''
 ECHO = 'import json, sys; print(json.dumps([sys.argv[1:], sys.stdin.buffer.read().decode("utf-8")]))'
 

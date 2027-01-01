@@ -37,7 +37,7 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 | `time` | the clock |
 | `dates` | `3 weeks after today`, the days from one date to another, the weekday, a date in words |
 | `web` | a web server for your own computer: the next request, and the answer to it |
-| `fetch` | a page or data from the web, over `https` too: `the page at "https://example.com"`. It uses the system's `curl` |
+| `fetch` | a page or data from the web, over `https` too: `the page at "https://pypi.org"`, or the answer to a request with an address, headers and a message. It uses the system's `curl` |
 | `random` | chance |
 | `system` | what only the operating system can do; the chapters above are written with it |
 

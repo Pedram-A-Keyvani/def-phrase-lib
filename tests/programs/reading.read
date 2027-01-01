@@ -45,6 +45,8 @@
 15	0-3,9-11,18-20	4-8,12-17,21-27	put VALUE in TABLE at KEY
 15	=	put NAME in thing at "name"	put NAME in thing at "name"	
 15	=	thing	thing	
+15	0-1,2-5,6-11		a new table
+15	=	a new table	a new table	
 15	0-4,12-14	5-11,15-20	part KEY of THING
 15	=	part "odds" of HORSE	part "odds" of HORSE	
 15	17-21	0-16,22-47	RULE when QUESTION

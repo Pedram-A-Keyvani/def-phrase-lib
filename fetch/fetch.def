@@ -2,33 +2,53 @@ Pages and data from the web. The program `curl` of the system fetches them, so w
 to date. Windows, a Mac and most Linux systems have it. What cannot be fetched is an error that names the address and says why.
 ==========================================================================================================================================
 
+What a server is asked. Only its address has to be said. `method` is what to do there, "PUT" or "DELETE": without one it is "GET", or "POST"
+when there is a message. `message` is what it is sent, and `headers` a list of what it is told besides: "Accept: application/json".
+--------------------------------------------------------------------------------------------------------------------------------------------
+A request has address, method, headers and message.
+
 The page at ADDRESS, as its server sends it: HTML, JSON, a picture, any bytes. When it has moved, it is fetched from where it is now.
-Example: the page at "https://example.com"
+Example: the page at "https://pypi.org/pypi/requests/json"
 -------------------------------------------------------------------------------------------------------------------------------------
 def the page at ADDRESS
-    What ADDRESS sends when told [] and given "".
+    Asked is a request with:
+        Address is ADDRESS.
+    The answer to asked.
     Proofs:
     The result is a text.
 
-What the server at ADDRESS answers when MESSAGE is sent to it, of the type TYPE.
-Example: the answer of "https://example.com/orders" to order as json typed "application/json"
----------------------------------------------------------------------------------------------
-def the answer of ADDRESS to MESSAGE typed TYPE
-        TYPE does not contain a line break.
-    What ADDRESS sends when told ["--data-binary", "@-", "--header", "Content-Type: {TYPE}"]
-    and given MESSAGE as a text.
+What the server answers to REQUEST, as it sends it. An answer that says it went wrong, as 404 does, is an error. When what is asked for has
+moved, all that REQUEST says is said there too, but for passwords and keys in `Authorization` and `Cookie`.
+Example: the answer to request
+-------------------------------------------------------------------------------------------------------------------------------------------
+def the answer to REQUEST
+    Address is the address of REQUEST. Options is what curl is told of REQUEST at address.
+    Message is "".
+    REQUEST has "message"? Message is the message of REQUEST.
+    Message is message as a text.
+    REQUEST does not have "headers"?
+        Finish with what curl gets from address with options and message.
+
+    Private is the path of a private file the system makes for said,
+    where said is the lines of the headers given, and given is the headers of REQUEST.
+    Add "--header" to options. Add "@{private}" to options.
+    Page is what curl gets from address with options and message.
+    It did not work?
+        Why is the reason.
+        The system removes private. Give up because why.
+    The system removes private.
+    Page as a text.
     Proofs:
     The result is a text.
 
-What curl gets from ADDRESS with OPTIONS, when INPUT is what it sends. It waits 20 seconds for a server to be there, and 30 for
-more to come. It does not read the settings of whoever runs it, and from `https` it goes to no address that is not.
--------------------------------------------------------------------------------------------------------------------------------
-def what ADDRESS sends when told OPTIONS and given INPUT
+What curl is told for REQUEST, to the address ADDRESS. It waits 20 seconds for a server to be there, and 30 for more to come. It does not
+read the settings of whoever runs it, and from `https` it goes to no address that is not.
+-----------------------------------------------------------------------------------------------------------------------------------------
+def what curl is told of REQUEST at ADDRESS
         Only in this chapter.
-    Safe is whether ADDRESS in lower case starts with "https://".
-    Plain is whether ADDRESS in lower case starts with "http://".
-    Not either safe or plain?
-        Give up because "cannot fetch " ADDRESS ": an address starts with https:// or http://".
+    Small is ADDRESS in lower case. Safe is whether small starts with "https://".
+    Not either safe or small starts with "http://"?
+        Give up because "cannot fetch {ADDRESS}: an address starts with https:// or http://".
 
     Onward is "=https" if safe otherwise "=http,https".
     Told is ["--disable", "--silent", "--show-error", "--fail", "--location", "--globoff",
@@ -36,10 +56,32 @@ def what ADDRESS sends when told OPTIONS and given INPUT
     "--proto", "=http,https", "--proto-redir", onward, "--connect-timeout", "20", "--speed-limit",
     "1", "--speed-time", "30",
     "--url", ADDRESS].
-    For each option in OPTIONS: add option to told.
+    REQUEST has "method"?
+        Add "--request" to told. Add the method of REQUEST to told.
+    REQUEST has "message"?
+        Add "--data-binary" to told. Add "@-" to told.
+    Told.
 
-    Page is what the system hears from "curl" run with told and given INPUT.
-    It did not work? Give up because "cannot fetch " ADDRESS ": " why it failed in the reason.
+The headers HEADERS, a line for each. They are told in a file, as who else uses this computer sees what a program is run with, and there
+may be a key in them.
+Example: the lines of the headers ["Accept: text/html"]
+         → "Accept: text/html\n"
+----------------------------------------------------------------------------------------------------------------------------------------
+def the lines of the headers HEADERS
+        Only in this chapter.
+    Lines is "".
+    For each header in HEADERS:
+        Either header contains a line break or header does not contain ":"?
+            Give up because "a header is one line, `NAME: VALUE`".
+        Add header to the end of lines. Add a line break to the end of lines.
+    Lines.
+
+What curl gets from ADDRESS, told OPTIONS and given INPUT.
+----------------------------------------------------------
+def what curl gets from ADDRESS with OPTIONS and INPUT
+        Only in this chapter.
+    Page is what the system hears from "curl" run with OPTIONS and given INPUT.
+    It did not work? Give up because "cannot fetch {ADDRESS}: {why it failed in the reason}".
     Page as a text.
     Proofs:
     The result is a text.
@@ -57,11 +99,13 @@ resources
     grammar
     errors
     system
+    things
     forms
     comparison
     logic
     joined
     math
     kinds
+    tables
     text
     lists

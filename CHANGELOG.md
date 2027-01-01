@@ -4,9 +4,19 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
 
 ## Next
 
-- **`fetch` is a new chapter**: `the page at ADDRESS` is a page or data from the web, and `the answer of ADDRESS to MESSAGE typed TYPE` what a server
-  says to something sent. The system's `curl` does it, so nothing is linked into the app, and `https` is as safe as the system keeps it.
-- `what the system hears from PROGRAM run with ARGUMENTS and given INPUT`, in `system`, runs another program. No command line reads what it is given.
+- **A thing may have its parts under it**, in `things`, a sentence for each, and a thing in a thing in the same way:
+
+  ```
+  Bo is a horse with:
+      Name is "Bo".
+      Odds is 3.
+  ```
+
+- **`fetch` is a new chapter**: `the page at ADDRESS` is a page or data from the web. A request is a thing, with an address, a method, headers and a
+  message, and `the answer to request` is what the server says. The system's `curl` does it, so nothing is linked into the app, and `https` is as
+  safe as the system keeps it.
+- In `system`: `what the system hears from PROGRAM run with ARGUMENTS and given INPUT` runs another program, with no command line between, and
+  `the path of a private file the system makes for TEXT` is a file that only who runs the app may read.
 
 ## 2027-01-01: every chapter has a new version, as it needs def-phrase v0.66.0: grammar and comparison v0.11.0, lists, math, text and kinds v0.10.0, things v0.9.0, forms v0.8.0; csv, units and money are new, v0.1.0
 

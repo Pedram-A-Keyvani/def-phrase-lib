@@ -24,6 +24,17 @@ statement an THING has PARTS
         fits?
             For each written in the lines for "an" thing "THING" with "PARTS" beside known: add written to LINE["instead"].
 
+`Bo is a horse with:` makes one too, its parts under it, a sentence for each: `Name is "Bo".` One that is not said is not there.
+A part that is a thing may have its own parts under it, in the same way.
+--------------------------------------------------------------------------------------------------------------------------------
+statement NAME is a THING with
+    hook line LINE
+        For each written in the lines for "NAME" new "THING" of LINE["text"]: add written to LINE["instead"].
+
+statement NAME is an THING with
+    hook line LINE
+        For each written in the lines for "NAME" new "THING" of LINE["text"]: add written to LINE["instead"].
+
 `is a part of a thing`, for the words that a thing brings: two things of a file may share one.
 ----------------------------------------------------------------------------------------------
 statement is a part of a thing
@@ -71,6 +82,8 @@ def the lines for ARTICLE thing THING with PARTS beside WORDS
     "    thing is a new table"].
     For each line1 in kept: add "    {line1}" to all.
     Add "    thing" to all.
+    Add "def a new {THING}" to all.
+    Add "    a new table" to all.
     For each part1 in parts:
         Part1 is new among WORDS?
             Add "def the {part1} of {THING as a place}" to all.
@@ -79,6 +92,30 @@ def the lines for ARTICLE thing THING with PARTS beside WORDS
             Add "    Proofs:" to all.
             Add "    {the proof that finds part1 of THING as a place}" to all.
     All.
+
+The lines that the sentence `NAME is a THING with:` stands for, with the sentences PARTS under it.
+--------------------------------------------------------------------------------------------------
+def the lines for NAME new THING of PARTS
+        Only in this chapter.
+    PARTS is empty?
+        Give up because "the parts of `{NAME}` come under it, a sentence for each: `Name is ...`".
+    All is ["{NAME} is a new {THING}"].
+    For each line1 in PARTS split exactly by a line break:
+        If line1 starts with " ":
+            Add line1 to all.
+        Otherwise:
+            Add line1 as a part of NAME to all.
+    All.
+
+What is said of a part, `name is "Bo"`, with the name of its thing: `the name of bo is "Bo"`.
+---------------------------------------------------------------------------------------------
+def SAID as a part of NAME
+        Only in this chapter.
+    Mark is the place of " is " in SAID. Part1 is the part of SAID from 1 to (mark - 1).
+    Not both mark > 1 and part1 is a small name?
+        Give up because "under `{NAME}` each sentence says one of its parts, `PART is VALUE`: `{SAID}` does not".
+    Rest is the part of SAID from mark to the length of SAID.
+    "the {part1} of {NAME}{rest}".
 
 The parts that PARTS says, with `,` and `and` between them, each without `a`, `an` or `the`.
 --------------------------------------------------------------------------------------------

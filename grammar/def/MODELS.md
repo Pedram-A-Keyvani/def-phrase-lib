@@ -241,7 +241,8 @@ def invite NAME to EVENT
   are in `lib/math`.
 - A thing of several parts is said in one sentence, `a THING has PART and PART` (resource `lib/things`). It gives
   `a size with width W and height H`, which makes one, and `the width of SIZE` for each part, which also
-  sets it: `the width of size is 4`, `the width of size goes up by 1`. The parts are joined with `and`, and
+  sets it: `the width of size is 4`, `the width of size goes up by 1`. One with many parts has them under it, a
+  sentence for each: `Floor is a size with:`, then `Width is 4.` and `Height is 3.` In one sentence they are joined with `and`, and
   a value may have any words:
 
 ```

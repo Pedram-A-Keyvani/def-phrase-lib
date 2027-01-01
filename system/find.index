@@ -17,6 +17,10 @@ phrase the system adds TEXT to PATH
 description TEXT is at the end of the file at PATH; it is made when it is not there.
 example the system adds "eggs" to "notes.txt"
 
+phrase the path of a private file the system makes for TEXT
+description The path of a new file that holds TEXT, where the system keeps what is there for a while, and that only who runs the program may read. Remove it when it was used.
+example the path of a private file the system makes for "milk"
+
 phrase the size the system has for PATH
 description How many bytes the file at PATH holds.
 example the size the system has for "notes.txt"

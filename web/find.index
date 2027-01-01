@@ -8,6 +8,9 @@ alias server listen serve http wait visitor
 phrase a refusal with error ERROR
 description What an answer says when it has nothing else to say: what is wrong.
 
+phrase a new refusal
+description What an answer says when it has nothing else to say: what is wrong.
+
 phrase the error of REFUSAL
 description What an answer says when it has nothing else to say: what is wrong.
 
