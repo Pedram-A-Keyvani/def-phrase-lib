@@ -2,8 +2,6 @@
 # Started by hand, on main or another branch; it changes nothing and a release does not wait for it.
 name: Windows
 on:
-  push:
-    branches: [claude/nifty-fermi-fm11j6]
   workflow_dispatch:
     inputs:
       compiler:
@@ -46,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/def-phrase
-          ref: ${{ inputs.compiler || github.ref_name }}
+          ref: ${{ inputs.compiler }}
           path: def-phrase
           persist-credentials: false
       # MSYS2 is on GitHub's Windows already

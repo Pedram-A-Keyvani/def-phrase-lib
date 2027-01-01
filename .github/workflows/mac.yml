@@ -2,8 +2,6 @@
 # Started by hand, on main or another branch; it changes nothing and a release does not wait for it.
 name: Mac
 on:
-  push:
-    branches: [claude/nifty-fermi-fm11j6]
   workflow_dispatch:
     inputs:
       compiler:
@@ -29,7 +27,7 @@ jobs:
           - { tests: programs, share: 2/2 }
           - { tests: finds examples trusted pages, share: 1/1 }
     name: ${{ matrix.tests }} ${{ matrix.share }}
-    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -39,7 +37,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/def-phrase
-          ref: ${{ inputs.compiler || github.ref_name }}
+          ref: ${{ inputs.compiler }}
           path: def-phrase
           persist-credentials: false
       # a checkout writes files in any order, and an index older than a .def file is refused
