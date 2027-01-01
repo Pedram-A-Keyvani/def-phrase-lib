@@ -41,6 +41,8 @@ def what ADDRESS sends when told OPTIONS and given INPUT
     Page is what the system hears from "curl" run with told and given INPUT.
     It did not work? Give up because "cannot fetch " ADDRESS ": " why it failed in the reason.
     Page as a text.
+    Proofs:
+    The result is a text.
 
 What REASON says after the number that curl gives each error, `cannot run curl: curl: (6) `, or all of it when there is none.
 Example: why it failed in "cannot run curl: curl: (6) Could not resolve host: a.b"
