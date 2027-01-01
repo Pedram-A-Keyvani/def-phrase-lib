@@ -172,6 +172,11 @@ def A is the same as B
     Finish with the numbers A and B are equal when both A is a number and B is a number.
     Finish with the numbers A and B are equal when both A holds a number and B holds a number.
     Finish with the texts A and B are equal when both A is a text and B is a text.
+    Finish with true when both A is nothing and B is nothing.
+    Finish with false
+    when not either both A is a list and B is a list or both A is a table and B is a table.
+    Finish with false when not the numbers one and other are equal,
+    where one is the count of A, and other is the count of B.
     Lefts is [A].
     Rights is [B].
     Repeat while the count of lefts > 0:

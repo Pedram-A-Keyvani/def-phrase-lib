@@ -176,7 +176,7 @@ Example: "2" as a place in a text
 def PLACE as a place in a text
     Finish with PLACE when PLACE is a whole number.
     n is PLACE as a number.
-    Give up because "a place in a text is a whole number" when n is not a whole number.
+    N is not a whole number? Give up because "a place in a text is a whole number".
     n.
     Proofs:
     The result is a whole number.
@@ -190,8 +190,7 @@ def letter PLACE of TEXT
     n is PLACE as a place in a text.
     Last is bytes in all.
     From is ((where in all letter (n - 1) starts) + 1) if n >= 1 otherwise last + 1.
-    Give up because "there is no letter " n ": the text has " the length of all
-    when from > last.
+    From > last? Give up because "there is no letter " n ": the text has " the length of all.
     To is the end of the letter at byte from of all.
     First is byte from of all.
     The text of byte first when both from = to and first < 128;
@@ -247,7 +246,7 @@ def the code of LETTER
     Size is bytes in one.
     First is byte 1 of one if size > 0 otherwise 0.
     Finish with first when both size = 1 and first < 128.
-    Give up because "only one letter has a code" when not ((the length of one) = 1).
+    Not ((the length of one) = 1)? Give up because "only one letter has a code".
     Code is the remainder of first divided by
     (32 if first < 224 otherwise (16 if first < 240 otherwise 8)).
     Place is 2.
@@ -265,7 +264,7 @@ Example: the letter with code 97
 -------------------------------------------------------------------------------------------------
 def the letter with code CODE
     Code is CODE as a place in a text.
-    Give up because "no letter has the code " code when either code < 1 or code > 1114111.
+    Either code < 1 or code > 1114111? Give up because "no letter has the code " code.
     Finish with the text of byte code when code < 128.
     Low is the remainder of code divided by 64.
     Rest is (code - low) / 64.
@@ -640,7 +639,7 @@ def TEXT split by SEPARATOR
     All is TEXT as a text.
     By is SEPARATOR as a text.
     Size is bytes in by.
-    Give up because "a text cannot be split by nothing" when size = 0.
+    Size = 0? Give up because "a text cannot be split by nothing".
     Parts is an empty list.
     From is 1.
     End is (bytes in all) + 1.
@@ -681,7 +680,7 @@ def TEXT split exactly by SEPARATOR
     All is TEXT as a text.
     By is SEPARATOR as a text.
     Size is bytes in by.
-    Give up because "a text cannot be cut at nothing" when size = 0.
+    Size = 0? Give up because "a text cannot be cut at nothing".
     Parts is an empty list.
     From is 1.
     End is (bytes in all) + 1.

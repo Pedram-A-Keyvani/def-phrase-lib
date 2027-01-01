@@ -75,6 +75,20 @@ def VALUE empty
     The count of VALUE > 0 when VALUE is not empty.
     The count of VALUE <= 0 when VALUE is empty.
 
+True if there are none: THINGS is 0, or an empty text, list or table.
+Example: no []
+         → True
+Example: no 3
+         → False
+---------------------------------------------------------------------
+def no THINGS
+    THINGS = 0 when THINGS is a number;
+    true when THINGS = 0;
+    otherwise THINGS is empty.
+    Proofs:
+    No THINGS when THINGS = 0.
+    No THINGS when both THINGS is empty and THINGS is not a number.
+
 Adds up the numbers in a list.
 Example: the sum of [1, 2, 3]
          → 6
@@ -90,7 +104,7 @@ def the sum of NUMBERS
 The largest number in a list.
 -----------------------------
 def the largest of NUMBERS
-    Give up because "an empty list has no largest number" when (the count of NUMBERS) = 0.
+    NUMBERS is empty? Give up because "an empty list has no largest number".
     Best is item 1 of NUMBERS.
     For each n in NUMBERS:
         Best is n when n > best.
@@ -122,7 +136,7 @@ Example: the average of [2, 4, 9]
          → 5
 -------------------------------------
 def the average of NUMBERS
-    Give up because "an empty list has no average" when the count of NUMBERS <= 0.
+    NUMBERS is empty? Give up because "an empty list has no average".
     The sum of NUMBERS / the count of NUMBERS.
     Proofs:
     The result is a number.
@@ -201,7 +215,7 @@ Example: remove "milk" from list
 ------------------------------------------------------------
 def remove ITEM from LIST
     Place is the place of ITEM in LIST.
-    Give up because ITEM " is not in the list" when place = 0.
+    Place = 0? Give up because ITEM " is not in the list".
     Remove item place of LIST.
     Proofs:
     LIST is a list when it ends.
@@ -227,12 +241,12 @@ Example: ["a", "b"] in the order of [1, "x"]
          → error: a text and a number have no order: "x" and 1
 ---------------------------------------------------------------------------------------------------------------------------
 def ITEMS in the order of KEYS
-    Give up because "only a list is put in order, not " the kind of ITEMS
-    when ITEMS is not a list.
-    Give up because "only a list says an order, not " the kind of KEYS when KEYS is not a list.
+    ITEMS is not a list? Give up because "only a list is put in order, not " the kind of ITEMS.
+    KEYS is not a list? Give up because "only a list says an order, not " the kind of KEYS.
     Size is the count of ITEMS. Wanted is the count of KEYS.
-    Give up because size " items cannot be put in the order of " wanted " values: each needs one"
-    when not (size = wanted).
+    Not (size = wanted)?
+        Give up because size " items cannot be put in the order of " wanted
+        " values: each needs one".
     Finish with [] when size = 0.
     Finish with ITEMS in the order of the numbers told by KEYS
     when KEYS are numbers told as texts.
@@ -248,7 +262,7 @@ Example: ["pear", "Fig", "apple"] sorted
          → ["apple", "Fig", "pear"]
 -----------------------------------------------------------------------------
 def ITEMS sorted
-    Give up because "only a list is sorted, not " the kind of ITEMS when ITEMS is not a list.
+    ITEMS is not a list? Give up because "only a list is sorted, not " the kind of ITEMS.
     Finish with ITEMS in the order of ITEMS when ITEMS are numbers told as texts.
     Row is []. For each item in ITEMS: add item to row.
     Last is the count of row.
@@ -353,12 +367,12 @@ def KEYS are numbers told as texts
             Told is true.
             Word is nothing? Word is key when the number key holds is not a number.
         Otherwise:
-            Give up because "only numbers and texts have an order, not {the kind of key}: {key}"
-            when key is not a number.
+            Key is not a number?
+                Give up because "only numbers and texts have an order, not {the kind of key}: {key}".
             Amount is key when amount is nothing.
     Quote is a quotation mark.
-    Give up because "a text and a number have no order: {quote}{word}{quote} and {amount}"
-    when not either word is nothing or amount is nothing.
+    Not either word is nothing or amount is nothing?
+        Give up because "a text and a number have no order: {quote}{word}{quote} and {amount}".
     Both told and word is nothing.
 
 The number that each text of KEYS holds, and its numbers as they are.
@@ -376,8 +390,8 @@ def THINGS sorted by PART
         PART is taken as written.
     Keys is [].
     For each thing in THINGS:
-        Give up because "only things are sorted by a part, not " thing when thing is not a table.
-        Give up because "there is no " PART " to sort by in " thing when thing does not have PART.
+        Thing is not a table? Give up because "only things are sorted by a part, not " thing.
+        Thing does not have PART? Give up because "there is no " PART " to sort by in " thing.
         Add thing at PART to keys.
     THINGS in the order of keys.
     Proofs:

@@ -30,8 +30,8 @@ Gives up when CENTS is not a whole number of cents.
 ---------------------------------------------------
 def refuse a part of a cent in CENTS
         Only in this chapter.
-    Give up because "{CENTS} cents has a part of a cent: say how it is rounded, as in `19 percent of price, rounded half up`"
-    when CENTS is not a whole number.
+    CENTS is not a whole number?
+        Give up because "{CENTS} cents has a part of a cent: say how it is rounded, as in `19 percent of price, rounded half up`".
 
 AMOUNT, of any currency with a hundred cents, in cents. It is for a word of your own, as `def AMOUNT francs`.
 Example: the cents of 0.07
@@ -39,8 +39,8 @@ Example: the cents of 0.07
 -------------------------------------------------------------------------------------------------------------
 def the cents of AMOUNT
     Cents is AMOUNT * 100, rounded.
-    Give up because "{AMOUNT} has a part of a cent: say how it is rounded, as in `price rounded to 2 places`"
-    when not cents / 100 = AMOUNT.
+    Not cents / 100 = AMOUNT?
+        Give up because "{AMOUNT} has a part of a cent: say how it is rounded, as in `price rounded to 2 places`".
     Cents.
     Proofs:
     The result is a number.
@@ -105,7 +105,7 @@ Example: -100 shared among 3
          → [-33, -33, -34]
 ---------------------------------------------------------------------------------------------------------
 def AMOUNT shared among COUNT
-    Give up because "it is shared among 1 or more, not {COUNT}" when COUNT < 1.
+    COUNT < 1? Give up because "it is shared among 1 or more, not {COUNT}".
     Refuse a part of a cent in AMOUNT.
     Least is (AMOUNT / COUNT) rounded down.
     Left is AMOUNT - least * COUNT.
@@ -125,12 +125,12 @@ Example: 100 shared by [1, 1, 1]
 def AMOUNT shared by PARTS
     Refuse a part of a cent in AMOUNT.
     All is the sum of PARTS.
-    Give up because "money is shared by 1 part or more, not none" when PARTS is empty.
+    PARTS is empty? Give up because "money is shared by 1 part or more, not none".
     Shares is an empty list.
     Given is 0.
     Reached is 0.
     For each part in PARTS:
-        Give up because "money is shared by parts of 0 or more, not {part}" when part < 0.
+        Part < 0? Give up because "money is shared by parts of 0 or more, not {part}".
         Reached is reached + part.
         Due is what reached parts of all get of AMOUNT.
         Add due - given to shares.
@@ -145,7 +145,7 @@ Example: what 2 parts of 3 get of 100
 ---------------------------------------------------------------------------
 def what COUNT parts of ALL get of AMOUNT
         Only in this chapter.
-    Give up because "the parts that money is shared by add up to 0" when ALL = 0.
+    ALL = 0? Give up because "the parts that money is shared by add up to 0".
     (AMOUNT * COUNT / ALL) rounded.
     Proofs:
     The result is a number.

@@ -43,8 +43,7 @@ Deletes the folder at PATH, which must be empty: what is in it is deleted first,
 Example: delete folder "notes/2026"
 -------------------------------------------------------------------------------------------------------------
 def delete folder PATH
-    Give up because "cannot delete the folder " PATH ": there is none"
-    when not folder PATH exists.
+    Folder PATH does not exist? Give up because "cannot delete the folder " PATH ": there is none".
     The system removes PATH.
 
 The paths of all that is in FOLDER, by name.

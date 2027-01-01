@@ -34,7 +34,7 @@ What THING has as its part KEY; a thing without that part is an error.
 ----------------------------------------------------------------------
 def part KEY of THING
         Only in this chapter.
-    Give up because "this has no {KEY}: {THING}" when not THING has KEY.
+    THING does not have KEY? Give up because "this has no {KEY}: {THING}".
     THING at KEY.
     Proofs:
     THING has KEY when the result is not nothing.
@@ -89,12 +89,12 @@ def the parts said by PARTS
     For each said in commas split by ",":
         Said is not empty?
             Name is said without its article.
-            Give up because "a part is named in small letters, as in `a size has width and height`: `{name}`"
-            when name is not a small name.
-            Give up because "`{name}` is said twice" when found contains name.
+            Name is not a small name?
+                Give up because "a part is named in small letters, as in `a size has width and height`: `{name}`".
+            Found contains name? Give up because "`{name}` is said twice".
             Add name to found.
-    Give up because "a thing has up to eight parts: make some of them a thing of their own"
-    when the count of found > 8.
+    The count of found > 8?
+        Give up because "a thing has up to eight parts: make some of them a thing of their own".
     Found.
 
 NAME without the `a`, `an`, `the` or `and` it starts with.

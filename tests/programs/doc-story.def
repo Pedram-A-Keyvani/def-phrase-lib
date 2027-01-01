@@ -4,7 +4,7 @@ Sharing a pizza, told as it happens.
 The whole slices each of PEOPLE gets of SLICES.
 -----------------------------------------------
 def the share of SLICES for PEOPLE
-    Give up because "nobody came" when PEOPLE = 0.
+    No PEOPLE? Give up because "nobody came".
     ⌊SLICES ÷ PEOPLE⌋.
 
 For each guests in [4, 3, 0]:

@@ -32,8 +32,7 @@ Ends the tests: says how many there were, or gives up when some failed, so that 
 Example: End the tests.
 --------------------------------------------------------------------------------------------------------------
 def end the tests
-    Give up because the failed tests " of " the tests so far " tests failed"
-    when the failed tests > 0.
+    The failed tests > 0? Give up because the failed tests " of " the tests so far " tests failed".
     Say the tests so far " tests, none failed".
 
 Counts a test that held.

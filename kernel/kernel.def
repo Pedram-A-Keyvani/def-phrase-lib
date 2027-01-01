@@ -85,8 +85,8 @@ The program a command was asked about, for one that is told in def-phrase: see `
 --------------------------------------------------------------------------------------------------------
 def the program as it is
     Program is the language as it is.
-    Give up because "only a command of def-phrase has a program to look at"
-    when not program has "files".
+    Program does not have "files"?
+        Give up because "only a command of def-phrase has a program to look at".
     Program.
 
 VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.

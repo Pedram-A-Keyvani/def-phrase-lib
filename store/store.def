@@ -41,8 +41,8 @@ def all that is remembered
         Only in this chapter.
     Finish with a new table when not file "remembered.json" exists.
     Kept is the text of file "remembered.json", read as json.
-    Give up because "remembered.json is not what a program remembered: it has no names"
-    when kept is not a table.
+    Kept is not a table?
+        Give up because "remembered.json is not what a program remembered: it has no names".
     Kept.
     Proofs:
     The result is a table.
@@ -54,7 +54,7 @@ def keep TEXT in place of file PATH
         Only in this chapter.
     New is PATH ".new".
     The system writes TEXT to new.
-    Give up because "remembered.json cannot be kept" when not the system moves new to PATH.
+    Not the system moves new to PATH? Give up because "remembered.json cannot be kept".
 
 resources
     grammar

@@ -20,6 +20,11 @@ phrase VALUE empty
 description True if VALUE has nothing in it: an empty text, list or table.
 example [] is empty → True
 
+phrase no THINGS
+description True if there are none: THINGS is 0, or an empty text, list or table.
+example no [] → True Example: no 3 → False
+alias none zero nobody nothing
+
 phrase the sum of NUMBERS
 description Adds up the numbers in a list.
 example the sum of [1, 2, 3] → 6

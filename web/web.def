@@ -11,8 +11,8 @@ Opens the port PORT of this computer, the first time it is asked.
 def listen on port PORT
         Only in this chapter.
     Port is PORT as a number.
-    Give up because "cannot listen on port " PORT ": a port is a number from 1 to 65535"
-    when port is not between 1 and 65535.
+    Port is not between 1 and 65535?
+        Give up because "cannot listen on port " PORT ": a port is a number from 1 to 65535".
     Door is the port the system opens at port when door = 0.
 
 Waits for the next visitor, and gives what it sent, up to the empty line that ends a request:

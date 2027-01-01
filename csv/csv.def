@@ -12,14 +12,14 @@ def TEXT read as csv
     Finish with lines when lines is empty.
     Names is the first item of lines.
     Width is the count of names.
-    Give up because "this text is not csv: its first line has a name twice"
-    when the count of different < width, where different is names without repeats.
+    The count of different < width, where different is names without repeats?
+        Give up because "this text is not csv: its first line has a name twice".
     Rows is an empty list.
     For each n in numbers from 2 to the count of lines:
         Fields is item n of lines.
         Found is the count of fields.
-        Give up because "this text is not csv: row {n} has not as many fields as the first line, {found} and not {width}"
-        when not found = width.
+        Not found = width?
+            Give up because "this text is not csv: row {n} has not as many fields as the first line, {found} and not {width}".
         Row is a new table.
         For each place in numbers from 1 to width:
             Put item place of fields in row at item place of names.
@@ -107,14 +107,14 @@ def the csv quote at byte AT of TEXT
     Start is AT.
     Repeat while true:
         To is where a quotation mark is in TEXT from byte (AT + 1).
-        Give up because the csv mistake "a quote with no end" at byte start of TEXT when to = 0.
+        To = 0? Give up because the csv mistake "a quote with no end" at byte start of TEXT.
         Copy bytes (AT + 1) to (to - 1) of TEXT to the end of out.
         AT is to + 1.
         Finish with out when AT > last.
         b is byte AT of TEXT.
         AT is AT + 1 when b = 13.
         Finish with out when either b = 44 or either b = 10 or b = 13.
-        Give up because the csv mistake "more after a quote" at byte AT of TEXT when not b = 34.
+        Not (b = 34)? Give up because the csv mistake "more after a quote" at byte AT of TEXT.
         Add a quotation mark to the end of out.
     Proofs:
     The result is a text.
@@ -141,8 +141,8 @@ def ROWS as csv
         Add the csv line of names to the end of out.
         For each row in ROWS:
             For each name in the names of row:
-                Give up because "a row of csv has {name}, and the first row has not"
-                when not first has name.
+                First does not have name?
+                    Give up because "a row of csv has {name}, and the first row has not".
             Fields is row at each name in names.
             Add the csv line of fields to the end of out.
         Finish with out.
@@ -178,8 +178,8 @@ Example: the csv field of "a, b"
 def the csv field of VALUE
         Only in this chapter.
     Finish with an empty text when VALUE is nothing.
-    Give up because "a field of csv has one value, not {VALUE}"
-    when either VALUE is a list or VALUE is a table.
+    Either VALUE is a list or VALUE is a table?
+        Give up because "a field of csv has one value, not {VALUE}".
     Field is VALUE as a text.
     Finish with field when not field needs csv quotes.
     Mark is a quotation mark.

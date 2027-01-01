@@ -1,0 +1,37 @@
+Asking whether there are none: 0, or nothing in a text, a list or a table
+=========================================================================
+
+A word that gives up when there is no one shows what `÷` needs.
+---------------------------------------------------------------
+def the share of SLICES for PEOPLE
+    No PEOPLE? Give up because "nobody came".
+    SLICES ÷ PEOPLE.
+
+Say no 0. Say no 0.0. Say no 2. Say no "". Say no "a". Say no "0".
+
+Cards is an empty list. No cards? Say "no cards".
+Add 7 to cards. No cards? Say "wrong".
+Ages is a new table. No ages? Say "no ages".
+Put 7 in ages at "Bo". No ages? Say "wrong".
+
+Say the share of 9 for 2.
+Say the share of 9 for 0. It did not work? Say the reason.
+
+1 = [1]? Say "wrong".
+[1] = [1, 2]? Say "wrong".
+[1, [2]] = [1, [2]]? Say "the same".
+No value = no value? Say "both nothing".
+No value = []? Say "wrong".
+Ages = [7]? Say "wrong".
+Ages = ages? Say "the same ages".
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/errors
+    lib/lists
+    lib/kinds
+    lib/tables
+    lib/comparison
+    lib/formulas

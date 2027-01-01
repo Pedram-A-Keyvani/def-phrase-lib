@@ -79,7 +79,7 @@ def wait until enter is pressed COUNT times
 def wait COUNT times
 def wait COUNT
         Can differ each time.
-    Give up because "wait for a whole number of times" when COUNT is not a whole number.
+    COUNT is not a whole number? Give up because "wait for a whole number of times".
     Repeat COUNT times: typed is the next line typed.
 
 How a line is written wrong, by someone used to another language (see `mistake` in the compiler's

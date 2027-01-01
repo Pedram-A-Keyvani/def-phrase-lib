@@ -35,8 +35,7 @@ How many bytes the file at PATH holds: a letter past ASCII takes more than one.
 Example: the size of file "notes.txt"
 -------------------------------------------------------------------------------
 def the size of file PATH
-    Give up because "cannot read the file " PATH ": it is a folder"
-    when the system finds folder PATH.
+    The system finds folder PATH? Give up because "cannot read the file " PATH ": it is a folder".
     The size the system has for PATH.
     Proofs:
     The result is a whole number.
@@ -79,8 +78,7 @@ Deletes the file at PATH, for good. It is an error when there is none.
 Example: delete file "draft.txt"
 ----------------------------------------------------------------------
 def delete file PATH
-    Give up because "cannot delete the file " PATH ": it is a folder"
-    when the system finds folder PATH.
+    The system finds folder PATH? Give up because "cannot delete the file " PATH ": it is a folder".
     The system removes PATH.
 
 True if there is a file (or a folder) at PATH.
@@ -94,12 +92,9 @@ There is a file at PATH, and nothing at PLACE yet.
 --------------------------------------------------
 def PATH may go to PLACE
         Only in this chapter.
-    Give up because "cannot read the file " PATH ": there is none"
-    when not the system finds PATH.
-    Give up because "cannot read the file " PATH ": it is a folder"
-    when the system finds folder PATH.
-    Give up because "cannot write the file " PLACE ": there is one already"
-    when the system finds PLACE.
+    Not the system finds PATH? Give up because "cannot read the file " PATH ": there is none".
+    The system finds folder PATH? Give up because "cannot read the file " PATH ": it is a folder".
+    The system finds PLACE? Give up because "cannot write the file " PLACE ": there is one already".
 
 What is in the file at PATH added to the file at PLACE, a million bytes at a time.
 ----------------------------------------------------------------------------------

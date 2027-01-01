@@ -41,7 +41,7 @@ It did not work?
 ```
 
 `it` is the whole sentence before, with what is under it: after a loop, the loop. A word that cannot
-go on says `Give up because "there is nobody to share with" when people = 0.` When no sentence asks, the
+go on says `No people? Give up because "there is nobody to share with".` When no sentence asks, the
 program stops there and says why. What was done before the trouble stays done. There is no `try`,
 `catch` or `throw`.
 
@@ -174,6 +174,7 @@ When no phrase works out what the program needs, write a new word for it, in the
 - `def PHRASE` and its body indented four spaces under it. Its places are words in CAPITALS; in the
   body they are what the word was given, and lower-case names are the body's own.
 - The value of the body's last sentence is what the word gives. A word that chooses says rules last, with `;` between them.
+- **To do something, ask first; to choose a value, say the value first**: `No people? Give up because "nobody came".`, but `"child" when AGE < 13`.
 - Only `finish` leaves a word before its end: `Finish with 0 when CHIPS <= 0.` A value that a later one would take the place of is
   an error.
 
