@@ -73,7 +73,7 @@ static void names(Program *program, List *lines, Scope *scope) {
 /* Setting a name is a line's own work, or the work of a step place: in the middle of a sentence
  * it could free a value the line is still using. */
 static void in_place(Line *line, Node *node, bool alone) {
-    if (node->what == CALL && node->naming && !alone && !reads_each(node->word)) fail(line, "a name cannot be set in the middle of a sentence");
+    if (node->what == CALL && node->naming && !alone && !reads_each(node->word) && !has_fact(node->word, "own name")) fail(line, "a name cannot be set in the middle of a sentence");
     if (node->what == CALL && node->word->ends && !alone) fail(line, "`%s` ends the word it is in, so it is a sentence of its own", shown(node->word));
     for (int i = 0; i < node->length; i++)
         if (node->at[i]) in_place(line, node->at[i], alone && node->what == CALL && steps_at(node->word, i)); /* a step place is the line's own step */

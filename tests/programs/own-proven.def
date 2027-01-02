@@ -1,0 +1,12 @@
+What a phrase says of the name it brings holds in its formula, and its name is said as it is written.
+=====================================================================================================
+
+Say ∫ √x dx from 0 to 3. Say ∑ 1 ÷ n for n from 1 to 2. Say ∫ 1 ÷ x² dx from 1 to ∞.
+Say ∫ √x dx from -1 to 3. It did not work? Say the reason.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/formulas
+    lib/math

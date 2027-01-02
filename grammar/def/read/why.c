@@ -104,7 +104,8 @@ static void check_written(const Reading *r, bool examples) {
         FAIL_AT(line, first, example ? "%s, as in `%s`" : "%s: `%s`", mistake->because, out.at);
     }
 }
-static void check_mistakes(const Reading *r) { check_written(r, false), check_written(r, true); }
+static void check_mistakes(const Reading *r) { check_written(r, false); }
+static void check_examples(const Reading *r) { check_written(r, true); }
 
 /* a word that takes lines under it, without them: `repeat 3 times` */
 static void check_block(const Reading *r) {
@@ -217,7 +218,7 @@ static void check_words(const Reading *r) {
         for (size_t w = 0; w < program->words.length && !known; w++)
             known = sees(line, program->words.at[w]) && has_word(program->words.at[w], token.text);
         for (size_t g = 0; g < program->globals.length && !known; g++) known = !strcmp(((Global *)program->globals.at[g])->name, token.text);
-        if (known || (line->source->kernel && !strcmp(line->source->kernel, token.text))) continue;
+        if (known || is_brought_in(r, t) || (line->source->kernel && !strcmp(line->source->kernel, token.text))) continue;
         /* nothing here has it: what is close to it */
         int limit = strlen(token.text) < 4 ? 0 : strlen(token.text) < 6 ? 1 : 2, closest = limit + 1;
         const char *close = NULL;
@@ -368,11 +369,18 @@ static void check_each(const Reading *r) {
         if (!known) FAIL_AT(r->line, r->tokens.at[t + 1], "no word here says `the %s of ...`, so nothing has it as a part", part);
     }
 }
+/* a phrase that brings in a name, `∫ x² dx from 0 to 3`, with a part of it left out */
+static void check_own_name(const Reading *r) {
+    int at = -1;
+    const char *way = one_to_finish(r, &at);
+    if (way) FAIL_AT(r->line, r->tokens.at[at], "a part is left out here: it is written as `%s`", way);
+}
 static void say_why(Reading *r) {
     check_each(r);
     check_entries(r);
     check_brackets(r);
-    check_mistakes(r);
+    check_mistakes(r), check_examples(r);
+    check_own_name(r);
     check_question(r);
     check_block(r);
     check_two_steps(r);

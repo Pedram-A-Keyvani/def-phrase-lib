@@ -1,0 +1,2 @@
+error-own-twice.def, line 1: a name is brought in twice here, one inside the other: give one of them another name
+    say ∫ (∫ x dx from 0 to 2) dx from 0 to 1

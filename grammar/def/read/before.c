@@ -2,7 +2,7 @@
 /* the word of a question about the line before it, `it did not work?`, that LINE is, or NULL */
 static Word *about_before(const Program *program, const Line *line, const Tokens *tokens) {
     int length = tokens->length - (tokens->length && is(tokens->at[tokens->length - 1], "?")), n;
-    const List words = speaking_of_before(program, false);
+    const List words = speaking(program, ASKS);
     each(Word, word, &words) {
         for (size_t k = 0; k < word->patterns.length; k++) {
             const Tokens *pattern = word->patterns.at[k];
@@ -18,7 +18,7 @@ static Word *about_before(const Program *program, const Line *line, const Tokens
 }
 /* the word LINE starts with that does the line before it again, `until it ...`, or NULL; the question starts at token AT */
 static Word *again_before(const Program *program, const Line *line, const Tokens *tokens, int *at) {
-    const List words = speaking_of_before(program, true);
+    const List words = speaking(program, REPEATS);
     each(Word, word, &words) {
         if (!sees(line, word)) continue;
         for (size_t k = 0; k < word->patterns.length; k++) {

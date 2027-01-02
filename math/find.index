@@ -81,6 +81,26 @@ phrase NUMBER to the power of POWER
 description NUMBER times itself POWER times: a POWER below 1 is a root, `1 / 3` the cube root. Whole numbers stay exact, and a result too big for 64 bits stops with an error.
 example 2 to the power of 10 → 1024
 
+phrase the sine of ANGLE
+description The sine of ANGLE: how high a point on a circle with radius 1 is, ANGLE along the circle from its right side. A half circle is π.
+example the sine of 0 → 0
+
+phrase the cosine of ANGLE
+description The cosine of ANGLE: how far right that point is.
+example the cosine of 0 → 1
+
+phrase the tangent of ANGLE
+description The tangent of ANGLE: its sine divided by its cosine.
+example the tangent of 0 → 0
+
+phrase the natural logarithm of NUMBER
+description The power of `e`, 2.71828..., that is NUMBER: NUMBER is more than 0.
+example the natural logarithm of 1 → 0
+
+phrase the exponential of POWER
+description The number `e`, 2.71828..., times itself POWER times: it grows as fast as it is big. A result too big for 64 bits stops with an error.
+example the exponential of 0 → 1
+
 phrase half of NUMBER
 description NUMBER divided by 2.
 

@@ -1,0 +1,25 @@
+What is raised is a power: letters, digits and signs, of a name, a number or what is in brackets.
+=================================================================================================
+
+X is 2. N is 3.
+Say eˣ, rounded to 6 places. Say e⁻ˣ, rounded to 6 places. Say e²ˣ, rounded to 6 places. Say exp(-x²), rounded to 6 places.
+Say 2ⁿ. Say 2ⁿ⁺¹. Say 2⁽ⁿ⁺¹⁾ˣ. Say x¹⁰. Say 10⁻². Say 27¹⁄³. Say (x + 1)ⁿ. Say -xⁿ. Say xⁿ ÷ 4. Say √xⁿ⁺¹.
+Say 2ᵏ, where k is x + n.
+Say "two to the {n}: {2ⁿ}".
+Say 3 raised 2.
+Say sin 0 + cos 0. Say tan 0. Say ln e. Say e, rounded to 3 places. Say sin (x × π), rounded to 6 places.
+Say ln (x - 2). It did not work? Say the reason.
+
+The names of its places can be raised too.
+------------------------------------------
+def X raised N
+    Xⁿ + Nˣ.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/forms
+    lib/formulas
+    lib/joined
+    lib/math

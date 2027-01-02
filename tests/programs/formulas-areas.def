@@ -1,0 +1,61 @@
+Areas, sums and limits, with a name that is one only in the formula.
+====================================================================
+
+Say ∫ x² dx from 0 to 3. Say ∫ x² + 1 dx from 0 to 3. Say 2 × ∫ t³ dt from -1 to 2.
+Say ∫ √x dx from 0 to 3. Say ∫ 4 ÷ (1 + x²) dx from 0 to 1. Say ∫ sin x dx from 0 to π.
+Say the half circle of 1, rounded to 10 places.
+
+To no end, and from it.
+-----------------------
+Say ∫ exp(-x²) dx from -∞ to ∞, rounded to 8 places. Say √π, rounded to 8 places.
+Say ∫ 1 ÷ x² dx from 1 to ∞. Say ∫ eˣ dx from -∞ to 0.
+
+What is not there at an end, a corner, and jumps.
+-------------------------------------------------
+Say ∫ 1 ÷ √x dx from 0 to 1. Say ∫ 1 ÷ √(1 - x²) dx from -1 to 1. Say ∫ |x| dx from -1 to 2. Say ∫ ⌊x⌋ dx from 0 to 3.5.
+
+The other way around, and nothing.
+----------------------------------
+Say ∫ x dx from 2 to 0. Say ∫ x dx from 2 to 2. Say ∫ sin x dx from -π to π.
+
+What has no area is an error.
+-----------------------------
+Say ∫ 1 ÷ x dx from 0 to 1. It did not work? Say the reason.
+Say ∫ 1 ÷ x dx from 1 to ∞. It did not work? Say "no end".
+Say ∫ sin x dx from 0 to ∞. It did not work? Say "no end".
+
+One in another, and a name `x` of the story that stays what it is.
+------------------------------------------------------------------
+X is 5.
+Say ∫ (∫ x × y dy from 0 to 2) dx from 0 to 1. Say ∫ x dx from 0 to x. Say x.
+
+Sums.
+-----
+N is 3.
+Say ∑ n² for n from 1 to 10. Say ∑ 1 ÷ 2ᵏ for k from 1 to n. Say ∑ (∑ i × j for j from 1 to i) for i from 1 to 3. Say ∑ n for n from 2 to 1.
+Say ∑ k for k from 1 to 2.5. It did not work? Say the reason.
+
+Limits.
+-------
+Say lim sin x ÷ x as x → 0. Say lim (1 + 1 ÷ n)ⁿ as n → ∞. Say lim (x² - 1) ÷ (x - 1) as x → 1. Say lim √x as x → 0. Say lim eˣ as x → -∞.
+Say lim 1 ÷ x as x → 0. It did not work? Say the reason.
+Say lim |x| ÷ x as x → 0. It did not work? Say the reason.
+Say lim x ÷ "a" as x → 0. It did not work? Say the reason.
+
+Derivatives.
+------------
+Say d/dx x³ at 2. Say d/dx sin x at 0. Say d/dx √x at 4. Say d/dx e²ˣ at 0. Say d/dt (∫ x × t dx from 0 to 1) at 3.
+Say d/dx |x| at 0. It did not work? Say the reason.
+
+The area of a half circle with radius RADIUS.
+---------------------------------------------
+def the half circle of RADIUS
+    ∫ √|RADIUS² - x²| dx from -RADIUS to RADIUS.
+
+resources
+    lib/grammar
+    lib/console
+    lib/errors
+    lib/forms
+    lib/formulas
+    lib/math

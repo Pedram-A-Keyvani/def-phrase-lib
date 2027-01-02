@@ -11,6 +11,7 @@ typedef struct Choice {
 } Choice;
 typedef struct { int open, start, end; Choice *choice; } Chosen; /* a bracket that chooses: where it opens, and the part read in it */
 #define MOST_CHOSEN 16
+typedef struct { const char *name, *thing; const Line *line; } Brought; /* a name that is one only here, what it is read as, and the line that brought it in */
 typedef struct Reading {
     Program *program; Scope *scope; Line *line; Tokens tokens; List **memo; char *done; long steps;
     Choice *choice; /* what the line's place chose */
@@ -18,6 +19,7 @@ typedef struct Reading {
     int chosen_count;
     List withins; /* of Within: how words are said inside a question */
     List sayable; bool looked; /* of Sayable: the words the line may say, once looked for */
+    List own; /* of Brought: the names that a phrase around this part brought in (own.c) */
 } Reading;
 
 typedef struct Alt Alt;
@@ -76,6 +78,7 @@ static void args_of(const Reading *r, const Chooser *chooser, const int *ends, c
 static void check_each(const Reading *r);
 static void placed(Node *node, int from, int at, int up, int to);
 static void one_for_each(Reading *r, int from, int to, List *out);
+static void with_own_name(Reading *r, int from, int to, List *out);
 static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement);
 static const char *reading_of(Program *program, const Scope *scope, const Line *line, const char *text, bool block);
 static void reading_remembers(void);

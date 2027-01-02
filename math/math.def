@@ -92,14 +92,24 @@ machine A and B worked out with the sign CODE
         c calls it dl_arithmetic.
         Only in this chapter.
     given value, value, int, gives int or float
+        if ((A.tag == DL_FLOAT && (B.tag == DL_FLOAT || B.tag == DL_INT)) || (A.tag == DL_INT && B.tag == DL_FLOAT)) { /* most fractions, in a few steps */
+            double p = A.tag == DL_INT ? (double)A.as.i : A.as.f, q = B.tag == DL_INT ? (double)B.as.i : B.as.f;
+            double r = CODE == '+' ? p + q : CODE == '-' ? p - q : CODE == '*' ? p * q : p / q;
+            bool exact = fabs(p) < 0x1p53 && fabs(q) < 0x1p53 && (CODE != '/' || q != 0);
+            if (exact) return dl_tidy(r, where);
+        }
         dl_value x = dl_number(A, where), y = dl_number(B, where);
+        bool fraction = x.tag == DL_FLOAT || y.tag == DL_FLOAT;
+        if (x.tag == DL_FLOAT && fabs(x.as.f) < 0x1p63 && x.as.f == rint(x.as.f)) x = dl_int((int64_t)x.as.f); /* a large one with a whole number: exact, while it fits */
+        if (y.tag == DL_FLOAT && fabs(y.as.f) < 0x1p63 && y.as.f == rint(y.as.f)) y = dl_int((int64_t)y.as.f);
         if (x.tag == DL_INT && y.tag == DL_INT && CODE != '/') {
             int64_t r;
             bool over = CODE == '+' ? __builtin_add_overflow(x.as.i, y.as.i, &r)
                       : CODE == '-' ? __builtin_sub_overflow(x.as.i, y.as.i, &r) : __builtin_mul_overflow(x.as.i, y.as.i, &r);
-            if (over) dl_error(where, "the result does not fit in 64 bits");
-            return dl_int(r);
+            if (over && !fraction) dl_error(where, "the result does not fit in 64 bits");
+            if (!over) return dl_int(r);
         }
+        if (CODE == '/' && x.tag == DL_INT && y.tag == DL_INT && y.as.i > 0 && x.as.i % y.as.i == 0) return dl_int(x.as.i / y.as.i); /* as large as it is */
         double p = dl_real(x, where), q = dl_real(y, where);
         if (CODE == '/' && q == 0) dl_error(where, "cannot divide by zero");
         return dl_tidy(CODE == '+' ? p + q : CODE == '-' ? p - q : CODE == '*' ? p * q : p / q, where);
@@ -219,6 +229,7 @@ def NUMBER squared
     NUMBER * NUMBER.
     Proofs:
     The result is at least 0.
+    The result is at least 1 when NUMBER is at least 1.
 
 The number that, times itself, is NUMBER: NUMBER is 0 or more.
 Example: the square root of 25
@@ -290,6 +301,60 @@ machine NUMBER to the power of POWER as a fraction
     Proofs:
     (NUMBER to the power of POWER as a fraction) >= 1 when both NUMBER >= 1 and POWER >= 0.
     (NUMBER to the power of POWER as a fraction) >= 0 when NUMBER >= 0.
+
+The sine of ANGLE: how high a point on a circle with radius 1 is, ANGLE along the circle from its right side. A half circle is π.
+Example: the sine of 0
+         → 0
+---------------------------------------------------------------------------------------------------------------------------------
+machine the sine of ANGLE
+    given value, gives int or float
+        return dl_tidy(sin(dl_real(ANGLE, where)), where);
+    Proofs:
+    The sine of ANGLE >= -1.
+    1 >= the sine of ANGLE.
+
+The cosine of ANGLE: how far right that point is.
+Example: the cosine of 0
+         → 1
+-------------------------------------------------
+machine the cosine of ANGLE
+    given value, gives int or float
+        return dl_tidy(cos(dl_real(ANGLE, where)), where);
+    Proofs:
+    The cosine of ANGLE >= -1.
+    1 >= the cosine of ANGLE.
+
+The tangent of ANGLE: its sine divided by its cosine.
+Example: the tangent of 0
+         → 0
+-----------------------------------------------------
+machine the tangent of ANGLE
+    given value, gives int or float
+        return dl_tidy(tan(dl_real(ANGLE, where)), where);
+
+The power of `e`, 2.71828..., that is NUMBER: NUMBER is more than 0.
+Example: the natural logarithm of 1
+         → 0
+--------------------------------------------------------------------
+machine the natural logarithm of NUMBER
+        NUMBER > 0.
+    given value, gives int or float
+        double number = dl_real(NUMBER, where);
+        if (!(number > 0)) dl_error(where, "only a number above 0 has a logarithm");
+        return dl_tidy(log(number), where);
+    Proofs:
+    The natural logarithm of NUMBER >= 0 when NUMBER >= 1.
+
+The number `e`, 2.71828..., times itself POWER times: it grows as fast as it is big. A result too big for 64 bits stops with an error.
+Example: the exponential of 0
+         → 1
+--------------------------------------------------------------------------------------------------------------------------------------
+machine the exponential of POWER
+    given value, gives int or float
+        return dl_tidy(exp(dl_real(POWER, where)), where);
+    Proofs:
+    The exponential of POWER >= 0.
+    The exponential of POWER >= 1 when POWER >= 0.
 
 How these are written wrong, by someone used to another language (see `mistake` in the compiler's
 KERNEL.md).

@@ -43,8 +43,8 @@ To find a phrase by what it does, `def-phrase find "WORDS"`. Each chapter's `.de
 
 | Numbers | |
 |---|---|
-| `math` | arithmetic, powers, roots, rounding, factorial |
-| `formulas` | as mathematics writes it: `x²`, `√`, `∑`, `π`, `×`, `÷`, `n!`, `\|x\|`, `≤`, `≠`, `∈` |
+| `math` | arithmetic, powers, roots, rounding, factorial, sine, cosine, logarithm |
+| `formulas` | as mathematics writes it: `x²`, `eˣ`, `√`, `π`, `×`, `÷`, `n!`, `\|x\|`, `≤`, `∈`; sums, integrals, limits and derivatives: `∫ x² dx from 0 to 3` |
 | `numbers` | a text as a number |
 | `units` | `5 km in miles`, `weight pounds in kg`, `90 minutes in hours`, `20 celsius in fahrenheit` |
 | `money` | whole cents, never one off: `12.50 euros`, `price as euros`, `bill shared among 3` |

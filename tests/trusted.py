@@ -4,7 +4,7 @@
 What a word written in C needs and says of itself under `Proofs:` is proven by nobody, and every proof rests on it. So
 each such line in the library DIR (the one this file is in, when left out) is asked here of odd values: those
 where whole numbers and fractions meet, and where either runs out. A line of a word with lines under it (`for each`) holds
-in those lines: it is counted, and not asked. What a def says of itself has to be proven.
+in those lines, and one of a word with a name of its own (`∫ x² dx from 0 to 3`) in what the name is in: it is counted, and not asked. What a def says of itself has to be proven.
 What a word `answers` is compared with what its C gives.
 """
 import itertools, math, operator, os, re, shutil, subprocess, sys, tempfile
@@ -27,7 +27,7 @@ def bare(sentence):
 
 
 def words(path):
-    """(header, needs, proofs) of each word in C that says something of itself"""
+    """(header, needs, proofs) of each word in C that says something of itself; `inside` has those with a name of their own"""
     header, part = None, None
     for line in open(path, encoding='utf-8').read().split('\n') + ['end']:
         if line and not line.startswith(' '):
@@ -40,6 +40,8 @@ def words(path):
             part = proofs
         elif re.match(r' {4}\S', line) and part is not proofs:
             part = None # the C, after what is said of the word
+        elif part is not None and ' is a name only in ' in line:
+            inside.add(header)
         elif part is not None and line.strip() and not FLAG.fullmatch(bare(line)):
             if bare(line).startswith('answers ') or bare(line).startswith('Answers '):
                 answers.append((header, bare(line)[len('answers '):]))
@@ -129,6 +131,7 @@ def run(name, program):
     return subprocess.Popen([os.path.join(here, '..', '..', 'def-phrase', 'def-phrase'), 'run', path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')
 
 
+inside = set()
 lines, unasked, wrong, failed, answers, differs = [], 0, set(), [], [], []
 with tempfile.TemporaryDirectory() as home:
     copy = os.path.join(home, 'library')
@@ -150,7 +153,7 @@ with tempfile.TemporaryDirectory() as home:
         for file in sorted(os.path.join(folder, f) for folder, _, files in os.walk(os.path.join(copy, chapter)) for f in files if f.endswith('.def')):
             for phrase, needs, proofs in words(file):
                 for line in proofs:
-                    if phrase.startswith(('for each', 'repeat', 'STEP until', 'STEP while')):
+                    if phrase in inside or phrase.startswith(('for each', 'repeat', 'STEP until', 'STEP while')):
                         unasked += 1
                         continue
                     lines.append((phrase, line))

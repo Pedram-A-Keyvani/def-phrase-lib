@@ -81,6 +81,13 @@ statement SIGN is NAME
     hook define WORD
         add "SIGN NAME" to WORD["signs"].
 
+`POWER is raised`, for a def with two places, NUMBER and then POWER: what is raised beside a value is POWER. With it, `def NUMBER raised to POWER`
+reads `2ⁿ⁺¹` as `2 raised to (n + 1)`.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+statement NAME is raised
+    hook define WORD
+        WORD["raised"] is "NAME".
+
 `BODY is under it`: BODY is what is under the sentence that says the word, and its C puts it where it
 is done, as what is under `repeat 3 times`.
 -----------------------------------------------------------------------------------------------------
@@ -94,6 +101,16 @@ statement NAMES is under it
 statement NAMES is worked out later
     hook define WORD
         add "NAMES" to WORD["later"].
+
+`X is a name only in HEIGHT`: a sentence brings a name of its own for X, and HEIGHT is worked out later, with what the word's C sets it to: in
+`∫ x² dx from 0 to 3`, `x` is a name in `x²` and nowhere else. The phrase has one word before X, and when that is one letter, as in `d X`, the
+name may stand right beside it: `dx`.
+----------------------------------------------------------------------------------------------------------------------------------------------
+statement NAME is a name only in PLACE
+    hook define WORD
+        add "PLACE" to WORD["later"].
+        WORD["own name"] is "NAME".
+        WORD["own name in"] is "PLACE".
 
 `QUESTION decides`: when the answer to QUESTION is known while compiling, only the first of the places worked out
 later (yes) or the second (no) is written.

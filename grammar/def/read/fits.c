@@ -231,6 +231,11 @@ static bool read_where_set(const char *path, const char *name) {
     if (file) fclose(file);
     return read;
 }
+static bool known_fact(const char *name) {
+    static const char *const known[] = {"within", "is a value", "raised", "own name", "own name in"};
+    for (size_t i = 0; i < sizeof known / sizeof *known; i++) if (!strcmp(known[i], name)) return true;
+    return false;
+}
 /* the facts of words this reader knows, beside the kernel's; one that nothing reads would do nothing, and not say so */
 static void check_facts(const Program *program) {
     static const Program *checked;
@@ -241,7 +246,7 @@ static void check_facts(const Program *program) {
         const Word *word = program->words.at[w];
         for (size_t i = 0; i < word->facts.length; i++) {
             const FactKept *fact = word->facts.at[i];
-            if (strcmp(fact->name, "within") && strcmp(fact->name, "is a value") && !read_where_set(fact->line->file, fact->name))
+            if (!known_fact(fact->name) && !read_where_set(fact->line->file, fact->name))
                 fail(fact->line, "nothing reads the fact `%s`: a word has none, and the file that sets it says it nowhere else, in its C or in `self`", fact->name);
         }
         for (size_t i = 0; word->does == TREE && !word->promise_of && i < word->needs.length; i++) { /* a line that starts with a name in capitals speaks of a place */

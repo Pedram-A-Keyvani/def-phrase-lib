@@ -60,15 +60,16 @@ machine the fraction TEXT holds
         free(copy);
         return found;
 
-NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5.
--------------------------------------------------------------------------------
+NUMBER as a whole number when it is whole, else as it is: 2.0 is 2, 2.5 is 2.5. One so large that it
+has no digits after its dot, 2^52 or more, says nothing of being whole, and stays as it is: 1e+20.
+----------------------------------------------------------------------------------------------------
 machine NUMBER whole if it can be
         c calls it dl_tidy.
         Only in this chapter.
     given float, gives int or float
-        if (!isfinite(NUMBER) || NUMBER != trunc(NUMBER)) return dl_float(NUMBER);
-        if (!(NUMBER >= -0x1p63 && NUMBER < 0x1p63)) dl_error(where, "the result does not fit in 64 bits");
-        return dl_int((int64_t)NUMBER);
+        if (!(NUMBER > -0x1p52 && NUMBER < 0x1p52)) return dl_float(NUMBER);
+        int64_t whole = (int64_t)NUMBER;
+        return (double)whole == NUMBER ? dl_int(whole) : dl_float(NUMBER);
 
 VALUE as a number: a number as it is, true and false as 1 and 0, and a text read as a number.
 A text that does not hold a number is an error.

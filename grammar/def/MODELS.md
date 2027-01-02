@@ -261,11 +261,22 @@ def area of SIZE
   name of a variable, which gets what the word gives. With `def keep VALUE as
   NAME` and the body `VALUE`, `keep 3 as count` names 3 `count`, as `count is 3` does.
 
-- A formula is written as in mathematics, with `× ÷ √ ∛ ∑ π ≤ ≥ ≠ ∈ ∉`, `n!`, `|x|`,
-  `⌊x⌋`, `⌈x⌉`, `x²`, `x³`, and `xⁿ` for the power of the name `n` (resource `lib/formulas`, and `lib/math` for
-  `+ -`); any other power is said in words, `2 to the power of 10`. Names and places take subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
+- A formula is written as in mathematics, with `× ÷ √ ∛ ∑ π e ≤ ≥ ≠ ∈ ∉`, `n!`, `|x|`, `⌊x⌋`, `⌈x⌉`, `x²`, `sin x`, `cos x`, `tan x`
+  and `ln x` (resource `lib/formulas`, and `lib/math` for `+ -`). Names and places take subscripts: `(A₁ + A₂)² ÷ 2`, `√B`, `n ≠ 0`.
+- **Powers are raised**: letters, digits and the signs `⁺ ⁻ ⁄ ⁽ ⁾`, as `eˣ`, `2ⁿ⁺¹`, `10⁻²`, `27¹⁄³`. A number beside a letter is times it: `e²ˣ`. What has
+  no raised letters is named, `2ᵏ, where k is x²`, and for `e` there is `exp (-x²)`. There is no `^`.
+- **A formula can bring a name of its own**, which is one only in what is added up, or goes to its limit; a name `x` of the program stays what it is:
+
+  | Written | Is |
+  |---|---|
+  | `∑ n² for n from 1 to 10` | a sum |
+  | `∫ x² dx from 0 to 3`, `∫ 1 ÷ x² dx from 1 to ∞` | an integral: the area between the two |
+  | `lim sin x ÷ x as x → 0`, `as n → ∞` | a limit |
+  | `d/dx x³ at 2` | a derivative: how steep it is there |
+
+  Each is a number, worked out with about 11 digits. One that has none, as `∫ 1 ÷ x dx from 0 to 1`, is an error.
 - A sign right beside a place, like `²` in `def NUMBER²`, is part of the phrase; with the flag `ⁿ is N`, `ⁿ` is the
-  place N, and a line says it with the name `n`: `def NUMBERⁿ` reads `xⁿ`. A name may have any
+  place N, and a line says it with the name `n`. A name may have any
   sign in it: `x² is 3`. Where `x` is a name too, `x²` in a line can mean
   either, and is an error until the line says which: `(x² from lib/formulas)` is x squared, and `(x² from FILE)`, with
   this file's own name, is the name. Better, call the name something else.
@@ -297,8 +308,9 @@ def area of SIZE
 
 Words say nothing about grouping: a line is read the one way where every word gets what it takes.
 
-- `* / × ÷` join before `+ -`, from the left: `a + b × c` is `a + (b × c)`. A power (`²`, `ⁿ`),
-  `!`, `√`, `∛` and `∑` take the value next to them: `√a + b²` is `(√a) + (b²)`.
+- `* / × ÷` join before `+ -`, from the left: `a + b × c` is `a + (b × c)`. A power,
+  `!`, `√`, `∛` and `∑` take the value next to them: `√a + b²` is `(√a) + (b²)`. A word takes all up to a sign: `sin x ÷ x` is `(sin x) ÷ x`,
+  and `sin (2 × x)` needs its brackets.
 - A phrase that starts with a word takes all that follows: `say "x: " x` is `say ("x: " x)`;
   `half of n squared` is `half of (n squared)`.
 - A comma closes all before it: `w / h squared, rounded to 1 place`.

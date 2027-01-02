@@ -298,6 +298,40 @@ resources
 
 Output: `[42, 42, 42]`
 
+**A name that the sentence brings**, with `NAME is a name only in STEPS`: what STEPS is with the name set to each value, as the C says.
+`SET(NAME, VALUE)` sets it, and STEPS, used in the C, is worked out with that. What the C gets so is its own: `dl_drop` lets go of it.
+
+```
+K is 7.
+Say the largest of k * (10 - k) for k up to 9.
+Say k.
+
+machine the largest of HEIGHT for NAME up to LAST
+        NAME is a name only in HEIGHT.
+    given int, value, int, gives int
+        int64_t largest = INT64_MIN;
+        for (int64_t n = 1; n <= LAST; n++) {
+            SET(NAME, dl_int(n));
+            int64_t height = HEIGHT;
+            if (height > largest) largest = height;
+        }
+        GIVE(largest);
+    Proofs:
+    NAME >= 1.
+    LAST >= NAME.
+
+resources
+    lib/grammar
+    lib/forms
+    lib/console
+    lib/comparison
+    lib/math
+```
+
+Output: `25`, then `7`
+
+What is under `Proofs:` of NAME holds in HEIGHT. One letter before NAME may have it right beside it: `d NAME` is said `dx`.
+
 **A step that may go wrong.** `It broke?` is about the sentence before it, as [READING.md](../../READING.md) tells:
 
 ```

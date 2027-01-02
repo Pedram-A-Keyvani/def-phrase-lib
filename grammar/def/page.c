@@ -95,6 +95,7 @@ typedef enum { PAGE_SAID, PAGE_DEF, PAGE_OTHER, PAGE_RAW } PageKind;
 static void page_named(Page *page, Line *line);
 static void page_texts(Page *page, Line *line);
 static void page_formulas(Page *page, Line *line);
+static void page_raised(Page *page, Line *line);
 static void page_piece(List *pieces, const Line *line, const char *start, int from) {
     Piece *piece = take(sizeof *piece);
     *piece = (Piece){from, (int)(start - line->text), line->number, line->text};
@@ -146,6 +147,7 @@ static Line *page_words(Page *page, PageEnd *end) {
     const Line *told = page_line(made, form("%s", made->text));
     page_formulas(page, made);
     page_texts(page, made);
+    page_raised(page, made);
     page_named(page, made);
     if (strcmp(told->text, made->text)) made->told = told;
     return made;
@@ -213,7 +215,18 @@ static void page_bracket(Naming *n, const char *at, const char *bracket) { /* on
 }
 /* ---- `2 * (a + b)`: brackets are for formulas, with a sign in them or beside them. A sentence says its parts in words, and one that needs
  * it by a name after `where`. */
-static bool page_sign(Token token) { return token.kind == SIGN || (token.kind == MARK && !strstr(",;?.()[]{}", token.text)); }
+static bool page_sign(Token token) { return token.kind == SIGN || (token.kind == NUMBER && *token.text == '-') || (token.kind == MARK && !strstr(",;?.()[]{}", token.text)); }
+/* whether TOKEN is a sign between two values that a word of the library is written with: `×`, `≤` */
+static bool page_joins(const Program *program, Token token) {
+    if (token.kind != WORD || (unsigned char)*token.text < 0x80) return false;
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        const Tokens *pattern = word->patterns.length ? word->patterns.at[0] : NULL;
+        int n;
+        if (pattern && pattern->length == 3 && is_slot(pattern->at[0].text, &n) && is_slot(pattern->at[2].text, &n) && !strcmp(pattern->at[1].text, token.text)) return true;
+    }
+    return false;
+}
 /* whether FROM..TO is written as a statement that is in brackets itself says: `(3 squared from lib/math)` */
 static bool page_chooses(const Program *program, const Tokens *tokens, int from, int to) {
     for (size_t i = 0; i < program->declared.length; i++) {
@@ -241,7 +254,7 @@ static void page_formulas(Page *page, Line *line) {
             Token token = tokens.at[close];
             if (token.kind == MARK && strchr("([{", *token.text)) depth++;
             if (token.kind == MARK && strchr(")]}", *token.text) && !--depth) break;
-            sign |= depth == 1 && page_sign(token);
+            sign = sign || (depth == 1 && (page_sign(token) || page_joins(page->program, token)));
         }
         if (close == tokens.length) return; /* said where the sentence is read */
         const char *text = line->text, *in = text + tokens.at[open].at + 1, *end = text + tokens.at[close].at;
@@ -314,6 +327,96 @@ static void page_texts(Page *page, Line *line) {
         else page_text(&n, s, end);
     }
     page_copied(&n, from, from + strlen(from));
+    line->text = n.text.at, line->pieces = n.pieces;
+}
+/* ---- `eˣ`, `2ⁿ⁺¹`, `10⁻²`: letters, digits and signs that are raised are what a phrase takes as raised, `POWER is raised`. They are written
+ * there as what they are, `(2 raised to (n + 1))`. One that a phrase has as a sign of its own, as `²`, is that sign. */
+static const struct { const char *raised, *is; } page_heights[] = {
+    {"⁰", "0"}, {"¹", "1"}, {"²", "2"}, {"³", "3"}, {"⁴", "4"}, {"⁵", "5"}, {"⁶", "6"}, {"⁷", "7"}, {"⁸", "8"}, {"⁹", "9"},
+    {"⁺", "+"}, {"⁻", "-"}, {"⁄", "/"}, {"⁽", "("}, {"⁾", ")"},
+    {"ᵃ", "a"}, {"ᵇ", "b"}, {"ᶜ", "c"}, {"ᵈ", "d"}, {"ᵉ", "e"}, {"ᶠ", "f"}, {"ᵍ", "g"}, {"ʰ", "h"}, {"ⁱ", "i"}, {"ʲ", "j"}, {"ᵏ", "k"}, {"ˡ", "l"}, {"ᵐ", "m"},
+    {"ⁿ", "n"}, {"ᵒ", "o"}, {"ᵖ", "p"}, {"ʳ", "r"}, {"ˢ", "s"}, {"ᵗ", "t"}, {"ᵘ", "u"}, {"ᵛ", "v"}, {"ʷ", "w"}, {"ˣ", "x"}, {"ʸ", "y"}, {"ᶻ", "z"},
+    {"ᵅ", "α"}, {"ᵝ", "β"}, {"ᵞ", "γ"}, {"ᵟ", "δ"}, {"ᶿ", "θ"}, {"ᵠ", "φ"}, {"ᵡ", "χ"}
+};
+static const char *page_height(const char **s) { /* what the raised letter at S is, and S after it; NULL when it is none */
+    if ((unsigned char)**s < 0xC2) return NULL;
+    for (size_t i = 0; i < sizeof page_heights / sizeof *page_heights; i++) {
+        size_t length = strlen(page_heights[i].raised);
+        if (!strncmp(*s, page_heights[i].raised, length)) { *s += length; return page_heights[i].is; }
+    }
+    return NULL;
+}
+static bool page_is_raised(const char *s) { return page_height(&s); }
+/* the first raised letter from FROM on, or TO */
+static const char *page_first_raised(const char *from, const char *to) {
+    while (from < to && ((unsigned char)*from < 0xC2 || !page_is_raised(from))) from++;
+    return from;
+}
+/* the phrase that takes what is raised, and its own words between the two */
+static const char *page_raises(const Program *program) {
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        for (size_t f = 0; f < word->facts.length; f++) {
+            if (strcmp(((const FactKept *)word->facts.at[f])->name, "raised")) continue;
+            const Tokens *pattern = word->patterns.at[0];
+            Text own = {0};
+            for (int p = 1; p + 1 < pattern->length; p++) add(&own, " %s", pattern->at[p].text);
+            return own.at;
+        }
+    }
+    return NULL;
+}
+/* what FROM..TO, all raised, is when it is not: a number right before a letter is times it, and a letter is the place of the word when it has one so */
+static const char *page_lowered(const Page *page, const char *from, const char *to) {
+    Text text = {0};
+    char last = 0;
+    while (from < to) {
+        const char *is = page_height(&from);
+        bool digit = *is >= '0' && *is <= '9', letter = !digit && !strchr("+-/()", *is), number = last >= '0' && last <= '9';
+        bool value = number || last == ')' || last == 'a';
+        if ((value && letter && last != 'a') || (value && *is == '(')) add(&text, " * ");
+        if (*is == '-' && !value) { /* `⁻²` is a number, `⁻ˣ` is 0 less x */
+            const char *after = from, *next = from < to ? page_height(&after) : "";
+            add(&text, *next >= '0' && *next <= '9' ? "-" : "0 - ");
+        } else if (strchr("+-/", *is)) add(&text, " %s ", is);
+        else if (letter && !is[1] && last != 'a' && page_has_place(page->header, (char)(*is - 'a' + 'A'))) add(&text, "%c", *is - 'a' + 'A');
+        else add(&text, "%s", is);
+        last = letter ? 'a' : *is;
+    }
+    return text.at;
+}
+static void page_raised(Page *page, Line *line) {
+    const char *own = NULL;
+    if (!*page_first_raised(line->text, line->text + strlen(line->text)) || !(own = page_raises(page->program))) return;
+    List old = line->pieces;
+    Naming n = {.page = page, .line = line, .old = &old, .start = line->text};
+    Tokens tokens = tokens_of(line, line->text);
+    const char *done = line->text;
+    for (int t = 0; t < tokens.length; t++) {
+        const Token *token = &tokens.at[t];
+        const char *begins = line->text + token->at, *ends = begins + token->length, *from = page_first_raised(begins, ends);
+        if (token->kind == STRING || begins < done) continue;
+        if (from == ends) continue;
+        const char *to = from;
+        while (page_height(&to)) {}
+        if (token->kind == SIGN && from == begins && to == ends) continue; /* `x²`, a sign a phrase has */
+        int base = t; /* what is raised: what stands right before it, a name, a number or brackets */
+        if (from == begins) {
+            if (!t || line->text + tokens.at[t - 1].at + tokens.at[t - 1].length != begins) continue;
+            base = t;
+            int depth = 0;
+            do {
+                base--;
+                if (tokens.at[base].kind == MARK) depth += strchr(")]", *tokens.at[base].text) ? 1 : strchr("([", *tokens.at[base].text) ? -1 : 0;
+            } while (depth > 0 && base);
+        }
+        const char *what = line->text + tokens.at[base].at;
+        if (what < done) continue;
+        page_copied(&n, done, what), page_bracket(&n, what, "("), page_copied(&n, what, from);
+        page_bracket(&n, from, form("%s (", own)), page_bracket(&n, from, page_lowered(page, from, to)), page_bracket(&n, from, "))");
+        done = to;
+    }
+    page_copied(&n, done, done + strlen(done));
     line->text = n.text.at, line->pieces = n.pieces;
 }
 static void page_put(Naming *n, const char *from, const char *to) {

@@ -12,6 +12,7 @@
 #include "read/limits.c"    /* a number that no place takes: `REST is less than 100` */
 #include "read/phrases.c"   /* the groupings of a line, by the words it may say */
 #include "read/each.c"      /* `the value of each card in hand that is red` */
+#include "read/own.c"       /* `∫ x² dx from 0 to 3`: a name that is one only in a part of its phrase */
 #include "read/alike.c"     /* two words written alike, and which one is meant */
 #include "read/names.c"     /* the names that lines set */
 #include "read/before.c"    /* `it did not work?`, `until it ...` */

@@ -1,0 +1,7 @@
+Say ∫ x² + y dx from 0 to 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/formulas
+    lib/math

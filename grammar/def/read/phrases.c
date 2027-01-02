@@ -131,6 +131,7 @@ static void places_of(Reading *r, Word *word, const Tokens *pattern, int p, int 
 /* What a sign that is a place says in a line: with `ⁿ is N`, `ⁿ` is the place N of the def the line is in, or
  * else the name `n`; NULL when neither is set. */
 static const char *named_by_sign(Reading *r, const char *name) {
+    each(Brought, own, &r->own) if (!strcasecmp(own->name, name)) return own->thing;
     if (variable_of(r, name) >= 0) return name;
     char *small = (char *)copy(name, strlen(name));
     for (char *c = small; *c; c++) *c = (char)tolower((unsigned char)*c);
@@ -166,13 +167,14 @@ static bool reads_each(const Word *word) {
     const Tokens *p = word->patterns.length ? word->patterns.at[0] : NULL;
     return p && p->length > 3 && is(p->at[1], "of") && is(p->at[2], "each") && word->does == CCODE;
 }
-/* What a line asks of every word there is, kept for each: the letters its phrases have, `asks_before` and `repeats_before`. */
-typedef struct { size_t phrases, versions; unsigned long long *own; bool asks, repeats; } Met;
+/* What a line asks of every word there is, kept for each: the letters its phrases have, `asks_before`, `repeats_before` and `owns_name`. */
+typedef struct { size_t phrases, versions; unsigned long long *own; bool asks, repeats, owns; } Met;
 static struct {
     const Program *of;
     List words;              /* of Met */
     size_t settled;          /* the words before this one are read, and stay as they are */
     List asking, repeating;  /* of Word: those of them that speak of the line before */
+    List owning;             /* and those with a name of their own */
 } met;
 static void meet(const Program *program) { if (met.of != program) memset(&met, 0, sizeof met), met.of = program; }
 /* a bit for a word as written: a text without the bit has not the word */
@@ -188,7 +190,7 @@ static const Met *met_word(const Program *program, size_t number) {
     const Word *word = program->words.at[number];
     if (known->own && known->phrases == word->patterns.length && known->versions == word->versions.length) return known;
     known->phrases = word->patterns.length, known->versions = word->versions.length;
-    known->asks = asks_before(word), known->repeats = repeats_before(word);
+    known->asks = asks_before(word), known->repeats = repeats_before(word), known->owns = has_fact(word, "own name");
     known->own = take(known->phrases * sizeof *known->own);
     for (size_t k = 0; k < known->phrases; k++) {
         const Tokens *pattern = word->patterns.at[k];
@@ -196,20 +198,23 @@ static const Met *met_word(const Program *program, size_t number) {
     }
     return known;
 }
-/* the words that ask about the line before, or do it again: a line has few of them to try */
-static List speaking_of_before(const Program *program, bool again) {
+typedef enum { ASKS, REPEATS, OWNS } Speaks;
+static bool speaks(const Met *known, Speaks how) { return how == ASKS ? known->asks : how == REPEATS ? known->repeats : known->owns; }
+/* the words that ask about the line before, or do it again, or have a name of their own: a line has few of them to try */
+static List speaking(const Program *program, Speaks how) {
     const List *words = &program->words;
     meet(program);
     for (; met.settled < words->length && !((Word *)words->at[met.settled])->unwritten; met.settled++) {
         const Met *known = met_word(program, met.settled);
         if (known->asks) push(&met.asking, words->at[met.settled]);
         if (known->repeats) push(&met.repeating, words->at[met.settled]);
+        if (known->owns) push(&met.owning, words->at[met.settled]);
     }
-    const List *kept = again ? &met.repeating : &met.asking;
+    const List *kept = how == ASKS ? &met.asking : how == REPEATS ? &met.repeating : &met.owning;
     if (met.settled == words->length) return *kept;
     List all = {0};
     each(Word, word, kept) push(&all, word);
-    for (size_t w = met.settled; w < words->length; w++) if (again ? met_word(program, w)->repeats : met_word(program, w)->asks) push(&all, words->at[w]);
+    for (size_t w = met.settled; w < words->length; w++) if (speaks(met_word(program, w), how)) push(&all, words->at[w]);
     return all;
 }
 /* a phrase of WORD as a line says it: `it did not work?`, without the place that is the line before */
@@ -342,7 +347,7 @@ static void look(Reading *r) {
             unsigned long long lacks = known->own[k] & ~said;
             if (!lacks || (missed && !(lacks & (lacks - 1)))) may = has_words(r, word->patterns.at[k], missed); /* a bit it lacks is a word or more */
         }
-        if (!may || !sees(r->line, word) || known->asks || known->repeats || said_before(r, i) || reads_each(word)) continue;
+        if (!may || !sees(r->line, word) || known->asks || known->repeats || known->owns || said_before(r, i) || reads_each(word)) continue;
         const char *clash;
         Sayable *sayable = take(sizeof *sayable);
         *sayable = (Sayable){word, i, as_seen(r->line->source, word, &clash).naming};
@@ -630,6 +635,7 @@ static List *readings(Reading *r, int from, int to) {
     if (comma > from) phrases(r, from, to, false, comma, out);
     if (!out->length) phrases(r, from, to, false, -1, out);
     one_for_each(r, from, to, out);
+    if (comma <= from || !out->length) with_own_name(r, from, to, out);
     return out;
 }
 static Node *built(Reading *r, Alt *alt) {
@@ -644,7 +650,10 @@ static Node *built(Reading *r, Alt *alt) {
             for (size_t i = 0; i < alt->items.length; i++) n->at[i] = built(r, alt->items.at[i]);
         } else {
             n = node(alt->what, alt->text, 0);
-            if (alt->what == VARIABLE) n->variable = variable_of(r, alt->text);
+            if (alt->what == VARIABLE) {
+                n->variable = variable_of(r, alt->text);
+                if (n->variable >= 0) n->text = name_written(r->scope, n->variable);
+            }
         }
     } else {
         n = node(alt->what, NULL, alt->word->takes);

@@ -1,0 +1,7 @@
+Say ∫ (∫ x dx from 0 to 2) dx from 0 to 1.
+
+resources
+    lib/grammar
+    lib/console
+    lib/formulas
+    lib/math

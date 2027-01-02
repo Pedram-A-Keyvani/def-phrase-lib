@@ -1,0 +1,3 @@
+error-area-ends.def, line 1: a part is left out here: it is written as `∫ FORMULA d NAME from LOW to HIGH`
+    say ∫ x² dx
+        ^

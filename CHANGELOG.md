@@ -2,6 +2,27 @@
 
 The newest first. The benchmarks are those of [def-phrase-sample](https://github.com/Pedram-A-Keyvani/def-phrase-sample/blob/main/benchmarks/README.md).
 
+## Next
+
+- **Integrals, limits, derivatives and sums**, in `formulas`, as mathematics writes them, each with a name of its own:
+
+  ```
+  Say ∫ x² dx from 0 to 3.
+  Say ∫ 1 ÷ x² dx from 1 to ∞.
+  Say lim sin x ÷ x as x → 0.
+  Say d/dx x³ at 2.
+  Say ∑ 1 ÷ 2ᵏ for k from 1 to 20.
+  ```
+
+  An integral has about 11 digits after a few hundred places of its formula. One that does not settle on a number is an error, and so is a limit that
+  is another one from each side.
+- **Powers are raised**: `eˣ`, `2ⁿ⁺¹`, `10⁻²`, `27¹⁄³`. Before, it was `xⁿ` alone. With them, `e`, `exp`, `sin`, `cos`, `tan` and `ln`, and `-NUMBER`.
+- In `math`: `the sine of ANGLE`, `the cosine`, `the tangent`, `the natural logarithm of NUMBER` and `the exponential of POWER`.
+- **Fractions are worked out nearly four times as fast**: 100,000 rounds of a loop with a root take 35 million instructions, not 123 million. A
+  fraction past 64 bits stays one, `1e+20`, where it was an error, and so one of 2^52 or more is shown as a fraction, `1e+16`.
+- **A word can bring a name of its own**, `NAME is a name only in PLACE`, and take what is raised, `POWER is raised`: flags, for any library. They need
+  def-phrase v0.67.0.
+
 ## 2027-01-01, later: fetch is new, v0.1.0; things v0.10.0, system v0.5.0, web v0.6.0, grammar v0.12.0
 
 - **A thing may have its parts under it**, in `things`, a sentence for each, and a thing in a thing in the same way:
