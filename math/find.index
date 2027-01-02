@@ -98,7 +98,7 @@ description The power of `e`, 2.71828..., that is NUMBER: NUMBER is more than 0.
 example the natural logarithm of 1 → 0
 
 phrase the exponential of POWER
-description The number `e`, 2.71828..., times itself POWER times: it grows as fast as it is big. A result too big for 64 bits stops with an error.
+description The number `e`, 2.71828..., times itself POWER times: it grows as fast as it is big. A result too large for a number is an error.
 example the exponential of 0 → 1
 
 phrase half of NUMBER

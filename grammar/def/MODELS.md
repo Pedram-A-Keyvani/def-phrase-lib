@@ -271,10 +271,12 @@ def area of SIZE
   |---|---|
   | `∑ n² for n from 1 to 10` | a sum |
   | `∫ x² dx from 0 to 3`, `∫ 1 ÷ x² dx from 1 to ∞` | an integral: the area between the two |
-  | `lim sin x ÷ x as x → 0`, `as n → ∞` | a limit |
-  | `d/dx x³ at 2` | a derivative: how steep it is there |
+  | `lim sin x ÷ x as x → 0`, `as n → ∞` | a limit, which can be `∞` |
+  | `d/dx x³ at 2`, `d/dx ln x at ∞` | a derivative: how steep it is there |
 
-  Each is a number, worked out with about 11 digits. One that has none, as `∫ 1 ÷ x dx from 0 to 1`, is an error.
+  Integrals and limits have about 11 digits. A derivative is exact where each word of the formula has a rule, as those of `lib/math` and defs of
+  one line do. One that has no number, as `∫ 1 ÷ x dx from 0 to 1`, is an error.
+- **`∞` is a value**, more than every number: `Best is ∞`, `5 ÷ ∞` is 0, `∞ + 1` is `∞`. `∞ - ∞`, `∞ ÷ ∞` and `0 × ∞` are errors, as they could be anything.
 - A sign right beside a place, like `²` in `def NUMBER²`, is part of the phrase; with the flag `ⁿ is N`, `ⁿ` is the
   place N, and a line says it with the name `n`. A name may have any
   sign in it: `x² is 3`. Where `x` is a name too, `x²` in a line can mean

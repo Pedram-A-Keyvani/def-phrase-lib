@@ -82,7 +82,7 @@ static void reading_remembers(void) {
     remember(&met, sizeof met);
     remember(&names_known, sizeof names_known), remember(&known_namers, sizeof known_namers), remember(&preferred, sizeof preferred), remember(&loose, sizeof loose), remember(&ends_near, sizeof ends_near), remember(&joined, sizeof joined);
     remember(&no_lines_needed, sizeof no_lines_needed), remember(&unchosen, sizeof unchosen), remember(&program_of_tie, sizeof program_of_tie);
-    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&bodies, sizeof bodies), remember(&limited, sizeof limited), remember(&limits_off, sizeof limits_off), remember(&choosing, sizeof choosing);
+    remember(&once, sizeof once), remember(&givers, sizeof givers), remember(&signs, sizeof signs), remember(&bodies, sizeof bodies), remember(&slopes, sizeof slopes), remember(&limited, sizeof limited), remember(&limits_off, sizeof limits_off), remember(&choosing, sizeof choosing);
 }
 typedef struct { Program *program; const Scope *scope; const Line *line; const char *text; bool block; } Trying;
 static const char *read_line(void *given) {

@@ -67,7 +67,10 @@ machine NUMBER whole if it can be
         c calls it dl_tidy.
         Only in this chapter.
     given float, gives int or float
-        if (!(NUMBER > -0x1p52 && NUMBER < 0x1p52)) return dl_float(NUMBER);
+        if (!(NUMBER > -0x1p52 && NUMBER < 0x1p52)) {
+            if (NUMBER != NUMBER) dl_error(where, "this has no answer: say what it comes from as a limit, with `lim`"); /* as the sine of ∞ */
+            return dl_float(NUMBER);
+        }
         int64_t whole = (int64_t)NUMBER;
         return (double)whole == NUMBER ? dl_int(whole) : dl_float(NUMBER);
 

@@ -15,7 +15,10 @@ The newest first. The benchmarks are those of [def-phrase-sample](https://github
   ```
 
   An integral has about 11 digits after a few hundred places of its formula. One that does not settle on a number is an error, and so is a limit that
-  is another one from each side.
+  is another one from each side. A derivative is exact: it is told by the rules of calculus, and is a limit only where a word has no rule.
+- **`∞` is a value**, more than every number, in `formulas`: `Best is ∞`, `5 ÷ ∞` is 0, and `lim x² as x → ∞` is `∞`. A sum can go to it: `∑ 1 ÷ 2ᵏ for k from 0 to ∞` is 2. `∞ - ∞` and its like are errors,
+  and so is a number too large to hold: it does not become `∞`.
+- **A word can say how fast it grows**, for `d/dx`: `Its slope is the cosine of ANGLE * the slope of ANGLE`. A def of one line needs no such line.
 - **Powers are raised**: `eˣ`, `2ⁿ⁺¹`, `10⁻²`, `27¹⁄³`. Before, it was `xⁿ` alone. With them, `e`, `exp`, `sin`, `cos`, `tan` and `ln`, and `-NUMBER`.
 - In `math`: `the sine of ANGLE`, `the cosine`, `the tangent`, `the natural logarithm of NUMBER` and `the exponential of POWER`.
 - **Fractions are worked out nearly four times as fast**: 100,000 rounds of a loop with a root take 35 million instructions, not 123 million. A

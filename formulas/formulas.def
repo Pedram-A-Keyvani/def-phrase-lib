@@ -178,21 +178,28 @@ def ∑NUMBERS
     Proofs:
     The result is a number.
 
-FORMULA for each whole number NAME from FIRST to LAST, added together, written as in mathematics. NAME is a name in FORMULA alone.
+FORMULA for each whole number NAME from FIRST to LAST, added together, written as in mathematics. NAME is a name in FORMULA alone. With `∞` for
+LAST it is what the sum comes to, looked at after 8 of them, 16, 32 and so on, up to 4 million.
 Example: ∑ n² for n from 1 to 10
          → 385
-----------------------------------------------------------------------------------------------------------------------------------
+Example: ∑ 1 ÷ 2ᵏ for k from 0 to ∞
+         → 2
+-----------------------------------------------------------------------------------------------------------------------------------------------
 machine ∑ FORMULA for NAME from FIRST to LAST
         NAME is a name only in FORMULA.
     given value, value, value, value, gives int or float
         dl_value first = dl_number(FIRST, where), last = dl_number(LAST, where), sum = dl_int(0);
-        if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "∑ goes from a whole number to a whole number");
-        for (int64_t n = first.as.i; n <= last.as.i; n++) {
+        bool endless = last.tag == DL_FLOAT && last.as.f == INFINITY;
+        if (first.tag != DL_INT || (last.tag != DL_INT && !endless)) dl_error(where, "∑ goes from a whole number to a whole number, or to ∞");
+        int64_t to = endless ? INT64_MAX : last.as.i;
+        dl_series series = {.limit = dl_limit_at(INFINITY)};
+        for (int64_t n = first.as.i; n <= to; n++) {
             SET(NAME, dl_int(n));
+            if (endless) dl_wide = true;
             dl_value one = FORMULA, more = dl_number(one, where);
             dl_drop(one);
             sum = dl_arithmetic(sum, more, '+', where);
-            if (n == INT64_MAX) break;
+            if (n == INT64_MAX || (endless && dl_series_ends(&series, &sum, dl_real(more, where), where))) break;
         }
         GIVE(sum);
     Proofs:
@@ -201,14 +208,14 @@ machine ∑ FORMULA for NAME from FIRST to LAST
     LAST >= NAME.
 
 The integral of FORMULA, the area under it, as NAME goes from LOW to HIGH, written as in mathematics: what is below 0 counts as less.
-NAME is a name in FORMULA alone, and `∞` or `-∞` can be where it goes from or to. It is worked out at places between the two, and then at twice as many, until it stays the
+NAME is a name in FORMULA alone, and it can go from `-∞` or to `∞`. It is worked out at places between the two, and then at twice as many, until it stays the
 same, and is given with the digits that are sure, 11 to 14 as a rule. When it does not settle, as for `1 ÷ x` from 0 to 1, that is an error; but a narrow
 peak can be missed between two places: say such a one as a sum of two, up to there and from there.
 Example: ∫ x² dx from 0 to 3
          → 9
 Example: ∫ e⁻ˣ dx from 0 to ∞
          → 1
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
 machine ∫ FORMULA d NAME from LOW to HIGH
         NAME is a name only in FORMULA.
     given value, value, value, value, gives int or float
@@ -219,50 +226,10 @@ machine ∫ FORMULA d NAME from LOW to HIGH
             dl_area_adds(&area, dl_real(height, where));
             dl_drop(height);
         }
-        GIVE(dl_tidy(area.sum, where));
+        GIVE(dl_tidy(area.back ? -area.sum : area.sum, where));
     Proofs:
     NAME > LOW when HIGH >= LOW.
     HIGH > NAME when HIGH >= LOW.
-
-machine ∫ FORMULA d NAME from LOW to ∞
-        NAME is a name only in FORMULA.
-    given value, value, value, gives int or float
-        dl_area area = dl_area_between(dl_real(LOW, where), INFINITY);
-        while (dl_area_goes_on(&area, where)) {
-            SET(NAME, dl_float(area.x));
-            dl_value height = FORMULA;
-            dl_area_adds(&area, dl_real(height, where));
-            dl_drop(height);
-        }
-        GIVE(dl_tidy(area.sum, where));
-    Proofs:
-    NAME > LOW.
-
-machine ∫ FORMULA d NAME from -∞ to HIGH
-        NAME is a name only in FORMULA.
-    given value, value, value, gives int or float
-        dl_area area = dl_area_between(-INFINITY, dl_real(HIGH, where));
-        while (dl_area_goes_on(&area, where)) {
-            SET(NAME, dl_float(area.x));
-            dl_value height = FORMULA;
-            dl_area_adds(&area, dl_real(height, where));
-            dl_drop(height);
-        }
-        GIVE(dl_tidy(area.sum, where));
-    Proofs:
-    HIGH > NAME.
-
-machine ∫ FORMULA d NAME from -∞ to ∞
-        NAME is a name only in FORMULA.
-    given value, value, gives int or float
-        dl_area area = dl_area_between(-INFINITY, INFINITY);
-        while (dl_area_goes_on(&area, where)) {
-            SET(NAME, dl_float(area.x));
-            dl_value height = FORMULA;
-            dl_area_adds(&area, dl_real(height, where));
-            dl_drop(height);
-        }
-        GIVE(dl_tidy(area.sum, where));
 
 How an area is worked out: in pieces, first one, and a piece that does not settle is split in two, so what is left of a corner or a jump gets
 ever smaller. In a piece (the tanh-sinh method) the places come closer and closer to both ends, and never to an end itself, so what is added
@@ -274,18 +241,17 @@ shared c
         dl_piece left[64]; int pieces, tried; /* the last one is being worked out */
         double x, weight, sum, lost, size, first, last, was, step; int at, round, rounds;
         double total, whole, doubt;
+        bool back, wide; /* back: from the larger to the smaller: the other way around, and less */
     } dl_area;
     static void dl_area_starts(dl_area *a) {
         a->sum = a->lost = a->size = a->last = a->was = 0, a->first = -1, a->step = 1, a->at = -8, a->round = 0;
         a->rounds = a->left[a->pieces - 1].deep ? 4 : 6;
     }
     static dl_area dl_area_between(double low, double high) {
-        dl_area a = {.pieces = low != high, .left = {{low, high, 0}}};
+        dl_area a = {.pieces = low != high, .left = {{low < high ? low : high, low < high ? high : low, 0}}, .back = low > high, .wide = dl_wide};
         if (a.pieces) dl_area_starts(&a);
         return a;
     }
-    /* X, or right beside it when it is a large whole number: as a fraction it has no end at 64 bits, as `(x + 1)²` may */
-    static double dl_no_whole(double x) { return fabs(x) > 0x1p26 && x == rint(x) ? nextafter(x, 0) : x; }
     /* where U is: a place in the piece, and how much of the way one there stands for; false at an end */
     static bool dl_area_place(dl_area *a, double u) {
         double way = M_PI_2 * sinh(u), speed = M_PI_2 * cosh(u), low = a->left[a->pieces - 1].low, high = a->left[a->pieces - 1].high;
@@ -295,7 +261,6 @@ shared c
             double c = cosh(way), from_end = (high - low) / 2 * exp(-fabs(way)) / c;
             a->x = way < 0 ? low + from_end : high - from_end, a->weight = (high - low) / 2 * speed / (c * c);
         }
-        a->x = dl_no_whole(a->x);
         return isfinite(a->x) && isfinite(a->weight) && a->weight != 0 && a->x != low && a->x != high;
     }
     static void dl_area_adds(dl_area *a, double height) {
@@ -333,7 +298,7 @@ shared c
     static bool dl_area_goes_on(dl_area *a, const dl_site *where) {
         while (a->pieces) {
             int all = (int)(7 / a->step);
-            while ((a->at += a->round ? 2 : 1) <= all) if (dl_area_place(a, a->at * a->step + 0.0731)) return true; /* beside 0: what is not there in the middle, as `sin x ÷ x` */
+            while ((a->at += a->round ? 2 : 1) <= all) if (dl_area_place(a, a->at * a->step + 0.0731)) return dl_wide = true; /* beside 0: what is not there in the middle, as `sin x ÷ x` */
             double now = a->sum * a->step, size = a->size * a->step;
             double ends = (a->first > 0 ? a->first : 0) + a->last; /* what is past the ends is about as much as what is at them */
             double off = isfinite(size) ? fabs(now - a->was) + ends : INFINITY;
@@ -344,12 +309,14 @@ shared c
         }
         double sure = a->doubt > 0 ? -log10(a->doubt / a->whole) : 14;
         a->sum = dl_with_digits(a->total, a->whole, sure > 14 ? 14 : (int)sure);
+        dl_wide = a->wide;
         return false;
     }
 
 The limit of FORMULA, what it comes to as NAME comes ever nearer to PLACE, written as in mathematics. NAME is a name in FORMULA alone, and PLACE can be `∞` or `-∞`.
 It comes from both sides, and they have to agree; a side where the formula is not there, as `√x` below 0, is left out. It is right to about
-10 digits, and given with those. When it comes to nothing, as `1 ÷ x` at 0, that is an error.
+10 digits, and given with those. What grows without end has the limit `∞`. What settles nowhere, as `sin x` at `∞`, and what goes one way from below and
+another from above, as `1 ÷ x` at 0, has none: that is an error.
 Example: lim sin x ÷ x as x → 0
          → 1
 Example: lim (2 × n + 1) ÷ n as n → ∞
@@ -368,42 +335,18 @@ machine lim FORMULA as NAME → PLACE
         }
         GIVE(dl_tidy(limit.value, where));
 
-machine lim FORMULA as NAME → ∞
-        NAME is a name only in FORMULA.
-    given value, value, gives int or float
-        dl_limit limit = dl_limit_at(INFINITY);
-        while (dl_limit_goes_on(&limit, where)) {
-            SET(NAME, dl_float(limit.x));
-            if (!limit.sure && !TRY(FORMULA)) { dl_limit_misses(&limit); continue; } /* not there, as `√x` below 0 */
-            dl_value one = FORMULA;
-            dl_limit_has(&limit, dl_real(one, where));
-            dl_drop(one);
-        }
-        GIVE(dl_tidy(limit.value, where));
-
-machine lim FORMULA as NAME → -∞
-        NAME is a name only in FORMULA.
-    given value, value, gives int or float
-        dl_limit limit = dl_limit_at(-INFINITY);
-        while (dl_limit_goes_on(&limit, where)) {
-            SET(NAME, dl_float(limit.x));
-            if (!limit.sure && !TRY(FORMULA)) { dl_limit_misses(&limit); continue; } /* not there, as `√x` below 0 */
-            dl_value one = FORMULA;
-            dl_limit_has(&limit, dl_real(one, where));
-            dl_drop(one);
-        }
-        GIVE(dl_tidy(limit.value, where));
-
 How fast FORMULA grows where NAME is PLACE, its derivative there, written as in mathematics. It is the limit of how much FORMULA grows from
-PLACE to a place beside it, for each step there: `(f(x + h) - f(x)) ÷ h` as `h → 0`. As for any limit, both sides have to agree, so `|x|` has none at 0.
+PLACE to a place beside it, for each step there: `(f(x + h) - f(x)) ÷ h` as `h → 0`. The rules of calculus tell it when they can, and then it is exact. As for any limit, both sides have to agree, so `|x|` has none at 0.
 NAME is a name in FORMULA alone.
 Example: d/dx x³ at 2
          → 12
---------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 machine d/d NAME FORMULA at PLACE
         NAME is a name only in FORMULA.
+        The slope of FORMULA is tried first.
     given value, value, value, gives int or float
         double at = dl_real(PLACE, where);
+        if (isinf(at)) dl_error(where, "no rule tells how fast this formula grows, so it is not known at ∞");
         SET(NAME, dl_float(at));
         dl_value here = FORMULA;
         double height = dl_real(here, where);
@@ -418,23 +361,51 @@ machine d/d NAME FORMULA at PLACE
         }
         GIVE(dl_tidy(limit.value, where));
 
+FORMULA's slope is told by the rules of calculus, as SLOPE, when each word in FORMULA has one: then it is exact, and where SLOPE is not there, as
+of `|x|` at 0, it is OTHER, which is the limit. At `∞` it is what SLOPE comes to.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+machine FORMULA growing by SLOPE where NAME is PLACE or else OTHER
+        Only in this chapter.
+        FORMULA is worked out later.
+        NAME is a name only in FORMULA.
+        SLOPE is that slope or OTHER.
+    given value, value, value, value, value, gives int or float
+        double at = dl_real(PLACE, where);
+        if (isinf(at)) {
+            dl_limit limit = dl_limit_at(at);
+            while (dl_limit_goes_on(&limit, where)) {
+                SET(NAME, dl_float(limit.x));
+                if (!limit.sure && !TRY(SLOPE)) { dl_limit_misses(&limit); continue; }
+                dl_value one = SLOPE;
+                dl_limit_has(&limit, dl_real(one, where));
+                dl_drop(one);
+            }
+            GIVE(dl_tidy(limit.value, where));
+        } else {
+            SET(NAME, dl_float(at));
+            dl_value slope = TRY(FORMULA) && TRY(SLOPE) ? SLOPE : OTHER;
+            GIVE(dl_number(slope, where));
+        }
+
 How a limit comes nearer: each step is half as far, and from the last few the one at no distance is worked out (Richardson's way). It is found when
-that stays the same. What nears as `√x` does is found from how each step gets shorter (Aitken's way). `side` is 1 from above and -1 from below, and a limit at no end has one side.
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+that stays the same. What nears as `√x` does is found from how each step gets shorter (Aitken's way). `side` is 1 from above and -1 from below, and a limit at no end has one side. What grows, and by no less at each step, goes to no end.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 shared c
-    typedef struct { double at, far, x, value, size, row[6], was[2], curve, found; int side, steps, had, same, alike, sides; bool sure, seen; } dl_limit;
+    typedef struct { double at, far, x, value, size, row[6], was[2], curve, found; int side, steps, had, same, alike, grown, sides; bool sure, seen, wide; } dl_limit;
     static dl_limit dl_limit_at(double at) {
         double far = isinf(at) ? 0.125 : at == 0 ? 0.125 : fabs(at) / 8;
-        return (dl_limit){.at = at, .far = far, .side = at < 0 && isinf(at) ? -1 : 1};
+        return (dl_limit){.at = at, .far = far, .side = at < 0 && isinf(at) ? -1 : 1, .wide = dl_wide};
     }
-    static void dl_limit_misses(dl_limit *l) { l->had = l->same = l->alike = 0, l->size = 0; }
+    static void dl_limit_misses(dl_limit *l) { l->had = l->same = l->alike = l->grown = 0, l->size = 0; }
     static void dl_limit_has(dl_limit *l, double value) {
+        if (isinf(value)) { l->grown = value == l->was[0] || l->grown ? l->grown + 1 : 1, l->same = l->alike = 0, l->was[0] = value, l->sure = l->seen = true, l->had++; return; }
         double row[6] = {value}, power = 2, last = l->had ? l->row[l->had < 6 ? l->had - 1 : 5] : 0;
         int long_ = l->had < 5 ? l->had : 5;
         for (int i = 1; i <= long_; i++, power *= 2) row[i] = (row[i - 1] * power - l->row[i - 1]) / (power - 1);
         l->size = l->had && l->size > fabs(value) ? l->size : fabs(value);
         l->same = l->had && fabs(row[long_] - last) <= 1e-10 * l->size ? l->same + 1 : 0;
         double step = value - l->was[0], before = l->was[0] - l->was[1], turn = step - before;
+        l->grown = l->had > 1 && step * before > 0 && fabs(step) > 0.999 * fabs(before) ? l->grown + 1 : 0;
         bool shorter = l->had > 1 && step != 0 && fabs(step) < 0.95 * fabs(before);
         double curve = shorter ? value - step * step / turn : 0;
         l->alike = shorter && l->alike && fabs(curve - l->curve) <= 1e-10 * l->size ? l->alike + 1 : shorter;
@@ -442,24 +413,65 @@ shared c
         l->found = l->same == 3 ? row[long_] : curve;
         memcpy(l->row, row, sizeof row), l->had++, l->sure = l->seen = true;
     }
+    static const char *dl_said_short(double number, char said[40]) {
+        snprintf(said, 40, "%.10g", number);
+        return isfinite(number) ? said : number < 0 ? "-∞" : "∞";
+    }
     static bool dl_limit_goes_on(dl_limit *l, const dl_site *where) {
-        bool found = l->same == 3 || l->alike == 4, over = l->steps == 44;
+        char said[2][40];
+        bool over = l->steps == 44, no_end = over && l->grown >= 12, found = no_end || l->same == 3 || l->alike == 4;
+        if (no_end) l->found = l->was[0] < 0 ? -INFINITY : INFINITY;
         if (found) {
             double value = dl_with_digits(l->found, l->size, 10);
-            if (l->sides++ && fabs(value - l->value) > 1e-8 * (l->size > fabs(l->value) ? l->size : fabs(l->value)))
-                dl_error(where, "there is no limit here: from below it is %.10g, and from above %.10g", value, l->value);
+            if (l->sides++ && value != l->value && !(fabs(value - l->value) <= 1e-8 * (l->size > fabs(l->value) ? l->size : fabs(l->value)) && isfinite(l->value)))
+                dl_error(where, "there is no limit here: from below it is %s, and from above %s", dl_said_short(value, said[0]), dl_said_short(l->value, said[1]));
             if (l->sides == 1) l->value = value;
         }
         if (over && !found && !l->seen && (l->side < 0 || isinf(l->at))) { l->sure = true, l->steps--; return true; } /* and now its own error says why */
         if (over && !found && l->had) dl_error(where, "there is no limit here: it does not settle on a number");
         if (found || over) {
-            if (l->side < 0 || isinf(l->at)) return false;
-            *l = (dl_limit){.at = l->at, .far = dl_limit_at(l->at).far, .value = l->value, .sides = l->sides, .seen = l->seen, .side = -1};
+            if (l->side < 0 || isinf(l->at)) { dl_wide = l->wide; return false; }
+            *l = (dl_limit){.wide = l->wide, .at = l->at, .far = dl_limit_at(l->at).far, .value = l->value, .sides = l->sides, .seen = l->seen, .side = -1};
         }
         double far = ldexp(l->far, -l->steps++);
         l->x = isinf(l->at) ? l->side / far : l->at + l->side * far;
+        dl_wide = true;
         return true;
     }
+
+A sum to no end has the limit of the sums so far, when what is added gets ever smaller: `1 - 1 + 1 - 1 ...` has none.
+---------------------------------------------------------------------------------------------------------------------
+shared c
+    typedef struct { dl_limit limit; int64_t added; double was, last; int tiny; } dl_series;
+    static bool dl_series_ends(dl_series *s, dl_value *sum, double more, const dl_site *where) {
+        dl_limit *l = &s->limit;
+        double so_far = dl_real(*sum, where);
+        s->tiny = more != 0 && fabs(more) < 0.95 * s->last && fabs(more) <= 1e-16 * fabs(so_far) ? s->tiny + 1 : 0, s->last = fabs(more);
+        if (s->tiny == 3) { *sum = dl_tidy(dl_with_digits(so_far, fabs(so_far), 14), where), dl_wide = l->wide; return true; } /* as `1 ÷ n!` */
+        if (++s->added < 8 || s->added & (s->added - 1)) return false;
+        bool smaller = more == 0 || fabs(more) < 0.9 * s->was, over = s->added == 1 << 22;
+        s->was = fabs(more);
+        dl_limit_has(l, so_far);
+        bool found = smaller && (l->same == 3 || l->alike == 4), no_end = over && l->grown >= 12;
+        if (over && !found && !no_end) dl_error(where, "this sum does not settle on a number");
+        if (found) *sum = dl_tidy(dl_with_digits(l->found, l->size, 10), where);
+        if (no_end) *sum = dl_float(l->was[0] < 0 ? -INFINITY : INFINITY);
+        if (found || no_end) dl_wide = l->wide;
+        return found || no_end;
+    }
+
+No end: more than every number, as `-∞` is less than every one. A fraction that goes on for ever has that value, and so `1 ÷ ∞` is 0 and `∞ + 1` is `∞`.
+What could be anything, as `∞ - ∞`, `∞ ÷ ∞` and `0 × ∞`, is an error: say what it comes from as a limit, with `lim`.
+Example: 5 ÷ ∞
+         → 0
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+machine ∞
+    given nothing, gives float
+        return INFINITY;
+    Proofs:
+    ∞ > NUMBER when NUMBER is a whole number.
+    ∞ >= NUMBER.
+    ∞ is a number.
 
 How far it is around a circle that is 1 across.
 Example: π rounded to 2 places

@@ -95,6 +95,16 @@ def VALUE as json
     Proofs:
     The result is a text.
 
+Whether NUMBER is `∞` or `-∞`, which JSON cannot say.
+-----------------------------------------------------
+machine NUMBER has no end
+        Only in this chapter.
+    given int, gives bool
+        (void)NUMBER;
+        return false;
+    given value, gives bool
+        return NUMBER.tag == DL_FLOAT && isinf(NUMBER.as.f);
+
 VALUE as JSON, added to the end of the text OUT: a list or a table in it is added to the same
 text.
 ---------------------------------------------------------------------------------------------
@@ -123,6 +133,7 @@ def add the json of VALUE to the end of OUT
         Add "true" if VALUE otherwise "false" to the end of OUT.
         Finish.
     VALUE is a number?
+        VALUE has no end? Give up because "json has no number for " VALUE.
         Add VALUE to the end of OUT.
         Finish.
     VALUE is a table?

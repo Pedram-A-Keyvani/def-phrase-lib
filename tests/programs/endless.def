@@ -1,0 +1,46 @@
+No end, `∞`, is more than every number, and worked with like one where mathematics has an answer.
+=================================================================================================
+
+Best is ∞.
+For each price in [30, 12, 25]:
+    Best is price when price < best.
+Say best. Say ∞. Say -∞. Say [∞, 1]. Say "up to {∞}".
+Say ∞ + 5. Say ∞ × -2. Say 5 ÷ ∞. Say √∞. Say ln ∞. Say exp (-∞). Say ∞ > 9000000000000000000. Say -∞ < 0. Say ∞ = ∞.
+
+What could be anything has no answer.
+-------------------------------------
+Say ∞ - ∞. It did not work? Say the reason.
+Say 0 × ∞. It did not work? Say the reason.
+Say ∞ ÷ ∞. It did not work? Say the reason.
+Say sin ∞. It did not work? Say the reason.
+Say exp 1000. It did not work? Say the reason.
+
+It can be given to a formula by a name.
+---------------------------------------
+End is ∞.
+Say ∫ 1 ÷ x² dx from 1 to end. Say ∫ eˣ dx from 0 to -∞. Say lim 1 ÷ x as x → end.
+
+A limit can have no end.
+------------------------
+Say lim x² as x → ∞. Say lim -x³ as x → ∞. Say lim eˣ as x → ∞. Say lim ln x as x → ∞. Say lim ln x as x → 0. Say lim 1 ÷ x² as x → 0. Say lim x ÷ eˣ as x → ∞.
+Say lim sin x as x → ∞. It did not work? Say the reason.
+Say lim ln (ln x) as x → ∞. It did not work? Say the reason.
+
+A sum can go on without end.
+----------------------------
+Say ∑ 1 ÷ 2ᵏ for k from 0 to ∞. Say ∑ 1 ÷ n! for n from 0 to ∞. Say ∑ 1 ÷ n² for n from 1 to ∞. Say ∑ 4 × (-1)ⁿ ÷ (2 × n + 1) for n from 0 to ∞. Say ∑ 1 ÷ n for n from 1 to ∞.
+Say ∑ (-1)ⁿ for n from 1 to ∞. It did not work? Say the reason.
+
+What is too large is an error again after one.
+----------------------------------------------
+Say exp 1000. It did not work? Say the reason.
+
+resources
+    lib/grammar
+    lib/console
+    lib/comparison
+    lib/errors
+    lib/forms
+    lib/formulas
+    lib/joined
+    lib/math

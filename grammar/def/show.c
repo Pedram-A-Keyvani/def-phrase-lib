@@ -10,12 +10,14 @@
 
 static bool mark(Tokens tokens, int i, const char *text) { return tokens.at[i].kind == MARK && !strcmp(tokens.at[i].text, text); }
 /* a part written in parentheses takes them with it, as far as its word's own range, and what chooses in them: `(1 + 2 from lib/math)` */
+/* NODE as the line says it: a phrase that another stands in for (read/slopes.c) is a place of that one */
+static const Node *as_said(const Node *node) { return node && node->word && has_fact(node->word, "slope else") ? node->at[place_of_fact(node->word, "slope else")] : node; }
 static void widen(Tokens tokens, const Node *inside, int *from, int *to) {
     *from = inside->from, *to = inside->to;
     for (int i = 0; inside->to <= inside->from && inside->what == CALL && i < inside->length; i++) { /* no words of its own: those of its parts */
         int start, end;
         if (!inside->at[i]) continue;
-        widen(tokens, inside->at[i], &start, &end);
+        widen(tokens, as_said(inside->at[i]), &start, &end);
         if (end > start && (*to <= *from || start < *from)) *from = start;
         if (end > *to) *to = end;
     }
@@ -75,6 +77,7 @@ static bool word_before(const Word *word, int n, const char *text) {
     return false;
 }
 static void shown_phrases(const Program *program, const Line *line, Tokens tokens, const Node *node, int *opens, int *closes, bool root, bool print) {
+    node = as_said(node);
     if (!node) return;
     if (node->word && node->to > node->from) {
         char *own = take(tokens.length + 1);
@@ -82,7 +85,7 @@ static void shown_phrases(const Program *program, const Line *line, Tokens token
         Text parts = {0}, fixed = {0};
         int around = -1, first = node->to; /* the place that has all of it, `the price of each item in basket`, and where the first of the others starts */
         for (int i = 0; i < node->length; i++) {
-            const Node *inside = node->at[i];
+            const Node *inside = as_said(node->at[i]);
             int from, to;
             if (!inside) continue;
             widen(tokens, inside, &from, &to);

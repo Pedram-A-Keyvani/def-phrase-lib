@@ -332,6 +332,8 @@ Output: `25`, then `7`
 
 What is under `Proofs:` of NAME holds in HEIGHT. One letter before NAME may have it right beside it: `d NAME` is said `dx`.
 
+**How fast it grows**, for `d/dx` of `lib/formulas`: `Its slope is the cosine of ANGLE * the slope of ANGLE.` under `machine the sine of ANGLE`.
+
 **A step that may go wrong.** `It broke?` is about the sentence before it, as [READING.md](../../READING.md) tells:
 
 ```

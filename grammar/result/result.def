@@ -16,6 +16,14 @@ machine it ends
     given nothing, gives bool
         return true;
 
+How fast FORMULA grows as a name in it does, said in `Its slope is …` of a word, of one of its places.
+------------------------------------------------------------------------------------------------------
+machine the slope of FORMULA
+        is how fast a place grows
+    given value, gives value
+        (void)FORMULA;
+        dl_error(where, "`the slope of` is said only in `Its slope is ...`, of a word");
+
 resources
     machine
     flags

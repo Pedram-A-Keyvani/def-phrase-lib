@@ -112,6 +112,33 @@ statement NAME is a name only in PLACE
         WORD["own name"] is "NAME".
         WORD["own name in"] is "PLACE".
 
+`Its slope is SLOPE`: how fast what the word gives grows, told by its places and `the slope of` each, as calculus has it. `A * B` says
+`Its slope is the slope of A * B + A * the slope of B`. A def whose body is one line needs none: it is worked out from that line.
+--------------------------------------------------------------------------------------------------------------------------------------
+statement its slope is SLOPE
+    hook define WORD
+        WORD["slope"] is "SLOPE".
+
+`is how fast a place grows`: the word that says so in those lines.
+------------------------------------------------------------------
+statement is how fast a place grows
+    hook define WORD
+        WORD["is the slope"] is true.
+
+`The slope of FORMULA is tried first`, for a phrase with a name of its own: when the slope of FORMULA by that name can be told, the word of its
+file with `SLOPE is that slope or OTHER` stands in for it, with SLOPE that slope and OTHER the phrase as it was said. Places called alike are the same.
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+statement the slope of FORMULA is tried first
+    hook define WORD
+        WORD["slope tried"] is "FORMULA".
+
+statement SLOPE is that slope or OTHER
+    hook define WORD
+        add "SLOPE" to WORD["later"].
+        add "OTHER" to WORD["later"].
+        WORD["slope there"] is "SLOPE".
+        WORD["slope else"] is "OTHER".
+
 `QUESTION decides`: when the answer to QUESTION is known while compiling, only the first of the places worked out
 later (yes) or the second (no) is written.
 -----------------------------------------------------------------------------------------------------------------

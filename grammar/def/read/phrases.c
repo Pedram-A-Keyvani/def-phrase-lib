@@ -665,7 +665,7 @@ static Node *built(Reading *r, Alt *alt) {
         n->naming = alt->naming;
     }
     n->from = alt->from, n->to = alt->to;
-    return n;
+    return n->naming && has_fact(n->word, "slope tried") ? with_slope(r, n) : n;
 }
 /* the first words where two readings of the same grouping differ */
 static bool unlike(Alt **a, Alt **b) {

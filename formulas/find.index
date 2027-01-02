@@ -73,30 +73,24 @@ description NUMBERS added together, written as in mathematics.
 example ∑[1, 2, 3] → 6
 
 phrase ∑ FORMULA for NAME from FIRST to LAST
-description FORMULA for each whole number NAME from FIRST to LAST, added together, written as in mathematics. NAME is a name in FORMULA alone.
-example ∑ n² for n from 1 to 10 → 385
+description FORMULA for each whole number NAME from FIRST to LAST, added together, written as in mathematics. NAME is a name in FORMULA alone. With `∞` for LAST it is what the sum comes to, looked at after 8 of them, 16, 32 and so on, up to 4 million.
+example ∑ n² for n from 1 to 10 → 385 Example: ∑ 1 ÷ 2ᵏ for k from 0 to ∞ → 2
 
 phrase ∫ FORMULA d NAME from LOW to HIGH
-description The integral of FORMULA, the area under it, as NAME goes from LOW to HIGH, written as in mathematics: what is below 0 counts as less. NAME is a name in FORMULA alone, and `∞` or `-∞` can be where it goes from or to. It is worked out at places between the two, and then at twice as many, until it stays the same, and is given with the digits that are sure, 11 to 14 as a rule. When it does not settle, as for `1 ÷ x` from 0 to 1, that is an error; but a narrow peak can be missed between two places: say such a one as a sum of two, up to there and from there.
+description The integral of FORMULA, the area under it, as NAME goes from LOW to HIGH, written as in mathematics: what is below 0 counts as less. NAME is a name in FORMULA alone, and it can go from `-∞` or to `∞`. It is worked out at places between the two, and then at twice as many, until it stays the same, and is given with the digits that are sure, 11 to 14 as a rule. When it does not settle, as for `1 ÷ x` from 0 to 1, that is an error; but a narrow peak can be missed between two places: say such a one as a sum of two, up to there and from there.
 example ∫ x² dx from 0 to 3 → 9 Example: ∫ e⁻ˣ dx from 0 to ∞ → 1
 
-phrase ∫ FORMULA d NAME from LOW to ∞
-
-phrase ∫ FORMULA d NAME from - ∞ to HIGH
-
-phrase ∫ FORMULA d NAME from - ∞ to ∞
-
 phrase lim FORMULA as NAME → PLACE
-description The limit of FORMULA, what it comes to as NAME comes ever nearer to PLACE, written as in mathematics. NAME is a name in FORMULA alone, and PLACE can be `∞` or `-∞`. It comes from both sides, and they have to agree; a side where the formula is not there, as `√x` below 0, is left out. It is right to about 10 digits, and given with those. When it comes to nothing, as `1 ÷ x` at 0, that is an error.
+description The limit of FORMULA, what it comes to as NAME comes ever nearer to PLACE, written as in mathematics. NAME is a name in FORMULA alone, and PLACE can be `∞` or `-∞`. It comes from both sides, and they have to agree; a side where the formula is not there, as `√x` below 0, is left out. It is right to about 10 digits, and given with those. What grows without end has the limit `∞`. What settles nowhere, as `sin x` at `∞`, and what goes one way from below and another from above, as `1 ÷ x` at 0, has none: that is an error.
 example lim sin x ÷ x as x → 0 → 1 Example: lim (2 × n + 1) ÷ n as n → ∞ → 2
 
-phrase lim FORMULA as NAME → ∞
-
-phrase lim FORMULA as NAME → - ∞
-
 phrase d / d NAME FORMULA at PLACE
-description How fast FORMULA grows where NAME is PLACE, its derivative there, written as in mathematics. It is the limit of how much FORMULA grows from PLACE to a place beside it, for each step there: `(f(x + h) - f(x)) ÷ h` as `h → 0`. As for any limit, both sides have to agree, so `|x|` has none at 0. NAME is a name in FORMULA alone.
+description How fast FORMULA grows where NAME is PLACE, its derivative there, written as in mathematics. It is the limit of how much FORMULA grows from PLACE to a place beside it, for each step there: `(f(x + h) - f(x)) ÷ h` as `h → 0`. The rules of calculus tell it when they can, and then it is exact. As for any limit, both sides have to agree, so `|x|` has none at 0. NAME is a name in FORMULA alone.
 example d/dx x³ at 2 → 12
+
+phrase ∞
+description No end: more than every number, as `-∞` is less than every one. A fraction that goes on for ever has that value, and so `1 ÷ ∞` is 0 and `∞ + 1` is `∞`. What could be anything, as `∞ - ∞`, `∞ ÷ ∞` and `0 × ∞`, is an error: say what it comes from as a limit, with `lim`.
+example 5 ÷ ∞ → 0
 
 phrase π
 description How far it is around a circle that is 1 across.

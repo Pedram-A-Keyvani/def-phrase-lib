@@ -26,13 +26,13 @@ no end
 0.875
 25
 0
-∑ goes from a whole number to a whole number
+∑ goes from a whole number to a whole number, or to ∞
 1
 2.718281828
 2
 0
 0
-there is no limit here: it does not settle on a number
+there is no limit here: from below it is -∞, and from above ∞
 there is no limit here: from below it is -1, and from above 1
 expected a number, got "a"
 12

@@ -1,0 +1,38 @@
+12
+∞
+-∞
+[∞, 1]
+up to ∞
+∞
+-∞
+0
+∞
+∞
+0
+True
+True
+True
+`∞ - ∞` has no answer: say what it comes from as a limit, with `lim`
+`0 * ∞` has no answer: say what it comes from as a limit, with `lim`
+`∞ / ∞` has no answer: say what it comes from as a limit, with `lim`
+this has no answer: say what it comes from as a limit, with `lim`
+the result is too large for a number
+1
+-1
+0
+∞
+-∞
+∞
+∞
+-∞
+∞
+0
+there is no limit here: it does not settle on a number
+there is no limit here: it does not settle on a number
+2
+2.718281828459
+1.644934067
+3.141592654
+∞
+this sum does not settle on a number
+the result is too large for a number

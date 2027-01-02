@@ -232,7 +232,7 @@ static bool read_where_set(const char *path, const char *name) {
     return read;
 }
 static bool known_fact(const char *name) {
-    static const char *const known[] = {"within", "is a value", "raised", "own name", "own name in"};
+    static const char *const known[] = {"within", "is a value", "raised", "own name", "own name in", "slope", "is the slope", "slope tried", "slope there", "slope else"};
     for (size_t i = 0; i < sizeof known / sizeof *known; i++) if (!strcmp(known[i], name)) return true;
     return false;
 }

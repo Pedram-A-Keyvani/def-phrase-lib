@@ -65,6 +65,7 @@ Example: the absolute value of (3 - 5)
          → 2
 ----------------------------------------------
 def the absolute value of NUMBER
+        Its slope is NUMBER / the absolute value of NUMBER * the slope of NUMBER.
     0 - NUMBER when NUMBER < 0;
     otherwise NUMBER.
     Proofs:
@@ -95,7 +96,7 @@ machine A and B worked out with the sign CODE
         if ((A.tag == DL_FLOAT && (B.tag == DL_FLOAT || B.tag == DL_INT)) || (A.tag == DL_INT && B.tag == DL_FLOAT)) { /* most fractions, in a few steps */
             double p = A.tag == DL_INT ? (double)A.as.i : A.as.f, q = B.tag == DL_INT ? (double)B.as.i : B.as.f;
             double r = CODE == '+' ? p + q : CODE == '-' ? p - q : CODE == '*' ? p * q : p / q;
-            bool exact = fabs(p) < 0x1p53 && fabs(q) < 0x1p53 && (CODE != '/' || q != 0);
+            bool exact = fabs(p) < 0x1p53 && fabs(q) < 0x1p53 && fabs(r) < 0x1p52;
             if (exact) return dl_tidy(r, where);
         }
         dl_value x = dl_number(A, where), y = dl_number(B, where);
@@ -106,18 +107,31 @@ machine A and B worked out with the sign CODE
             int64_t r;
             bool over = CODE == '+' ? __builtin_add_overflow(x.as.i, y.as.i, &r)
                       : CODE == '-' ? __builtin_sub_overflow(x.as.i, y.as.i, &r) : __builtin_mul_overflow(x.as.i, y.as.i, &r);
-            if (over && !fraction) dl_error(where, "the result does not fit in 64 bits");
+            if (over && !fraction && !dl_wide) dl_error(where, "the result does not fit in 64 bits");
             if (!over) return dl_int(r);
         }
         if (CODE == '/' && x.tag == DL_INT && y.tag == DL_INT && y.as.i > 0 && x.as.i % y.as.i == 0) return dl_int(x.as.i / y.as.i); /* as large as it is */
         double p = dl_real(x, where), q = dl_real(y, where);
         if (CODE == '/' && q == 0) dl_error(where, "cannot divide by zero");
-        return dl_tidy(CODE == '+' ? p + q : CODE == '-' ? p - q : CODE == '*' ? p * q : p / q, where);
+        double r = CODE == '+' ? p + q : CODE == '-' ? p - q : CODE == '*' ? p * q : p / q;
+        if (r != r) dl_error(where, "`%s %c %s` has no answer: say what it comes from as a limit, with `lim`", p == 0 ? "0" : p < 0 ? "-∞" : "∞", CODE, q == 0 ? "0" : q < 0 ? "-∞" : "∞");
+        return dl_no_end(r, isfinite(p) && isfinite(q), where);
+
+NUMBER as a number, worked out from others: with no end only when one of those had none, so not ALL of them were finite.
+A limit and an integral look far out, and there what is too large to hold is `∞`.
+------------------------------------------------------------------------------------------------------------------------
+machine NUMBER with no end unless ALL have one
+        c calls it dl_no_end.
+        Only in this chapter.
+    given float, int, gives int or float
+        if (ALL && isinf(NUMBER) && !dl_wide) dl_error(where, "the result is too large for a number");
+        return dl_tidy(NUMBER, where);
 
 A plus B. Whole numbers stay exact; a result too big for 64 bits stops the program. Where the
 compiler sees that it always fits (a count that goes up by one), it writes C's + with no check.
 -----------------------------------------------------------------------------------------------
 machine A + B
+        Its slope is the slope of A + the slope of B.
     given int, int, gives int
         int64_t r;
         if (__builtin_add_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -134,6 +148,7 @@ machine A + B
 A minus B, in the same way.
 ---------------------------
 machine A - B
+        Its slope is the slope of A - the slope of B.
     given int, int, gives int
         int64_t r;
         if (__builtin_sub_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -165,6 +180,7 @@ def NUMBER go down by AMOUNT
 A times B.
 ----------
 machine A * B
+        Its slope is the slope of A * B + A * the slope of B.
     given int, int, gives int
         int64_t r;
         if (__builtin_mul_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -182,6 +198,7 @@ machine A * B
 A divided by B, a fraction if it does not divide exactly: 7 / 2 is 3.5.
 -----------------------------------------------------------------------
 machine A / B
+        Its slope is (the slope of A * B - A * the slope of B) / (B * B).
         Not (B = 0).
     given value, value, gives int or float
         return dl_arithmetic(A, B, '/', where);
@@ -236,6 +253,7 @@ Example: the square root of 25
          → 5
 --------------------------------------------------------------
 machine the square root of NUMBER
+        Its slope is the slope of NUMBER / (2 * the square root of NUMBER).
         NUMBER >= 0.
     given value, gives int or float
         double f = dl_real(NUMBER, where);
@@ -250,6 +268,7 @@ Example: the cube root of 27
          → 3
 ----------------------------------------------------------------
 machine the cube root of NUMBER
+        Its slope is the slope of NUMBER / (3 * the cube root of NUMBER squared).
     given value, gives int or float
         double number = dl_real(NUMBER, where), root = cbrt(number), whole = rint(root);
         return dl_tidy(whole * whole * whole == number ? whole : root, where);
@@ -279,6 +298,8 @@ Example: 2 to the power of 10
          → 1024
 ------------------------------------------------------------------------------------------------
 def NUMBER to the power of POWER
+        Its slope is (POWER * NUMBER to the power of (POWER - 1)) * the slope of NUMBER
+        + (NUMBER to the power of POWER) * the natural logarithm of NUMBER * the slope of POWER.
     Square is NUMBER as a number. Left is POWER as a number.
     Finish with square to the power of left as a fraction
     when either either square is not a whole number or left is not a whole number or left < 0.
@@ -297,7 +318,9 @@ A power by its logarithm, for what cannot be multiplied out: `2 to the power of 
 machine NUMBER to the power of POWER as a fraction
         Only in this chapter.
     given value, value, gives int or float
-        return dl_tidy(pow(dl_real(NUMBER, where), dl_real(POWER, where)), where);
+        double number = dl_real(NUMBER, where), power = dl_real(POWER, where);
+        bool none = isinf(power) ? fabs(number) == 1 || number < -1 : isinf(number) && power == 0; /* where C has an answer, and mathematics none */
+        return dl_no_end(none ? NAN : pow(number, power), isfinite(number) && isfinite(power), where);
     Proofs:
     (NUMBER to the power of POWER as a fraction) >= 1 when both NUMBER >= 1 and POWER >= 0.
     (NUMBER to the power of POWER as a fraction) >= 0 when NUMBER >= 0.
@@ -307,6 +330,7 @@ Example: the sine of 0
          → 0
 ---------------------------------------------------------------------------------------------------------------------------------
 machine the sine of ANGLE
+        Its slope is the cosine of ANGLE * the slope of ANGLE.
     given value, gives int or float
         return dl_tidy(sin(dl_real(ANGLE, where)), where);
     Proofs:
@@ -318,6 +342,7 @@ Example: the cosine of 0
          → 1
 -------------------------------------------------
 machine the cosine of ANGLE
+        Its slope is 0 - the sine of ANGLE * the slope of ANGLE.
     given value, gives int or float
         return dl_tidy(cos(dl_real(ANGLE, where)), where);
     Proofs:
@@ -329,6 +354,7 @@ Example: the tangent of 0
          → 0
 -----------------------------------------------------
 machine the tangent of ANGLE
+        Its slope is the slope of ANGLE / (the cosine of ANGLE squared).
     given value, gives int or float
         return dl_tidy(tan(dl_real(ANGLE, where)), where);
 
@@ -337,6 +363,7 @@ Example: the natural logarithm of 1
          → 0
 --------------------------------------------------------------------
 machine the natural logarithm of NUMBER
+        Its slope is the slope of NUMBER / NUMBER.
         NUMBER > 0.
     given value, gives int or float
         double number = dl_real(NUMBER, where);
@@ -345,13 +372,15 @@ machine the natural logarithm of NUMBER
     Proofs:
     The natural logarithm of NUMBER >= 0 when NUMBER >= 1.
 
-The number `e`, 2.71828..., times itself POWER times: it grows as fast as it is big. A result too big for 64 bits stops with an error.
+The number `e`, 2.71828..., times itself POWER times: it grows as fast as it is big. A result too large for a number is an error.
 Example: the exponential of 0
          → 1
---------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------
 machine the exponential of POWER
+        Its slope is the exponential of POWER * the slope of POWER.
     given value, gives int or float
-        return dl_tidy(exp(dl_real(POWER, where)), where);
+        double power = dl_real(POWER, where);
+        return dl_no_end(exp(power), isfinite(power), where);
     Proofs:
     The exponential of POWER >= 0.
     The exponential of POWER >= 1 when POWER >= 0.

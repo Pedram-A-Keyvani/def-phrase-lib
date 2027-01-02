@@ -243,6 +243,18 @@ static bool page_chooses(const Program *program, const Tokens *tokens, int from,
     }
     return false;
 }
+/* whether a formula that brings in a name, `lim ln (ln x) as x → ∞`, starts before token TO: no name after `where` knows that one */
+static bool page_brings(const Program *program, const Tokens *tokens, int to) {
+    for (size_t w = 0; w < program->words.length; w++) {
+        const Word *word = program->words.at[w];
+        for (size_t f = 0; f < word->facts.length; f++) {
+            if (strcmp(((const FactKept *)word->facts.at[f])->name, "own name")) continue;
+            const char *first = ((const Tokens *)word->patterns.at[0])->at[0].text;
+            for (int t = 0; t < to; t++) if (!strcmp(tokens->at[t].text, first)) return true;
+        }
+    }
+    return false;
+}
 static void page_formulas(Page *page, Line *line) {
     if (!strchr(line->text, '(')) return;
     Tokens tokens = tokens_of(line, line->text);
@@ -261,7 +273,7 @@ static void page_formulas(Page *page, Line *line) {
         const char *before = in - 1, *after = end + 1;
         sign |= close + 1 < tokens.length && page_sign(tokens.at[close + 1]);
         sign |= (unsigned char)*after >= 0x80 || (before > text && (unsigned char)before[-1] >= 0x80); /* `√(a)`, `(a)²` */
-        if (sign || page_chooses(page->program, &tokens, open + 1, close)) continue;
+        if (sign || page_chooses(page->program, &tokens, open + 1, close) || page_brings(page->program, &tokens, open)) continue;
         if (before > text && page_letter(before[-1])) { /* `sqrt(2)`, as other languages say it: what it is here is said where it does not read */
             FactKept *kept = take(sizeof *kept);
             *kept = (FactKept){"in brackets", copy(in, (size_t)(end - in)), line};

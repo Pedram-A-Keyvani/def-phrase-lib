@@ -78,6 +78,7 @@ static void args_of(const Reading *r, const Chooser *chooser, const int *ends, c
 static void check_each(const Reading *r);
 static void placed(Node *node, int from, int at, int up, int to);
 static void one_for_each(Reading *r, int from, int to, List *out);
+static Node *with_slope(Reading *r, Node *node);
 static void with_own_name(Reading *r, int from, int to, List *out);
 static Reading read_whole(Program *program, Scope *scope, Line *line, Statement *statement);
 static const char *reading_of(Program *program, const Scope *scope, const Line *line, const char *text, bool block);
